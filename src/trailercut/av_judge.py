@@ -114,7 +114,9 @@ class Judge:
         from transformers import Qwen2_5OmniForConditionalGeneration, Qwen2_5OmniProcessor
         self.torch, self.mode = torch, mode
         self.model = Qwen2_5OmniForConditionalGeneration.from_pretrained(MODEL, torch_dtype=torch.bfloat16, device_map="auto")
-        self.model.disable_talker()   # text answers only: the speech generator isn't needed (saves ~2 GB)
+        # The speech generator (talker) stays loaded: generate() in transformers 5 reads talker.codec_pad_token
+        # even for text-only answers, so disable_talker() makes it crash. generation_mode="text" never runs it;
+        # it only costs ~2 to 3 GB of GPU memory.
         self.proc = Qwen2_5OmniProcessor.from_pretrained(MODEL)
         import inspect
         self.v5 = "generation_mode" in inspect.getsource(type(self.model).generate)
