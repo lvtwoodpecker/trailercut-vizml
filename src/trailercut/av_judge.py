@@ -16,6 +16,7 @@ Writes data/features/av_judge_{mode}.csv (one row per trailer, mean rating per e
 
   python -m trailercut.av_judge [--mode av|video] [--shard 0 --shards 4] [--limit N] [--ids tt..,tt..]
   python -m trailercut.av_judge --collect [--mode av]      # cache -> csv only
+  python -m trailercut.av_judge --dry [--ids tt..]         # build one input, no model (checks the setup)
 """
 import argparse
 import json
@@ -71,6 +72,14 @@ def pieces(path, tmp):
     return out
 
 
+def wav16k(path):
+    """The piece's audio as 16 kHz mono float32, read with ffmpeg. qwen-omni-utils' own audio loader
+    hands librosa an audioread object, which librosa 1.0 no longer accepts."""
+    raw = subprocess.run([ffmpeg(), "-v", "error", "-i", str(path), "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
+                         capture_output=True, check=True).stdout
+    return np.frombuffer(raw, dtype=np.float32).copy()
+
+
 def parse(text):
     m = re.search(r"\{.*\}", text, re.S)
     try:
@@ -79,6 +88,24 @@ def parse(text):
         return None
     vals = {e: d.get(e) for e in EMOTIONS}
     return vals if all(isinstance(v, (int, float)) and 0 <= v <= 3 for v in vals.values()) else None
+
+
+def build_inputs(proc, piece, mode):
+    """The model input for one piece: frames (2 per second), the prompt, and in "av" mode the piece's own
+    audio tied to its video so the model hears it in step with the frames."""
+    from qwen_omni_utils import process_mm_info
+    import transformers.processing_utils as pu
+    audio = mode == "av"
+    conv = [{"role": "system", "content": [{"type": "text", "text": SYSTEM}]},
+            {"role": "user", "content": [{"type": "video", "video": str(piece), "fps": 2.0, "max_pixels": 360 * 640},
+                                         {"type": "text", "text": PROMPT.replace("{senses}", SENSES[mode])}]}]   # not .format: the JSON example has braces
+    text = proc.apply_chat_template(conv, add_generation_prompt=True, tokenize=False)
+    _, images, videos = process_mm_info(conv, use_audio_in_video=False)   # frames only; the audio comes next
+    audios = [wav16k(piece)] if audio else None
+    # transformers 5 needs to know which video an audio clip belongs to; 4.x pairs them on its own
+    tie = dict(audio_from_video_indices=[0]) if audio and isinstance(proc, getattr(pu, "OmniModalProcessorMixin", ())) else {}
+    return proc(text=text, audio=audios, images=images, videos=videos, return_tensors="pt", padding=True,
+                use_audio_in_video=audio, **tie)
 
 
 class Judge:
@@ -93,15 +120,8 @@ class Judge:
         self.v5 = "generation_mode" in inspect.getsource(type(self.model).generate)
 
     def rate(self, piece):
-        from qwen_omni_utils import process_mm_info
         audio = self.mode == "av"
-        conv = [{"role": "system", "content": [{"type": "text", "text": SYSTEM}]},
-                {"role": "user", "content": [{"type": "video", "video": str(piece), "fps": 2.0, "max_pixels": 360 * 640},
-                                             {"type": "text", "text": PROMPT.format(senses=SENSES[self.mode])}]}]
-        text = self.proc.apply_chat_template(conv, add_generation_prompt=True, tokenize=False)
-        audios, images, videos = process_mm_info(conv, use_audio_in_video=audio)
-        inp = self.proc(text=text, audio=audios, images=images, videos=videos, return_tensors="pt", padding=True,
-                        use_audio_in_video=audio).to(self.model.device).to(self.model.dtype)
+        inp = build_inputs(self.proc, piece, self.mode).to(self.model.device).to(self.model.dtype)
         # text only: transformers 5 asks for generation_mode="text", 4.x for return_audio=False
         text_only = dict(generation_mode="text") if self.v5 else dict(return_audio=False)
         with self.torch.no_grad():
@@ -129,9 +149,19 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="first N trailers of this shard (a pilot)")
     ap.add_argument("--ids")
     ap.add_argument("--collect", action="store_true")
+    ap.add_argument("--dry", action="store_true", help="build the model input for one trailer's first piece, no model")
     a = ap.parse_args()
     if a.collect:
         return collect(a.mode)
+    if a.dry:
+        from transformers import Qwen2_5OmniProcessor
+        proc, tid = Qwen2_5OmniProcessor.from_pretrained(MODEL), (a.ids.split(",")[0] if a.ids else "tt0032138")
+        with tempfile.TemporaryDirectory() as tmp:
+            piece = pieces(TRAILERS / f"{tid}.mp4", tmp)[0]
+            for mode in SENSES:
+                inp = build_inputs(proc, piece, mode)
+                print(f"{tid} {mode}: {inp['input_ids'].shape[1]} input tokens, audio in: {'input_features' in inp}")
+        return
     ids = a.ids.split(",") if a.ids else sorted(p.stem for p in TRAILERS.glob("tt*.mp4"))
     ids = ids[a.shard::a.shards][: a.limit or None]
     (OUT / a.mode).mkdir(parents=True, exist_ok=True)
@@ -150,7 +180,7 @@ def main():
                     rec.append(dict(t0=k * CHUNK, raw=raw, ratings=parse(raw)))
                     bad += rec[-1]["ratings"] is None
             except Exception as e:   # one broken video shouldn't stop the shard; it gets retried next run
-                print(i, "failed:", e)
+                print(i, "failed:", type(e).__name__, e)
                 continue
         (OUT / a.mode / f"{i}.json").write_text(json.dumps(dict(model=MODEL, chunk=CHUNK, pieces=rec)))   # saved per trailer
     print("answers that weren't valid JSON:", bad)
