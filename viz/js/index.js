@@ -185,6 +185,18 @@ function ebm(curves, lift) {
         curves.flatMap(c => c.x.map((v, i) => ({ name: c.name, x: v, y: c.y[i], lo: c.lo && c.lo[i], hi: c.hi && c.hi[i], n: c.n && c.n[i] }))));
 }
 
+// what each decade chart measures, in plain words
+const DECADE_EXPLAIN = {
+    cuts: "How many times a minute the trailer jumps to a new shot. The dot is the typical trailer that decade.",
+    fast: "Share of trailers in the quick-cutting group on TrailerScope's pacing map: lots of short shots, back to back.",
+    ending: "How much of a typical trailer comes from the last quarter of the movie. Lower means they hold more of the ending back.",
+    found: "How much of the trailer we could match to a real shot in the film. The rest is mostly made just for the trailer: title cards, logos, alternate takes.",
+    music: "How much of the trailer has music playing. An AI that recognizes sounds listens in 10-second chunks.",
+    dark: "Share of trailers whose music leans scary or angry more than sad, tender, happy or funny.",
+    boom: "Share of trailers with at least one of those big BWOMP hits or swooshes modern trailers love.",
+    orchestra: "Share of trailers where the AI clearly hears a classic orchestra at some point: strings, brass, the old-Hollywood sound.",
+};
+
 // one small chart per series, decades on x; a share reads as %, a count as a plain number
 function decades(series) {
     const box = d3.select("#decades").html("");
@@ -192,6 +204,7 @@ function decades(series) {
     series.forEach(sr => {
         const cell = box.append("div");
         cell.append("h3").text(sr.label);
+        if (DECADE_EXPLAIN[sr.key]) cell.append("p").attr("class", "explain").text(DECADE_EXPLAIN[sr.key]);
         const w = cell.node().clientWidth || 240, H = 150, m = { l: 38, r: 10, t: 8, b: 22 };
         const svg = cell.append("svg").attr("width", w).attr("height", H);
         const pts = sr.pts, fmt = sr.unit === "%" ? d3.format(".0%") : d3.format(".0f");
@@ -232,5 +245,4 @@ d3.json("data/rq1.json").then(D => {
     };
     draw();
     let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(draw, 150); });
-    d3.select("#foot").text("95% intervals, resampling films.");
 });

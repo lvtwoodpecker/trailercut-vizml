@@ -88,6 +88,37 @@ button[aria-pressed="false"] {
     color: var(--muted);
 }
 
+/* keeps the clicked shot in the panel; filled when on */
+#now .lock-btn {
+    margin-left: 10px;
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 0 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--ink-2);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+#now .head .tag + .lock-btn,
+#now .head span:not(.pos) + .lock-btn {
+    margin-left: auto;   /* no position text: the button takes the right edge */
+}
+
+#now .lock-btn[aria-pressed="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--surface);
+}
+
+#now .lock-btn:focus-visible {
+    outline: 2px solid var(--matched);
+    outline-offset: 2px;
+}
+
 /* Compact 16:9 media boxes so video + active full-width tab fit above the fold */
 #vid,
 #now img,
@@ -350,65 +381,9 @@ button[aria-pressed="false"] {
     margin-right: 6px;
 }
 
-details.tbl {
-    margin-top: 6px;
-    font-size: 12px;
-}
-
-details.tbl summary {
-    cursor: pointer;
-    color: var(--ink-2);
-}
-
 summary:focus-visible {
     outline: 2px solid var(--matched);
     outline-offset: 2px;
-}
-
-.tbl-wrap {
-    max-height: 260px;
-    overflow: auto;
-    margin-top: 6px;
-    border-top: 1px solid var(--grid);
-}
-
-.tbl table {
-    border-collapse: collapse;
-    width: 100%;
-    font-variant-numeric: tabular-nums;
-}
-
-.tbl th {
-    position: sticky;
-    top: 0;
-    background: var(--surface);
-    text-align: right;
-    font-weight: 600;
-    color: var(--ink-2);
-    padding: 4px 8px;
-    border-bottom: 1px solid var(--grid);
-}
-
-.tbl td {
-    text-align: right;
-    padding: 3px 8px;
-    border-bottom: 1px solid var(--grid);
-    color: var(--ink);
-}
-
-.tbl tbody tr {
-    cursor: pointer;
-}
-
-.tbl tbody tr:hover,
-.tbl tbody tr:focus-visible {
-    background: var(--grid);
-    outline: none;
-}
-
-#tbl tr.cur td {
-    background: var(--grid);
-    font-weight: 600;
 }
 
 /* Tooltip */
@@ -679,61 +654,6 @@ svg {
     grid-template-columns: 1fr;
     gap: 8px;
     margin-top: 8px;
-}
-
-/* Shots table */
-details#tbl {
-    margin-top: 6px;
-    font-size: 12px;
-}
-
-details#tbl summary {
-    cursor: pointer;
-    color: var(--ink-2);
-}
-
-.tbl-wrap {
-    max-height: 260px;
-    overflow: auto;
-    margin-top: 6px;
-    border-top: 1px solid var(--grid);
-}
-
-#tbl table {
-    border-collapse: collapse;
-    width: 100%;
-    font-variant-numeric: tabular-nums;
-}
-
-#tbl th {
-    position: sticky;
-    top: 0;
-    background: var(--surface);
-    text-align: right;
-    font-weight: 600;
-    color: var(--ink-2);
-    padding: 4px 8px;
-    border-bottom: 1px solid var(--grid);
-}
-
-#tbl td {
-    text-align: right;
-    padding: 3px 8px;
-    border-bottom: 1px solid var(--grid);
-    color: var(--ink);
-}
-
-#tbl tbody tr {
-    cursor: pointer;
-}
-
-#tbl tbody tr:hover {
-    background: var(--grid);
-}
-
-#tbl tr.cur td {
-    background: var(--grid);
-    font-weight: 600;
 }
 
 /* Search dropdown */

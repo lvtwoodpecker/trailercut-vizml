@@ -96,7 +96,9 @@ more/less blue and red.
 
 ## Accessibility
 
-- Every chart has a **table twin** (collapsed `Table` under it); a value is never hover-only.
+- Every chart has a **table twin** (collapsed `Table` under it); a value is never hover-only. Exception:
+  the Trailer View's alignment chart lost its shots table (2026-12-02). It read as mostly blanks and
+  raw scores to visitors, and the shot panel already shows each shot's numbers on click.
 - A legend for every chart with ≥ 2 colors; color is never the only channel (dash, outline, position).
 - Dark mode is its own token set, validated against the dark surface, not an automatic flip.
 - **No opacity to mean "off" or "less".** Faded marks and text fail contrast (the old 35% random bar and
@@ -299,7 +301,10 @@ doesn't have to check the axis to see which side a stretch is on.
 decades have 1 to 13 trailers), each a median (or share) with a 95% band from resampling that
 decade's trailers. Picture measures on the first row, sound (`trailer_sound.csv`) on the second.
 Lines are neutral ink: time is not a more/less direction, so blue and red would mislead. It links to
-TrailerScope, since decade is what the pacing styles follow.
+TrailerScope, since decade is what the pacing styles follow. Each chart has a one-line plain-language
+explainer under its title (`DECADE_EXPLAIN` in `js/index.js`), and the subtitle says what the band means
+in plain words instead of "95% intervals, resampling films": visitors don't know what a measure like
+"has clear orchestra" means, and the stats jargon told them nothing.
 
 **YouTube is the video source; the public site adds frame sheets** (`js/ytmedia.js`, `site_build.py`).
 The Trailer View plays each trailer through YouTube's player, locally and on the public site: it is the
@@ -312,6 +317,11 @@ act like a `<video>` element and hides its quirks: before the first play a seek 
 up so the playhead never jumps back, a seek while paused plays for a moment so the new frame actually
 shows, and clicks land on a layer over the player so keyboard focus stays on the page. What we give up: playback depends on YouTube (a removed or unembeddable trailer shows a
 link instead), and seeking is a little less snappy than a local file.
+
+**Click to lock the shot panel.** Hovering any shot previews it in the panel, which got distracting
+while comparing. A click on a shot (either strip, an order dot, the sound chart) locks the panel to it;
+hovering then only shows the small tooltip. The panel's Lock button does the same for whatever is showing;
+the button, Esc, or play unlocks (while playing, the panel follows the video anyway).
 
 **The top reason in one sentence** (Trailer View shot panel). Above the reason bars, one line says
 what the bold top bar means, with the shot's own value: "Picked for its length: 13.7 s (longer than
@@ -333,7 +343,9 @@ and "average position in the film", not "draws from", after a read-through found
 **Plain words in the controls.** "Map" (Fixed / Remap by feature), "Features" (All, Pacing, Sound,
 Story, Dialogue, Visuals, Speech), "Color: Style / Genre / Decade", sentence-case labels. The old copy ("Modality Space", "Residualized (Bias Purged)",
 "Archetype Cluster") stopped readers who don't know the method. The lede states the finding instead
-of the page's purpose.
+of the page's purpose. A later lede ("1,082 trailers fall into a few styles that genre and decade barely
+predict") was a finding nobody could check from the map; it now says how to read the map instead:
+"Every dot is a trailer. Close together means they're cut, scored and paced alike."
 
 **Fixed map or remap by feature.** Fixed keeps the All layout and only recolors the dots by the
 chosen feature group's styles; Remap moves the dots to that group's own map and draws dashed trails

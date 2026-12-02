@@ -163,6 +163,23 @@ svg {
     margin: 4px 0 0;
 }
 
+/* decades: a short explainer under each title; charts sit at the bottom so a row lines up */
+#decades > div {
+    display: flex;
+    flex-direction: column;
+}
+
+#decades > div > svg {
+    margin-top: auto;
+}
+
+#decades .explain {
+    margin: 2px 0 6px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--muted);
+}
+
 .legend {
     display: flex;
     flex-wrap: wrap;

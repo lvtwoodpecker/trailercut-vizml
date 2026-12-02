@@ -20,7 +20,7 @@ go against one on purpose, the reason is in [design.md](design.md) or [viz_desig
 For us
 - ✅ RQ1 lifts on one shared position axis; model lift bars start at 0×; dot plots are log scale with a
   1× line instead of bars.
-- ✅ Overview → detail: RQ1 page → Trailer View → "now" panel → shots table.
+- ✅ Overview → detail: RQ1 page → Trailer View → "now" panel (click a shot to lock it there).
 
 ## Perception
 

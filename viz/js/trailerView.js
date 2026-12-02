@@ -10,7 +10,7 @@ let D = null, starts = [], tx, fx, sndTx, Y, W = 1200;
 let cur = -1;                    // shot under the playhead
 let preview = null;              // hover while paused: {trailer?, film?}
 let focusFilm = null;            // a clicked film shot that isn't in the trailer
-let selectedFilm = null;
+let locked = false;              // a clicked shot stays in the panel; hovering only shows the tooltip
 let expanded = null;             // feature group opened in the "why" bars
 let ALL = [];                    // every trailer's order numbers (data/index.json), for the comparison panel
 let allGroups = false;           // the "why" bars show the top 3 groups unless opened
@@ -51,6 +51,8 @@ const FEAT_LABEL = {
     scale_ecu: "extreme close-up", scale_cu: "close-up", scale_ms: "medium shot", scale_fs: "full shot", scale_ls: "long shot",
     scale_width: "shot width", shot_len: "shot length (s)", visual_change: "visual change"
 };
+// a feature's value in the expanded reasons: yes/no for flags, a short number otherwise
+const detailVal = (n, v) => v == null ? "n/a" : n === "dlg_has" ? (v ? "yes" : "no") : Number.isInteger(v) ? v : d3.format(".2~f")(v);
 const featLabel = n => FEAT_LABEL[n] || n.replace(/^c_/, "").replace(/_/g, " ");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmtT = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -256,7 +258,6 @@ async function load(id) {
         cur = -1;
         preview = null;
         focusFilm = null;
-        selectedFilm = null;
         expanded = null;
 
         history.replaceState(null, "", t0 > 0 ? `?id=${id}&t=${t0}` : `?id=${id}`);
@@ -390,6 +391,7 @@ function toggle() {
     if (isPlaying()) {
         ytMedia.pause();
     } else {
+        locked = false;
         ytMedia.play();
     }
 }
@@ -503,6 +505,10 @@ addEventListener("keydown", ev => {
         stepShot(k === "ArrowRight" ? 1 : -1);
     }
 
+    else if (k === "Escape" && locked) {
+        setLock(false);
+    }
+
     else if (k === "Home") {
         ev.preventDefault();
         seek(0);
@@ -565,10 +571,6 @@ function follow(t) {
 function current() {
     if (preview) return preview;
 
-    if (selectedFilm !== null) {
-        return { film: selectedFilm };
-    }
-
     if (focusFilm !== null) {
         return { film: focusFilm };
     }
@@ -579,6 +581,7 @@ function current() {
 }
 const same = (a, b) => a === b || (a && b && a.trailer === b.trailer && a.film === b.film);
 function hover(h) {
+    if (locked) return;
     if (!isPlaying() && !same(h, preview)) {
         preview = h;
         render();
@@ -586,6 +589,9 @@ function hover(h) {
 }
 
 function unhover() { hideTip(); if (preview) { preview = null; render(); } }
+function setLock(on) { locked = on; preview = null; if (D) render(); }
+// the panel's Lock button (the panel is redrawn on every render, so listen on the panel itself)
+d3.select("#now").on("click.lock", ev => { if (ev.target.closest(".lock-btn")) setLock(!locked); });
 function render() { const h = current(); highlight(h); drawNow(h); }
 
 function highlight(h) {
@@ -599,11 +605,6 @@ function highlight(h) {
     else {
         links.classed("hi", ([, i]) => onLink(i));
         links.filter(".hi").raise();  // draw the highlighted link on top of the others
-    }
-    const rows = d3.select("#tbl tbody").selectAll("tr").classed("cur", (_, i) => i === t);
-    if (t !== null && document.getElementById("tbl").open) {
-        const r = rows.nodes()[t], box = r && r.closest(".tbl-wrap");
-        if (box && (r.offsetTop < box.scrollTop + 24 || r.offsetTop > box.scrollTop + box.clientHeight - 24)) box.scrollTop = r.offsetTop - box.clientHeight / 2;
     }
     const th = d3.select("#trailer-hi"), fh = d3.select("#film-hi");
     if (t === null) th.style("display", "none");
@@ -653,8 +654,10 @@ function drawNow(h) {
             <div class="to-text"><b>Trailer only</b><span>not in the film</span></div>
           </div>`;
 
+    const lockBtn = `<button type="button" class="lock-btn" aria-pressed="${locked}"
+      title="${locked ? "Hovering won't change this panel. Click or press Esc to unlock." : "Keep this shot here while you hover around"}">${locked ? "Locked" : "Lock"}</button>`;
     box.html(`
-    <div class="head">${head}</div>
+    <div class="head">${head}${lockBtn}</div>
     <div class="body">
       <div class="frames">${frames}</div>
       <div class="why">
@@ -726,6 +729,7 @@ function drawShap(i) {
     }
 
     svg.style("display", null);
+    svg.selectAll("*").remove();   // redraws (expand a group, "more") replace the chart, not stack on it
 
     const w = document.getElementById("now").clientWidth - 30;  // the panel's inner width (padding 14px each side)
     // a few reasons read better than all of them: top 3 groups, the rest behind "more"
@@ -738,7 +742,7 @@ function drawShap(i) {
         const at = rows.findIndex(r => r.key === expanded);
         const feats = f.detail_features.map((n, k) => ({ n, val: detail[k][0], v: detail[k][1] }))
             .filter(d => groupOf(d.n) === expanded).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 6)
-            .map(d => ({ key: d.n, label: `  ${d.n} = ${d.val}`, v: d.v, group: false }));
+            .map(d => ({ key: d.n, label: `  ${featLabel(d.n)}: ${detailVal(d.n, d.val)}`, v: d.v, group: false }));
         rows.splice(at + 1, 0, ...feats);
     }
     const rh = 20, H = rows.length * rh + 4;
@@ -782,7 +786,7 @@ function groupOf(n) {
     return "editing";
 }
 
-function drawAll() { drawMain(); drawSound(); drawOrder(); drawCompare(); drawTable(); render(); }
+function drawAll() { drawMain(); drawSound(); drawOrder(); drawCompare(); render(); }
 
 // where this trailer sits among all 1,082: how closely it follows film order (x) and how far into the
 // film it draws from on average (y, as in the order chart above); click a dot to open that trailer
@@ -834,20 +838,6 @@ function drawCompare() {
 }
 
 
-// the same shots as a table (the accessible twin of the timeline); a row click seeks there
-function drawTable() {
-    const f = D.film;
-    d3.select("#tbl tbody").selectAll("tr").data(D.shots).join("tr")
-        .html((s, i) => `<td>${i + 1}</td><td>${fmtT(s[0])}</td><td>${fmtT(s[1])}</td><td>${s[2] ? "yes" : "no"}</td>` +
-            `<td>${s[3] >= 0 ? s[3] : ""}</td><td>${s[3] >= 0 ? Math.round(100 * f.story_pos[s[3]]) + "%" : ""}</td><td>${s[4] != null ? s[4].toFixed(2) : ""}</td>`)
-        .on("click", (ev, s) => {
-            preview = null;
-            selectedFilm = s[3] >= 0 ? s[3] : null;
-
-            seek(s[0] + 0.01);
-            render();
-        });
-}
 
 // ---- timeline: trailer on top (the scrubber), film below, links between ----
 // sound over the trailer's own time: music mood (where one stands out), music, loudness, and each
@@ -908,6 +898,7 @@ function drawSound() {
         const [mx] = d3.pointer(ev, svg.node());
         const t = Math.max(0, Math.min(D.duration, sx.invert(mx)));
         preview = null;
+        locked = true;
         hideTip();
         seek(t);
     };
@@ -990,7 +981,7 @@ function drawMain() {
     const t = ev => tx.invert(d3.pointer(ev, svg.node())[0]);
     svg.append("rect").attr("class", "scrub").attr("x", padL).attr("width", w - padL - padR)
         .attr("y", Y.tcolor[0]).attr("height", Y.tmatch[1] - Y.tcolor[0]).attr("fill", "transparent")
-        .on("pointerdown", function (ev) { scrubbing = true; this.setPointerCapture(ev.pointerId); hideTip(); preview = null; seek(t(ev)); })
+        .on("pointerdown", function (ev) { scrubbing = true; this.setPointerCapture(ev.pointerId); hideTip(); preview = null; locked = true; seek(t(ev)); })
         .on("pointerup pointercancel", () => { scrubbing = false; })
         .on("pointermove", ev => {
             const tt = t(ev);
@@ -1017,6 +1008,7 @@ function drawMain() {
 
             focusFilm = i;
             preview = null;
+            locked = true;
             render();
 
             if (users.length) {
@@ -1074,7 +1066,7 @@ function drawOrder() {
     scatter(svg, pts, "dot", ([s]) => x((s[0] + s[1]) / 2), ([s]) => y(D.film.story_pos[s[3]]), {
         move: (ev, [s, i]) => { hover({ trailer: i, film: s[3] }); showTip(ev, `<div class="pair">${frame("t", i)}${frame("f", s[3])}</div><div>Shot ${i + 1}</div>`); },
         leave: unhover,
-        click: (ev, [s]) => { preview = null; hideTip(); seek(s[0] + 0.01); },
+        click: (ev, [s]) => { preview = null; locked = true; hideTip(); seek(s[0] + 0.01); },
     });
     axes(svg, x, y, w, H, m, fmtT, "trailer time", "");
     svg.append("text").attr("class", "lbl-2").attr("x", 4).attr("y", 10).text("film position");
