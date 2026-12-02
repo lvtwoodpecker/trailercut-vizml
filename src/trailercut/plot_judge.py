@@ -66,7 +66,7 @@ def build_inputs():
         story = (json.loads(ann.read_text()).get("story") or []) if ann.exists() else []
         out[i] = dict(title=meta.get("title") or i, overview=(meta.get("overview") or "").strip(),
                       synopsis=(meta.get("synopsis") or "").strip(),
-                      paras=[dict(shot=s["shot"], text=s["description"].strip()) for s in story])
+                      paras=[dict(shot=s["shot"], t=s["duration"], text=s["description"].strip()) for s in story])
     OUT.mkdir(parents=True, exist_ok=True)
     INPUTS.write_text(json.dumps(out))
     print(f"-> {INPUTS}: {len(out)} films, {sum(bool(v['paras']) for v in out.values())} with paragraphs, "
@@ -125,8 +125,8 @@ def collect(job, films):
             continue
         if job == "paras":
             for k, (para, raw) in enumerate(zip(films[p.stem]["paras"], rec["raw"])):
-                rows.append(dict(imdb_id=p.stem, para=k, shot_start=para["shot"][0], shot_end=para["shot"][1],
-                                 level=parse_level(raw)))
+                rows.append(dict(imdb_id=p.stem, para=k, t_start=para["t"][0], t_end=para["t"][1],   # seconds: map film shots by time
+                                 level=parse_level(raw)))   # (our film shots were re-split, so MovieNet shot numbers drift)
         else:
             for k, pt in enumerate(parse_points(rec["raw"][0]) or []):
                 rows.append(dict(imdb_id=p.stem, point=k + 1, level=pt["level"], text=pt["point"]))
