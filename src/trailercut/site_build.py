@@ -6,8 +6,9 @@ as our download, so our shot times line up), and the frames come from one WebP t
 trailer (every trailer shot) and per film (every film shot), about 2,200 files in all.
 
   site/index.html                      the landing page (RQ1); an old ?id= link goes on to the trailer view
-  site/trailerScope.html, .js          RQ2
-  site/trailerView.html, .js           one trailer (gets the public config: no server, frames from sheets)
+  site/trailerScope.html               RQ2
+  site/trailerView.html                one trailer (gets the public config: no server, frames from sheets)
+  site/js/, site/styles/               the pages' scripts and stylesheets, copied from viz/
   site/data/{id}.json                  per-trailer data + `yt` (YouTube id) + `sheets` (where each frame is)
   site/data/index.json, rq1.json       as in viz/data/
   site/data/features/clusters.csv      RQ2's table
@@ -97,9 +98,12 @@ def main():
     # the Trailer View used to be the home page: send its old links (/?id=...) on
     hop = '<script>if (new URLSearchParams(location.search).get("id")) location.replace("/trailerView.html" + location.search);</script>'
     (out / "index.html").write_text((VIZ / "index.html").read_text().replace("<head>", "<head>\n  " + hop, 1))
-    for f in ["trailerView.js", "trailerScope.html", "trailerScope.js", "ytmedia.js"]:
-        shutil.copy(VIZ / f, out / f)
-    for old in ["rq1.html", "rq2"]:   # pages from before the redesign
+    shutil.copy(VIZ / "trailerScope.html", out / "trailerScope.html")
+    for d in ["js", "styles"]:   # the pages' scripts and stylesheets
+        shutil.rmtree(out / d, ignore_errors=True)
+        shutil.copytree(VIZ / d, out / d)
+    # pages from before the redesign, and scripts from before they moved into js/
+    for old in ["rq1.html", "rq2", "trailerView.js", "trailerScope.js", "ytmedia.js"]:
         p = out / old
         shutil.rmtree(p) if p.is_dir() else p.unlink(missing_ok=True)
     (out / "_redirects").write_text("/rq1.html / 301\n/rq1 / 301\n/rq2/overview.html /trailerScope.html 301\n/rq2/overview /trailerScope 301\n")

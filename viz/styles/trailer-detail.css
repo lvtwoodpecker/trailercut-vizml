@@ -916,3 +916,18 @@ details#tbl summary {
     color: var(--ink);
     background: var(--grid);
 }
+/* header stats: number in ink, label muted, spaced instead of separated */
+.meta-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 18px;
+    margin-top: 2px;
+    font-size: 0.8125rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.meta-stats b {
+    color: var(--ink);
+    font-weight: 600;
+}

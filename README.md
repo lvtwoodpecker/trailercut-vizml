@@ -51,7 +51,7 @@ Its `trailers.csv` has one row per film with only the trailer link in use: `imdb
 | `data/features/trailers.parquet` | RQ2 table: one row per trailer |
 | `data/features/clusters.csv`, `cluster_report.json` | cluster labels, stability, genre/decade association |
 | `labels/` | hand-labeling sample, gold labels for alignment, and `label_trailers.csv` (which trailer each labeled film had); the generated pages (`label_tool.html`, `swap_review.html`, `audit_review.html`, `split_review.html`) and their images (`labels/img/`, `labels/swap_img/`, `labels/split_img/`) are not committed |
-| `viz/index.html`, `viz/trailerScope.html`, `viz/trailerView.html` | the D3 pages: landing page (what gets picked across all films, over the decades), TrailerScope (trailer styles) and the Trailer View; their data (`viz/data/`) is generated and not committed |
+| `viz/index.html`, `viz/trailerScope.html`, `viz/trailerView.html` | the D3 pages: landing page (what gets picked across all films, over the decades), TrailerScope (trailer styles) and the Trailer View; scripts in `viz/js/`, styles in `viz/styles/`; their data (`viz/data/`) is generated and not committed |
 
 ## Setup
 
@@ -161,12 +161,12 @@ Type your name in the Labeler box (empty exports `gold_anon.json`, which counts 
 ## Trailer View
 
 D3 page for one trailer at a time. The trailer plays next to a "now" panel (the current trailer frame
-vs the film frame it matched, and why the model rates that film shot), above the trailer's cuts, a
-sound track (loudness, green where a line comes from the film's dialogue), the film as a movie
-barcode (average color per shot) and a curve from each matched trailer shot to where it sits in the
-film. The video drives everything: drag the strip or sound track to scrub, click a film shot to jump to
-the trailer shot that uses it (click again for its next use), click a dot in the order scatter or the
-sound vs picture panel to seek there. Hover previews while paused. Keys: space or `k` play/pause,
+vs the film frame it matched, and why the model rates that film shot). Under it, one card with four
+tabs: Shot Alignment (the trailer's cuts, a sound track, the film as a movie barcode and a curve from
+each matched trailer shot to where it sits in the film), Sound & Dialogue, Trailer vs Film Order and
+Compared with All Trailers. The video drives everything: drag the strip or a sound track to scrub,
+click a film shot to jump to the trailer shot that uses it (click again for its next use), click a dot
+in the order scatter to seek there. Hover previews while paused. Keys: space or `k` play/pause,
 left/right shot, shift+left/right 5 s, Home, `c` captions, `m` sound, Esc. `?t=41` opens at 0:41.
 
 ```bash
@@ -176,6 +176,5 @@ Then serve the repo root with any static server, e.g. `python -m http.server [po
 `/viz/` (the landing page; `/viz/trailerView.html?id=<imdb_id>` for a film, `/viz/trailerScope.html` for
 trailer styles). `python -m trailercut.rq1_export` writes the landing page's data.
 Frame thumbnails load from your local `data/movienet/frames/` (loose JPEGs) and
-`data/cache/trailer_frames/`, and the video from `data/trailers/`, so they only show on a machine that
-has the data. Nothing copyrighted is committed or hosted. Trailers are AV1, VP9 or H.264 in MP4: use
-Chrome or Firefox (Safari can't play all of them).
+`data/cache/trailer_frames/`, so they only show on a machine that has the data; the video plays from
+YouTube. Nothing copyrighted is committed or hosted. Each page has a light/dark theme button.

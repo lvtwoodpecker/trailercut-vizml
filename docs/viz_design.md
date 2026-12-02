@@ -1,14 +1,17 @@
 # Viz design system
 
-The rules the D3 pages (landing page `viz/index.html`, `viz/trailerScope.html`, `viz/trailerView.html`) and the static figures (`figures/*.png`)
+The rules the D3 pages (landing page `viz/index.html`, `viz/trailerScope.html`, `viz/trailerView.html`;
+their scripts in `viz/js/`, styles in `viz/styles/`) and the static figures (`figures/*.png`)
 follow, the lessons that led to them, and each page's own design decisions (at the end). Method and
 pipeline decisions stay in [design.md](design.md).
 
 ## Tokens
 
-Colors are CSS custom properties on `:root`, redefined for dark mode under
-`@media (prefers-color-scheme: dark)` and `:root[data-theme="dark"]`. The figures use the same values
-from `src/trailercut/style.py`. Never write a hex in a chart; use a token.
+Colors are CSS custom properties on `:root` (`viz/styles/base.css`), redefined for dark mode under
+`@media (prefers-color-scheme: dark)` and `:root[data-theme="dark"]`. Each page has a theme button
+(`js/toggle-system.js`) that sets `data-theme` and remembers it in `localStorage` (inside try/catch, so
+blocked storage only loses the memory); with nothing saved the page follows the system setting. The
+figures use the same values from `src/trailercut/style.py`. Never write a hex in a chart; use a token.
 
 | token | light | dark | role |
 |---|---|---|---|
@@ -155,7 +158,7 @@ more/less blue and red.
 
 ## Page decisions
 
-### Trailer View (`viz/trailerView.html`, `trailerView.js`, `viewer_export.py`)
+### Trailer View (`viz/trailerView.html`, `js/trailerView.js`, `viewer_export.py`)
 
 **One JSON per trailer.** The page loads only the trailer it shows plus a small index for the picker.
 Named-feature detail (value + SHAP per feature) is only exported for in-trailer shots and the top 60 by
@@ -165,7 +168,9 @@ small.
 **Reasons: the first one leads.** The panel shows the top 3 reason groups, but only the first is
 reliable: retrained on different films, the model keeps a shot's top reason 76% of the time and its
 top-3 set 55% (`shap_stability.json`). So the top reason is bold in full ink with a rule under it, and
-the other two are regular weight in secondary ink. Bars keep one color for every row.
+the other two are regular weight in secondary ink. Bars keep one color for every row. A film shot with
+no model score (logos and credits at the film's start and end, which the model leaves out) says so in
+the panel instead of showing empty bars.
 
 **Movie barcode from average color.** The film is drawn as a strip of its shots, each filled with the
 average color of its middle keyframe and as wide as its share of runtime. It gives the film axis a
@@ -173,6 +178,12 @@ recognizable look (night scenes, color grading, act changes) without showing any
 in the committed page too. Average color is cheap (JPEG decoded at reduced size, ~1 ms per keyframe)
 and cached per film in `cache/shot_colors/`. We give up any notion of shot content; the hover frames
 cover that.
+
+**Charts in four tabs under the player.** One card holds Shot Alignment (shot links and the shots
+table), Sound & Dialogue, Trailer vs Film Order and Compared with All Trailers; one tab shows at a time.
+`TODO(why):` reason for tabs over the earlier stacked and two-column layout. The header gives the
+title with year and genres and three numbers: trailer shots, % matched to the film, and N of M film
+shots used.
 
 **Links plus an order scatter.** Curves from each trailer shot down to its film position show where
 footage comes from, but with 70+ shots they cross into a tangle that's hard to read for order. The
@@ -210,8 +221,8 @@ The paths are fixed to `data/` and loose JPEGs, so they ignore `TRAILERCUT_DATA`
 (unlike the label tool, which copies its images).
 
 **Playable trailer with a custom player.** No native control bar: a play/pause button, the time, CC
-and sound toggles, click the video to play/pause, and drag the trailer strip or sound track to scrub. Trailers
-are AV1, VP9 or H.264 in MP4, so Safari can't play all of them; Chrome and Firefox can.
+and sound toggles, click the video to play/pause, and drag the trailer strip or sound chart to scrub. Trailers
+play through YouTube's player (same video as our download, so shot times line up), so every browser works.
 The native controls look different in every browser and duplicate the timeline; with our own controls the trailer strip itself is the seek bar.
 
 **Captions from the transcript, on by default.** The page draws the current spoken line over the
@@ -224,9 +235,8 @@ current or hovered line to its film moment; picture links are drawn only in the 
 every sound link next to every picture link was too crowded to read, so sound shows on demand. A
 "Sound vs picture" scatter (each found line's film time against its picture's) was dropped
 (2026-11-11): it was empty for every trailer without film dialogue and repeated what the sound track
-and its link already show. The "Trailer order vs film order" scatter now spans the page on the
-timeline's own time scale, ticks and margins, with a dotted copy of the playhead, so each dot sits
-under its shot and the two read as one picture.
+and its link already show. The "Trailer vs Film Order" scatter has its own tab, with trailer time on
+x and the current shot's dot highlighted.
 
 **Shot panel: small frames, full-width reasons.** The video is capped by height so the timeline
 fits on screen, which leaves the panel wide on laptops; frames that grew with it pushed the model's
@@ -236,13 +246,14 @@ the panel's full width below them.
 **Terse labels, no act labels** (also on the RQ1 page): "Keyframe 249", "Shot 7 at 0:39", short
 subtitles, no setup/middle/ending marks. The design language is to label things, not explain them; explanations live in these docs.
 
-**Sound and dialogue chart.** One strip on the trailer's own time, under the shot links, for the
+**Sound and dialogue chart.** One strip on the trailer's own time, in its own tab, for the
 proposal's case-study task of relating a change in volume to a shift in dialogue tone: music per 10 s
 (shade = probability), a mood word only where a mood stands out (above its 90th percentile over all
 windows, runs merged into one word), the loudness curve on this trailer's own range (so its rises
 show), and each spoken line as a bar, up and blue when upbeat, down and red when negative (VADER on
-the transcribed line; the page's more/less colors). It shares the playhead and click-to-seek with the
-links above, so a swell in the music and a turn in the lines read against the same moment.
+the transcribed line; the page's more/less colors). It has its own x scale and playhead, and
+click-drag scrubs the video like the trailer strip, so a swell in the music and a turn in the lines
+read against the same moment.
 
 ### Landing page (`viz/index.html`, `rq1_export.py`; was `viz/rq1.html`)
 
@@ -256,7 +267,8 @@ within-film percentile (`rel_*`), and a concept counts as present in the film's 
 raw CLIP scores and shot lengths shift from film to film.
 
 **Shared log scale, 0.5x to 2x** (clamped). Log so 0.5x and 2x sit the same distance from 1x; shared
-so a long bar in one panel means the same as in another.
+so a long bar in one panel means the same as in another. The "where in the film" line chart has its own
+fixed log y axis, 0.4x to 2.5x, with tick labels.
 
 **95% intervals from resampling films, not shots.** Shots within a film aren't independent; resampling
 films keeps one film from carrying a result.
@@ -289,7 +301,7 @@ decade's trailers. Picture measures on the first row, sound (`trailer_sound.csv`
 Lines are neutral ink: time is not a more/less direction, so blue and red would mislead. It links to
 TrailerScope, since decade is what the pacing styles follow.
 
-**YouTube is the video source; the public site adds frame sheets** (`ytmedia.js`, `site_build.py`).
+**YouTube is the video source; the public site adds frame sheets** (`js/ytmedia.js`, `site_build.py`).
 The Trailer View plays each trailer through YouTube's player, locally and on the public site: it is the
 video we downloaded, so its clock starts where ours does (lengths agree within 0.6 s for all 1,082
 after one bad length in our log was fixed). Our own downloads, frames and transcripts can't be
@@ -297,8 +309,8 @@ re-hosted, so the public build also swaps the loose keyframes for one thumbnail 
 per film (`window.SITE`, set by the build); nothing else differs. `ytmedia.js` makes YouTube's player
 act like a `<video>` element and hides its quirks: before the first play a seek is only remembered
 (seeking an unstarted YouTube video leaves it stuck), the wanted time is reported until YouTube catches
-up so the playhead never jumps back, and clicks land on a layer over the player so keyboard focus stays
-on the page. What we give up: playback depends on YouTube (a removed or unembeddable trailer shows a
+up so the playhead never jumps back, a seek while paused plays for a moment so the new frame actually
+shows, and clicks land on a layer over the player so keyboard focus stays on the page. What we give up: playback depends on YouTube (a removed or unembeddable trailer shows a
 link instead), and seeking is a little less snappy than a local file.
 
 **The top reason in one sentence** (Trailer View shot panel). Above the reason bars, one line says
@@ -307,33 +319,41 @@ the film's typical 4.6 s)", or "Passed over for its place in the film: late (84%
 from the same top bar, so the two can't disagree. A fuller redesign (verdict line, ranking strip,
 muted secondary reasons) was tried on 2026-11-11 and dropped: too busy for what it added.
 
-**Compared with all trailers** (Trailer View, under the order chart). One trailer's order chart means
+**Compared with all trailers** (Trailer View, its own tab). One trailer's order chart means
 little without knowing what's normal, so a scatter places it among all 1,082: x how closely it follows
 film order (rank correlation, -1 backwards to +1 in order), y the average film position of its shots,
-the same axis as the order chart above; click a dot to open that trailer. Beside it the numbers, each
+the same axis as the order chart; click a dot to open that trailer. Beside it the numbers, each
 with a quiet histogram of all trailers, a blue tick for this one and its percentile ("88th
 percentile"); the first and last quarter share one row. Percentiles, not "more than 87% of trailers",
 and "average position in the film", not "draws from", after a read-through found both hard to parse.
 
 
-### TrailerScope (`viz/trailerScope.html`, `trailerScope.js`, `clusters.csv`)
+### TrailerScope (`viz/trailerScope.html`, `js/trailerScope.js`, `clusters.csv`)
 
-**Plain words in the controls.** "Features" (Everything, Pacing, Sound, Story, Dialogue, Visuals,
-Speech), "Genre and decade: removed / kept" for the residual vs base map, "Color: Style / Genre /
-Decade", sentence-case labels. The old copy ("Modality Space", "Residualized (Bias Purged)",
+**Plain words in the controls.** "Map" (Fixed / Remap by feature), "Features" (All, Pacing, Sound,
+Story, Dialogue, Visuals, Speech), "Color: Style / Genre / Decade", sentence-case labels. The old copy ("Modality Space", "Residualized (Bias Purged)",
 "Archetype Cluster") stopped readers who don't know the method. The lede states the finding instead
 of the page's purpose.
+
+**Fixed map or remap by feature.** Fixed keeps the All layout and only recolors the dots by the
+chosen feature group's styles; Remap moves the dots to that group's own map and draws dashed trails
+for selected trailers so they can be followed. `TODO(why):` reason for making Fixed the default. The
+"Genre and decade: removed / kept" control is commented out, so the map always uses genre and decade
+removed. `TODO(why):` reason for dropping the kept map from the page.
+
+**Selecting.** Click a legend group for its profile; Cmd/Ctrl+click to select several trailers and
+compare them; with one trailer selected the panel lists its 5 most similar trailers on the chosen
+features.
 
 **Styles get their own colors** (`--c1` green, `--c2` violet), not the blue and red the other pages
 use for more/less, so a style never reads as "better" or "worse".
 
-**Maps turned to their strongest feature, labeled only when it holds.** UMAP's rotation and flip are
-arbitrary, and its axes mean nothing by themselves. On load each map is rotated (2 degree steps) so x
-follows the group feature it lines up with best, flipped so that feature grows right, and y flipped to
-grow upward. An axis gets an arrow label in plain words ("faster cutting →") only when that feature's
-rank correlation with it is at least 0.6; the hover shows the value. Single-group maps only: on
-Everything, naming one of ~60 features would oversell what the map shows. `?rotate=0` keeps the raw
-layout. The earlier fixed note ("axes have no units") was dropped for these labels.
+**No axis labels or scales on the maps.** UMAP's axes mean nothing by themselves. Each map is still
+rotated on load (2 degree steps) so x follows the group feature it lines up with best, which keeps
+related maps from looking randomly flipped against each other; `?rotate=0` keeps the raw layout. An
+earlier version also put an arrow label ("faster cutting →") on any axis with rank correlation of at
+least 0.6. It was dropped: the labels read as real scales and invited more meaning than the layout
+carries. Styles, genre and hover do the explaining.
 
 **Relative links between pages.** TrailerScope and the Trailer View linked each other by
 `/viz/...` paths, which only exist when serving the repo root; on the public site the pages sit at the

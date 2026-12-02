@@ -25,9 +25,12 @@ function showLoading(msg = "Processing your trailer...") {
     if (!el) return;
     el.hidden = false;
     if (msg) updateLoading(msg);
-    // Force a frame so opacity transitions smoothly from 0 -> 1
-    requestAnimationFrame(() => el.classList.add("visible"));
+    // Force a frame so opacity transitions smoothly from 0 -> 1, unless it was hidden in the meantime
+    // (data that loads within one frame would otherwise bring the overlay back for good)
+    loadingWanted = true;
+    requestAnimationFrame(() => { if (loadingWanted) el.classList.add("visible"); });
 }
+let loadingWanted = false;
 
 function updateLoading(message) {
     document.querySelector("#loading-message").textContent = message;
@@ -35,6 +38,7 @@ function updateLoading(message) {
 
 function hideLoading() {
     const el = document.getElementById("loading-overlay");
+    loadingWanted = false;
     if (!el) return;
     el.classList.remove("visible");
 }
@@ -262,19 +266,16 @@ async function load(id) {
 
         const cleanTitle = D.title.replace(/\s*\(\d{4}\)$/, "");
         const genresText = (D.genres || []).slice(0, 2).join(", ");
-        const subParts = [D.year, genresText].filter(Boolean);
-
         d3.select("#title").text(cleanTitle);
-        d3.select("#sub-title").text(subParts.join(" · "));
+        d3.select("#sub-title").text([D.year, genresText].filter(Boolean).join(", "));
 
-        const pctMatched = Math.round(100 * nMatched / D.shots.length);
-        d3.select("#meta").html(
-            `<strong>${D.shots.length}</strong> trailer shots` +
-            ` &nbsp;•&nbsp; ` +
-            `<strong>${pctMatched}%</strong> matched` +
-            ` &nbsp;•&nbsp; ` +
-            `<strong>${nUsed}/${D.film.n}</strong> film shots used`
-        );
+        // three small stats, spaced apart rather than joined by separators
+        const pctMatched = Math.round(100 * nMatched / D.shots.length), n = d3.format(",");
+        d3.select("#meta").html([
+            [n(D.shots.length), "trailer shots"],
+            [`${pctMatched}%`, "matched to the film"],
+            [`${n(nUsed)} of ${n(D.film.n)}`, "film shots used"],
+        ].map(([v, k]) => `<span><b>${v}</b> ${k}</span>`).join(""));
 
         drawAll();
 
@@ -719,7 +720,8 @@ function drawShap(i) {
     if (!f.shap || !f.trailerness || f.trailerness[i] == null) {
         svg.selectAll("*").remove();
         svg.attr("height", 0).attr("viewBox", null).style("display", "none");
-        d3.select("#reason").text("No model score or SHAP data in this export.");
+        // no SHAP at all vs one shot the model skips (logos and credits at the film's edges)
+        d3.select("#reason").text(!f.shap ? "No model scores in this export." : "No model score for this shot: logos and credits at the film's start and end are left out.");
         return;
     }
 
@@ -986,7 +988,7 @@ function drawMain() {
     // the trailer band is the scrubber: press or drag anywhere on it to seek
     let scrubbing = false;
     const t = ev => tx.invert(d3.pointer(ev, svg.node())[0]);
-    svg.append("rect").attr("class", "scrub").attr("x", padL).attr("width", W - padL - padR)
+    svg.append("rect").attr("class", "scrub").attr("x", padL).attr("width", w - padL - padR)
         .attr("y", Y.tcolor[0]).attr("height", Y.tmatch[1] - Y.tcolor[0]).attr("fill", "transparent")
         .on("pointerdown", function (ev) { scrubbing = true; this.setPointerCapture(ev.pointerId); hideTip(); preview = null; seek(t(ev)); })
         .on("pointerup pointercancel", () => { scrubbing = false; })
@@ -1024,32 +1026,11 @@ function drawMain() {
         });
 }
 
-// follow
-function follow(t) {
-    if (!D || typeof tx !== "function") return;
-
-    cur = shotAt(t);
-
-    d3.select("#playhead")
-        .attr("x1", tx(t))
-        .attr("x2", tx(t));
-
-    if (typeof sndTx === "function") {
-        d3.select("#snd-playhead")
-            .attr("x1", sndTx(t))
-            .attr("x2", sndTx(t));
-    }
-
-    if (ytMedia) {
-        clock.textContent = `${fmtT(t)} / ${fmtT(duration())}`;
-    }
-
-    render();
-}
-
 // seek
 function seek(t) {
     t = Math.max(0, Math.min(D.duration, t));
+    focusFilm = null;
+    preview = null;
 
     if (ytMedia) {
         ytMedia.currentTime = t;

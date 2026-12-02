@@ -8,14 +8,15 @@ function getActiveTheme() {
 
 function applyTheme(theme) {
     root.dataset.theme = theme;
-    localStorage.setItem("trailer-theme", theme);
+    try { localStorage.setItem("trailer-theme", theme); } catch (e) { }   // storage can be blocked; the toggle still works
     if (themeBtn) {
         themeBtn.textContent = theme === "dark" ? "☀ Light" : "☾ Dark";
     }
 }
 
 // Initialize on load
-const savedTheme = localStorage.getItem("trailer-theme");
+let savedTheme = null;
+try { savedTheme = localStorage.getItem("trailer-theme"); } catch (e) { }
 applyTheme(savedTheme || getActiveTheme());
 
 themeBtn?.addEventListener("click", () => {

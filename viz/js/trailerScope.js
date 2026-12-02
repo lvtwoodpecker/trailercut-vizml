@@ -595,7 +595,7 @@ function renderPlot(animate = true) {
                 .on("mouseover", function (event, d) {
                     if (!filterPasses(d)) return;
                     tooltip
-                        .html(`<strong>${d.title}</strong><br/><span style="color: var(--muted);">${d.primary_genre} • Cmd/Ctrl+Click to multi-select</span>`)
+                        .html(`<strong>${d.title}</strong><br/><span style="color: var(--muted);">${d.primary_genre}, ${d.year}</span>`)
                         .style("opacity", 1);
                     positionTooltip(event, svgWrapperNode);
                 })
@@ -1000,7 +1000,7 @@ function refreshDrawerFromSelection() {
     d3.select("#detail-clusters").style("display", null);
 
     d3.select("#detail-title").text(item.title.replace(/\s*\(\d{4}\)$/, ""));
-    d3.select("#detail-meta").text(`${item.year} · ${item.primary_genre}`);
+    d3.select("#detail-meta").text(`${item.year}, ${item.primary_genre}`);
 
     const rowsData = detailModalities.map(m => {
         const cluster = getClusterValue(item, m.key, currentSpace);

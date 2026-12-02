@@ -51,6 +51,7 @@ current block lives in `plan.md`.
 
 ## Done
 
+- 2026-12-01: viz pages split into `viz/js/` and `viz/styles/` (`site_build` copies both); theme button on every page; Trailer View charts in four tabs with a stat row in the header; TrailerScope "Map" control (Fixed / Remap by feature), Cmd/Ctrl+click multi-select, 5 most similar trailers for one selected, genre/decade control hidden; landing page "where in the film" on a fixed 0.4x to 2.5x log axis
 - 2026-11-12: `case_studies` rerun on current data (Moonstruck and Ferris Bueller no longer top the order lists; their old trailers were scene clips)
 - 2026-11-12: IMDb mapping for all 1,100 MovieNet films (`imdb_meta.csv` with `title_type`; 26 cut-off titles fixed)
 
