@@ -143,6 +143,11 @@ sync; empty under 5 cuts or onsets), `boom_whoosh` (any window with Boom or Whoo
 `happy` or `funny`: the mood tag with the trailer's highest percentile among all trailers),
 `dark_mood` (mood is scary or angry).
 
+**`av_judge_{mode}.csv`** (C, `av_judge`; not written yet, the cluster run is pending): one row per trailer,
+`mode` `av` (picture and sound) or `video` (picture only). `imdb_id`, `pieces` (30 s pieces with a parsed
+answer), then the mean 0 to 3 rating over those pieces for `fear`, `tension`, `excitement`, `sadness`,
+`joy`, `humor`, `romance`, `awe`. Only answers from the current `PROMPT_VERSION` count.
+
 **`alignment_diagnostics.json`** (C, `align_diagnostics`): `threshold` (cutoff in use), `labels` (per
 hand-label kind `right shot`, `wrong shot`, `same scene, other shot`, `not in film`: `n`,
 `median_score`, `above_cutoff` share), `language` (per trailer group `English`, `other language`,
@@ -339,14 +344,16 @@ trailer from YouTube.
 **`rq1.json`** (from `rq1_export`, read by the landing page `viz/index.html`): `n_shots`, `n_films`, `positive_rate`
 (edge shots excluded), then lift tables `story` (20 bins of story position, `level` = bin center),
 `scale` (dominant scale class), `length` and `distinct` (within-film quintiles of `rel_shot_len`,
-`rel_distinct`), `dialogue` (has / no dialogue), `content` (per concept, shots in the film's top 10%
+`rel_distinct`; `distinct` is still exported but the page no longer shows it), `dialogue` (has / no dialogue), `content` (per concept, shots in the film's top 10%
 for it). Each row: `level`, `lift` (pick rate over the overall pick rate), `lo`, `hi` (95% interval,
 films resampled, 300 draws by default), `n` (shots). `models`: `name`, `lift` from `model_eval.json`
 `k0`. Only if `model_ebm.json` exists: `ebm`, the 6 EBM curves with the highest importance, each `name`
 (readable label), `x` (bin edges), `y` (odds multiplier, exp of the score), cut to the feature's 1st to
 99th percentile; `ebm_lift` (the EBM's lift). Only if `model_heldout.json` exists: `heldout`
-(`test_films`, `full` lift, `position_gain`, `position_ci`, `position_p` from the all-films paired
-test, `models`: `name`, `lift` on the locked test; the page charts these instead of `models`).
+(`test_films`, `full` lift, `position_gain`, `position_ci`, `position_p` from the paired test on the
+locked test films (`position_locked_test`, the same films as the model chart), `models`: `name`, `lift`
+and `prec` (`r_prec`: share of the model's picks, as many as the trailer used, that were in the
+trailer) on the locked test; the page charts `prec` instead of `models`).
 `depth` (`trailers` with 5+ matched shots, `median_deepest` and `median_p90` story position of a
 trailer's deepest and 90th percentile shot, `reach_last_10`: share with a shot past 90%; last 1% of
 the film left out). `decades`: one series per trailer measure, `key`, `label`, `unit` (`x` number,

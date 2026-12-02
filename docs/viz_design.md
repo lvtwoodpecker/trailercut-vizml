@@ -78,16 +78,18 @@ more/less blue and red.
   interval excludes 1×).
 - **Effects read as percent vs the average shot, not as multipliers.** "×0.72" looked like model output
   to readers. Effects show as "+47%" / "−26%" (axis ticks: −50%, average, +50%), subtitles in words
-  ("47% more often"), and the 1× line is labeled "average". The model chart is the exception: hits vs
-  random picks read as "2.9 times", since "+186%" is harder to picture. One meaning for % per chart:
+  ("47% more often"), and the 1x line is labeled "average". The model chart is the exception: its bars
+  are the share of the model's picks that made the trailer ("15%", random 5%), and its table adds
+  "vs random" as a multiple ("2.86x"), since "+186%" is harder to picture. One meaning for % per chart:
   where % already means a position or a share (the "where in the film" chart, "longest 20%",
   "most typical 20%"), that chart's effects read as a multiple with a plain letter x ("1.5x as often",
   axis 0.5x, average, 1.5x). Never the × glyph. The Trailer View's reason bars
   show e^v − 1 as a percent: that is a change in odds, but picks are rare (about 5% of shots), so it is
   within a point or two of the change in chance near the average.
 - **Header facts as one sentence.** The Trailer View header says "31 shots in the trailer, 26 of them
-  from the film. They use 25 of the film's 1,684 shots." A row of label/number stats read as a
-  dashboard and ran together when copied.
+  from the film. They use 25 of the film's 1,684 shots." A second line gives the model's result on
+  this film: "Model picked 88 candidates. 24% made the trailer." A row of label/number stats read as
+  a dashboard and ran together when copied.
 - `tabular-nums` only where numbers line up (axes, tables, clocks).
 - **One type scale on both pages:** h1 20px/600; card title 15px/600 ink; subtitle and captions 13px
   ink-2; chart labels `.lbl` 12px ink, secondary `.lbl-2` 11px muted; axis ticks 11px muted; body
@@ -171,7 +173,7 @@ more/less blue and red.
 - **Hiding a broken element breaks the next one.** A video error hid the player for every later film.
   → Keep the box, show an empty state, reset it on load.
 - **One "×" per meaning.** Model bars (hits vs random) sat in the same blue as "picked more often"
-  dots. → Model bars are neutral ink and their axis says "hits vs random picks".
+  dots. → Model bars are neutral ink and show a plain share ("share of picks that made the trailer").
 - **Readers take raw names literally.** `c_explosion = 0.87` and "CLIP look" stopped a non-technical
   reader. → Plain names everywhere ("overall look", "not found in film"); explanations stay in the docs.
 - **Two auditors beat one.** A contract check (finish-gate review against this doc) and a visual design
@@ -207,7 +209,9 @@ cover that.
 table), Sound & Dialogue, Trailer vs Film Order and Compared with All Trailers; one tab shows at a time.
 `TODO(why):` reason for tabs over the earlier stacked and two-column layout. The header gives the
 title with year and genres and three numbers: trailer shots, % matched to the film, and N of M film
-shots used.
+shots used. Under it, one line says how the model did on this film: it picks as many film shots as
+the trailer used (the top N by `film.trailerness`) and the line gives the share that really made the
+trailer. The scores are out of fold, so every film is scored by a model that never trained on it.
 
 **Links plus an order scatter.** Curves from each trailer shot down to its film position show where
 footage comes from, but with 70+ shots they cross into a tangle that's hard to read for order. The
@@ -217,7 +221,7 @@ film?" at a glance, so both are shown.
 **No trailerness chart.** We first drew the model's score as a bar per film shot, then replaced it
 with a "Would the model have picked the same shots?" panel (top-k thumbnails, rank of each used shot,
 hits vs random). Neither told a clear story (~700 thin bars per film were hard to read), so both were dropped. The model score now shows in the
-film-shot tooltip and in the "why this shot" bars of the "now" panel. We give up a view of the score profile along the film.
+film-shot tooltip, in the "why this shot" bars of the "now" panel, and as the one-line result in the header. We give up a view of the score profile along the film.
 
 **The video clock is the single source of truth.** Every highlight (current shot, its link, the film
 outline, the scatter dot, the "now" panel) follows the video's time, and every click seeks the video:
@@ -234,9 +238,10 @@ screen.
 next to the film frame it matched and the "why this shot" bars, so judging a match needs no extra
 click. Keyboard: space or `k` play/pause, left/right step one shot, Home to the start, `c` captions,
 `m` sound, Esc. `?t=` opens a trailer at a moment, so a case can be linked. The page opens on that
-shot, or else on the first shot with a film match, as soon as the charts are drawn, before YouTube
-loads: the shot panel has something to show right away, and a timed link from the landing page
-lands on its shot even when the player is slow or blocked.
+shot, or else on the first trailer shot found in the film (shot 1 is often a studio logo), as soon as
+the charts are drawn, before YouTube loads: the shot panel has something to show right away, and a
+timed link from the landing page lands on its shot even when the player is slow or blocked. The video
+is cued to the same moment; before, the YouTube setup's own seek moved the panel back to shot 1.
 
 **Thumbnails are local only.** Frame images load from the viewer's own `data/movienet/frames/` and
 `data/cache/trailer_frames/`. Frames are copyrighted, so they are never committed, exported into
@@ -277,18 +282,24 @@ windows, runs merged into one word), the loudness curve on this trailer's own ra
 show), and each spoken line as a bar, up and blue when upbeat, down and red when negative (VADER on
 the transcribed line; the page's more/less colors). It has its own x scale and playhead, and
 click-drag scrubs the video like the trailer strip, so a swell in the music and a turn in the lines
-read against the same moment.
+read against the same moment. The tab has its own legend (upbeat, negative and neutral line; music,
+darker = surer); each tab shows only its own legend (`.tab-legend`, `data-for`). Hovering the music
+strip where a mood word shows adds one sentence: "An AI that recognizes sounds hears scary music here,
+more than in most trailers." The word itself can't take a hover, since the strip's hit targets sit on
+top of it.
 
 ### Landing page (`viz/index.html`, `rq1_export.py`; was `viz/rq1.html`)
 
 **One page across all films**, linked from the Trailer View header. The Trailer View answers "what did
 this trailer take"; this page answers "what kind of shot gets picked" over the whole corpus.
 
-**Everything is a lift**: pick rate of a kind of shot over the pick rate of the average shot. One
-unit for story position, shot scale, within-film shot length, distinctiveness, dialogue and 20
-content concepts, so panels compare directly. Shot length and distinctiveness are binned by
-within-film percentile (`rel_*`), and a concept counts as present in the film's top 10% for it, since
-raw CLIP scores and shot lengths shift from film to film.
+**Effects are lifts**: pick rate of a kind of shot over the pick rate of the average shot. One
+unit for story position, shot scale, within-film shot length, dialogue and 20 content concepts, so
+panels compare directly. Shot length is binned by within-film percentile (`rel_shot_len`), and a
+concept counts as present in the film's top 10% for it, since raw CLIP scores and shot lengths shift
+from film to film. A "how unusual the shot looks for its film" panel was dropped (2026-12-02): its
+lifts (1.1, 0.93, 0.92, 0.92, 1.1) said nothing. Shot scale, shot length and dialogue now sit 3
+across (`.grid.grid-3`); a narrow dot plot uses fewer ticks (0.5x, 1x, 2x) so labels don't collide.
 
 **Shared log scale, 0.5x to 2x** (clamped). Log so 0.5x and 2x sit the same distance from 1x; shared
 so a long bar in one panel means the same as in another. The "where in the film" line chart has its own
@@ -303,11 +314,18 @@ films keeps one film from carrying a result.
 below 1x whose interval excludes 1x, or says there is no clear difference. Text can't drift from the
 numbers after a rerun.
 
-**Model lift bars come from the locked test** (`model_heldout.json`, films no model trained on) when
-it exists, else from `model_eval.json`'s out-of-fold exact-shot lift. The held-out lift is the honest
-one, so it is the one charted. Model names are plain words ("where in the film", "shot length", "look
-of the shot", "tagged features", "everything"), same reason as raw names in the Lessons. Random is the
-faded baseline bar; the axis runs to at least 4x.
+**Model bars: share of picks that made the trailer, on the locked test** (`model_heldout.json`,
+the 217 films no model trained on). For each film a model picks as many shots as the trailer used;
+the bar is the share of those picks that were in the trailer (`prec`): random 5%, where in the film
+7%, shot length 9%, look 13%, tagged features 14%, everything 15%. Random is the first bar, so the gap
+reads directly. Bars are neutral ink (this is accuracy, not "picked more often"), random in
+`--muted`; the axis says "share of picks that made the trailer" and the table keeps "vs random" (the
+lift, e.g. 2.86x). The held-out numbers are the honest ones, so they are the ones charted; without
+`model_heldout.json` the chart falls back to `model_eval.json`'s out-of-fold lift. Model names are
+plain words, same reason as raw names in the Lessons. The subtitle carries the held-out film count;
+the line under the chart says adding where in the film on top of everything else helps a little,
+which is story position's paired test on the same 217 films (+0.10x, CI 0.01 to 0.18), so the two
+agree.
 
 **Effect of each feature: EBM curves** (from `model_ebm.json`). The lifts above look at one feature at
 a time; the EBM curves show each feature's effect with the others held fixed. The page shows the 6
@@ -377,13 +395,31 @@ predict") was a finding nobody could check from the map; it now says how to read
 
 **Fixed map or remap by feature.** Fixed keeps the All layout and only recolors the dots by the
 chosen feature group's styles; Remap moves the dots to that group's own map and draws dashed trails
-for selected trailers so they can be followed. `TODO(why):` reason for making Fixed the default. The
-"Genre and decade: removed / kept" control is commented out, so the map always uses genre and decade
-removed. `TODO(why):` reason for dropping the kept map from the page.
+for selected trailers so they can be followed. `TODO(why):` reason for making Fixed the default.
 
-**Selecting.** Click a legend group for its profile; Cmd/Ctrl+click to select several trailers and
-compare them; with one trailer selected the panel lists its 5 most similar trailers on the chosen
-features.
+**Genre and decade: Kept by default, Removed as a check** (2026-12-02). The "Genre and Decade" control
+(Kept / Removed) is back, default Kept (`currentSpace = "base"`). On Removed, genre and decade were
+regressed out of the features, so the style profile's decade and genre charts would be flat by
+construction. Removed stays as a check that the styles aren't just genre or era. Estee owns
+TrailerScope and has the final say on the default.
+
+**Style names say what differs.** All: "Action-heavy" / "Calmer" (the two differ in what's on screen,
+not in cutting speed); Pacing: "Fast-cut" / "Slow-cut" (median 46 vs 29 cuts per minute). Each name is
+mapped for both Kept and Removed, since k-means numbers the clusters differently in each.
+
+**Selecting.** Click a legend group for its profile; Cmd/Ctrl+click pins trailers, and they stay
+marked when you switch features; with one trailer selected the panel lists its 5 most similar
+trailers on the chosen features. The hint under the legend says both.
+
+**A style's profile in plain numbers** (2026-12-02). Clicking a style shows the medians of that
+feature group's own features next to all trailers (Fast-cut: 46 cuts per minute vs 40, typical shot
+1.0 s vs 1.2 s, 104 shots vs 85). Scores with no unit ("action on screen", "shot width") read "more
+than X% of trailers" instead. Then two tiny bar charts: the share of each decade's trailers in this
+style (decades with 10+ trailers) and of each genre's (genres with 30+), each with a dashed line at the
+style's overall share. Fast-cut goes from 5% of 1960s trailers to 78% of 2010s, while genres only
+range from 43% to 74%. These replaced the old top-3 genre and top-2 decade counts
+(raw counts mislead: Drama and Action are big in every group, so "top genre: Drama" said nothing about the style; a share per genre against the overall line does). The cards for the other feature maps stay, under "On
+the other feature maps, most of these trailers are".
 
 **Styles get their own colors** (`--c1` green, `--c2` violet), not the blue and red the other pages
 use for more/less, so a style never reads as "better" or "worse".

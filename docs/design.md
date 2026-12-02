@@ -448,9 +448,12 @@ rates and count once each). Changed 2026-11-06; older logged lifts use the poole
 **Locked test set** (`model_heldout.py`). `model.py` scores every film out of fold, but its settings
 were picked by `model_tune` on those same folds. So 20% of films (grouped by film) are set aside before
 anything is fit; each model trains once on the rest and is scored once on them. The landing page charts
-these lifts. The leak left is that `PARAMS` were still tuned on all films (9 settings, small spread).
-Story position's gain is tested paired by film (t-test, Wilcoxon, film-bootstrap interval on the lift
-difference), since a lift gap alone doesn't say whether it holds across films.
+these models, as the share of picks that made the trailer (precision at trailer length; the lift over
+random stays in its table). The leak left is that `PARAMS` were still tuned on all films (9 settings,
+small spread). Story position's gain is tested paired by film (t-test, Wilcoxon, film-bootstrap
+interval on the lift difference), since a lift gap alone doesn't say whether it holds across films.
+The page quotes the test on the same held-out films as its chart (+0.096, CI 0.013 to 0.181), not the
+all-films one (+0.049), so the line and the bars agree.
 
 ## RQ2 clustering (`cluster.py`)
 

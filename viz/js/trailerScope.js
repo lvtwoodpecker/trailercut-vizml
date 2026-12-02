@@ -39,7 +39,7 @@ const trailerMap = new Map();
 let globalData = [];
 
 let currentModality = "all";
-let currentSpace = "res";
+let currentSpace = "base";   // genre and decade kept: on "removed" the decade and genre charts are flat by construction
 let currentGenre = "all";
 let activeLegendKey = null;
 
@@ -260,16 +260,16 @@ const modalityDocs = {
         title: "All",
         desc: "Combines all features across modalities to capture overall trailer archetypes, and compares baseline vs. genre/decade-residualized structure.",
         labels: {
-            base: { 0: "Low-Action / Restrained", 1: "High-Action / Thrill" },
-            res: { 0: "High-Action / Thrill", 1: "Low-Action / Restrained" }
+            base: { 0: "Calmer", 1: "Action-heavy" },
+            res: { 0: "Action-heavy", 1: "Calmer" }
         }
     },
     pacing: {
         title: "Pacing",
         desc: "Captures editing tempo from shot cut rate, shot counts, and pacing across segments.",
         labels: {
-            base: { 0: "Slow Cuts / Sustained", 1: "Fast Cuts / High Velocity" },
-            res: { 0: "Fast Cuts / High Velocity", 1: "Slow Cuts / Sustained" }
+            base: { 0: "Slow-cut", 1: "Fast-cut" },
+            res: { 0: "Fast-cut", 1: "Slow-cut" }
         }
     },
     audio: {
@@ -723,13 +723,13 @@ function resetView({ resetProjection = false } = {}) {
     d3.select("#search-input").property("value", "");
 
     if (resetProjection) {
-        if (currentModality !== "all" || currentSpace !== "res" || currentColorBy !== "cluster" || currentMapMode !== "remap") {
+        if (currentModality !== "all" || currentSpace !== "base" || currentColorBy !== "cluster" || currentMapMode !== "remap") {
             currentModality = "all";
-            currentSpace = "res";
+            currentSpace = "base";
             currentColorBy = "cluster";
             currentMapMode = "remap";
             d3.select("#modality-select").property("value", "all");
-            // d3.select("#space-select").property("value", "res");
+            d3.select("#space-select").property("value", "base");
             d3.select("#color-by-select").property("value", "cluster");
             d3.select("#map-mode-select").property("value", "remap");
             needsPlotRecompute = true;
@@ -861,16 +861,16 @@ function setupEventListeners() {
         refreshDrawerFromSelection();
     });
 
-    // d3.select("#space-select").on("change", function () {
-    //     if (selectedIds.size > 0) snapshotSelectedScreenPositions();
-    //     currentSpace = this.value;
-    //     currentTransform = d3.zoomIdentity;
-    //     svg.property("__zoom", d3.zoomIdentity);
-
-    //     renderPlot(true);
-    //     syncClusterProfile();
-    //     refreshDrawerFromSelection();
-    // });
+    d3.select("#space-select").on("change", function () {
+        if (selectedIds.size > 0) snapshotSelectedScreenPositions();
+        currentSpace = this.value;
+        currentTransform = d3.zoomIdentity;
+        svg.property("__zoom", d3.zoomIdentity);
+        updateColorDomain();
+        renderPlot(true);
+        syncClusterProfile();
+        refreshDrawerFromSelection();
+    });
 
     d3.select("#color-by-select").on("change", function () {
         currentColorBy = this.value;
@@ -1203,6 +1203,72 @@ function getModalitySignatures(members) {
     `;
 }
 
+// ---- style profile: plain numbers for the group's own features, and who ends up in it ----
+const num = (d, k) => { const v = +d[k]; return Number.isFinite(v) ? v : null; };
+const median = (rows, f) => d3.median(rows, f);
+// "action on screen": mean z-score of the action picture tags; shown as a share of all trailers, not a raw score
+const ACTION = ["c_explosion_mean", "c_gun_mean", "c_fight_mean", "c_chase_mean", "c_running_mean", "c_scream_mean"];
+const actionScore = d => d3.mean(ACTION, k => d[`_z_${k}`]);
+const pctile = (f, v) => Math.round(100 * d3.mean(globalData, d => f(d) < v));
+const fmtN = (dp, unit = "") => v => `${d3.format(`.${dp}f`)(v)}${unit}`;
+const fmtP = v => `${Math.round(100 * v)}%`;
+// [label, accessor, formatter] per feature group; "rank" rows read "more than X% of trailers"
+const STYLE_STATS = {
+    all: [["cuts per minute", d => num(d, "cuts_per_min"), fmtN(0)], ["typical shot", d => num(d, "shot_len_median"), fmtN(1, " s")],
+          ["action on screen", actionScore, null, "rank"]],
+    pacing: [["cuts per minute", d => num(d, "cuts_per_min"), fmtN(0)], ["typical shot", d => num(d, "shot_len_median"), fmtN(1, " s")],
+             ["shots in the trailer", d => num(d, "n_shots"), fmtN(0)]],
+    audio: [["loudness", d => num(d, "rms_mean_db"), fmtN(0, " dB")], ["quiet moments", d => num(d, "quiet_frac"), fmtP],
+            ["hits and beats per second", d => num(d, "onset_rate"), fmtN(1)]],
+    story: [["footage from the film", d => num(d, "match_rate"), fmtP], ["average spot in the film", d => num(d, "story_mean"), fmtP],
+            ["shots from the last quarter", d => num(d, "final_act_share"), fmtP]],
+    dialogue: [["words per shot", d => num(d, "dlg_words_per_shot"), fmtN(1)], ["negative lines", d => num(d, "dlg_neg_share"), fmtP]],
+    visual: [["action on screen", actionScore, null, "rank"], ["shot width", d => num(d, "scale_width_mean"), null, "rank"]],
+    speech: [["time with talking", d => num(d, "speech_share"), fmtP], ["words per minute", d => num(d, "words_per_min"), fmtN(0)],
+             ["lines over their own scene", d => num(d, "sync_rate"), fmtP]],
+};
+function styleStatsHtml(members) {
+    const rows = (STYLE_STATS[currentModality] || []).map(([label, f, fmt, kind]) => {
+        const v = median(members, f), all = median(globalData, f);
+        if (v == null) return "";
+        if (kind === "rank") return `<div>${label}: more than <b>${pctile(f, v)}%</b> of trailers</div>`;
+        return `<div>${label}: <b>${fmt(v)}</b> <span style="color: var(--muted);">(all trailers ${fmt(all)})</span></div>`;
+    }).join("");
+    return `<div style="display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 4px 0 8px;">${rows}</div>`;
+}
+// tiny bars: share of each decade's (genre's) trailers that are in this style; dashed line = share overall
+function shareBars(host, title, groups, inStyle, W = 250) {
+    const H = 96, m = { l: 4, r: 4, t: 16, b: 18 };
+    const overall = d3.mean(globalData, inStyle);
+    const rows = groups.map(([k, g]) => ({ k, v: d3.mean(g, inStyle), n: g.length }));
+    const x = d3.scaleBand(rows.map(r => r.k), [m.l, W - m.r]).padding(0.25), y = d3.scaleLinear([0, 1], [H - m.b, m.t]);
+    const cell = host.append("div");
+    cell.append("div").style("font-size", "12px").style("color", "var(--ink-2)").text(title);
+    const svg = cell.append("svg").attr("width", W).attr("height", H).attr("role", "img").attr("aria-label", title);
+    svg.selectAll("rect").data(rows).join("rect").attr("x", r => x(r.k)).attr("width", x.bandwidth())
+        .attr("y", r => y(r.v)).attr("height", r => y(0) - y(r.v)).attr("rx", 2).attr("fill", "var(--ink-2)")
+        .append("title").text(r => `${r.k}: ${fmtP(r.v)} of ${r.n} trailers`);
+    svg.selectAll("text.v").data(rows).join("text").attr("class", "v").attr("x", r => x(r.k) + x.bandwidth() / 2).attr("y", r => y(r.v) - 3)
+        .attr("text-anchor", "middle").style("font-size", "10px").style("fill", "var(--muted)").text(r => fmtP(r.v));
+    svg.selectAll("text.k").data(rows).join("text").attr("class", "k").attr("x", r => x(r.k) + x.bandwidth() / 2).attr("y", H - 5)
+        .attr("text-anchor", "middle").style("font-size", "10px").style("fill", "var(--muted)").text(r => r.k);
+    svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(overall)).attr("y2", y(overall))
+        .attr("stroke", "var(--muted)").attr("stroke-dasharray", "3,3");
+}
+const GENRE_SHORT = { Biography: "Bio", Adventure: "Adv." };
+function drawStyleShares(container, clusterId) {
+    const inStyle = d => getClusterValue(d, currentModality, currentSpace) === clusterId ? 1 : 0;
+    const host = container.append("div").style("display", "flex").style("flex-wrap", "wrap").style("gap", "8px 24px");
+    // decades with at least 10 trailers (the 1930s to 1950s have 1 to 13)
+    const byDec = d3.groups(globalData, getDecadeLabel).filter(([k, g]) => k && g.length >= 10).sort((a, b) => d3.ascending(a[0], b[0]))
+        .map(([k, g]) => [k.replace(/^19|^20/, "'"), g]);
+    shareBars(host, "Share of each decade's trailers in this style", byDec, inStyle);
+    // genres with at least 30 trailers, biggest first
+    const byGenre = d3.groups(globalData.filter(d => d.primary_genre && d.primary_genre !== "nan"), d => d.primary_genre)
+        .filter(([, g]) => g.length >= 30).sort((a, b) => b[1].length - a[1].length).map(([k, g]) => [GENRE_SHORT[k] || k, g]);
+    shareBars(host, "Share of each genre's trailers in this style", byGenre, inStyle, 320);
+}
+
 function renderClusterProfile(target) {
     const container = d3.select("#cluster-profile");
     if (!target || target.key == null) {
@@ -1226,20 +1292,7 @@ function renderClusterProfile(target) {
         }
         members = globalData.filter(d => getClusterValue(d, currentModality, currentSpace) === clusterId);
         heading = getClusterLabel(currentModality, clusterId, currentSpace);
-
-        const topGenres = getTopCounts(members, d => d.primary_genre, 3)
-            .map(([g, c]) => `${g} (${c})`)
-            .join(", ");
-        const topDecades = getTopCounts(members, d => getDecadeLabel(d), 2)
-            .map(([dec, c]) => `${dec} (${c})`)
-            .join(", ");
-
-        breakdownHtml = `
-            <div style="display: flex; flex-wrap: wrap; gap: 16px; margin-top: 2px;">
-                <div><strong>Top Genres:</strong> ${topGenres || "N/A"}</div>
-                <div><strong>Top Decades:</strong> ${topDecades || "N/A"}</div>
-            </div>
-        `;
+        breakdownHtml = `<div><strong>${heading}</strong></div>`;
     } else if (target.mode === "genre") {
         members = globalData.filter(d => {
             const g = d.primary_genre && d.primary_genre !== "nan" ? d.primary_genre : "Unknown";
@@ -1298,7 +1351,9 @@ function renderClusterProfile(target) {
                     <strong style="color: var(--ink);">${members.length}</strong> trailers (${pct}% of dataset)
                 </span>
             </div>
-            ${modalityProfileHtml}
+            ${target.mode === "cluster" ? styleStatsHtml(members) + '<div id="style-shares"></div>' : ""}
+            ${modalityProfileHtml ? `<div style="font-size: 12px; color: var(--ink-2); margin: 10px 0 4px;">On the other feature maps, most of these trailers are</div>${modalityProfileHtml}` : ""}
         </div>
     `);
+    if (target.mode === "cluster") drawStyleShares(container.select("#style-shares"), +target.key);
 }

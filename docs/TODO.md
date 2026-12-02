@@ -13,6 +13,7 @@ current block lives in `plan.md`.
 - [ ] Match classifier: instead of the single 0.515 cutoff, decide matched / not matched with a small model trained on the hand labels (logistic regression on match score, margin between the best and second-best film shot, shot length, blankness, ...), cross-validated grouped by trailer. Aimed at the main error, right film but wrong shot, which the cutoff can't separate
 
 **Clustering and Overview**
+- [ ] Estee to confirm TrailerScope's changes (her page): Kept as the default, the style profile, the renamed styles
 - [ ] Label the first 2 trailers of `labels/label_sample.json` with a second labeler (name box filled) for Cohen's kappa against `gold_ced.json`
 
 - [ ] Final writeup: results and discussion, figures picked and annotated, RQ2 section; methods draft in `notes/`. Check the film-theory references in `notes/narrative_notes.md` before citing them
@@ -51,6 +52,7 @@ current block lives in `plan.md`.
 
 ## Done
 
+- 2026-12-02: landing model chart shows the share of picks that made the trailer (held-out films; position test on the same films); "how unusual" panel dropped; Trailer View header line with the model's result on the film, opens on the first trailer shot found in the film, Sound & Dialogue legend; TrailerScope styles renamed (Action-heavy / Calmer, Fast-cut / Slow-cut), genre/decade control back (default Kept), a style's profile in plain numbers with decade and genre shares; `av_judge` prompt v2 and `--dry`
 - 2026-12-01: viz pages split into `viz/js/` and `viz/styles/` (`site_build` copies both); theme button on every page; Trailer View charts in four tabs with a stat row in the header; TrailerScope "Map" control (Fixed / Remap by feature), Cmd/Ctrl+click multi-select, 5 most similar trailers for one selected, genre/decade control hidden; landing page "where in the film" on a fixed 0.4x to 2.5x log axis
 - 2026-11-12: `case_studies` rerun on current data (Moonstruck and Ferris Bueller no longer top the order lists; their old trailers were scene clips)
 - 2026-11-12: IMDb mapping for all 1,100 MovieNet films (`imdb_meta.csv` with `title_type`; 26 cut-off titles fixed)

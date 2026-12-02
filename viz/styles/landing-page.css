@@ -51,6 +51,13 @@ main {
     }
 }
 
+/* shot scale, length and dialogue side by side */
+@media (min-width: 1000px) {
+    .grid.grid-3 {
+        grid-template-columns: 1fr 1fr 1fr;
+    }
+}
+
 svg {
     display: block;
     overflow: visible;

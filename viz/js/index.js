@@ -63,7 +63,8 @@ function dotPlot(id, rows, labelW = 150) {
     const svg = d3.select("#" + id).attr("width", w).attr("height", H);
     svg.selectAll("*").remove();
     const x = d3.scaleLog(LIFT, [labelW, w - 50]).clamp(true);
-    TICKS.forEach(t => svg.append("line").attr("class", t === 1 ? "ref" : "gridline").attr("x1", x(t)).attr("x2", x(t)).attr("y1", m.t).attr("y2", H - m.b));
+    const ticks = w - labelW - 50 < 320 ? [0.5, 1, 2] : TICKS;   // narrow plot (3 across): fewer ticks so labels don't collide
+    ticks.forEach(t => svg.append("line").attr("class", t === 1 ? "ref" : "gridline").attr("x1", x(t)).attr("x2", x(t)).attr("y1", m.t).attr("y2", H - m.b));
     const g = svg.selectAll("g.row").data(rows).join("g").attr("transform", (_, i) => `translate(0,${m.t + i * rh + rh / 2})`);
     g.append("text").attr("class", "lbl").attr("x", labelW - 10).attr("dy", "0.32em").attr("text-anchor", "end").text(r => r.level);
     g.append("line").attr("class", "ci").attr("x1", r => x(r.lo)).attr("x2", r => x(r.hi));
@@ -75,7 +76,7 @@ function dotPlot(id, rows, labelW = 150) {
         .on("mouseleave", hideTip)
         .on("click", (ev, r) => showEx(id, r.level, r.ex));
     svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b + 4})`)
-        .call(d3.axisBottom(x).tickValues(TICKS).tickFormat(X ? xtick : tick).tickSizeOuter(0));
+        .call(d3.axisBottom(x).tickValues(ticks).tickFormat(X ? xtick : tick).tickSizeOuter(0));
     table(id, [["", r => r.level], ["picked vs average", r => val(r.lift)], ["95% interval", ival], ["shots", nfmt], exCol], rows);
 }
 
@@ -123,22 +124,29 @@ function story(rows) {
     d3.select("#story-sub").text(`Shots from the start of the film make the trailer ${asOften(first.lift)} as average; shots around ${Math.round(100 * late.level)}% in, ${asOften(late.lift)}.`);
 }
 
+// share of the model's picks that really made the trailer (it picks as many shots as the trailer used);
+// random is the first bar, so the gap reads directly. Older data without "prec" falls back to the lift.
 function models(rows, best) {
-    const all = rows.map(r => ({ level: label(r.name), lift: r.lift }));
-    if (best) all.push({ level: `tuned (${best.name})`, lift: best.lift });
-    const w = width("models"), rh = 26, lw = 260, m = { t: 6, b: 42 }, H = all.length * rh + m.t + m.b;
+    const hasPrec = rows.every(r => r.prec != null);
+    const all = rows.map(r => ({ level: label(r.name), v: hasPrec ? r.prec : r.lift, lift: r.lift }));
+    if (best && !hasPrec) all.push({ level: `tuned (${best.name})`, v: best.lift, lift: best.lift });
+    const fmt = hasPrec ? d3.format(".0%") : timesN;
+    const w = width("models"), rh = 26, lw = 200, m = { t: 6, b: 42 }, H = all.length * rh + m.t + m.b;
     const svg = d3.select("#models").attr("width", w).attr("height", H);
     svg.selectAll("*").remove();
-    const x = d3.scaleLinear([0, Math.max(4, d3.max(all, r => r.lift) * 1.1)], [lw, w - 60]);
-    x.ticks(5).forEach(t => svg.append("line").attr("class", t === 1 ? "ref" : "gridline").attr("x1", x(t)).attr("x2", x(t)).attr("y1", m.t).attr("y2", H - m.b));
+    const x = d3.scaleLinear([0, d3.max(all, r => r.v) * 1.15], [lw, w - 50]).nice();
+    x.ticks(4).forEach(t => svg.append("line").attr("class", "gridline").attr("x1", x(t)).attr("x2", x(t)).attr("y1", m.t).attr("y2", H - m.b));
     const g = svg.selectAll("g.row").data(all).join("g").attr("transform", (_, i) => `translate(0,${m.t + i * rh + rh / 2})`);
     g.append("text").attr("class", "lbl").attr("x", lw - 10).attr("dy", "0.32em").attr("text-anchor", "end").text(r => r.level);
-    g.append("path").attr("d", r => bar(x(0), x(r.lift), -7, 14)).attr("fill", "var(--pos)")
-        .attr("opacity", (_, i) => i === 0 ? 0.35 : 1);
-    g.append("text").attr("class", "lbl-2").attr("x", r => x(r.lift) + 6).attr("dy", "0.32em").text(r => timesN(r.lift));
-    svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b + 4})`).call(d3.axisBottom(x).ticks(5).tickFormat(d3.format("d")).tickSizeOuter(0));
-    svg.append("text").attr("class", "lbl-2").attr("x", w - 60).attr("y", H - 2).attr("text-anchor", "end").text("times as many hits as random picks");
-    table("models", [["model", r => r.level], ["hits vs random picks", r => timesN(r.lift)]], all);
+    // neutral bars (this is accuracy, not "picked more often"); random is the muted baseline
+    g.append("path").attr("d", r => bar(x(0), x(r.v), -7, 14)).attr("fill", (_, i) => i === 0 ? "var(--muted)" : "var(--ink-2)");
+    g.append("text").attr("class", "lbl-2").attr("x", r => x(r.v) + 6).attr("dy", "0.32em").text(r => fmt(r.v));
+    svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b + 4})`)
+        .call(d3.axisBottom(x).ticks(4).tickFormat(hasPrec ? d3.format(".0%") : d3.format("d")).tickSizeOuter(0));
+    svg.append("text").attr("class", "lbl-2").attr("x", w - 50).attr("y", H - 2).attr("text-anchor", "end")
+        .text(hasPrec ? "share of picks that made the trailer" : "times as many hits as random picks");
+    table("models", [["model", r => r.level], ...(hasPrec ? [["picks that made the trailer", r => fmt(r.v)]] : []),
+        ["vs random", r => timesN(r.lift)]], all);
 }
 const label = n => ({
     random: "random", position_only: "where in the film", length_only: "shot length",
@@ -246,12 +254,15 @@ d3.json("data/rq1.json").then(D => {
     const draw = () => {
         if (D.heldout && D.heldout.models) models(D.heldout.models);
         else if (D.models) models(D.models, D.best_model);
-        if (D.heldout) d3.select("#heldout-sub").text(`${D.heldout.test_films} films held out. Adding where in the film on top of everything else helps a little: real, but small.`);
+        if (D.heldout) {
+            d3.select("#models-sub").text(`For each film the model picks as many shots as the trailer used. How many of its picks really made the trailer, on ${D.heldout.test_films} films it never saw.`);
+            d3.select("#heldout-sub").text("Adding where in the film on top of everything else helps a little: real, but small.");
+        }
         ebm(D.ebm, D.ebm_lift);
         story(D.story);
         if (D.depth) d3.select("#depth-sub").text(`Most trailers peek at the ending (${Math.round(100 * D.depth.reach_last_10)}% use a shot from the last 10%), ` +
             `but 90% of their shots come from the first ${Math.round(100 * D.depth.median_p90)}%.`);
-        for (const k of ["scale", "length", "distinct", "dialogue"]) { dotPlot(k, D[k]); sub(k + "-sub", D[k]); }
+        for (const k of ["scale", "length", "dialogue"]) { dotPlot(k, D[k]); sub(k + "-sub", D[k]); }
         if (D.dialogue_films) { const el = d3.select("#dialogue-sub"); el.text(`${el.text()} ${D.dialogue_films} films with subtitles.`); }
         dotPlot("content", D.content, 120);
         d3.select("#content-sub").text("Top 10% of each film's shots for the concept.");

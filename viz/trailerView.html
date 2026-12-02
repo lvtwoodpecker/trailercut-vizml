@@ -26,6 +26,7 @@
           <span id="sub-title" style="font-size: 0.9rem; color: var(--muted); font-weight: 500;"></span>
         </div>
         <div id="meta" class="meta-stats"></div>
+        <div id="model-line" class="meta-stats"></div>
       </div>
       <nav>
         <div class="search-wrap">
@@ -65,10 +66,16 @@
           <button type="button" class="tab-btn" data-tab="tab-order">Trailer vs Film Order</button>
           <button type="button" class="tab-btn" data-tab="tab-cmp">Compared with All Trailers</button>
         </div>
-        <div class="legend" id="align-legend" style="width: auto; margin: 0; padding: 0; border: none;">
+        <div class="legend tab-legend" id="align-legend" data-for="tab-align" style="width: auto; margin: 0; padding: 0; border: none;">
           <span><i style="background:var(--matched)"></i>matched</span>
           <span><i style="border:1px solid var(--muted)"></i>no match</span>
           <span><i style="background:var(--used)"></i>used in trailer</span>
+        </div>
+        <div class="legend tab-legend" id="snd-legend" data-for="tab-snd" style="width: auto; margin: 0; padding: 0; border: none; display: none;">
+          <span><i style="background:var(--pos)"></i>upbeat line</span>
+          <span><i style="background:var(--neg)"></i>negative line</span>
+          <span><i style="background:var(--muted)"></i>neutral line</span>
+          <span><i style="background:linear-gradient(90deg, color-mix(in srgb, var(--ink-2) 10%, transparent), var(--ink-2))"></i>music (darker = surer)</span>
         </div>
       </div>
 

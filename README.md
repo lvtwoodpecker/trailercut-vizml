@@ -100,7 +100,7 @@ not in `run_all.sh`; they live in `scripts/curate.sh` (below).
 | rq2 (opt-in) | clustering | `trailercut.cluster` | k-means + HDBSCAN, bootstrap stability, NMI vs genre/decade against a permutation null |
 | rq2 (opt-in) | case finder | `trailercut.case_studies` | trailers at the extremes of order, ending share, sync and model hits |
 | viz | Trailer View data | `trailercut.viewer_export` | one JSON per trailer in `viz/data/` (gitignored), average shot colors for the movie barcode, and the loudness/cut curves (computed here, cached in `cache/curves/`) |
-| viz | RQ1 page data | `trailercut.rq1_export` | pick-rate lifts with film-bootstrap intervals, plus the 6 most important EBM curves if `model_ebm.json` exists; `viz/data/rq1.json` (gitignored) |
+| viz | RQ1 page data | `trailercut.rq1_export` | pick-rate lifts with film-bootstrap intervals, plus the 6 most important EBM curves if `model_ebm.json` exists and the held-out model results if `model_heldout.json` does; `viz/data/rq1.json` (gitignored) |
 | ebm (opt-in) | glass-box model | `trailercut.model_ebm` | explainable boosting machine on the readable features, same folds; one curve per feature (`--plot-only` redraws the figure) |
 
 ### Changing the inputs (`scripts/curate.sh`)
@@ -160,14 +160,17 @@ Type your name in the Labeler box (empty exports `gold_anon.json`, which counts 
 
 ## Trailer View
 
-D3 page for one trailer at a time. The trailer plays next to a "now" panel (the current trailer frame
+D3 page for one trailer at a time. The header also says how the model did on this film: it picks as
+many film shots as the trailer used (out-of-fold scores) and the share that made the trailer. The
+trailer plays next to a "now" panel (the current trailer frame
 vs the film frame it matched, and why the model rates that film shot). Under it, one card with four
 tabs: Shot Alignment (the trailer's cuts, a sound track, the film as a movie barcode and a curve from
 each matched trailer shot to where it sits in the film), Sound & Dialogue, Trailer vs Film Order and
 Compared with All Trailers. The video drives everything: drag the strip or a sound track to scrub,
 click a film shot to jump to the trailer shot that uses it (click again for its next use), click a dot
 in the order scatter to seek there. Hover previews while paused. Keys: space or `k` play/pause,
-left/right shot, shift+left/right 5 s, Home, `c` captions, `m` sound, Esc. `?t=41` opens at 0:41.
+left/right shot, Home, `c` captions, `m` sound, Esc. `?t=41` opens at 0:41; without it the page opens
+on the first trailer shot found in the film.
 
 ```bash
 python -m trailercut.viewer_export   # writes viz/data/

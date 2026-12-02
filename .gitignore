@@ -30,3 +30,6 @@ labels/split_review.html
 labels/audit_review.html
 site/
 .wrangler/
+
+# local demo-prep tracker
+/DEMO_PLAN.md

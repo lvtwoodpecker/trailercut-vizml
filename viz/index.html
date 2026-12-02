@@ -41,8 +41,7 @@
     <div class="grid">
       <div class="card">
         <h2>Can a model pick the trailer's shots?</h2>
-        <p class="sub">For each film the model picks as many shots as the trailer used. Hits vs random picks, on films
-          it never saw.</p>
+        <p class="sub" id="models-sub">For each film the model picks as many shots as the trailer used. How many of its picks really made the trailer, on films it never saw.</p>
         <svg id="models"></svg>
         <p class="sub" id="heldout-sub"></p>
       </div>
@@ -61,7 +60,7 @@
       <div id="ebm" class="ebm-grid"></div>
     </div>
 
-    <div class="grid">
+    <div class="grid grid-3">
       <div class="card">
         <h2>Shot scale</h2>
         <p class="sub" id="scale-sub"></p><svg id="scale"></svg>
@@ -69,10 +68,6 @@
       <div class="card">
         <h2>Shot length, within its film</h2>
         <p class="sub" id="length-sub"></p><svg id="length"></svg>
-      </div>
-      <div class="card">
-        <h2>How unusual the shot looks for its film</h2>
-        <p class="sub" id="distinct-sub"></p><svg id="distinct"></svg>
       </div>
       <div class="card">
         <h2>Dialogue</h2>

@@ -277,20 +277,30 @@ async function load(id) {
         d3.select("#meta").html(`${b(D.shots.length)} shots in the trailer, ${fromFilm}. ` +
             (nUsed ? `They use ${b(nUsed)} of the film's ${b(D.film.n)} shots.` : ""));
 
+        // the model on this film: it picks as many shots as the trailer used, from scores it made without
+        // ever training on this film (out-of-fold); how many of those picks really made the trailer
+        const tn = D.film.trailerness || [];
+        const scored = tn.map((v, i) => [v, i]).filter(([v]) => v != null).sort((a, z) => z[0] - a[0]);
+        if (nUsed && scored.length) {
+            const hit = scored.slice(0, nUsed).filter(([, i]) => D.film.in_trailer[i]).length;
+            d3.select("#model-line").style("display", null)
+                .html(`Model picked ${b(nUsed)} candidates. ${`<b>${Math.round(100 * hit / nUsed)}%</b>`} made the trailer.`);
+        } else d3.select("#model-line").style("display", "none");
+
         drawAll();
 
         // open on the shot the link asks for, else on the first shot that has a film match
-        if (t0 > 0) follow(t0);
-        else { cur = Math.max(0, D.shots.findIndex(s => s[2])); render(); }
+        // no ?t: start on the first shot found in the film (shot 1 is often a studio logo), and cue the video
+        // there too, so the YouTube setup's own seek doesn't move the panel back to shot 1
+        const start = t0 > 0 ? t0 : (starts[Math.max(0, D.shots.findIndex(s => s[2]))] || 0) + 0.01;
+        follow(start);
         hideLoading();   // the charts are up; the player can keep loading on its own (YouTube is sometimes slow or blocked)
 
         // Initialize and load YouTube after drawAll() has built the tx/fx scales
         const youtubeId = getYoutubeId(id) || D.yt;
 
         if (youtubeId) {
-            await loadYouTubeVideo(youtubeId, t0);
-        } else {
-            follow(t0);
+            await loadYouTubeVideo(youtubeId, start);
         }
 
     } catch (err) {
@@ -871,7 +881,8 @@ function drawSound() {
             .attr("text-anchor", "middle").text(r => r.mood);
         svg.append("g").selectAll("rect").data(win).join("rect").attr("class", "hit").attr("x", w => sx(w.t0)).attr("width", w => sx(w.t1) - sx(w.t0))
             .attr("y", 0).attr("height", Ys.music[1]).attr("fill", "transparent")
-            .on("pointermove", (ev, w) => showTip(ev, `${fmtT(w.t0)} to ${fmtT(w.t1)}<br>music ${Math.round(100 * w.m)}%${w.mood ? `, ${w.mood}` : ""}`))
+            .on("pointermove", (ev, w) => showTip(ev, `${fmtT(w.t0)} to ${fmtT(w.t1)}: music ${Math.round(100 * w.m)}% likely` +
+                (w.mood ? `<br>An AI that recognizes sounds hears <b>${w.mood}</b> music here, more than in most trailers.` : "")))
             .on("pointerleave", hideTip).on("click", (ev, w) => seek(w.t0 + 0.01));
     }
     if (rms) {
@@ -1081,10 +1092,8 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
         btn.classList.add("active");
         document.getElementById(btn.dataset.tab).classList.remove("is-hidden");
 
-        const alignLegend = document.getElementById("align-legend");
-        if (alignLegend) {
-            alignLegend.style.display = btn.dataset.tab === "tab-align" ? "flex" : "none";
-        }
+        // each tab shows its own legend, if it has one
+        document.querySelectorAll(".tab-legend").forEach(l => { l.style.display = l.dataset.for === btn.dataset.tab ? "flex" : "none"; });
     });
 });
 

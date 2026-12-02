@@ -1,0 +1,102 @@
+# Related work
+
+What the literature says about picking trailer shots, how it scores them, and what we could borrow before the demo. "(abstract only)" in the references means we didn't read past the abstract.
+
+## 1. Trailer shot selection and generation
+
+- **Smeaton et al. 2006** is the oldest real attempt: 6 action films, an SVM on 8 audio and motion features (shot length, % speech, % music, motion), scored with **R-Precision**, which is precision at R = the trailer's shot count. That is literally our metric. They report 0.92, but with 6 films, full audio, and a shot counts if any sub-shot of it is in the trailer, so it isn't comparable.
+- **CCANet (Wang et al., ECCV 2020)** is the "trailer moments" paper. 150 film and trailer pairs (TMDD), labels from visual matching plus manual checks, S3D video features, no audio. Trained only from trailers as weak labels. Scored with per-film AP: 0.242 global AP vs 0.151 for a supervised baseline. AP, not precision at trailer length.
+- **Papalampidi et al. (TPAMI 2024)** builds a shot graph using screenplays and turning points (story beats), then picks shots unsupervised. Labels: trailer shot matched to film shot if visual similarity > 0.85. Metric: % of 10 picked shots that are in the trailer. Random 5.6, CCANet 15.1, theirs 16.4 to 17.8. Same ballpark as our 14.7%, on a different dataset and with a 10-shot budget.
+- **TGT (Argaw et al., CVPR 2024)** treats trailers as sequence to sequence: a transformer encoder over the film's CLIP H/14 shot embeddings, then a decoder that predicts the next trailer shot's embedding, matched back by nearest neighbour. No audio. Trained on 23,304 pairs, with a MovieNet benchmark (989 films). On MovieNet it reports P 49.7, R 44.3, F1 46.8 (random F1 5.3). **But the paper never says how a predicted shot is matched to a ground-truth shot** (exact, tolerance, threshold: nothing). Code and data aren't public, according to the SSMP authors.
+- **IPOT (ACM MM 2024)** and **MMSC (IJCAI 2025)** are music-guided: pick shots to fit the trailer's music bars. IPOT introduced CMTD (208 films, ImageBind features) and scores with P@K where a pick counts if within K-1 shots of a true one. Exact P@1 for IPOT is 0.11.
+- **SSMP (Zhu et al., arXiv 2025)**: masked-prediction transformer over ImageBind shot features, 500 films. They reimplemented TGT under **exact shot match**: TGT F1 0.115 to 0.160, SSMP 0.16 to 0.24. With a ±2 shot tolerance SSMP jumps from 0.16 to 0.63 F1.
+- **BEAT (arXiv 2026)**: newest, music plus agents. Exact shot-set F1 0.19 to 0.23 (best published), SoftF1@5 0.37 to 0.40.
+- Skipped: TRAILDREAMS (LLM picks scenes, human ratings only), Trailers12K (genre labels, no film side). MovieNet has no trailer benchmark of its own; TGT built one. I couldn't find the original Movie2Trailer paper, only citations.
+
+**Are the numbers comparable to ours?** Partly, and it's good news. We pick k = number of film shots the trailer used, so our precision equals our recall equals our exact F1. Our 14.7% exact F1 (held-out, keyframes only, no audio) sits in the same range as the exact-match numbers people report with full video: TGT reimplemented 0.12 to 0.16, SSMP 0.16 to 0.24, BEAT 0.19 to 0.23 (CMTD splits, not MovieNet). TGT's 46.8 on MovieNet is the outlier, with an undefined protocol; don't put it next to ours. Different data, so say "same ballpark", not "we match SOTA".
+
+## 2. Neighbouring tasks
+
+- **Video summarization** (SumMe, TVSum). VASNet (2018) and PGL-SUM (2021) are attention models over a frame sequence; PGL-SUM adds local plus global attention and positional encoding, and its ablation shows positional encoding helps. CLIP-It (NeurIPS 2021) adds language. In the trailer papers they're baselines and lose (CLIP-It exact F1 0.05 to 0.08). Generic "importance" isn't trailerness.
+- **Highlight detection and moment retrieval.** Moment-DETR (QVHighlights, NeurIPS 2021) and UMT (CVPR 2022) score clips against a text query, with video (and for UMT audio) features. Built around a query and a clip-level video stream we don't have.
+- **Movie scene understanding.** MovieNet (ECCV 2020) and LGSS scene segmentation (CVPR 2020). Useful as structure: scene boundaries could give a "same scene" credit or a scene-level feature.
+- **Learning to rank.** LambdaMART (Burges 2010) is the obvious ranking objective. We already tried a lambdarank ranker and it moved precision at trailer length by under 0.003.
+
+## 3. What each family would take on our data
+
+- **Shot-sequence transformer** (TGT encoder / PGL-SUM style). Input: each film as a sequence of ~1,450 shots, each = mean CLIP B/32 of 3 keyframes plus our readable features plus relative position. Output: per-shot trailer probability, BCE loss, maybe TGT-style soft targets (max similarity to any trailer shot) instead of 0/1. Train on 865 films, test on the 217. A 4-layer model should train in under an hour on one L40S (my estimate). Effort about 1 to 1.5 days with the eval hookup. Gain: unknown. Warning: our hand-built context features (novelty, recurrence) and relative ranks added nothing, and reimplemented TGT lands at about our exact F1. Risk: medium, likely ties LightGBM. Feeding its score into LightGBM as one feature is the safe way to use it.
+- **Bigger image encoder for prediction only** (CLIP H/14, what TGT uses). H/14 lost for matching, but that's a different job. ~4.7M keyframes; a few GPU hours. Effort half a day. Gain: small, maybe. Risk: low.
+- **Turning points from synopsis** (Papalampidi). LLM tags synopsis paragraphs as story beats, mapped to shots through MovieNet's synopsis alignment. Only some films have synopses. Effort 1 to 2 days. Gain: small (their graph method beat CCANet by only 1 to 3 points). Risk: medium.
+- **Highlight detection models (Moment-DETR, UMT).** Need clip-level video and a query. Not worth it.
+- **Seq2seq trailer generators (TGT decoder, SSMP, BEAT).** They solve ordering and music fit, need 500 to 23K pairs and full video. Out of scope.
+
+## 4. How people score shot selection
+
+- Exact shot-set P/R/F1: TGT (undefined matching), SSMP and BEAT (exact).
+- Index tolerance: IPOT's P@K (hit if within K-1 shots), SSMP's ±R ablation, BEAT's F1@K and **SoftF1@K** (linearly decreasing credit for nearby shots).
+- Precision at a budget: Smeaton (R-Precision), Papalampidi (10 shots).
+- Ranking: per-film AP (CCANet), mAP and HIT@1 (QVHighlights).
+- Summarization: frame F1, which Otani et al. (CVPR 2019) showed random summaries nearly match; LLMVS reports Kendall τ / Spearman ρ instead.
+- Content-level: BEAT's Fréchet Shot Distance (are the picks the same *kind* of shot).
+
+We already report ±1/3/5 binary tolerance with lift. **Recommendation: add SoftF1@5 (BEAT)** at trailer length. It's a defined formula with published numbers (0.32 to 0.40), so it gives a second literature anchor next to exact F1, and partial credit is fairer than a hard ±k window. Report it as lift over random like the rest, since tolerance inflates the base rate.
+
+## 5. Multimodal LLMs as raters
+
+- **LLMVS (CVPR 2025)**: captions per frame (LLaVA), an LLM scores 0 to 10, but the win comes from training a small head on the LLM's hidden states. Zero-shot LLM scores were weak (TVSum τ 0.05 vs 0.21 trained).
+- **TimeChat (CVPR 2024)**: zero-shot video LLMs get HIT@1 15 to 26 on QVHighlights vs 55.6 for supervised Moment-DETR.
+- **BEAT** uses Qwen3-VL as critic and as judge; the critic raised the VLM score but cut real F1 (0.233 to 0.215), and they flag the judge agreeing with itself.
+- **Judge pitfalls**: MLLM-as-a-Judge (ICML 2024): pairwise matches humans, scoring and ranking don't; hallucination and inconsistency even in GPT-4V. MT-Bench: position, verbosity and self-preference bias. "Is your VLM a reliable judge?": pooling weak judges doesn't help. VideoJudge: text-only judges do worse than ones that see the video.
+
+For us: LLM ratings shouldn't replace our matched labels (those are the ground truth). As **features** they could work: readable tags per shot ("main character close-up", "action peak") from Qwen2.5-VL-7B on the 3 keyframes. 1.57M shots is too many for a week, so only rerank LightGBM's top 100 per film (~108K shots). Extra pitfalls: famous films' iconic frames may be memorized, no film audio (an Omni model buys nothing on the film side), and stochastic outputs. Effort ~2 days, high risk.
+
+## What we could do in a week
+
+| rank | method | needs | effort | expected gain | risk |
+|---|---|---|---|---|---|
+| 1 | Literature framing: exact F1 = our precision, next to SSMP/BEAT/Papalampidi | this doc | 1 to 2 h | none to the model, big for the story | low (say "different datasets") |
+| 2 | SoftF1@5 at trailer length, as lift | eval code | 2 to 3 h | fairer metric, second anchor | low |
+| 3 | Shot-sequence transformer, its score stacked into LightGBM | CLIP + readable features, 1 GPU | 1 to 1.5 days | unknown, likely small | medium |
+| 4 | CLIP H/14 as the CLIP block | GPU, keyframes | half day | small | low |
+| 5 | VLM tags on top-100 candidates | Qwen2.5-VL-7B, vLLM, H200 | 2 days | unknown | high |
+
+Honestly, 1 and 2 are the only ones I'd bet the demo on. 3 is the one to try if there's a free day.
+
+## Future work
+
+- Seq2seq generation (TGT/SSMP) to model order, not just selection.
+- Trailer-side audio (we have it): music-guided selection like IPOT/BEAT.
+- Turning points from synopses or screenplays.
+- VLM tags over all shots, compared with human ratings, pairwise not scores.
+- A head-to-head on a public benchmark like CMTD.
+- Scene-level credit using MovieNet or LGSS scene boundaries.
+
+## References
+
+1. Smeaton, Lehane, O'Connor, Brady, Craig. Automatically Selecting Shots for Action Movie Trailers. ACM MIR 2006. https://www.ismll.uni-hildesheim.de/lehre/semML-09s/script/p231-smeaton.pdf (full text)
+2. Wang, Liu, Puri, Metaxas. Learning Trailer Moments in Full-Length Movies with Co-Contrastive Attention. ECCV 2020. https://arxiv.org/abs/2008.08502 (full text)
+3. Papalampidi, Keller, Lapata. Finding the Right Moment: Human-Assisted Trailer Creation via Task Composition. IEEE TPAMI 46(1), 2024 (arXiv 2021). https://arxiv.org/abs/2111.08774 (full text, first ~80%)
+4. Argaw, Soldan, Pardo, Zhao, Caba Heilbron, Chung, Ghanem. Towards Automated Movie Trailer Generation. CVPR 2024. https://arxiv.org/abs/2404.03477 (full text)
+5. Wang, Zhu, Xu, Luo. An Inverse Partial Optimal Transport Framework for Music-guided Movie Trailer Generation. ACM MM 2024. https://arxiv.org/abs/2407.19456 (full text)
+6. Zhu, Wang, Xu, Luo. Weakly-Supervised Movie Trailer Generation Driven by Multi-Modal Semantic Consistency. IJCAI 2025. https://www.ijcai.org/proceedings/2025/1137 (abstract only)
+7. Zhu, Xu, Luo. Self-Paced and Self-Corrective Masked Prediction for Movie Trailer Generation. arXiv 2025. https://arxiv.org/abs/2512.04426 (full text)
+8. Wang, Wang, Chen, Xu. BEAT: Rhythm-Elastic Alignment for Agentic Music-guided Movie Trailer Generation. arXiv 2026. https://arxiv.org/abs/2605.27067 (full text)
+9. Balestri, Cascarano, Degli Esposti, Pescatore. Trailer Reimagined: An Innovative, LLM-Driven, Expressive Automated Movie Summary Framework (TRAILDREAMS). OJCMT 15(3), 2025. https://arxiv.org/abs/2602.02630 (abstract only)
+10. Dharmaratnakar, Ranganathan, Das, Sinha. Generative AI for Video Trailer Synthesis: From Extractive Heuristics to Autoregressive Creativity. WSDM 2026. https://arxiv.org/abs/2604.04953 (abstract only)
+11. Montalvo-Lezama, Montalvo-Lezama, Fuentes-Pineda. Improving Transfer Learning with a Dual Image and Video Transformer for Multi-label Movie Trailer Genre Classification (Trailers12k). arXiv 2022/2023. https://arxiv.org/abs/2210.07983 (abstract only)
+12. Huang, Xiong, Rao, Wang, Lin. MovieNet: A Holistic Dataset for Movie Understanding. ECCV 2020. https://arxiv.org/abs/2007.10937 (abstract only)
+13. Rao, Xu, Xiong, Xu, Huang, Zhou, Lin. A Local-to-Global Approach to Multi-modal Movie Scene Segmentation. CVPR 2020. https://arxiv.org/abs/2004.02678 (abstract only)
+14. Fajtl, Sokeh, Argyriou, Monekosso, Remagnino. Summarizing Videos with Attention (VASNet). ACCV 2018 workshops. https://arxiv.org/abs/1812.01969 (abstract only)
+15. Apostolidis, Balaouras, Mezaris, Patras. Combining Global and Local Attention with Positional Encoding for Video Summarization (PGL-SUM). IEEE ISM 2021. https://zenodo.org/records/6683785 (abstract only)
+16. Narasimhan, Rohrbach, Darrell. CLIP-It! Language-Guided Video Summarization. NeurIPS 2021. https://arxiv.org/abs/2107.00650 (abstract only)
+17. Otani, Nakashima, Rahtu, Heikkilä. Rethinking the Evaluation of Video Summaries. CVPR 2019. https://arxiv.org/abs/1903.11328 (abstract only)
+18. Lee, Gong, Cho. Video Summarization with Large Language Models (LLMVS). CVPR 2025. https://arxiv.org/abs/2504.11199 (full text)
+19. Lei, Berg, Bansal. QVHighlights: Detecting Moments and Highlights in Videos via Natural Language Queries (Moment-DETR). NeurIPS 2021. https://arxiv.org/abs/2107.09609 (metrics and results sections)
+20. Liu, Li, Wu, Chen, Shan, Qie. UMT: Unified Multi-modal Transformers for Joint Video Moment Retrieval and Highlight Detection. CVPR 2022. https://arxiv.org/abs/2203.12745 (abstract only)
+21. Ren, Yao, Li, Sun, Hou. TimeChat: A Time-sensitive Multimodal Large Language Model for Long Video Understanding. CVPR 2024. https://arxiv.org/abs/2312.02051 (results tables)
+22. Burges. From RankNet to LambdaRank to LambdaMART: An Overview. Microsoft Research MSR-TR-2010-82, 2010. https://www.microsoft.com/en-us/research/publication/from-ranknet-to-lambdarank-to-lambdamart-an-overview/ (abstract only)
+23. Chen et al. MLLM-as-a-Judge: Assessing Multimodal LLM-as-a-Judge with Vision-Language Benchmark. ICML 2024. https://arxiv.org/abs/2402.04788 (abstract only)
+24. Zheng et al. Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. NeurIPS 2023 Datasets and Benchmarks. https://arxiv.org/abs/2306.05685 (abstract only)
+25. Liu, Zhang. Is Your Video Language Model a Reliable Judge? arXiv 2025. https://arxiv.org/abs/2503.05977 (abstract only)
+26. Waheed, Wu, Alharthi, Kim, Raj. VideoJudge: Bootstrapping Enables Scalable Supervision of MLLM-as-a-Judge for Video Understanding. arXiv 2025. https://arxiv.org/abs/2509.21451 (abstract only)
+27. Bai et al. Qwen2.5-VL Technical Report. arXiv 2025. https://arxiv.org/abs/2502.13923 (abstract only)

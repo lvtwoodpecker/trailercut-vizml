@@ -207,7 +207,10 @@ sbatch --export=VLM_MODEL=Qwen/Qwen2.5-VL-32B-Instruct,VLM_FRAMES=3 --constraint
 ## Audio+visual emotion judge (Qwen2.5-Omni)
 
 `hpc/av_judge.sbatch` rates every trailer's 30 s pieces for 8 emotions from picture and sound together
-(`trailercut.av_judge`). Needs the trailers on scratch (step 2). Pilot first, then the full array:
+(`trailercut.av_judge`). Needs the trailers on scratch (step 2). `python -m trailercut.av_judge --dry`
+builds one trailer's first input without loading the model, a quick check of the install and the
+audio reading. Each trailer is saved as soon as it's done, so a requeue resumes; answers from an older
+prompt version (`PROMPT_VERSION`) are redone and left out of the csv. Pilot first, then the full array:
 
 ```bash
 sbatch --export=NONE,JUDGE_LIMIT=5 --array=0 --account=<account> hpc/av_judge.sbatch    # 5 trailers

@@ -3,6 +3,21 @@
 Numbers as of each run, newest first. Source files in brackets. Old entries stay, so we can see how
 numbers moved as the data and methods changed.
 
+## 2026-12-02: model picks as a share, pacing style by decade
+
+**Share of picks that made the trailer** [`model_heldout.json` `locked_test`, `r_prec`, 217 films]:
+each model picks as many shots as the trailer used. Random 5.3%, where in the film 7.2%, shot length
+8.9%, look (CLIP) 12.6%, tagged features 13.7%, everything 14.7% (lift 2.86x). Story position's gain on
+these same films: +0.096x (CI 0.013 to 0.181), better on 97, worse on 66, tied on 54, t-test p 0.025.
+One film: The Dark Knight's trailer used 88 film shots; 24% of the model's top 88 (out-of-fold
+scores) are among them.
+
+**Pacing styles** [`clusters.csv`, `cluster_pacing`, genre and decade kept]: Fast-cut (58% of
+trailers) has median 46 cuts per minute vs 29 for Slow-cut (40 over all), typical shot 1.0 s vs 1.6 s,
+104 shots vs 60. Its share by decade: 8% of 1950s trailers, 5% of 1960s, 10% of 1970s, 20% of 1980s,
+42% of 1990s, 73% of 2000s, 78% of 2010s. By genre (30+ trailers) it only ranges from 43% (Adventure)
+to 74% (Action).
+
 ## 2026-11-26: the label-free ruler (ruler.py, HPC)
 
 Accuracy of each backbone's top-1 film shot, with 95% film-bootstrap intervals. 71 labels from the

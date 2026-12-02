@@ -56,13 +56,15 @@
                 </select>
             </div>
 
-            <!-- <div class="control-group">
+            <!-- kept = the trailers' own features; removed = after taking out what genre and decade explain
+                 (a check that the styles aren't just genre or era). Default kept; Estee to confirm. -->
+            <div class="control-group">
                 <label for="space-select">Genre and Decade</label>
                 <select id="space-select">
-                    <option value="res">Removed</option>
                     <option value="base">Kept</option>
+                    <option value="res">Removed</option>
                 </select>
-            </div> -->
+            </div>
 
             <div class="control-group">
                 <label for="color-by-select">Color</label>
@@ -99,7 +101,7 @@
                         <div>
                             <div id="legend-items" class="legend-items" style="margin: 0;"></div>
                             <div id="legend-hint" style="font-size: 0.75rem; color: var(--muted); margin-top: 4px;">
-                                Click a group to see its profile. Cmd/Ctrl+click trailers to compare several.
+                                Click a group to see its profile. Cmd/Ctrl+click to pin trailers; they stay marked when you switch features.
                             </div>
                         </div>
                     </div>

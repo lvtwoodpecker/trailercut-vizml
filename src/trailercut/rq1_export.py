@@ -202,10 +202,13 @@ def main():
     ho = FEATURES / "model_heldout.json"
     if ho.exists():   # the locked test (films never trained on) and story position's paired test
         h = json.loads(ho.read_text())
-        p = h["position_all_films"]["full_vs_without_position"]
-        out["heldout"] = dict(test_films=h["locked_test"]["test_films"], full=h["locked_test"]["models"]["full"]["lift"],
+        # position's paired test on the same held-out films as the model chart (not all films), so they agree
+        p = h["position_locked_test"]["full_vs_without_position"]
+        m = h["locked_test"]["models"]
+        out["heldout"] = dict(test_films=h["locked_test"]["test_films"], full=m["full"]["lift"],
                               position_gain=p["lift_diff"], position_ci=p["ci"], position_p=p["t_test_p"],
-                              models=[dict(name=n, lift=h["locked_test"]["models"][n]["lift"])
+                              # prec: share of the model's picks (as many as the trailer used) that were in the trailer
+                              models=[dict(name=n, lift=m[n]["lift"], prec=m[n]["r_prec"])
                                       for n in ["random", "position_only", "length_only", "clip_only", "readable", "full"]])
     # how deep into the film trailers reach: per trailer, its deepest matched shot and its 90th percentile
     # (the last 1% of the film is left out, as in the model: end credits can match a trailer's title cards)
