@@ -26,6 +26,7 @@ from tqdm import tqdm
 from .model import PARAMS, feats_for, load, metrics
 from .paths import FEATURES
 
+TEST_FILMS = FEATURES / "locked_test_films.csv"   # committed
 NAMES = ["position_only", "length_only", "clip_only", "readable", "full", "full_minus_position"]
 
 
@@ -72,8 +73,16 @@ def main():
                                      position_only_vs_random=paired(oof, "position_only", "random", a.boot, rng))
 
     df = load(a.pcs)
-    tr, te = next(GroupShuffleSplit(1, test_size=a.test, random_state=0).split(df, groups=df.imdb_id))
-    train, test = df.iloc[tr], df.iloc[te].copy()
+    # The test films are pinned in a file, so later data changes (a swapped trailer, a dropped film) don't
+    # redraw them; the first run draws them (20% of films, seed 0) and writes the file.
+    if TEST_FILMS.exists():
+        test_ids = set(pd.read_csv(TEST_FILMS).imdb_id)
+    else:
+        _, te = next(GroupShuffleSplit(1, test_size=a.test, random_state=0).split(df, groups=df.imdb_id))
+        test_ids = set(df.imdb_id.iloc[te])
+        pd.DataFrame(dict(imdb_id=sorted(test_ids))).to_csv(TEST_FILMS, index=False)
+    is_test = df.imdb_id.isin(test_ids).values
+    train, test = df[~is_test], df[is_test].copy()
     test["random"] = rng.random(len(test))
     for name in tqdm(NAMES, desc="locked test"):
         cols = feats_for(name)

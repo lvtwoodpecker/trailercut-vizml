@@ -41,7 +41,7 @@ import yt_dlp
 
 from .swap_review import bad_replacements
 from .paths import FEATURES, IDS, IDS_DIR, TRAILERS
-from .recover import LOG, LOG_FIELDS, SKIP, backup, candidates, clear, run, save
+from .recover import LOG, LOG_FIELDS, SKIP, backup, candidates, clear, retire_backup, run, save
 from .trailer_audit import yt_meta
 from .trailers import FIELDS, STATUS
 
@@ -231,6 +231,7 @@ def apply():
         backup(i)
         accepted, rows = False, []
         for c in got:
+            clear(i)   # nothing of the previous trailer may survive: prep and embed skip files that exist
             shutil.copyfile(files[c.youtube_id], TRAILERS / f"{i}.mp4")
             run("trailercut.trailer_prep", "--ids", i)  # only this film: other jobs may have trailers pending
             run("trailercut.embed", "trailer", "--ids", i)
@@ -240,6 +241,7 @@ def apply():
             if accepted:
                 status[i] = dict(imdb_id=i, youtube_id=c.youtube_id, status="ok", duration=c.duration,
                                  title=c.title, error="", source=getattr(c, "source", "search"))
+                retire_backup(i)
                 break
             clear(i)
         if not accepted:
@@ -295,6 +297,7 @@ def apply_batch(retry=False):
             if ok:
                 status[i] = dict(imdb_id=i, youtube_id=c.youtube_id, status="ok", duration=c.duration,
                                  title=c.title, error="", source=getattr(c, "source", "search"))
+                retire_backup(i)
                 n += 1
             else:
                 clear(i)

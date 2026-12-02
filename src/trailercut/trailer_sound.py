@@ -34,7 +34,7 @@ import pandas as pd
 import torch
 from tqdm import tqdm
 
-from .paths import CACHE, FEATURES
+from .paths import CACHE, FEATURES, dropped
 from .trailer_prep import AUDIO_DIR
 
 MODEL = "MIT/ast-finetuned-audioset-10-10-0.4593"
@@ -107,6 +107,8 @@ def main():
             (OUT / f"{i}.json").write_text(json.dumps(rec))   # saved per trailer, so the run resumes
     rows = []
     for p in sorted(OUT.glob("*.json")):
+        if p.stem in dropped():
+            continue
         r = json.loads(p.read_text())
         if "error" in r or not r["windows"]:
             continue

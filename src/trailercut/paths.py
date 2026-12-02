@@ -15,6 +15,15 @@ FEATURES = ROOT / "data" / "features"
 IDS_DIR = ROOT / "data" / "ids"  # status, audit, swap and recovery logs live here whatever the film list
 IDS = Path(os.environ.get("TRAILERCUT_FILMS", IDS_DIR / "films_1100.csv"))
 LABELS = ROOT / "labels"
+DROPPED_CSV = IDS_DIR / "dropped.csv"   # films taken out of the dataset on purpose (imdb_id, reason)
+
+
+def dropped():
+    """Films left out of every step from matching on (data/ids/dropped.csv)."""
+    import csv
+    return {r["imdb_id"] for r in csv.DictReader(open(DROPPED_CSV))} if DROPPED_CSV.exists() else set()
+
+
 FIGURES = ROOT / "figures"
 
 # CLIP backbone for every step that reads embeddings: b32 (default), l14, h14

@@ -83,6 +83,19 @@ def clear(imdb_id):
         shutil.rmtree(f) if f.is_dir() else f.unlink(missing_ok=True)
 
 
+def retire_backup(imdb_id):
+    """After a replacement is accepted, move its backup out of the way (kept as replaced/{id}.done-N).
+    A backup left in place looks like an interrupted run to the next backup(), which then skips moving
+    the trailer's files aside; shot detection and embedding then see finished files and skip too, so the
+    next swap gets checked against the old trailer's shots (happened to 22 of 25 swaps on 2026-12-02)."""
+    keep = CACHE / "replaced" / imdb_id
+    if keep.exists():
+        k = 0
+        while (CACHE / "replaced" / f"{imdb_id}.done-{k}").exists():
+            k += 1
+        keep.rename(CACHE / "replaced" / f"{imdb_id}.done-{k}")
+
+
 def backup(imdb_id, restore=False):
     """Move a working trailer's files aside before replacing it (--ids), or put them back."""
     keep = CACHE / "replaced" / imdb_id
@@ -185,6 +198,7 @@ def main():
             if accepted:
                 status[i] = dict(imdb_id=i, youtube_id=c["youtube_id"], status="ok", duration=c["duration"],
                                  title=c["title"], error="", source="search")
+                retire_backup(i)
                 del cands[i]
             else:
                 clear(i)

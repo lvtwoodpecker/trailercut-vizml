@@ -34,7 +34,7 @@ import torch
 from tqdm import tqdm
 
 from . import movienet_io as mn
-from .paths import CACHE, CLIP, CLIP_TAG, FEATURES
+from .paths import CACHE, CLIP, CLIP_TAG, FEATURES, dropped
 
 OUT = FEATURES / "alignment"
 TOPK = 5
@@ -83,7 +83,7 @@ def best_scores(T, F):
 def available():
     t = {p.stem for p in (CLIP / "trailer").glob("*.npy")}
     f = {p.stem for p in (CLIP / "film").glob("*.npy")}
-    return sorted(t & f)
+    return sorted((t & f) - dropped())
 
 
 def impostor_null(ids, rng, n_impostors=3):
@@ -168,6 +168,9 @@ def main():
     print(meta)
 
     OUT.mkdir(parents=True, exist_ok=True)
+    for i in dropped():   # every later step lists films from these files, so a dropped film's are removed
+        for p in (OUT / f"{i}.csv", FEATURES / "dialogue_alignment" / f"{i}.csv"):
+            p.unlink(missing_ok=True)
     for imdb_id in tqdm(ids, desc="align"):
         align_one(imdb_id, threshold).round(4).to_csv(OUT / f"{imdb_id}.csv", index=False)
 

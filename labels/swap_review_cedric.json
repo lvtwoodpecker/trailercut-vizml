@@ -1,0 +1,9 @@
+{
+ "reviewer": "cedric",
+ "note": "audit review verdicts (swap) for trailers that were already replacements, so the swap steps look past them (2026-12-02)",
+ "verdicts": {
+  "tt0064115": "b",
+  "tt0065988": "b",
+  "tt0110148": "b"
+ }
+}

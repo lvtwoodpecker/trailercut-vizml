@@ -24,7 +24,7 @@ from rapidfuzz import fuzz
 from tqdm import tqdm
 
 from . import movienet_io as mn
-from .paths import CACHE, FEATURES
+from .paths import CACHE, FEATURES, dropped
 
 ASR = CACHE / "trailer_asr"
 OUT = FEATURES / "dialogue_alignment"
@@ -79,7 +79,7 @@ def main():
     ap.add_argument("--ids", nargs="*", default=None, help="only these films")
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    ids = sorted(p.stem for p in ASR.glob("*.json") if not a.ids or p.stem in a.ids)
+    ids = sorted(p.stem for p in ASR.glob("*.json") if (not a.ids or p.stem in a.ids) and p.stem not in dropped())
     stats = []
     for i in tqdm(ids):
         df, lang = align_film(i)
