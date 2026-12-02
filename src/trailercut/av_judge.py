@@ -89,11 +89,16 @@ def wav16k(path):
 
 
 def parse(text):
+    """The 8 ratings from an answer. JSON first; failing that, "emotion": n pairs anywhere in the text: the
+    model often drops the braces, uses full-width commas or writes Fear: 3 (a sixth of the av answers, nearly
+    half the picture-only ones)."""
     m = re.search(r"\{.*\}", text, re.S)
     try:
         d = json.loads(m.group(0)) if m else {}
     except json.JSONDecodeError:
-        return None
+        d = {}
+    if not all(e in d for e in EMOTIONS):
+        d = {k.lower(): int(v) for k, v in re.findall(r'"?(' + "|".join(EMOTIONS) + r')"?\s*[:：]\s*(\d)', text, re.I)}
     vals = {e: d.get(e) for e in EMOTIONS}
     return vals if all(isinstance(v, (int, float)) and 0 <= v <= 3 for v in vals.values()) else None
 
@@ -146,7 +151,7 @@ def collect(mode):
         rec = json.loads(p.read_text())
         if rec.get("prompt_version") != PROMPT_VERSION:
             continue   # judged with an older prompt
-        ok = [c["ratings"] for c in rec["pieces"] if c["ratings"]]
+        ok = [r for r in (parse(c["raw"]) for c in rec["pieces"]) if r]   # re-parsed, so parser fixes apply to old answers
         if ok:
             rows.append(dict(imdb_id=p.stem, pieces=len(ok), **{e: float(np.mean([c[e] for c in ok])) for e in EMOTIONS}))
     df = pd.DataFrame(rows).round(3)
