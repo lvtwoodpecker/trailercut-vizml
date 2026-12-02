@@ -24,7 +24,7 @@ source hpc/env.sh
 echo "job $SLURM_JOB_ID task $SLURM_ARRAY_TASK_ID on $(hostname), started $(date)"
 nvidia-smi --query-gpu=name,memory.total --format=csv
 export PATH=$HOME/.local/bin:$PATH
-$PY -c "import qwen_omni_utils, transformers" 2>/dev/null || VIRTUAL_ENV=$UV_PROJECT_ENVIRONMENT uv pip install -e ".[hpc,judge]"
+$PY -c "import qwen_omni_utils, transformers, audioread" 2>/dev/null || VIRTUAL_ENV=$UV_PROJECT_ENVIRONMENT uv pip install -e ".[hpc,judge]"
 
 MODE=${JUDGE_MODE:-av}; LIMIT=${JUDGE_LIMIT:-0}
 $PY -m trailercut.av_judge --mode "$MODE" --shard "$SLURM_ARRAY_TASK_ID" --shards 4 --limit "$LIMIT"
