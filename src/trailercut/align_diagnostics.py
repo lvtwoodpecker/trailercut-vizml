@@ -44,6 +44,8 @@ def main():
 
     lang = []
     for p in sorted((CACHE / "trailer_asr").glob("*.json")):
+        if not (FEATURES / "alignment" / f"{p.stem}.csv").exists():
+            continue   # a dropped film (data/ids/dropped.csv) keeps its transcript but has no alignment
         al = pd.read_csv(FEATURES / "alignment" / f"{p.stem}.csv")
         segs = json.loads(p.read_text())
         l = segs["language"] if segs["segments"] else "no speech"

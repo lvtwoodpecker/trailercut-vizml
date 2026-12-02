@@ -29,7 +29,7 @@ from tqdm import tqdm
 
 from . import movienet_io as mn
 from .model import GROUPS
-from .paths import CACHE, FEATURES, IDS_DIR, ROOT
+from .paths import CACHE, FEATURES, IDS_DIR, ROOT, dropped
 
 OUT = ROOT / "viz" / "data"
 COLORS = CACHE / "shot_colors"
@@ -153,7 +153,7 @@ def mood_cutoffs():
     from .trailer_sound import MOODS, OUT as SOUND, TAGS
     if not SOUND.exists():
         return {t: 0.0 for t in MOODS}
-    w = [np.array(json.loads(p.read_text()).get("windows") or np.zeros((0, len(TAGS)))) for p in SOUND.glob("*.json")]
+    w = [np.array(json.loads(p.read_text()).get("windows") or np.zeros((0, len(TAGS)))) for p in SOUND.glob("*.json") if p.stem not in dropped()]
     w = np.concatenate([x for x in w if len(x)])
     return {t: float(np.percentile(w[:, TAGS.index(t)], 90)) for t in MOODS}
 

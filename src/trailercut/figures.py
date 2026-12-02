@@ -11,7 +11,7 @@ import pandas as pd
 
 from . import movienet_io as mn
 from .style import AXIS, GRID, MATCHED, NEG, SEQ, USED
-from .paths import CACHE, CLIP_TAG, FEATURES, FIGURES, IDS, IDS_DIR
+from .paths import CACHE, CLIP_TAG, FEATURES, FIGURES, IDS, IDS_DIR, dropped
 
 plt.rcParams.update({"figure.dpi": 150, "axes.spines.top": False, "axes.spines.right": False, "font.size": 9})
 
@@ -102,7 +102,7 @@ def story_depth(al):
 
 def corpus():
     meta = pd.DataFrame([mn.meta(i) for i in mn.core_ids()])
-    tr = pd.concat([pd.read_csv(p).assign(imdb_id=p.stem) for p in (FEATURES / "trailer_shots").glob("*.csv")])
+    tr = pd.concat([pd.read_csv(p).assign(imdb_id=p.stem) for p in (FEATURES / "trailer_shots").glob("*.csv") if p.stem not in dropped()])
     per = tr.groupby("imdb_id").agg(n=("shot_idx", "size"), dur=("t_end", "max"), med=("shot_len", "median"))
     fig, axes = plt.subplots(1, 4, figsize=(13, 2.8))
     (meta.year // 10 * 10).value_counts().sort_index().plot.bar(ax=axes[0], color=MATCHED)
