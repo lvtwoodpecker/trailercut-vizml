@@ -38,10 +38,18 @@ CHUNK = 30
 EMOTIONS = ["fear", "tension", "excitement", "sadness", "joy", "humor", "romance", "awe"]
 SYSTEM = ("You are Qwen, a virtual human developed by the Qwen Team, Alibaba Group, capable of perceiving "
           "auditory and visual inputs, as well as generating text and speech.")   # the model card's system prompt
-PROMPT = ("This is part of a movie trailer. Rate how strongly it makes a viewer feel each emotion, from 0 (not at "
-          "all) to 3 (strongly), using everything you {senses}. Answer with JSON only, exactly these keys: "
-          + json.dumps({e: 0 for e in EMOTIONS}))
+# v2: v1 showed the format as {"fear": 0, ...} and the model copied the zeros back on 2 of 5 pilot trailers
+# (Hitchcock thrillers rated 0 tension). Now: placeholders instead of numbers, a meaning for each score, and one
+# sentence about the piece first so it looks and listens before scoring.
+PROMPT_VERSION = 2
+PROMPT = ("This is part of a movie trailer. Using everything you {senses}, first write one short sentence about "
+          "{describe}. Then, on a new line, rate how strongly it makes a viewer feel each "
+          "emotion: 0 = not at all, 1 = a little, 2 = clearly, 3 = strongly. Give the ratings as JSON with "
+          "exactly these keys, each a whole number from 0 to 3: "
+          + "{" + ", ".join(f'"{e}": n' for e in EMOTIONS) + "}")
 SENSES = {"av": "see and hear (picture, music, voices, sound effects)", "video": "see"}
+DESCRIBE = {"av": "what happens and how it sounds", "video": "what happens"}
+prompt_for = lambda mode: PROMPT.replace("{senses}", SENSES[mode]).replace("{describe}", DESCRIBE[mode])   # not .format: the JSON has braces
 OUT = CACHE / "av_judge"
 
 
@@ -98,7 +106,7 @@ def build_inputs(proc, piece, mode):
     audio = mode == "av"
     conv = [{"role": "system", "content": [{"type": "text", "text": SYSTEM}]},
             {"role": "user", "content": [{"type": "video", "video": str(piece), "fps": 2.0, "max_pixels": 360 * 640},
-                                         {"type": "text", "text": PROMPT.replace("{senses}", SENSES[mode])}]}]   # not .format: the JSON example has braces
+                                         {"type": "text", "text": prompt_for(mode)}]}]
     text = proc.apply_chat_template(conv, add_generation_prompt=True, tokenize=False)
     _, images, videos = process_mm_info(conv, use_audio_in_video=False)   # frames only; the audio comes next
     audios = [wav16k(piece)] if audio else None
@@ -127,7 +135,7 @@ class Judge:
         # text only: transformers 5 asks for generation_mode="text", 4.x for return_audio=False
         text_only = dict(generation_mode="text") if self.v5 else dict(return_audio=False)
         with self.torch.no_grad():
-            ids = self.model.generate(**inp, use_audio_in_video=audio, thinker_max_new_tokens=96, thinker_do_sample=False, **text_only)
+            ids = self.model.generate(**inp, use_audio_in_video=audio, thinker_max_new_tokens=160, thinker_do_sample=False, **text_only)
         ids = ids[0] if isinstance(ids, tuple) else ids
         return self.proc.batch_decode(ids[:, inp["input_ids"].shape[1]:], skip_special_tokens=True)[0]
 
@@ -135,7 +143,10 @@ class Judge:
 def collect(mode):
     rows = []
     for p in sorted((OUT / mode).glob("*.json")):
-        ok = [c["ratings"] for c in json.loads(p.read_text())["pieces"] if c["ratings"]]
+        rec = json.loads(p.read_text())
+        if rec.get("prompt_version") != PROMPT_VERSION:
+            continue   # judged with an older prompt
+        ok = [c["ratings"] for c in rec["pieces"] if c["ratings"]]
         if ok:
             rows.append(dict(imdb_id=p.stem, pieces=len(ok), **{e: float(np.mean([c[e] for c in ok])) for e in EMOTIONS}))
     df = pd.DataFrame(rows).round(3)
@@ -167,7 +178,9 @@ def main():
     ids = a.ids.split(",") if a.ids else sorted(p.stem for p in TRAILERS.glob("tt*.mp4"))
     ids = ids[a.shard::a.shards][: a.limit or None]
     (OUT / a.mode).mkdir(parents=True, exist_ok=True)
-    todo = [i for i in ids if not (OUT / a.mode / f"{i}.json").exists()]
+    done = lambda i: (OUT / a.mode / f"{i}.json").exists() and \
+        json.loads((OUT / a.mode / f"{i}.json").read_text()).get("prompt_version") == PROMPT_VERSION
+    todo = [i for i in ids if not done(i)]   # answers from an older prompt are redone
     print(f"{len(todo)} of {len(ids)} trailers to judge ({a.mode}, shard {a.shard}/{a.shards})")
     if not todo:
         return
@@ -184,7 +197,7 @@ def main():
             except Exception as e:   # one broken video shouldn't stop the shard; it gets retried next run
                 print(i, "failed:", type(e).__name__, e)
                 continue
-        (OUT / a.mode / f"{i}.json").write_text(json.dumps(dict(model=MODEL, chunk=CHUNK, pieces=rec)))   # saved per trailer
+        (OUT / a.mode / f"{i}.json").write_text(json.dumps(dict(model=MODEL, chunk=CHUNK, prompt_version=PROMPT_VERSION, pieces=rec)))   # saved per trailer
     print("answers that weren't valid JSON:", bad)
 
 
