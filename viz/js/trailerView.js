@@ -6,7 +6,7 @@ const GROUP_LABEL = {
     content: "content", editing: "editing", clip: "look"
 };
 const vid = document.getElementById("vid"), tip = d3.select("#tip");
-let D = null, starts = [], tx, fx, Y, W = 1200;
+let D = null, starts = [], tx, fx, sndTx, Y, W = 1200;
 let cur = -1;                    // shot under the playhead
 let preview = null;              // hover while paused: {trailer?, film?}
 let focusFilm = null;            // a clicked film shot that isn't in the trailer
@@ -41,10 +41,12 @@ function hideLoading() {
 
 let filmTitles = new Map();
 
-const FEAT_LABEL = { story_pos: "position in film", act: "act", synopsis_pos: "position in the plot summary",
-  dlg_words: "words spoken", dlg_rate: "words per second", dlg_has: "has dialogue", dlg_sentiment: "dialogue tone",
-  scale_ecu: "extreme close-up", scale_cu: "close-up", scale_ms: "medium shot", scale_fs: "full shot", scale_ls: "long shot",
-  scale_width: "shot width", shot_len: "shot length (s)", visual_change: "visual change" };
+const FEAT_LABEL = {
+    story_pos: "position in film", act: "act", synopsis_pos: "position in the plot summary",
+    dlg_words: "words spoken", dlg_rate: "words per second", dlg_has: "has dialogue", dlg_sentiment: "dialogue tone",
+    scale_ecu: "extreme close-up", scale_cu: "close-up", scale_ms: "medium shot", scale_fs: "full shot", scale_ls: "long shot",
+    scale_width: "shot width", shot_len: "shot length (s)", visual_change: "visual change"
+};
 const featLabel = n => FEAT_LABEL[n] || n.replace(/^c_/, "").replace(/_/g, " ");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmtT = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -258,14 +260,20 @@ async function load(id) {
         const nMatched = d3.sum(D.shots, s => s[2]);
         const nUsed = d3.sum(D.film.in_trailer);
 
-        d3.select("#title").text(D.title.replace(/\s*\(\d{4}\)$/, ""));
+        const cleanTitle = D.title.replace(/\s*\(\d{4}\)$/, "");
+        const genresText = (D.genres || []).slice(0, 2).join(", ");
+        const subParts = [D.year, genresText].filter(Boolean);
 
-        d3.select("#meta").text(
-            `${D.year}, ` +
-            `${(D.genres || []).slice(0, 2).join(", ")}. ` +
-            `${D.shots.length} trailer shots, ` +
-            `${Math.round(100 * nMatched / D.shots.length)}% matched, ` +
-            `${nUsed}/${D.film.n} film shots used`
+        d3.select("#title").text(cleanTitle);
+        d3.select("#sub-title").text(subParts.join(" · "));
+
+        const pctMatched = Math.round(100 * nMatched / D.shots.length);
+        d3.select("#meta").html(
+            `<strong>${D.shots.length}</strong> trailer shots` +
+            ` &nbsp;•&nbsp; ` +
+            `<strong>${pctMatched}%</strong> matched` +
+            ` &nbsp;•&nbsp; ` +
+            `<strong>${nUsed}/${D.film.n}</strong> film shots used`
         );
 
         drawAll();
@@ -372,19 +380,6 @@ async function loadYouTubeVideo(videoId, startAt = 0) {
     await media.load(videoId, startAt);
     syncBar();
     follow(startAt);
-}
-
-// Seeking
-function seek(t) {
-    if (!ytMedia) return;
-
-    t = Math.max(0, Math.min(duration() - 0.05, t));
-
-    focusFilm = null;
-    preview = null;
-
-    ytMedia.currentTime = t + 0.01;
-    follow(t + 0.01);
 }
 
 // Playback
@@ -550,7 +545,11 @@ function follow(t) {
     d3.select("#playhead")
         .attr("x1", tx(t))
         .attr("x2", tx(t));
-    d3.select("#snd-playhead").attr("x1", tx(t)).attr("x2", tx(t));
+    if (typeof sndTx === "function") {
+        d3.select("#snd-playhead")
+            .attr("x1", sndTx(t))
+            .attr("x2", sndTx(t));
+    }
 
     // Update the clock
     if (ytMedia) {
@@ -678,31 +677,31 @@ let shapFor = null, panelW = 0;
 // the top reason in words, with the shot's own value where we have it
 const UP = "Picked for", DOWN = "Passed over for";
 function reasonText(i, g, v) {
-  const f = D.film, det = f.detail[i], val = n => det ? det[f.detail_features.indexOf(n)][0] : null;
-  const top = n => {   // the group's strongest named feature for this shot
-    if (!det) return null;
-    return f.detail_features.map((x, k) => ({ x, k })).filter(d => groupOf(d.x) === n)
-      .sort((a, b) => Math.abs(det[b.k][1]) - Math.abs(det[a.k][1]))[0];
-  };
-  const p = f.story_pos[i], pct = Math.round(100 * p);
-  const where = p < 0.2 ? "early" : p > 0.8 ? "late" : p < 0.4 ? "first half" : p > 0.6 ? "second half" : "the middle";
-  const lens = f.shot_len.filter(x => x != null).sort(d3.ascending), med = d3.quantileSorted(lens, 0.5);
-  let what;
-  if (g === "position") what = `<b>its place in the film</b>: ${where} (${pct}% in)`;
-  else if (g === "editing") {
-    const t = top("editing");
-    if (t && t.x === "visual_change") what = `<b>its movement</b>: ${val("visual_change") > 0.15 ? "a lot of change within the shot" : "little change within the shot"}`;
-    else what = `<b>its length</b>: ${d3.format(".1f")(f.shot_len[i])} s (${f.shot_len[i] > med ? "longer" : "shorter"} than the film's typical ${d3.format(".1f")(med)} s)`;
-  } else if (g === "scale") {
-    const s = ["scale_ecu", "scale_cu", "scale_ms", "scale_fs", "scale_ls"], name = { scale_ecu: "an extreme close-up", scale_cu: "a close-up", scale_ms: "a medium shot", scale_fs: "a full shot", scale_ls: "a long shot" };
-    what = det ? `<b>its framing</b>: ${name[s.reduce((a, b) => val(a) >= val(b) ? a : b)]}` : `<b>its framing</b>`;
-  } else if (g === "content") {
-    const t = top("content");
-    what = t ? `<b>what's in it</b>: ${featLabel(t.x)}` : `<b>what's in it</b>`;
-  } else if (g === "dialogue") {
-    what = det ? (val("dlg_has") > 0 ? `<b>its dialogue</b>: ${Math.round(val("dlg_words"))} words` : `<b>its dialogue</b>: none`) : `<b>its dialogue</b>`;
-  } else what = v >= 0 ? `<b>its overall look</b>: close to typical trailer shots` : `<b>its overall look</b>: unlike typical trailer shots`;
-  return `${v >= 0 ? UP : DOWN} ${what}`;
+    const f = D.film, det = f.detail[i], val = n => det ? det[f.detail_features.indexOf(n)][0] : null;
+    const top = n => {   // the group's strongest named feature for this shot
+        if (!det) return null;
+        return f.detail_features.map((x, k) => ({ x, k })).filter(d => groupOf(d.x) === n)
+            .sort((a, b) => Math.abs(det[b.k][1]) - Math.abs(det[a.k][1]))[0];
+    };
+    const p = f.story_pos[i], pct = Math.round(100 * p);
+    const where = p < 0.2 ? "early" : p > 0.8 ? "late" : p < 0.4 ? "first half" : p > 0.6 ? "second half" : "the middle";
+    const lens = f.shot_len.filter(x => x != null).sort(d3.ascending), med = d3.quantileSorted(lens, 0.5);
+    let what;
+    if (g === "position") what = `<b>its place in the film</b>: ${where} (${pct}% in)`;
+    else if (g === "editing") {
+        const t = top("editing");
+        if (t && t.x === "visual_change") what = `<b>its movement</b>: ${val("visual_change") > 0.15 ? "a lot of change within the shot" : "little change within the shot"}`;
+        else what = `<b>its length</b>: ${d3.format(".1f")(f.shot_len[i])} s (${f.shot_len[i] > med ? "longer" : "shorter"} than the film's typical ${d3.format(".1f")(med)} s)`;
+    } else if (g === "scale") {
+        const s = ["scale_ecu", "scale_cu", "scale_ms", "scale_fs", "scale_ls"], name = { scale_ecu: "an extreme close-up", scale_cu: "a close-up", scale_ms: "a medium shot", scale_fs: "a full shot", scale_ls: "a long shot" };
+        what = det ? `<b>its framing</b>: ${name[s.reduce((a, b) => val(a) >= val(b) ? a : b)]}` : `<b>its framing</b>`;
+    } else if (g === "content") {
+        const t = top("content");
+        what = t ? `<b>what's in it</b>: ${featLabel(t.x)}` : `<b>what's in it</b>`;
+    } else if (g === "dialogue") {
+        what = det ? (val("dlg_has") > 0 ? `<b>its dialogue</b>: ${Math.round(val("dlg_words"))} words` : `<b>its dialogue</b>: none`) : `<b>its dialogue</b>`;
+    } else what = v >= 0 ? `<b>its overall look</b>: close to typical trailer shots` : `<b>its overall look</b>: unlike typical trailer shots`;
+    return `${v >= 0 ? UP : DOWN} ${what}`;
 }
 
 new ResizeObserver(([e]) => {
@@ -712,8 +711,20 @@ new ResizeObserver(([e]) => {
 
 function drawShap(i) {
     const f = D.film, svg = d3.select("#shap");
-    if (i === null || !f.shap || f.trailerness[i] == null) { d3.select("#now .why").remove(); return; }
-    svg.selectAll("*").remove();
+    if (i === null) {
+        d3.select("#now .why").remove();
+        return;
+    }
+
+    if (!f.shap || !f.trailerness || f.trailerness[i] == null) {
+        svg.selectAll("*").remove();
+        svg.attr("height", 0).attr("viewBox", null).style("display", "none");
+        d3.select("#reason").text("No model score or SHAP data in this export.");
+        return;
+    }
+
+    svg.style("display", null);
+
     const w = document.getElementById("now").clientWidth - 30;  // the panel's inner width (padding 14px each side)
     // a few reasons read better than all of them: top 3 groups, the rest behind "more"
     let rows = f.shap_groups.map((g, k) => ({ key: g, label: GROUP_LABEL[g], v: f.shap[i][k], group: true }));
@@ -774,50 +785,50 @@ function drawAll() { drawMain(); drawSound(); drawOrder(); drawCompare(); drawTa
 // where this trailer sits among all 1,082: how closely it follows film order (x) and how far into the
 // film it draws from on average (y, as in the order chart above); click a dot to open that trailer
 function drawCompare() {
-  const me = ALL.find(d => d.id === D.id), host = document.getElementById("cmp").parentNode;
-  const card = document.getElementById("cmp").closest(".card");
-  card.style.display = me ? "" : "none";
-  if (!me) return;
-  const w = Math.max(280, (innerWidth >= 1000 ? host.clientWidth * 1.6 / 2.6 - 8 : host.clientWidth)), H = 300;
-  const m = { l: 44, r: 12, t: 24, b: 36 };
-  const svg = d3.select("#cmp").attr("width", w).attr("height", H).attr("viewBox", `0 0 ${w} ${H}`);
-  svg.selectAll("*").remove();
-  const x = d3.scaleLinear([-1, 1], [m.l, w - m.r]), y = d3.scaleLinear([0, 1], [H - m.b, m.t]);
-  svg.append("line").attr("class", "diag").attr("x1", x(0)).attr("x2", x(0)).attr("y1", m.t).attr("y2", H - m.b);
-  svg.append("text").attr("class", "lbl-2").attr("x", x(0) + 4).attr("y", m.t + 10).text("no order");
-  svg.append("text").attr("class", "lbl-2").attr("x", w - m.r).attr("y", m.t + 10).attr("text-anchor", "end").text("in film order");
-  svg.append("text").attr("class", "lbl-2").attr("x", m.l + 4).attr("y", m.t + 10).text("backwards");
-  svg.append("g").selectAll("circle").data(ALL.filter(d => d.id !== me.id)).join("circle").attr("class", "cdot")
-    .attr("cx", d => x(d.order)).attr("cy", d => y(d.mean_pos)).attr("r", 2.5)
-    .style("cursor", "pointer")
-    .on("pointermove", (ev, d) => showTip(ev, `<div>${esc(d.title)}</div>`)).on("pointerleave", hideTip)
-    .on("click", (ev, d) => { hideTip(); load(d.id); });
-  svg.append("circle").attr("class", "cdot me").attr("cx", x(me.order)).attr("cy", y(me.mean_pos)).attr("r", 6);
-  axes(svg, x, y, w, H, m, d3.format(".1f"), "follows film order", "");
-  svg.append("text").attr("class", "lbl-2").attr("x", 4).attr("y", 10).text("average position in the film");
-  // its numbers, each as a percentile among all trailers
-  const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
-  const pct = (k, v) => `${ord(Math.round(100 * d3.mean(ALL, d => d[k] < v)))} percentile`;
-  const rows = [
-    ["Follows film order (rank correlation)", d3.format(".2f")(me.order), pct("order", me.order)],
-    ["Average position in the film", `${Math.round(100 * me.mean_pos)}%`, pct("mean_pos", me.mean_pos)],
-  ];
-  // a quiet histogram of all trailers per number, this one marked, the percentile beside it
-  const keys = ["order", "mean_pos", "first", "last"], dom = { order: [-1, 1], mean_pos: [0, 1], first: [0, 1], last: [0, 1] };
-  const hist = (k, W2 = 140) => {
-    const H2 = 18, x2 = d3.scaleLinear(dom[k], [0, W2]);
-    const bins = d3.bin().domain(dom[k]).thresholds(28)(ALL.map(d => d[k]));
-    const y2 = d3.scaleLinear([0, d3.max(bins, b => b.length)], [0, H2 - 2]);
-    return `<svg width="${W2}" height="${H2}" aria-hidden="true">` +
-      bins.map(b => `<rect x="${x2(b.x0) + 0.5}" width="${Math.max(0, x2(b.x1) - x2(b.x0) - 1)}" y="${H2 - y2(b.length)}" height="${y2(b.length)}"></rect>`).join("") +
-      `<line x1="${x2(me[k])}" x2="${x2(me[k])}" y1="0" y2="${H2}"></line></svg>`;
-  };
-  // first and last quarter share one row, side by side
-  const ends = ["first", "last"].map(k => `<div><dd><small>${k}</small>${Math.round(100 * me[k])}%</dd>` +
-    `<div class="dist">${hist(k, 96)}<span>${pct(k, me[k])}</span></div></div>`).join("");
-  d3.select("#cmp-stats").html(rows.map(([k, v, s], n) =>
-    `<div><dt>${k}</dt><dd>${v}</dd><div class="dist">${hist(keys[n])}<span>${s}</span></div></div>`).join("") +
-    `<div><dt>Shots from the film's first and last quarter</dt><div class="pair">${ends}</div></div>`);
+    const me = ALL.find(d => d.id === D.id), host = document.getElementById("cmp").parentNode;
+    const card = document.getElementById("cmp").closest(".card");
+    card.style.display = me ? "" : "none";
+    if (!me) return;
+    const w = Math.max(280, (innerWidth >= 1000 ? host.clientWidth * 1.6 / 2.6 - 8 : host.clientWidth)), H = 300;
+    const m = { l: 44, r: 12, t: 24, b: 36 };
+    const svg = d3.select("#cmp").attr("width", w).attr("height", H).attr("viewBox", `0 0 ${w} ${H}`);
+    svg.selectAll("*").remove();
+    const x = d3.scaleLinear([-1, 1], [m.l, w - m.r]), y = d3.scaleLinear([0, 1], [H - m.b, m.t]);
+    svg.append("line").attr("class", "diag").attr("x1", x(0)).attr("x2", x(0)).attr("y1", m.t).attr("y2", H - m.b);
+    svg.append("text").attr("class", "lbl-2").attr("x", x(0) + 4).attr("y", m.t + 10).text("no order");
+    svg.append("text").attr("class", "lbl-2").attr("x", w - m.r).attr("y", m.t + 10).attr("text-anchor", "end").text("in film order");
+    svg.append("text").attr("class", "lbl-2").attr("x", m.l + 4).attr("y", m.t + 10).text("backwards");
+    svg.append("g").selectAll("circle").data(ALL.filter(d => d.id !== me.id)).join("circle").attr("class", "cdot")
+        .attr("cx", d => x(d.order)).attr("cy", d => y(d.mean_pos)).attr("r", 2.5)
+        .style("cursor", "pointer")
+        .on("pointermove", (ev, d) => showTip(ev, `<div>${esc(d.title)}</div>`)).on("pointerleave", hideTip)
+        .on("click", (ev, d) => { hideTip(); load(d.id); });
+    svg.append("circle").attr("class", "cdot me").attr("cx", x(me.order)).attr("cy", y(me.mean_pos)).attr("r", 6);
+    axes(svg, x, y, w, H, m, d3.format(".1f"), "follows film order", "");
+    svg.append("text").attr("class", "lbl-2").attr("x", 4).attr("y", 10).text("average position in the film");
+    // its numbers, each as a percentile among all trailers
+    const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+    const pct = (k, v) => `${ord(Math.round(100 * d3.mean(ALL, d => d[k] < v)))} percentile`;
+    const rows = [
+        ["Follows film order (rank correlation)", d3.format(".2f")(me.order), pct("order", me.order)],
+        ["Average position in the film", `${Math.round(100 * me.mean_pos)}%`, pct("mean_pos", me.mean_pos)],
+    ];
+    // a quiet histogram of all trailers per number, this one marked, the percentile beside it
+    const keys = ["order", "mean_pos", "first", "last"], dom = { order: [-1, 1], mean_pos: [0, 1], first: [0, 1], last: [0, 1] };
+    const hist = (k, W2 = 140) => {
+        const H2 = 18, x2 = d3.scaleLinear(dom[k], [0, W2]);
+        const bins = d3.bin().domain(dom[k]).thresholds(28)(ALL.map(d => d[k]));
+        const y2 = d3.scaleLinear([0, d3.max(bins, b => b.length)], [0, H2 - 2]);
+        return `<svg width="${W2}" height="${H2}" aria-hidden="true">` +
+            bins.map(b => `<rect x="${x2(b.x0) + 0.5}" width="${Math.max(0, x2(b.x1) - x2(b.x0) - 1)}" y="${H2 - y2(b.length)}" height="${y2(b.length)}"></rect>`).join("") +
+            `<line x1="${x2(me[k])}" x2="${x2(me[k])}" y1="0" y2="${H2}"></line></svg>`;
+    };
+    // first and last quarter share one row, side by side
+    const ends = ["first", "last"].map(k => `<div><dd><small>${k}</small>${Math.round(100 * me[k])}%</dd>` +
+        `<div class="dist">${hist(k, 96)}<span>${pct(k, me[k])}</span></div></div>`).join("");
+    d3.select("#cmp-stats").html(rows.map(([k, v, s], n) =>
+        `<div><dt>${k}</dt><dd>${v}</dd><div class="dist">${hist(keys[n])}<span>${s}</span></div></div>`).join("") +
+        `<div><dt>Shots from the film's first and last quarter</dt><div class="pair">${ends}</div></div>`);
 }
 
 
@@ -843,60 +854,95 @@ function drawSound() {
     const sp = D.speech || [], snd = D.sound, rms = D.curves && D.curves.rms_db;
     d3.select("#snd-card").style("display", snd || sp.length || rms ? null : "none");
     if (!snd && !sp.length && !rms) return;
+
+    const host = document.getElementById("snd").parentNode;
+    const rawW = host.clientWidth || document.querySelector(".card")?.clientWidth || 800;
+    const w = Math.max(280, rawW - 28);
+    const padL = 68, padR = 12;
+    const sx = d3.scaleLinear([0, D.duration], [padL, w - padR]);
+    sndTx = d3.scaleLinear([0, D.duration], [padL, w - padR]);
+
     const Ys = { mood: 12, music: [20, 30], loud: [38, 92], line: 124, lineH: 22 }, H = Ys.line + Ys.lineH + 28;
-    const svg = d3.select("#snd").attr("width", W).attr("height", H).attr("viewBox", `0 0 ${W} ${H}`);
+    const svg = d3.select("#snd").attr("width", w).attr("height", H).attr("viewBox", `0 0 ${w} ${H}`);
     svg.selectAll("*").remove();
-    const label = (y, txt) => svg.append("text").attr("class", "lbl").attr("x", PAD.l - 8).attr("y", y + 4).attr("text-anchor", "end").text(txt);
+
+    const label = (y, txt) => svg.append("text").attr("class", "lbl").attr("x", padL - 8).attr("y", y + 4).attr("text-anchor", "end").text(txt);
     if (snd) {
         const win = snd.music.map((m, k) => ({ t0: k * snd.win, t1: Math.min(D.duration, (k + 1) * snd.win), m, mood: snd.mood[k] }));
         label((Ys.music[0] + Ys.music[1]) / 2, "music");
-        svg.append("g").selectAll("rect").data(win).join("rect").attr("x", w => tx(w.t0)).attr("width", w => Math.max(0, tx(w.t1) - tx(w.t0) - 1))
+        svg.append("g").selectAll("rect").data(win).join("rect").attr("x", w => sx(w.t0)).attr("width", w => Math.max(0, sx(w.t1) - sx(w.t0) - 1))
             .attr("y", Ys.music[0]).attr("height", Ys.music[1] - Ys.music[0]).attr("fill", "var(--ink-2)").attr("opacity", w => 0.08 + 0.7 * w.m);
-        // one word per run of windows with the same mood
         const runs = [];
         win.forEach(w => { const last = runs[runs.length - 1]; if (w.mood && last && last.mood === w.mood && last.t1 === w.t0) last.t1 = w.t1; else if (w.mood) runs.push({ ...w }); });
-        svg.append("g").selectAll("text").data(runs).join("text").attr("class", "lbl-2").attr("x", r => (tx(r.t0) + tx(r.t1)) / 2).attr("y", Ys.mood)
+        svg.append("g").selectAll("text").data(runs).join("text").attr("class", "lbl-2").attr("x", r => (sx(r.t0) + sx(r.t1)) / 2).attr("y", Ys.mood)
             .attr("text-anchor", "middle").text(r => r.mood);
-        svg.append("g").selectAll("rect").data(win).join("rect").attr("class", "hit").attr("x", w => tx(w.t0)).attr("width", w => tx(w.t1) - tx(w.t0))
+        svg.append("g").selectAll("rect").data(win).join("rect").attr("class", "hit").attr("x", w => sx(w.t0)).attr("width", w => sx(w.t1) - sx(w.t0))
             .attr("y", 0).attr("height", Ys.music[1]).attr("fill", "transparent")
             .on("pointermove", (ev, w) => showTip(ev, `${fmtT(w.t0)} to ${fmtT(w.t1)}<br>music ${Math.round(100 * w.m)}%${w.mood ? `, ${w.mood}` : ""}`))
             .on("pointerleave", hideTip).on("click", (ev, w) => seek(w.t0 + 0.01));
     }
     if (rms) {
         label((Ys.loud[0] + Ys.loud[1]) / 2, "loudness");
-        // this trailer's own range (silence at the ends left out), so its rises and drops show
         const live = rms.filter(v => v > -60), lo = d3.quantile([...live].sort(d3.ascending), 0.02) ?? -40;
         const y = d3.scaleLinear([lo - 2, d3.max(live) ?? 0], [Ys.loud[1], Ys.loud[0]]).clamp(true), t = k => k / (rms.length - 1) * D.duration;
         svg.append("path").attr("fill", "var(--grid)").attr("stroke", "var(--ink-2)").attr("stroke-width", 1.2)
-            .attr("d", d3.area().x((_, k) => tx(t(k))).y0(Ys.loud[1]).y1(v => y(v)).curve(d3.curveMonotoneX)(rms));
+            .attr("d", d3.area().x((_, k) => sx(t(k))).y0(Ys.loud[1]).y1(v => y(v)).curve(d3.curveMonotoneX)(rms));
     }
     label(Ys.line, "lines");
-    svg.append("line").attr("class", "gridline").attr("x1", PAD.l).attr("x2", W - PAD.r).attr("y1", Ys.line).attr("y2", Ys.line);
+    svg.append("line").attr("class", "gridline").attr("x1", padL).attr("x2", w - padR).attr("y1", Ys.line).attr("y2", Ys.line);
     const tone = v => v == null || Math.abs(v) < 0.05 ? "neutral" : v > 0 ? "upbeat" : "negative";
     svg.append("g").selectAll("rect").data(sp).join("rect")
-        .attr("x", s => tx(s[0])).attr("width", s => Math.max(2, tx(s[1]) - tx(s[0]) - 1))
+        .attr("x", s => sx(s[0])).attr("width", s => Math.max(2, sx(s[1]) - sx(s[0]) - 1))
         .attr("y", s => (s[6] || 0) > 0 ? Ys.line - Math.max(2, Ys.lineH * s[6]) : Ys.line)
         .attr("height", s => Math.max(2, Ys.lineH * Math.abs(s[6] || 0)))
         .attr("fill", s => ({ upbeat: "var(--pos)", negative: "var(--neg)", neutral: "var(--muted)" })[tone(s[6])])
         .on("pointermove", (ev, s) => showTip(ev, `<b>${tone(s[6])}</b> ${fmtT(s[0])}<br>${String(s[4]).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]))}`))
         .on("pointerleave", hideTip).on("click", (ev, s) => seek(s[0] + 0.01));
     svg.append("g").attr("class", "axis").attr("transform", `translate(0,${Ys.line + Ys.lineH + 4})`)
-        .call(d3.axisBottom(tx).ticks(Math.round(W / 110)).tickFormat(fmtT).tickSizeOuter(0));
+        .call(d3.axisBottom(sx).ticks(Math.round(w / 110)).tickFormat(fmtT).tickSizeOuter(0));
+
+    // Click and drag scrubbing anywhere on the Sound & Dialogue chart
+    const scrubTo = (ev) => {
+        const [mx] = d3.pointer(ev, svg.node());
+        const t = Math.max(0, Math.min(D.duration, sx.invert(mx)));
+        preview = null;
+        hideTip();
+        seek(t);
+    };
+
+    svg.style("cursor", "ew-resize")
+        .on("click", (ev) => {
+            if (ev.defaultPrevented) return;
+            scrubTo(ev);
+        })
+        .call(
+            d3.drag().on("start drag", (ev) => {
+                scrubTo(ev.sourceEvent || ev);
+            })
+        );
+
+    const curT = (ytMedia && typeof ytMedia.currentTime === "number") ? ytMedia.currentTime : 0;
     svg.append("line").attr("id", "snd-playhead").attr("class", "playhead").attr("y1", 0).attr("y2", Ys.line + Ys.lineH)
-        .attr("x1", tx(0)).attr("x2", tx(0)).style("pointer-events", "none");
+        .attr("x1", sx(curT)).attr("x2", sx(curT)).style("pointer-events", "none");
 }
 
 function drawMain() {
-    W = Math.max(560, document.getElementById("main-wrap").clientWidth);
+    const wrap = document.getElementById("main-wrap");
+    const w = Math.max(560, Math.floor(wrap.clientWidth));
+    const padL = 44, padR = 14;
     const f = D.film;
-    Y = { tcolor: [6, 62], tmatch: [65, 72], tAxis: 76, link: [100, 250], used: [252, 262], barcode: [264, 320] };
+    Y = { tcolor: [6, 62], tmatch: [65, 72], tAxis: 76, link: [100, 235], used: [237, 247], barcode: [249, 305] };
     Y.fAxis = Y.barcode[1] + 4;
-    const H = Y.fAxis + 26;
-    const svg = d3.select("#main").attr("width", W).attr("height", H).attr("viewBox", `0 0 ${W} ${H}`);
+    const H = Y.fAxis + 24;
+    const svg = d3.select("#main")
+        .attr("width", "100%")
+        .attr("height", H)
+        .attr("viewBox", `0 0 ${w} ${H}`)
+        .attr("preserveAspectRatio", "none");
     svg.selectAll("*").remove();
-    tx = d3.scaleLinear([0, D.duration], [PAD.l, W - PAD.r]);
-    fx = d3.scaleLinear([0, 1], [PAD.l, W - PAD.r]);
-    const label = (y, t) => svg.append("text").attr("class", "lbl").attr("x", PAD.l - 8).attr("y", y).attr("text-anchor", "end").text(t);
+    tx = d3.scaleLinear([0, D.duration], [padL, w - padR]);
+    fx = d3.scaleLinear([0, 1], [padL, w - padR]);
+    const label = (y, t) => svg.append("text").attr("class", "lbl").attr("x", padL - 8).attr("y", y).attr("text-anchor", "end").text(t);
 
     const centre = r => (r[0] + r[1]) / 2 + 4;
     label(centre(Y.tcolor), "trailer");
@@ -940,7 +986,7 @@ function drawMain() {
     // the trailer band is the scrubber: press or drag anywhere on it to seek
     let scrubbing = false;
     const t = ev => tx.invert(d3.pointer(ev, svg.node())[0]);
-    svg.append("rect").attr("class", "scrub").attr("x", PAD.l).attr("width", W - PAD.l - PAD.r)
+    svg.append("rect").attr("class", "scrub").attr("x", padL).attr("width", W - padL - padR)
         .attr("y", Y.tcolor[0]).attr("height", Y.tmatch[1] - Y.tcolor[0]).attr("fill", "transparent")
         .on("pointerdown", function (ev) { scrubbing = true; this.setPointerCapture(ev.pointerId); hideTip(); preview = null; seek(t(ev)); })
         .on("pointerup pointercancel", () => { scrubbing = false; })
@@ -978,6 +1024,50 @@ function drawMain() {
         });
 }
 
+// follow
+function follow(t) {
+    if (!D || typeof tx !== "function") return;
+
+    cur = shotAt(t);
+
+    d3.select("#playhead")
+        .attr("x1", tx(t))
+        .attr("x2", tx(t));
+
+    if (typeof sndTx === "function") {
+        d3.select("#snd-playhead")
+            .attr("x1", sndTx(t))
+            .attr("x2", sndTx(t));
+    }
+
+    if (ytMedia) {
+        clock.textContent = `${fmtT(t)} / ${fmtT(duration())}`;
+    }
+
+    render();
+}
+
+// seek
+function seek(t) {
+    t = Math.max(0, Math.min(D.duration, t));
+
+    if (ytMedia) {
+        ytMedia.currentTime = t;
+
+        // If currently paused, briefly play/pause so YouTube decodes and displays the new frame
+        if (!isPlaying()) {
+            ytMedia.play();
+            clearTimeout(seek._pauseTimer);
+            seek._pauseTimer = setTimeout(() => {
+                ytMedia.pause();
+                ytMedia.currentTime = t;
+            }, 60);
+        }
+    }
+
+    follow(t);
+}
+
 // scatter helpers: a visible dot plus a 24px transparent hit target
 function scatter(svg, data, cls, cx, cy, on) {
     svg.append("g").selectAll("circle").data(data).join("circle").attr("class", cls).attr("r", 4.5).attr("cx", cx).attr("cy", cy);
@@ -992,19 +1082,36 @@ function axes(svg, x, y, w, H, m, xf, xl, yl) {
 }
 
 function drawOrder() {
-    const w = document.getElementById("order").parentNode.clientWidth - 28, H = 300, m = { l: 44, r: 12, t: 20, b: 36 };
+    const host = document.getElementById("order").parentNode;
+    const w = host.clientWidth, H = 300, m = { l: 0, r: 12, t: 24, b: 14 };
     const svg = d3.select("#order").attr("width", w).attr("height", H).attr("viewBox", `0 0 ${w} ${H}`);
     svg.selectAll("*").remove();
     const x = d3.scaleLinear([0, D.duration], [m.l, w - m.r]), y = d3.scaleLinear([0, 1], [H - m.b, m.t]);
     svg.append("line").attr("class", "diag").attr("x1", x(0)).attr("y1", y(0)).attr("x2", x(D.duration)).attr("y2", y(1));
-    svg.append("text").attr("class", "lbl").attr("x", x(D.duration)).attr("y", m.t - 6).attr("text-anchor", "end").text("in film order");   // above the plot, clear of the dots
+    svg.append("text").attr("class", "lbl-2").attr("x", w - m.r).attr("y", 10).attr("text-anchor", "end").text("in film order");
     const pts = D.shots.map((s, i) => [s, i]).filter(d => d[0][3] >= 0);
     scatter(svg, pts, "dot", ([s]) => x((s[0] + s[1]) / 2), ([s]) => y(D.film.story_pos[s[3]]), {
         move: (ev, [s, i]) => { hover({ trailer: i, film: s[3] }); showTip(ev, `<div class="pair">${frame("t", i)}${frame("f", s[3])}</div><div>Shot ${i + 1}</div>`); },
         leave: unhover,
         click: (ev, [s]) => { preview = null; hideTip(); seek(s[0] + 0.01); },
     });
-    axes(svg, x, y, w, H, m, fmtT, "trailer time", "film position");
+    axes(svg, x, y, w, H, m, fmtT, "trailer time", "");
+    svg.append("text").attr("class", "lbl-2").attr("x", 4).attr("y", 10).text("film position");
 }
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach(p => p.classList.add("is-hidden"));
+
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.remove("is-hidden");
+
+        const alignLegend = document.getElementById("align-legend");
+        if (alignLegend) {
+            alignLegend.style.display = btn.dataset.tab === "tab-align" ? "flex" : "none";
+        }
+    });
+});
 
 init();
