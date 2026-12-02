@@ -7,6 +7,7 @@ trailer (every trailer shot) and per film (every film shot), about 2,200 files i
 
   site/index.html                      the landing page (RQ1); an old ?id= link goes on to the trailer view
   site/trailerScope.html               RQ2
+  site/about.html                      what the project does, how it works, what each page shows
   site/trailerView.html                one trailer (gets the public config: no server, frames from sheets)
   site/js/, site/styles/               the pages' scripts and stylesheets, copied from viz/
   site/data/{id}.json                  per-trailer data + `yt` (YouTube id) + `sheets` (where each frame is)
@@ -98,7 +99,8 @@ def main():
     # the Trailer View used to be the home page: send its old links (/?id=...) on
     hop = '<script>if (new URLSearchParams(location.search).get("id")) location.replace("/trailerView.html" + location.search);</script>'
     (out / "index.html").write_text((VIZ / "index.html").read_text().replace("<head>", "<head>\n  " + hop, 1))
-    shutil.copy(VIZ / "trailerScope.html", out / "trailerScope.html")
+    for f in ["trailerScope.html", "about.html"]:
+        shutil.copy(VIZ / f, out / f)
     for d in ["js", "styles"]:   # the pages' scripts and stylesheets
         shutil.rmtree(out / d, ignore_errors=True)
         shutil.copytree(VIZ / d, out / d)
