@@ -1,5 +1,5 @@
 #!/bin/bash
-# GPU job array: Qwen2.5-Omni rates each trailer's 30 s pieces for emotions, from picture and sound
+# GPU job array: Qwen2.5-Omni judges each trailer's pieces from picture and sound (emotions, craft, spoilers)
 # (trailercut.av_judge). Needs data/trailers/*.mp4 on scratch (rsync, hpc/README.md step 2).
 # Each array task takes every 4th trailer and saves per trailer, so a requeue resumes.
 #   pilot (5 trailers, check the answers parse):
@@ -8,6 +8,10 @@
 #     sbatch --export=NONE --array=0-3 --account=<account> hpc/av_judge.sbatch
 #   picture only (what the sound adds), on 200 trailers:
 #     sbatch --export=NONE,JUDGE_MODE=video,JUDGE_LIMIT=50 --array=0-3 --account=<account> hpc/av_judge.sbatch
+#   craft (10 s pieces: role, music vs picture, genre guess), 8 shards:
+#     sbatch --export=NONE,JUDGE_MODE=craft,JUDGE_SHARDS=8 --array=0-7 --account=<account> hpc/av_judge.sbatch
+#   spoiler (needs plot_judge.sbatch --job points done first):
+#     sbatch --export=NONE,JUDGE_MODE=spoiler --array=0-3 --account=<account> hpc/av_judge.sbatch
 #SBATCH --job-name=tc-avjudge
 #SBATCH --gres=gpu:1
 #SBATCH --constraint="l40s|h200"
@@ -26,7 +30,7 @@ nvidia-smi --query-gpu=name,memory.total --format=csv
 export PATH=$HOME/.local/bin:$PATH
 $PY -c "import qwen_omni_utils, transformers, audioread" 2>/dev/null || VIRTUAL_ENV=$UV_PROJECT_ENVIRONMENT uv pip install -e ".[hpc,judge]"
 
-MODE=${JUDGE_MODE:-av}; LIMIT=${JUDGE_LIMIT:-0}
-$PY -m trailercut.av_judge --mode "$MODE" --shard "$SLURM_ARRAY_TASK_ID" --shards 4 --limit "$LIMIT"
+MODE=${JUDGE_MODE:-av}; LIMIT=${JUDGE_LIMIT:-0}; SHARDS=${JUDGE_SHARDS:-4}
+$PY -m trailercut.av_judge --mode "$MODE" --shard "$SLURM_ARRAY_TASK_ID" --shards "$SHARDS" --limit "$LIMIT"
 $PY -m trailercut.av_judge --mode "$MODE" --collect
 echo "finished $(date)"
