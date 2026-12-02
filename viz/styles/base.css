@@ -4,24 +4,30 @@
     --surface: #eeeae6;
     --ink: #241f29;
     --ink-2: #524a59;
-    --muted: #7a7082;
-    --grid: #E4DFDA;
+    --muted: #665d6f;   /* 5.2:1 on the surface, 4.7:1 on the page */
+    --grid: #d6d0c9;   /* a step darker than the page so gridlines show */
     --axis: #b8b0a8;
     --border: rgba(36, 31, 41, 0.14);
-    --matched: #48A9A6;
-    --used: #c1666b;
+    --matched: #2a7fa8;
+    --used: #d98326;   /* its own orange: not the "less often" red */
     --unmatched: #E4DFDA;
-    --pos: #48A9A6;
-    --neg: #c1666b;
+    --pos: #2a7fa8;   /* more/less pair checked with the dataviz palette validator (CVD, chroma) */
+    --neg: #c8474f;
     --band: color-mix(in srgb, var(--pos) 15%, transparent);
-    --c1: #48A9A6;
+    --c1: #2e9a6e;   /* style colors kept apart from the more/less pair */
     --c2: #731DD8;
-    --c3: #C1666B;
+    --c3: #c07a2c;
     --c4: #D4B483;
     --c5: #4A7C9B;
     --c6: #D98A4E;
     --c7: #7A9A65;
     --c8: #A8578A;
+    /* TrailerScope genre (top 3, all pairs pass the palette validator) and decade ramp (ordinal, one hue) */
+    --g1: #2a78d6;
+    --g2: #eb6834;
+    --g3: #1baf7a;
+    --seq-old: #6da7ec;
+    --seq-new: #0d366b;
 }
 
 :root[data-theme="dark"] {
@@ -48,6 +54,11 @@
     --c6: #E39960;
     --c7: #8CAD77;
     --c8: #BE6C9F;
+    --g1: #3987e5;
+    --g2: #d95926;
+    --g3: #199e70;
+    --seq-old: #184f95;
+    --seq-new: #b7d3f6;
 }
 
 *,
@@ -97,6 +108,36 @@ header {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+/* form controls use the page font (browsers default them to Arial) */
+button,
+input,
+select {
+    font-family: inherit;
+}
+
+/* theme toggle: one look on every page */
+.theme-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 10px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.theme-btn:hover {
+    color: var(--ink);
+    background: var(--grid);
 }
 
 header nav {

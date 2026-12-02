@@ -55,8 +55,17 @@ let baseYScale = d3.scaleLinear().range([height, 0]);
 let currentTransform = d3.zoomIdentity;
 
 let currentColorBy = "cluster";
-const genreColorScale = d3.scaleOrdinal(d3.schemeTableau10);
-const decadeColorScale = d3.scaleOrdinal(d3.schemeSet2);
+// Genre: only the 3 biggest genres get a color, the rest are "Other" in grey. A scatter can only keep
+// about 3 hues apart for every pair (dataviz palette validator); 11 genres repeated colors.
+let TOP_GENRES = [];
+const genreKey = d => { const g = d.primary_genre && d.primary_genre !== "nan" ? d.primary_genre : "Unknown"; return TOP_GENRES.includes(g) ? g : "Other"; };
+const genreColorScale = k => k === "Other" ? cssVar("--muted") : cssVar(`--g${TOP_GENRES.indexOf(k) + 1}`);
+// Decade is ordered, so one hue from light to dark (newer = more contrast in both themes), not 9 hues
+let DECADES = [];
+const decadeColorScale = k => {
+    const i = DECADES.indexOf(k);
+    return d3.interpolateLab(cssVar("--seq-old"), cssVar("--seq-new"))(DECADES.length > 1 ? Math.max(0, i) / (DECADES.length - 1) : 1);
+};
 
 function getClusterLabel(modality, clusterId, space = currentSpace) {
     const doc = modalityDocs[modality] || modalityDocs.all;
@@ -84,7 +93,7 @@ function getDecadeLabel(d) {
 
 function getColorCategory(d) {
     if (currentColorBy === "genre") {
-        const g = d.primary_genre && d.primary_genre !== "nan" ? d.primary_genre : "Unknown";
+        const g = genreKey(d);
         return { key: g, label: g };
     }
     if (currentColorBy === "decade") {
@@ -333,6 +342,8 @@ const csvPaths = ["/data/features/clusters.csv", "data/features/clusters.csv"];
 
 loadClustersCsv(csvPaths).then(data => {
     globalData = parseData(data);
+    TOP_GENRES = d3.groupSort(globalData.filter(d => d.primary_genre && d.primary_genre !== "nan"), g => -g.length, d => d.primary_genre).slice(0, 3);
+    DECADES = Array.from(new Set(globalData.map(getDecadeLabel))).filter(Boolean).sort();
     orientMaps(globalData);
     computeFeatureZScores(globalData);
     populateGenreDropdown();
@@ -342,6 +353,13 @@ loadClustersCsv(csvPaths).then(data => {
     resetSelection();
 }).catch(err => {
     console.error("Failed to load clusters CSV:", err);
+});
+
+document.addEventListener("themechange", () => {
+    if (!globalData.length) return;
+    updateColorDomain();
+    dotsGroup.selectAll("circle.dot").attr("fill", d => getDotColor(d));
+    updateLegendAndDocs();
 });
 
 function loadClustersCsv(paths) {
@@ -504,7 +522,7 @@ function updateSelectedOverlay(animate = false) {
                 .style("font-weight", "600")
                 .style("fill", "var(--ink, #111)")
                 .style("paint-order", "stroke")
-                .style("stroke", "var(--canvas, #f6f1ea)")
+                .style("stroke", "var(--surface)")   // halo in the card color, so the label reads in light and dark
                 .style("stroke-width", "3px")
                 .call(applyPlacement),
             update => {
@@ -632,7 +650,7 @@ function renderPlot(animate = true) {
 
 function getLegendKey(d) {
     if (currentColorBy === "genre") {
-        return d.primary_genre && d.primary_genre !== "nan" ? d.primary_genre : "Unknown";
+        return genreKey(d);
     }
     if (currentColorBy === "decade") {
         return getDecadeLabel(d);
@@ -775,13 +793,11 @@ function updateLegendAndDocs() {
         getItemColor = d => colorScale(d.key);
     } else if (currentColorBy === "genre") {
         d3.select("#legend-title").text("Colored by Primary Genre");
-        const uniqueGenres = Array.from(new Set(globalData.map(d => getColorCategory(d).key))).sort();
-        entries = uniqueGenres.map(g => ({ key: g, label: g }));
+        entries = [...TOP_GENRES, "Other"].map(g => ({ key: g, label: g }));
         getItemColor = d => genreColorScale(d.key);
     } else if (currentColorBy === "decade") {
         d3.select("#legend-title").text("Colored by Decade");
-        const uniqueDecades = Array.from(new Set(globalData.map(d => getColorCategory(d).key))).sort();
-        entries = uniqueDecades.map(dec => ({ key: dec, label: dec }));
+        entries = DECADES.map(dec => ({ key: dec, label: dec }));
         getItemColor = d => decadeColorScale(d.key);
     }
 
@@ -1163,14 +1179,14 @@ function getModalitySignatures(members) {
     if (!items.length) return "";
 
     const cards = items.map(item => {
-        const barColor = item.pct >= 70 ? "#3b82f6" : "#64748b";
+        const barColor = item.pct >= 70 ? "var(--ink-2)" : "var(--muted)";   // theme colors, not a blue that means nothing here
         return `
             <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px;">
                 <div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 0.72rem;">
                     <span style="color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600;">${item.name}</span>
                     <span style="color: var(--ink); font-weight: 600;">${item.pct}%</span>
                 </div>
-                <div style="width: 100%; height: 4px; background: rgba(255, 255, 255, 0.08); border-radius: 2px; overflow: hidden;">
+                <div style="width: 100%; height: 4px; background: var(--grid); border-radius: 2px; overflow: hidden;">
                     <div style="width: ${item.pct}%; height: 100%; background: ${barColor}; border-radius: 2px;"></div>
                 </div>
                 <div style="font-size: 0.75rem; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${item.label}">

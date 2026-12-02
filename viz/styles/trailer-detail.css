@@ -42,7 +42,8 @@ input:focus-visible {
     outline-offset: 1px;
 }
 
-button[aria-pressed="false"] {
+/* CC and sound toggles when off (the panel's Lock button is a toggle too, but "off" is its normal state) */
+.controls button[aria-pressed="false"] {
     opacity: 0.45;
 }
 
@@ -819,28 +820,8 @@ svg {
     height: 280px;
 }
 
-.theme-btn {
-    background: var(--surface);
-    color: var(--ink-2);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 5px 10px;
-    font-size: 12px;
-    font-weight: 500;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: background 0.15s ease, color 0.15s ease;
-}
-
-.theme-btn:hover {
-    color: var(--ink);
-    background: var(--grid);
-}
-/* header stats: number in ink, label muted, spaced instead of separated */
+/* header line: one muted sentence, numbers in ink */
 .meta-stats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px 18px;
     margin-top: 2px;
     font-size: 0.8125rem;
     color: var(--muted);

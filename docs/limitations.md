@@ -54,9 +54,11 @@ What the current data and methods can't tell us, so we don't overclaim in the re
   in the model's training data; wrong matches become false positives. Hand labels measure this on few
   trailers: 10 were labeled, and since Miami Vice's trailer was swapped its labels no longer count, so
   9 trailers (639 labels) are left; precision 0.87, recall 0.92 at the 0.515 cutoff.
-- **Hand labels: one labeler, possible anchoring.** All labels are from one person, so there is
-  no kappa yet. The tool shows candidates sorted by score, and 94% of picks were candidate #1, so
-  labels may lean toward the aligner's own choice and overstate its accuracy.
+- **Hand labels: two labelers, saved labels from one.** The saved labels are from one person. A
+  second person (Estee) labeled blind and landed on the same top-1 rate, but those labels weren't
+  saved, so there is no per-shot agreement (kappa). The tool shows candidates sorted by score, and
+  94% of picks were candidate #1, so labels may lean toward the aligner's own choice; the matching
+  second blind round makes that less likely but can't be checked shot by shot.
 - **The 0.515 cutoff lets through shots that aren't in the film.** 83% of impostor scores (best match
   in a *different* film) clear it, so the null no longer bounds false matches. In the labels, 96% of 27
   "same scene" and 43% of 54 "not in film" trailer shots score above it (`alignment_diagnostics.json`). Trailer

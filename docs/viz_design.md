@@ -44,6 +44,16 @@ more/less blue and red.
   gray block.
 - **Check, don't eyeball.** Run the palette validator from the dataviz skill on any new color set, in
   both modes, before shipping.
+- **Light and dark can use different hues, but meanings never share a color** (2026-12-02, after the
+  light theme rework). Light: more often / matched teal-blue `#2a7fa8`, less often `#c8474f`,
+  used in trailer its own orange `#d98326`, TrailerScope styles green `#2e9a6e` / purple / amber
+  `#c07a2c` (not the more/less pair). `--muted` `#665d6f` clears 4.5:1 for small text; `--grid`
+  `#d6d0c9` sits a step darker than the page so gridlines show.
+- **TrailerScope genre: the 3 biggest genres plus a grey "Other"** (`--g1..--g3`). It had 10 hues for
+  11 genres, so Thriller repeated Adventure's blue; a scatter keeps only about 3 hues apart for every
+  pair. **Decade: one blue ramp, older to newer** (`--seq-old` to `--seq-new`; newer gets more
+  contrast in both themes), since decade is ordered and 9 hues repeated 1930s and 2010s. Dots
+  recolor on a theme switch (`themechange` event from `js/toggle-system.js`).
 
 ## Marks
 
@@ -66,6 +76,18 @@ more/less blue and red.
   a "matched" chip next to it said nothing new, so it's gone.
 - **Subtitles come from the data**, so they can't drift after a rerun (e.g. the strongest effect whose
   interval excludes 1×).
+- **Effects read as percent vs the average shot, not as multipliers.** "×0.72" looked like model output
+  to readers. Effects show as "+47%" / "−26%" (axis ticks: −50%, average, +50%), subtitles in words
+  ("47% more often"), and the 1× line is labeled "average". The model chart is the exception: hits vs
+  random picks read as "2.9 times", since "+186%" is harder to picture. One meaning for % per chart:
+  where % already means a position or a share (the "where in the film" chart, "longest 20%",
+  "most typical 20%"), that chart's effects read as a multiple with a plain letter x ("1.5x as often",
+  axis 0.5x, average, 1.5x). Never the × glyph. The Trailer View's reason bars
+  show e^v − 1 as a percent: that is a change in odds, but picks are rare (about 5% of shots), so it is
+  within a point or two of the change in chance near the average.
+- **Header facts as one sentence.** The Trailer View header says "31 shots in the trailer, 26 of them
+  from the film. They use 25 of the film's 1,684 shots." A row of label/number stats read as a
+  dashboard and ran together when copied.
 - `tabular-nums` only where numbers line up (axes, tables, clocks).
 - **One type scale on both pages:** h1 20px/600; card title 15px/600 ink; subtitle and captions 13px
   ink-2; chart labels `.lbl` 12px ink, secondary `.lbl-2` 11px muted; axis ticks 11px muted; body
@@ -322,6 +344,12 @@ link instead), and seeking is a little less snappy than a local file.
 while comparing. A click on a shot (either strip, an order dot, the sound chart) locks the panel to it;
 hovering then only shows the small tooltip. The panel's Lock button does the same for whatever is showing;
 the button, Esc, or play unlocks (while playing, the panel follows the video anyway).
+
+**Reason verbs say what moved the score, not what happened to the shot.** "Picked for / Passed over
+for" contradicted the data: 16 of Apollo 13's 25 trailer shots read "Passed over". Now "Helped by /
+Hurt by". The panel head names the trailer shot with its trailer times ("Trailer shot 12, 0:38 to
+0:41") and the film side on the right ("film shot 162, 10% in"); it used to pair a film shot number
+with trailer times. Film shots are numbered from 1 everywhere.
 
 **The top reason in one sentence** (Trailer View shot panel). Above the reason bars, one line says
 what the bold top bar means, with the shot's own value: "Picked for its length: 13.7 s (longer than

@@ -19,6 +19,8 @@ swapped trailer (tt0430357) dropped.
 On 38 of the 554 labels the other three backbones agree on a different shot than the label, and in
 29 of those B/32 matches the label (`ruler_consensus.csv`).
 
+Second labeler: Estee labeled blind and got the same top-1 rate.
+
 Read: the hand labels were made from B/32's top 5, and they are the only ruler where B/32 leads (by
 0.2). On the two rulers that don't depend on any backbone, B/32 is last or tied: DINOv2 is ahead on
 the synthetic test (0.777 vs 0.726, intervals barely overlap) and the dialogue ruler can't separate

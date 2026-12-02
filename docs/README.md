@@ -11,6 +11,7 @@
 | [course_learnings.md](course_learnings.md) | class notes from the VisML lectures, and where our work stands on each |
 | [experiments.md](experiments.md) | you're about to try something; check it wasn't tried already |
 | [results.md](results.md) | you need a number for the report or slides |
+| [grading.md](grading.md) | you're working on the presentation, the demo or the report (the rubric and the 8-minute format) |
 | [limitations.md](limitations.md) | you're writing claims and don't want to overclaim |
 | [labeling_guide.md](labeling_guide.md) | you're hand-labeling alignments |
 | [glossary.md](glossary.md) | a term doesn't make sense |

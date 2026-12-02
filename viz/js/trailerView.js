@@ -270,13 +270,12 @@ async function load(id) {
         d3.select("#title").text(cleanTitle);
         d3.select("#sub-title").text([D.year, genresText].filter(Boolean).join(", "));
 
-        // three small stats, spaced apart rather than joined by separators
-        const pctMatched = Math.round(100 * nMatched / D.shots.length), n = d3.format(",");
-        d3.select("#meta").html([
-            [n(D.shots.length), "trailer shots"],
-            [`${pctMatched}%`, "matched to the film"],
-            [`${n(nUsed)} of ${n(D.film.n)}`, "film shots used"],
-        ].map(([v, k]) => `<span><b>${v}</b> ${k}</span>`).join(""));
+        // one plain sentence instead of a row of stats
+        const n = d3.format(","), b = v => `<b>${n(v)}</b>`;
+        const fromFilm = nMatched === D.shots.length ? "all of them from the film"
+            : nMatched === 0 ? "none of them from the film" : `${b(nMatched)} of them from the film`;
+        d3.select("#meta").html(`${b(D.shots.length)} shots in the trailer, ${fromFilm}. ` +
+            (nUsed ? `They use ${b(nUsed)} of the film's ${b(D.film.n)} shots.` : ""));
 
         drawAll();
 
@@ -635,10 +634,10 @@ function drawNow(h) {
 
     if (t !== null) {
         const s = D.shots[t];
-        head = `<b>${j !== null ? `Film shot ${j + 1}` : `Unmatched trailer shot ${t + 1}`}</b>
-      <span>${fmtT(s[0]) === fmtT(s[1]) ? fmtT(s[0]) : `${fmtT(s[0])} to ${fmtT(s[1])}`}</span>
-      ${j !== null ? `<span class="tag">matched</span>` : ""}
-      ${pos ? `<span class="pos">${pos}</span>` : ""}`;
+        const when = fmtT(s[0]) === fmtT(s[1]) ? fmtT(s[0]) : `${fmtT(s[0])} to ${fmtT(s[1])}`;
+        head = `<b>Trailer shot ${t + 1}</b>
+      <span>${when}</span>
+      ${j !== null ? `<span class="pos">film shot ${j + 1}, ${Math.round(100 * f.story_pos[j])}% in</span>` : ""}`;
     } else {
         const users = usersOf(j);
         head = `<b>Film shot ${j + 1}</b>
@@ -679,7 +678,7 @@ function drawNow(h) {
 let shapFor = null, panelW = 0;
 
 // the top reason in words, with the shot's own value where we have it
-const UP = "Picked for", DOWN = "Passed over for";
+const UP = "Helped by", DOWN = "Hurt by";   // the push on the model's score, not whether the trailer used the shot
 function reasonText(i, g, v) {
     const f = D.film, det = f.detail[i], val = n => det ? det[f.detail_features.indexOf(n)][0] : null;
     const top = n => {   // the group's strongest named feature for this shot
@@ -763,9 +762,11 @@ function drawShap(i) {
         .text(r => r.group ? `${r.key === expanded ? "▾" : r.key === "clip" || !detail ? " " : "▸"} ${r.label}` : r.label);
     g.append("path").attr("d", r => bar(x(0), x(r.v), 4, 12))
         .attr("fill", r => r.v >= 0 ? "var(--pos)" : "var(--neg)").attr("opacity", r => r.group ? 1 : 0.7);
-    // values are log-odds contributions; shown as what they do to the odds (×1.5 = 50% better odds)
+    // values are log-odds contributions, shown as the percent change they make to the odds (e^v - 1);
+    // picks are rare (about 5% of shots), so that is within a point or two of the change in chance
+    const pct = v => { const d = Math.round(100 * (Math.exp(v) - 1)); return d === 0 ? "0%" : d > 0 ? `+${d}%` : `\u2212${-d}%`; };
     g.append("text").attr("class", "val").attr("y", 14).attr("x", r => r.v >= 0 ? x(r.v) + 4 : x(r.v) - 4)
-        .attr("text-anchor", r => r.v >= 0 ? "start" : "end").text(r => `×${d3.format(".2f")(Math.exp(r.v))}`);
+        .attr("text-anchor", r => r.v >= 0 ? "start" : "end").text(r => pct(r.v));
     if (hidden > 0) {
         svg.attr("height", H + 18).attr("viewBox", `0 0 ${w} ${H + 18}`);
         svg.append("text").attr("class", "lbl").attr("y", H + 12).style("cursor", "pointer")
@@ -1000,7 +1001,7 @@ function drawMain() {
     svg.append("g").selectAll("rect").data(shots).join("rect").attr("class", "hit")
         .attr("x", i => fx(f.start[i])).attr("width", i => Math.max(4, fx(f.end[i]) - fx(f.start[i])))
         .attr("y", Y.used[0]).attr("height", Y.barcode[1] - Y.used[0]).attr("fill", "transparent")
-        .on("pointermove", (ev, i) => { hover({ film: i }); showTip(ev, frame("f", i) + `<div>Film shot ${i}, ${Math.round(100 * f.story_pos[i])}% in</div>`); })
+        .on("pointermove", (ev, i) => { hover({ film: i }); showTip(ev, frame("f", i) + `<div>Film shot ${i + 1}, ${Math.round(100 * f.story_pos[i])}% in</div>`); })
         .on("pointerleave", unhover)
         .on("click", (ev, i) => {
             const users = usersOf(i);
