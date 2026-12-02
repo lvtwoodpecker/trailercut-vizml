@@ -54,12 +54,15 @@ What the current data and methods can't tell us, so we don't overclaim in the re
   in the model's training data; wrong matches become false positives. Hand labels measure this on few
   trailers: 10 were labeled, and since Miami Vice's trailer was swapped its labels no longer count, so
   9 trailers (639 labels) are left; precision 0.87, recall 0.92 at the 0.515 cutoff.
-- **Hand labels: two labelers, saved labels from one.** The saved labels are from one person. A
-  second person (Estee) labeled blind and landed on the same top-1 rate, but those labels weren't
-  saved, so there is no per-shot agreement (kappa). The tool shows candidates sorted by score, and
-  94% of picks were candidate #1, so labels may lean toward the aligner's own choice; the matching
-  second blind round makes that less likely but can't be checked shot by shot.
-- **The 0.515 cutoff lets through shots that aren't in the film.** 83% of impostor scores (best match
+- **Hand labels: two labelers, both from the aligner's candidates.** A second person (Estee) labeled
+  9 trailers independently, 6 shared with the first set (`labels/gold_anonymous.json`). On the 374 shared
+  shots they agree 81% (Cohen's kappa 0.81); when both named a film shot it was the same one 92% of
+  the time; most disagreements are how specific to be ("same scene" or "not in film" vs an exact
+  shot). The aligner scores about the same against those labels (top-1 92.3%, P 0.89, R 0.89). Both
+  picked from candidates sorted by score, and 94% of picks were candidate #1, so labels may still
+  lean toward the aligner's own choice; two people agreeing makes that less likely, not impossible.
+  Pooling both sets the best cutoff is 0.46, not 0.515, but F1 is flat (0.906 vs 0.905); we keep 0.515.
+- **The 0.515 cutoff lets through shots that aren't in the film.** 79% of impostor scores (best match
   in a *different* film) clear it, so the null no longer bounds false matches. In the labels, 96% of 27
   "same scene" and 43% of 54 "not in film" trailer shots score above it (`alignment_diagnostics.json`). Trailer
   stats that count matches (match share, story sampling) include some of these.

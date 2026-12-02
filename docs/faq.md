@@ -6,10 +6,10 @@ Plain answers to the questions a grader, a reader or the Q&A crowd will ask. "Li
 
 ### Is 15% bad?
 
-**No. It's about 2.9 times random, and in the same ballpark as published work that uses full video.**
+**No. It's about 2.8 times random, and in the same ballpark as published work that uses full video.**
 
-- On 217 films the model never saw, it picks as many film shots as the trailer used. 14.7% of those picks were really in the trailer; random picks got 5.3%. Lift 2.86x.
-- (Sidenote: lift divides by the expected random rate, about 5.1%. This random run landed a bit high, so 14.7 / 5.3 gives 2.8, not 2.86.)
+- On 217 films the model never saw, it picks as many film shots as the trailer used. 14.7% of those picks were really in the trailer; random picks got 5.2%. Lift 2.85x.
+- (Sidenote: lift divides by the expected random rate, about 5.2%, which this random run landed on.)
 - Because we pick exactly as many shots as the trailer used, our precision = recall = exact F1 (F1 is the usual mix of the two). So we can sit next to F1 papers.
 - Published exact-match numbers, with full video, on a different dataset (CMTD): TGT reimplemented 0.12 to 0.16 F1, SSMP 0.16 to 0.24, BEAT 0.19 to 0.23 (best published). SSMP and BEAT are preprints.
 - Papalampidi et al. (TPAMI 2024), share of 10 picked shots that are in the trailer: random 5.6, CCANet 15.1, theirs 16.4 to 17.8. Smeaton et al. 2006 used our exact metric (R-Precision: precision at the trailer's shot count).
@@ -33,7 +33,7 @@ Source: `docs/related_work.md` section 1.
 
 - Tolerance: a pick counts as right if it lands within N shots of a real trailer shot. Editors pick moments, so the shot next door is almost right.
 - We tried ±1, ±3 and ±5 shots on 2026-10-28. Our picks score higher, but random picks get the same boost.
-- Lift over random fell from 3.6x exact to 2.4x at ±1 and 1.9x at ±3 (an older model run, so the exact lift isn't today's 2.86x).
+- Lift over random fell from 3.6x exact to 2.4x at ±1 and 1.9x at ±3 (an older model run, so the exact lift isn't today's 2.85x).
 - Papers that use tolerance can't go next to exact numbers: SSMP jumps from 0.16 to 0.63 F1 at ±2 shots.
 
 Source: `docs/experiments.md` (2026-10-28), `docs/related_work.md` section 1.
@@ -64,11 +64,11 @@ Source: `docs/design.md`, `docs/experiments.md`.
 
 ### Does where in the film matter once you know everything else?
 
-**A little, and it holds up.**
+**A little. Clear across all 1,080 films, too small to see on the 217 held-out ones alone.**
 
-- On the 217 held-out films, adding position on top of everything else raises lift by 0.10 (95% interval 0.01 to 0.18, p 0.025).
-- Position alone is 1.4x random.
-- Across all 1,082 films (each scored by a model that didn't train on it): +0.05 (interval 0.01 to 0.09), better on 461 films, worse on 385.
+- Across all 1,080 films (each scored by a model that didn't train on it): adding position on top of everything else raises lift by 0.09 (95% interval 0.05 to 0.13, p < 0.0001), better on 454 films, worse on 367.
+- On the 217 held-out films: +0.01 (interval -0.10 to 0.10), no clear gain. 217 films is too few to see a gain this small. (Before the December trailer swaps this came out +0.10, p 0.025, so it bounces around.)
+- Position alone is 1.35x random, on both.
 
 Source: `data/features/model_heldout.json` (`position_locked_test`, `position_all_films`).
 
@@ -90,7 +90,7 @@ Source: `docs/design.md` (Trailer processing, Blank masking), `docs/results.md` 
 **Good, with one catch: labelers picked from the matcher's own top 5.**
 
 - 554 labeled shots that come from the film. The matcher's top pick was right 94.2% of the time (95% interval 92.1 to 95.9).
-- Second labeler: Estee labeled blind and got the same top-1 rate. Her labels weren't saved, so no per-shot agreement.
+- Second labeler: Estee labeled independently (9 trailers, 6 shared with Cedric). On the 374 shots both labeled, they agree 81% of the time (Cohen's kappa 0.81); when both named a film shot, it was the same shot 92% of the time. Against Estee's labels the matcher's top pick is right 92.3% (P 0.89, R 0.89), close to the 94.2% above.
 - Catch: labels were chosen from CLIP B/32's top 5, which flatters B/32.
 - Label-free check: we made edited copies of film shots and asked the matcher to find the original. B/32 got 0.73 exact and 0.82 within 3 shots. That misses the proposal's 0.9 target, and no other backbone (image model) clearly wins (best, DINOv2: 0.78 and 0.86).
 
@@ -134,9 +134,9 @@ Source: `viz/data/rq1.json` (`content`), `data/features/film_shots.parquet`, `do
 
 **Each feature group splits trailers into groups. The clearest splits are what's on screen and how fast it's cut.**
 
-- All features: "Action-heavy" (627 trailers) vs "Calmer" (455), on the kept version. The calmer group is lower on all 20 picture tags, most on creatures, screams, running, night, explosions and guns. Even kissing is lower.
+- All features: "Action-heavy" (628 trailers) vs "Calmer" (452), on the kept version. The calmer group is lower on all 20 picture tags, most on creatures, screams, running, night, explosions and guns. Even kissing is lower.
 - They don't differ in cutting speed: median 39 vs 40 cuts/min (41 vs 37 on the removed version).
-- Pacing: "Fast-cut" (median 46 cuts/min, 625 trailers) vs "Slow-cut" (29 cuts/min, 457 trailers).
+- Pacing: "Fast-cut" (median 46 cuts/min, 620 trailers) vs "Slow-cut" (29 cuts/min, 460 trailers).
 
 Source: `data/features/clusters.csv` (`cluster_all`, `cluster_res_all`, `cluster_pacing`).
 

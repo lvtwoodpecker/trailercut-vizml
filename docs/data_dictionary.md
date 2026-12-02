@@ -18,15 +18,20 @@ datasets), used by `movienet_io.meta`. `imdb_id` (MovieNet's, our key), `imdb_cu
 differs for Force Majeure), `title_type` (`movie`, `video`, `tvMovie`, `tvMiniSeries`), `title` and `year` (only for the 26 films whose MovieNet title is cut short and has no
 year, else empty), `genres_imdb` (IMDb's current genres, up to 3, `|`-separated).
 
-**`trailer_status.csv`** (C): one row per film with a trailer in use (1,058: the 293 core films and
-765 new ones, added by `swap apply --set expand`).
+**`trailer_status.csv`** (C): one row per film with a trailer in use (1,082: the 293 core films and
+789 new ones, added by `swap apply --set expand`; the 2 films in `dropped.csv` keep their rows).
 `imdb_id`, `youtube_id` (link actually used), `status` (`ok` / `unavailable` / `error`), `duration` (s),
 `title` (YouTube title), `error` (first line of the yt-dlp error, up to 200 chars), `source` (`movienet`
 or `search`). `duration` and `title` are empty when the video was already on disk. All rows are `ok`.
-Core: 149 `movienet`, 144 `search` (49 dead links; Scarface, four scene clips and Mulholland Drive's dub
+Core: 146 `movienet`, 147 `search` (49 dead links; Scarface, four scene clips and Mulholland Drive's dub
 replaced with `recover --ids`; 77 flagged trailers swapped with `swap apply`, then 12 more in the
-retry). New films: 331 `movienet`, 434 `search`. Saves re-read the file and replace only the films
+retry, then more after the 2026-12-02 audit review). New films: 322 `movienet`, 467 `search`. Saves re-read the file and replace only the films
 they decided, so two jobs can run at once.
+
+**`dropped.csv`** (C, kept by hand): films taken out of the dataset on purpose. `imdb_id`, `reason`.
+Read through `paths.dropped()`; every step from matching on skips them (`align` deletes their
+alignment and dialogue csvs). Now Payback: Straight Up (the DVD director's cut) and Be There or Be
+Square (no trailer exists).
 
 **`trailer_recovery.csv`** (C): every candidate tried by `recover` (dead links, `--ids`) or `swap apply`, appended across runs and after every film (1,411 rows for 940 films). `swap apply` reads it to skip films already decided.
 `imdb_id`, `rank` (search order among filtered results, 0-based), `youtube_id`, `title`, `channel`,
@@ -143,10 +148,28 @@ sync; empty under 5 cuts or onsets), `boom_whoosh` (any window with Boom or Whoo
 `happy` or `funny`: the mood tag with the trailer's highest percentile among all trailers),
 `dark_mood` (mood is scary or angry).
 
-**`av_judge_{mode}.csv`** (C, `av_judge`; not written yet, the cluster run is pending): one row per trailer,
-`mode` `av` (picture and sound) or `video` (picture only). `imdb_id`, `pieces` (30 s pieces with a parsed
-answer), then the mean 0 to 3 rating over those pieces for `fear`, `tension`, `excitement`, `sadness`,
-`joy`, `humor`, `romance`, `awe`. Only answers from the current `PROMPT_VERSION` count.
+**`av_judge_{mode}.csv`** (C, `av_judge`; `av` and `video` written but not committed yet, `craft` and
+`spoiler` pending on the cluster). Dropped films are left out, and only answers from the mode's current
+prompt version (`MODES`) count.
+- `av` (picture and sound), `video` (picture only): one row per trailer. `imdb_id`, `pieces` (30 s
+  pieces with a parsed answer), then the mean 0 to 3 rating over those pieces for `fear`, `tension`,
+  `excitement`, `sadness`, `joy`, `humor`, `romance`, `awe`.
+- `craft`: one row per 10 s piece. `imdb_id`, `t0` (piece start, s), `role` (`logo`, `setup`,
+  `conflict`, `montage`, `climax`, `title`, `credits`, `button`, `other`), `music` (`none` or a mood:
+  `tense`, `sad`, `happy`, `epic`, `romantic`, `playful`, `dark`), `picture` (`neutral` or a mood),
+  `contrast` (0 fits, 1 a bit off, 2 clashes), `genres` (up to 3, `|`-separated), `recognized` (title
+  or empty). A piece counts if any of role, music or picture was read; the others can be empty.
+- `spoiler`: one row per 30 s piece. `imdb_id`, `t0`, `level` (0 to 3, beyond the premise), `shows`
+  (numbers of the plot points it shows, `|`-separated), `points_level` (highest `plot_points.csv`
+  level among them; -1 if it shows none).
+
+**`plot_paras.csv`** (C, `plot_judge --job paras`; not written yet, pending on the cluster): one row per paragraph of
+MovieNet's shot-aligned plot summary. `imdb_id`, `para` (0-based), `t_start`, `t_end` (s in the film,
+so film shots map by time), `level` (0 setup to 3 the ending, against the official blurb; empty if
+unparsed).
+
+**`plot_points.csv`** (C, `plot_judge --job points`; not written yet, pending on the cluster): ~12 rows per film with a
+full synopsis. `imdb_id`, `point` (1-based, story order), `level` (0 to 3), `text` (one sentence).
 
 **`alignment_diagnostics.json`** (C, `align_diagnostics`): `threshold` (cutoff in use), `labels` (per
 hand-label kind `right shot`, `wrong shot`, `same scene, other shot`, `not in film`: `n`,
@@ -231,6 +254,9 @@ films and scored on the other 20%). `position_all_films` (out-of-fold scores) an
 film: `films`, `lift_a`, `lift_b`, `lift_diff`, `ci` (95%, films resampled), `films_better`,
 `films_worse`, `films_tied`, `t_test_p`, `wilcoxon_p`.
 
+**`locked_test_films.csv`** (C, `model_heldout`): `imdb_id` of the 217 locked test films. Written on the
+first run (20% of films, seed 0) and read on every later one, so data changes don't redraw the test.
+
 **`model_shap.parquet`** (G): `imdb_id`, `shot_idx`, one out-of-fold SHAP column per readable
 feature, `clip` (sum over the CLIP PCs), `bias`. Values are in log-odds; a row sums to the full
 model's log-odds for that shot.
@@ -288,9 +314,11 @@ with NMI at least as high).
 **`labels/label_sample.json`** (C): list of the sampled IMDb IDs. **`labels/label_trailers.csv`** (C,
 kept by hand): `imdb_id`, `youtube_id` of the trailer each labeled film had when it was labeled.
 `label_eval.load_gold` drops a film's labels when its trailer in `trailer_status.csv` differs (so far
-Miami Vice's 71 labels, after its swap). Add a row when labeling a new film. **`labels/gold_<name>.json`** (C,
-`gold_ced.json` so far): `{labeler, labels}`, labels keyed `imdb_id:shot_idx` with a film shot index, `s`, `n` or
-`u`. **`labels/label_tool.html`** (G): the page, with each shot's top-5 candidates embedded.
+Miami Vice's 71 labels and the second labeler's Prometheus labels, after their swaps). Add a row when
+labeling a new film. **`labels/gold_<name>.json`** (C, `gold_ced.json` and `gold_anonymous.json`, the
+second labeler's): `{labeler, labels}`, labels keyed `imdb_id:shot_idx` with a film shot index, `s`, `n` or
+`u`. **`labels/raw/`** (C): a labeler's file as exported, when the committed copy was changed
+(`gold_anonymous.json`: Collateral's shot numbers remapped after a re-split). **`labels/label_tool.html`** (G): the page, with each shot's top-5 candidates embedded.
 **`labels/img/{id}/`** (G): images the page shows, copied by `label_tool`: `t_shot_XXXX_img_{0,1,2}.jpg`
 (trailer keyframes) and `f_shot_XXXX_img_1.jpg` (film candidates, re-saved as JPEG).
 **`labels/swap_review.html`** (G, `swap_review`): the swap review page, with every replaced trailer
@@ -369,11 +397,16 @@ when present music share, dark mood, booms or whooshes, clear orchestra.
 TransNetV2's per-frame cut probability, float32; read by `resplit`), `trailer_audio/{id}.wav` (mono 22,050 Hz),
 `trailer_asr/{id}.json` (`trailer_asr`: `language`, `language_p`, `segments` with `start`, `end`,
 `text`, `words` [{`start`, `end`, `word`, `p`}]), `models/` (SSCD weights for `rerank`),
-`replaced/{id}/` (a trailer's old files while `recover --ids` or `swap apply` replaces it, plus `_paths.json`; written once, removed after a restore),
+`replaced/{id}/` (a trailer's old files while `recover --ids` or `swap apply` replaces it, plus `_paths.json`; written once, removed after a restore, renamed to `replaced/{id}.done-N` once a replacement is accepted),
 `yt_meta/{youtube_id}.json` (`trailer_audit`: `title`, `channel`, `duration`, `height`; failed
 requests aren't cached),
 `trailer_sound/{id}.json` (`trailer_sound`: `windows`, per 10 s window the probability of each kept
 tag; `cut_on_hit`, `cut_on_hit_lift`; or `error` for an unreadable WAV),
+`av_judge/{mode}/{id}.json` (`av_judge`: `model`, `chunk`, `prompt_version`, `pieces` with each
+piece's start `t0` and `raw` answer, re-parsed by `--collect`),
+`plot_judge/inputs.json` (`plot_judge --inputs`: per film the title, blurb, plot paragraphs with their
+times and the full synopsis), `plot_judge/{paras,points}/{id}.json` (`model`, `prompt_version`, `raw`
+answers),
 `concept_text_<tag>.npy`, `blank_emb_<tag>.npy`, `alignment_null_<tag>.npy`,
 `shot_colors/{id}.json` (`film`, `trailer`: lists of `#rrggbb` per shot, from `viewer_export`; reused
 while the shot counts match), `curves/{id}.json` (`viewer_export`: `rms_db`, `cuts` as in

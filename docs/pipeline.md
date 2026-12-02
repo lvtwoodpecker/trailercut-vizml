@@ -53,7 +53,7 @@ MovieNet (HF mirror)                    YouTube
 | prep | `trailercut.embed film` | film keyframes | `cache/clip/<tag>/film/{id}.npy` [shots, 3, d] | ~1 h (B/32, MPS) |
 | prep | `trailercut.embed trailer` | trailer keyframes | `cache/clip/<tag>/trailer/{id}.npy` | ~3 min |
 | prep | `trailercut.concepts` | CLIP text encoder | `cache/concept_text_<tag>.npy` | seconds |
-| align | `trailercut.align [--threshold T]` (T = last `best_f1.threshold` from `alignment_eval.json`, if it exists) | embeddings, trailer shot tables, MovieNet shots | `data/features/alignment/{id}.csv`, `alignment_threshold.json`, `cache/alignment_null_<tag>.npy` | ~1 min |
+| align | `trailercut.align [--threshold T]` (T = last `best_f1.threshold` from `alignment_eval.json`, if it exists) | embeddings, trailer shot tables, MovieNet shots, `data/ids/dropped.csv` (films left out; their alignment and dialogue csvs are deleted) | `data/features/alignment/{id}.csv`, `alignment_threshold.json`, `cache/alignment_null_<tag>.npy` | ~1 min |
 | align | `trailercut.label_eval` (only if `labels/gold_*.json` exist) | `labels/gold_*.json`, alignment, `alignment_threshold.json` | `alignment_eval.json`, `figures/alignment_pr.png` | seconds |
 | align | `trailercut.align --threshold T` (only if `label_eval` now picks a different T) | as `align` | same as `align`, `source: manual` | ~1 min |
 | align | `trailercut.align_diagnostics` | `labels/gold_*.json`, alignment, `alignment_threshold.json`, `cache/trailer_asr/`, film and trailer embeddings | `figures/alignment_diagnostics.png`, `alignment_diagnostics.json` | not timed |
@@ -66,7 +66,7 @@ MovieNet (HF mirror)                    YouTube
 | rq1 | `trailercut.model_figures` | `model_preds.parquet`, `model_shap.parquet`, `film_shots.parquet`, `model_report.json`, `model_eval.json` | `figures/{model_pr,model_ablation,model_tolerance,model_shapes}.png` | seconds |
 | rq1 | `trailercut.figures` | alignment, status log, trailer shots, impostor null cache | `figures/{data_funnel,alignment_scores,alignment_examples,story_depth,corpus}.png`, `summary.json` | seconds |
 | rq2 (opt-in) | `trailercut.trailer_features` | alignment, trailer shots, audio, subtitles, trailer embeddings, meta, `av_sync.csv` if present | `trailers.parquet`, `trailer_curves.json` | ~1 min |
-| rq2 (opt-in) | `trailercut.cluster` | trailer table | `clusters.csv`, `cluster_report.json`, `figures/clusters_all_umap.png` | ~1 min |
+| rq2 (opt-in) | `trailercut.cluster` | trailer table | `clusters.csv`, `cluster_report.json`, `rq2_summary_table.md` and `.tex` (pandas `to_markdown`, needs `tabulate`), `figures/clusters_all_umap.png` | ~1 min |
 | rq2 (opt-in) | `trailercut.case_studies` | `trailers.parquet`, `av_sync.csv`, `model_preds.parquet` | `case_studies.json` | seconds |
 | viz | `trailercut.viewer_export` | alignment, trailer shots, `cache/trailer_audio/`, `film_shots.parquet`, model preds/SHAP if present, keyframes, dialogue alignment and transcripts if present | `viz/data/index.json`, `viz/data/{id}.json`, `cache/shot_colors/{id}.json`, `cache/curves/{id}.json` | seconds once colors and curves are cached; first color pass ~1 ms per keyframe |
 | viz | `trailercut.rq1_export` | film shot table, film embeddings, alignment, `clusters.csv`, `model_eval.json`; `model_tune.json`, `model_ebm.json`, `model_heldout.json` and `trailer_sound.csv` if present | `viz/data/rq1.json` (the landing page's data) | under a minute |
@@ -106,18 +106,20 @@ link as rank 0 when its YouTube metadata looks like a clean trailer (alive, titl
 candidate in place, runs `trailer_prep` and `embed trailer` once over all of them, then aligns and
 decides each film. Rejected films try their next candidate in the next round. `--retry` ignores
 earlier runs' rejections and judges those candidates again (after a change to the check). Plain
-`apply` runs both per film. Both keep the original trailer in `cache/replaced/{id}/` while a film is undecided; the
-backup is written once (a resumed run doesn't overwrite it with a candidate) and removed after it is
-restored.
+`apply` runs both per film and clears the film's derived files before each candidate. Both keep the
+original trailer in `cache/replaced/{id}/` while a film is undecided; the backup is written once (a
+resumed run doesn't overwrite it with a candidate), removed after it is restored, and renamed to
+`replaced/{id}.done-N` when a replacement is accepted (`recover` does the same).
 
 ## One-off steps (not in either script)
 
 | step | command | reads | writes |
 |---|---|---|---|
 | re-split | `trailercut.resplit` | `alignment_diagnostics.json` (`cuts.film_floor_1pct`), trailer shot tables, trailer embeddings and videos, TransNetV2 cut probabilities from `cache/transnet/` (computed and cached when missing; fill it first with `trailer_prep --probs-only`, 4 workers, which is about 4x faster), `labels/label_trailers.csv` | rewritten `trailer_shots/{id}.csv` and `cache/trailer_frames/{id}/`, trailer embedding removed, `resplit_log.csv` (appended per trailer; logged trailers are skipped on rerun) |
-| locked test | `trailercut.model_heldout [--test 0.2] [--boot 2000]` | film shot table, film embeddings, `model_preds.parquet` | `model_heldout.json` | not timed |
+| locked test | `trailercut.model_heldout [--test 0.2] [--boot 2000]` | film shot table, film embeddings, `model_preds.parquet`, `locked_test_films.csv` (the pinned test films; drawn and written if missing, so `--test` only matters then) | `model_heldout.json` | not timed |
 | trailer sound | `trailercut.trailer_sound [--ids ...]` (needs `pip install -e ".[sound]"`) | `cache/trailer_audio/`, trailer shot tables | `cache/trailer_sound/{id}.json` (per trailer; a rerun resumes), `trailer_sound.csv` | not timed |
-| emotion judge | `trailercut.av_judge [--mode av\|video] [--shard i --shards n] [--limit N]`; `--collect` writes the csv from the cache; `--dry` builds one trailer's first input without the model, to check the setup (needs `pip install -e ".[judge]"`; the full run is on the cluster, see `hpc/README.md`) | trailer videos | `cache/av_judge/{mode}/{id}.json` (per trailer; a rerun resumes, but answers from an older `PROMPT_VERSION` are redone and left out of the csv), `av_judge_{mode}.csv` | GPU, not timed |
+| piece judge | `trailercut.av_judge [--mode av\|video\|craft\|spoiler] [--shard i --shards n] [--limit N]`; `--collect` writes the csv from the cache; `--dry` builds one trailer's first input without the model, to check the setup (needs `pip install -e ".[judge]"`; the full run is on the cluster, see `hpc/README.md`) | trailer videos (dropped films skipped); `spoiler` also reads `cache/plot_judge/points/` and only takes films with plot points | `cache/av_judge/{mode}/{id}.json` (per trailer; a rerun resumes, but answers from an older prompt version of that mode, in `MODES`, are redone and left out of the csv), `av_judge_{mode}.csv` | GPU, not timed |
+| plot judge | `trailercut.plot_judge --inputs` (laptop), then `--job paras\|points [--shard i --shards n] [--limit N] [--ids ...]` (cluster, `hpc/plot_judge.sbatch`); `--collect` writes the csv; `--dry` prints one prompt | `trailers.parquet` (film list), MovieNet meta (blurb, synopsis) and story annotations | `cache/plot_judge/inputs.json`, `cache/plot_judge/{job}/{id}.json` (per film; a rerun resumes), `plot_paras.csv`, `plot_points.csv` | GPU (H200), not timed |
 | release | `trailercut.release [--push USER/NAME [--public]]` | status, film list, YouTube metadata cache and candidate logs, alignment, dialogue alignment, `av_sync.csv`, `labels/gold_*.json`, `alignment_eval.json`, `alignment_diagnostics.json` (card numbers) | `data/release/` (gitignored): see `data_dictionary.md`; then `check()`; `--push` uploads it to a Hugging Face dataset repo (private unless `--public`; uses the cached Hugging Face login) |
 
 After `resplit`, run `python -m trailercut.embed trailer` (it re-embeds the trailers whose embedding was
@@ -135,7 +137,9 @@ default location.
 (the 5% impostor cutoff, kept even when `align` runs with the label-picked cutoff).
 `align` without `--threshold` writes the 5% impostor cutoff. The `align` stage reuses the last
 best-F1 cutoff from the hand labels, so it is usually one pass; `label_eval` then re-scores, and only if
-it picks a different cutoff does `align` run again with it. The null is still computed and its pass
+it picks a different cutoff does `align` run again with it. With both labelers' files in `labels/`,
+`label_eval` picks 0.46 (F1 0.906 vs 0.905 at 0.515), so the next `align` stage would move the cutoff to 0.46
+unless 0.515 is pinned first (`docs/design.md`). The null is still computed and its pass
 rate at `T` is saved as `fpr`.
 `model`, `model_tune` and `rq1_export` drop film shots in the first and last 1% of each film
 (`model.EDGE`); `viewer_export` joins model scores by shot, so those shots have no score.
@@ -154,6 +158,7 @@ Features, figures and labels always live in the repo checkout, not under `TRAILE
 
 | you changed | rerun from |
 |---|---|
+| dropped a film (`data/ids/dropped.csv`: `imdb_id`, `reason`) | `bash scripts/run_all.sh align audio rq1`, `model_heldout`, then `viz` (plus `rq2`); `align` removes the film's alignment files, and later steps list films from those |
 | trailer list, recovered or swapped trailers | `bash scripts/run_all.sh prep align audio rq1 viz` (prep skips done trailers; delete `cache/trailer_asr/{id}.json` of a swapped trailer so it is re-transcribed) |
 | CLIP backbone | `embed film`, `embed trailer`, `concepts`, then `align` onward |
 | match threshold or alignment logic | `align` (`--threshold T` for a hand-picked cutoff) onward |

@@ -44,7 +44,7 @@
       <h2>How it works</h2>
       <ol class="steps">
         <li>
-          <b>Films and trailers.</b> 1,082 films (1939 to 2018) from MovieNet, a research dataset where every
+          <b>Films and trailers.</b> 1,080 films (1939 to 2018) from MovieNet, a research dataset where every
           film is already cut into shots: 1.57 million film shots in all. The trailers come from YouTube:
           MovieNet's own link where it still works, otherwise one we found by search and checked against the film.
         </li>
@@ -53,7 +53,8 @@
           every shot of the film with an image model (CLIP), keeping the closest. A typical trailer has
           <b>91%</b> of its shots found in the film; the rest are title cards, text and footage that didn't
           make the final film. We checked the matching by hand on 9 trailers (554 shots): <b>94%</b> point to
-          the right film shot.
+          the right film shot. A second person labeled the shots too, and where we both named a film shot we
+          picked the same one 92% of the time.
         </li>
         <li>
           <b>Which film shots made the cut.</b> Now every film shot has a yes or no: did the trailer use it?
@@ -64,7 +65,7 @@
         <li>
           <b>Can a model pick them?</b> A model learns from those descriptions, then gets tested on 217 films
           it never saw. For each film it picks as many shots as the trailer used. <b>14.7%</b> of its picks
-          really are trailer shots, against 5.3% for random picks: about <b>2.9 times</b> better. We use the
+          really are trailer shots, against 5.2% for random picks: about <b>2.8 times</b> better. We use the
           model to see which features matter and how much, not to make trailers.
         </li>
         <li>
@@ -78,7 +79,7 @@
     <div class="grid grid-3">
       <a class="card page-card" href="index.html">
         <h2>Findings</h2>
-        <p class="sub">Which kinds of shots make trailers, across all 1,082 films: where in the film, how close,
+        <p class="sub">Which kinds of shots make trailers, across all 1,080 films: where in the film, how close,
           how long, what's on screen. Click a row to see examples.</p>
       </a>
       <a class="card page-card" href="trailerView.html?id=tt0468569">
@@ -96,7 +97,7 @@
     <div class="card">
       <h2>What it can't tell you</h2>
       <ul class="limits">
-        <li>Patterns, not causes. Explosion shots make trailers 54% more often than the average shot, but that
+        <li>Patterns, not causes. Explosion shots make trailers 53% more often than the average shot, but that
           doesn't mean adding an explosion gets a shot into the trailer.</li>
         <li>Matching isn't perfect: about 6 in 100 matched shots point to the wrong film shot.</li>
         <li>The trailer is the one on YouTube today. Sometimes that's a later re-release trailer, not the

@@ -1,13 +1,13 @@
 {
   "order": {
     "column": "order_corr",
-    "n_trailers": 1071,
+    "n_trailers": 1069,
     "chronological": [
       {
         "imdb_id": "tt0072684",
         "title": "Barry Lyndon (1975)",
         "genre": "Adventure",
-        "value": 0.937
+        "value": 0.943
       },
       {
         "imdb_id": "tt1360860",
@@ -45,7 +45,7 @@
         "imdb_id": "tt0058461",
         "title": "A Fistful of Dollars (1964)",
         "genre": "Drama",
-        "value": -0.537
+        "value": -0.538
       },
       {
         "imdb_id": "tt0073440",
@@ -69,14 +69,8 @@
   },
   "ending": {
     "column": "final_act_share",
-    "n_trailers": 1071,
+    "n_trailers": 1069,
     "most from the ending": [
-      {
-        "imdb_id": "tt0084628",
-        "title": "Sans Soleil (1983)",
-        "genre": "Documentary",
-        "value": 0.838
-      },
       {
         "imdb_id": "tt0049470",
         "title": "The Man Who Knew Too Much (1956)",
@@ -100,19 +94,19 @@
         "title": "Rio Bravo (1959)",
         "genre": "Action",
         "value": 0.645
+      },
+      {
+        "imdb_id": "tt0061722",
+        "title": "The Graduate (1967)",
+        "genre": "Comedy",
+        "value": 0.553
       }
     ],
     "least from the ending": [
       {
-        "imdb_id": "tt0089218",
-        "title": "The Goonies (1985)",
-        "genre": "Adventure",
-        "value": 0.0
-      },
-      {
-        "imdb_id": "tt0092699",
-        "title": "Broadcast News (1987)",
-        "genre": "Comedy",
+        "imdb_id": "tt2473794",
+        "title": "Mr. Turner (2014)",
+        "genre": "Biography",
         "value": 0.0
       },
       {
@@ -122,39 +116,33 @@
         "value": 0.0
       },
       {
-        "imdb_id": "tt0109686",
-        "title": "Dumb and Dumber (1994)",
+        "imdb_id": "tt0815236",
+        "title": "She's Out of My League (2010)",
         "genre": "Comedy",
         "value": 0.0
       },
       {
-        "imdb_id": "tt0079182",
-        "title": "Vengeance Is Mine (1979)",
-        "genre": "Crime",
+        "imdb_id": "tt1564367",
+        "title": "Just Go with It (2011)",
+        "genre": "Comedy",
+        "value": 0.0
+      },
+      {
+        "imdb_id": "tt0109686",
+        "title": "Dumb and Dumber (1994)",
+        "genre": "Comedy",
         "value": 0.0
       }
     ]
   },
   "sync": {
     "column": "sync_rate",
-    "n_trailers": 522,
+    "n_trailers": 532,
     "sound over its own scene": [
       {
-        "imdb_id": "tt0096463",
-        "title": "Working Girl (1988)",
-        "genre": "Comedy",
-        "value": 1.0
-      },
-      {
-        "imdb_id": "tt0425061",
-        "title": "Get Smart (2008)",
+        "imdb_id": "tt1190080",
+        "title": "2012 (2009)",
         "genre": "Action",
-        "value": 1.0
-      },
-      {
-        "imdb_id": "tt0108330",
-        "title": "This Boy's Life (1993)",
-        "genre": "Biography",
         "value": 1.0
       },
       {
@@ -168,44 +156,56 @@
         "title": "No Strings Attached (2011)",
         "genre": "Comedy",
         "value": 1.0
+      },
+      {
+        "imdb_id": "tt0425061",
+        "title": "Get Smart (2008)",
+        "genre": "Action",
+        "value": 1.0
+      },
+      {
+        "imdb_id": "tt1306980",
+        "title": "50/50 (2011)",
+        "genre": "Comedy",
+        "value": 1.0
       }
     ],
     "sound over other footage": [
       {
-        "imdb_id": "tt0942385",
-        "title": "Tropic Thunder (2008)",
+        "imdb_id": "tt0947798",
+        "title": "Black Swan (2010)",
+        "genre": "Drama",
+        "value": 0.0
+      },
+      {
+        "imdb_id": "tt1877832",
+        "title": "X-Men: Days of Future Past (2014)",
         "genre": "Action",
         "value": 0.0
       },
       {
-        "imdb_id": "tt0087182",
-        "title": "Dune (1984)",
-        "genre": "Action",
-        "value": 0.0
-      },
-      {
-        "imdb_id": "tt0120616",
-        "title": "The Mummy (1999)",
-        "genre": "Action",
-        "value": 0.0
-      },
-      {
-        "imdb_id": "tt0083907",
-        "title": "The Evil Dead (1981)",
+        "imdb_id": "tt0195714",
+        "title": "Final Destination (2000)",
         "genre": "Horror",
         "value": 0.0
       },
       {
-        "imdb_id": "tt1194173",
-        "title": "The Bourne Legacy (2012)",
-        "genre": "Action",
+        "imdb_id": "tt0209958",
+        "title": "The Cell (2000)",
+        "genre": "Crime",
+        "value": 0.0
+      },
+      {
+        "imdb_id": "tt0212985",
+        "title": "Hannibal (2001)",
+        "genre": "Crime",
         "value": 0.0
       }
     ]
   },
   "model": {
     "column": "model_precision",
-    "n_trailers": 1077,
+    "n_trailers": 1076,
     "model agrees with the editor": [
       {
         "imdb_id": "tt0120263",
@@ -214,49 +214,31 @@
         "value": 0.941
       },
       {
+        "imdb_id": "tt2258281",
+        "title": "Beyond the Hills (2012)",
+        "genre": "Drama",
+        "value": 0.462
+      },
+      {
+        "imdb_id": "tt0826711",
+        "title": "Flight of the Red Balloon (2007)",
+        "genre": "Drama",
+        "value": 0.455
+      },
+      {
         "imdb_id": "tt0387898",
         "title": "Cach\u00e9 (2005)",
         "genre": "Drama",
         "value": 0.42
       },
       {
-        "imdb_id": "tt2258281",
-        "title": "Beyond the Hills (2012)",
+        "imdb_id": "tt3395184",
+        "title": "Spring (2014)",
         "genre": "Drama",
-        "value": 0.41
-      },
-      {
-        "imdb_id": "tt0826711",
-        "title": "Flight of the Red Balloon (2007)",
-        "genre": "Drama",
-        "value": 0.394
-      },
-      {
-        "imdb_id": "tt1723811",
-        "title": "Shame (2011)",
-        "genre": "Drama",
-        "value": 0.388
+        "value": 0.382
       }
     ],
     "model misses": [
-      {
-        "imdb_id": "tt0053221",
-        "title": "Rio Bravo (1959)",
-        "genre": "Action",
-        "value": 0.0
-      },
-      {
-        "imdb_id": "tt0108330",
-        "title": "This Boy's Life (1993)",
-        "genre": "Biography",
-        "value": 0.0
-      },
-      {
-        "imdb_id": "tt0050419",
-        "title": "Funny Face (1957)",
-        "genre": "Comedy",
-        "value": 0.0
-      },
       {
         "imdb_id": "tt0065724",
         "title": "Five Easy Pieces (1970)",
@@ -264,9 +246,27 @@
         "value": 0.0
       },
       {
-        "imdb_id": "tt0084628",
-        "title": "Sans Soleil (1983)",
-        "genre": "Documentary",
+        "imdb_id": "tt0425061",
+        "title": "Get Smart (2008)",
+        "genre": "Action",
+        "value": 0.0
+      },
+      {
+        "imdb_id": "tt0069995",
+        "title": "Don't Look Now (1973)",
+        "genre": "Drama",
+        "value": 0.0
+      },
+      {
+        "imdb_id": "tt0101700",
+        "title": "Delicatessen (1991)",
+        "genre": "Comedy",
+        "value": 0.0
+      },
+      {
+        "imdb_id": "tt0061781",
+        "title": "The Firemen's Ball (1967)",
+        "genre": "Comedy",
         "value": 0.0
       }
     ]

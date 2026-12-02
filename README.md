@@ -29,6 +29,7 @@ Its `trailers.csv` has one row per film with only the trailer link in use: `imdb
 | `data/ids/trailer_status.csv` | which trailers still download (ok / unavailable / error); `source` says whether the link is MovieNet's or a search replacement |
 | `data/ids/trailer_recovery.csv` | every search candidate tried for a dead link, with its match share and whether it was accepted |
 | `data/ids/trailer_review.csv` | eye check of the lowest-match and weakest recovered trailers (all the right film) and replaced ones |
+| `data/ids/dropped.csv` | films taken out on purpose, with the reason (every step from matching on skips them) |
 | `data/ids/trailer_audit.csv` | rule-based check of every trailer in use: flags (not a trailer, dub, scene clip, ...) and whether it should be swapped |
 | `data/ids/swap_candidates.csv`, `swap_downloads.csv` | ranked replacement candidates for flagged trailers and the download log (`expand_*` for films new to the dataset: first-choice trailers from `swap prepare --set expand`) |
 | `data/features/trailer_shots/*.csv` | TransNetV2 shots per trailer (after `resplit` where it split a shot) |
@@ -42,7 +43,7 @@ Its `trailers.csv` has one row per film with only the trailer link in use: `imdb
 | `data/features/model_report.json` | RQ1 metrics per model (baselines, readable, full, ablations) and SHAP summaries; per-shot predictions and SHAP (`model_preds.parquet`, `model_shap.parquet`) are not committed |
 | `data/features/model_eval.json` | RQ1 scores with a ±k film shot tolerance (k = 0, 1, 3, 5), from the saved predictions |
 | `data/features/model_tune.json` | RQ1 model variants (extra feature groups, ranker, LightGBM settings) on the same folds |
-| `data/features/model_heldout.json` | RQ1 models on a locked 20% of films never trained on, and story position's paired test |
+| `data/features/model_heldout.json`, `locked_test_films.csv` | RQ1 models on a locked 20% of films never trained on, and story position's paired test; the test films, pinned so reruns use the same ones |
 | `data/features/model_ebm.json` | glass-box EBM on the readable features: metrics and one curve per feature |
 | `data/features/case_studies.json` | trailers at the extremes of order, ending share, sound sync and model hits |
 | `data/features/alignment_diagnostics.json` | match scores by hand label, match rate by trailer language, likely missed cuts |

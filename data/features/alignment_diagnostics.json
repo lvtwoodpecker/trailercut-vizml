@@ -24,12 +24,12 @@
   },
   "language": {
     "English": {
-      "trailers": 904,
+      "trailers": 888,
       "median_match": 0.9375
     },
     "other language": {
-      "trailers": 149,
-      "median_match": 0.9384615384615385
+      "trailers": 138,
+      "median_match": 0.9348146223146223
     },
     "no speech": {
       "trailers": 29,
@@ -38,7 +38,7 @@
   },
   "cuts": {
     "film_floor_1pct": 0.4117773175239563,
-    "trailer_shots": 92830,
-    "trailer_below_floor": 0.012711407950016159
+    "trailer_shots": 92932,
+    "trailer_below_floor": 0.01363362458571859
   }
 }

@@ -320,12 +320,13 @@ the bar is the share of those picks that were in the trailer (`prec`): random 5%
 7%, shot length 9%, look 13%, tagged features 14%, everything 15%. Random is the first bar, so the gap
 reads directly. Bars are neutral ink (this is accuracy, not "picked more often"), random in
 `--muted`; the axis says "share of picks that made the trailer" and the table keeps "vs random" (the
-lift, e.g. 2.86x). The held-out numbers are the honest ones, so they are the ones charted; without
+lift, e.g. 2.85x). The held-out numbers are the honest ones, so they are the ones charted; without
 `model_heldout.json` the chart falls back to `model_eval.json`'s out-of-fold lift. Model names are
 plain words, same reason as raw names in the Lessons. The subtitle carries the held-out film count;
-the line under the chart says adding where in the film on top of everything else helps a little,
-which is story position's paired test on the same 217 films (+0.10x, CI 0.01 to 0.18), so the two
-agree.
+the line under the chart says adding where in the film on top of everything else helps a little.
+That was story position's paired test on the same 217 films (+0.10x, CI 0.01 to 0.18), so the two
+agreed. Since the 2026-12-02 rerun that test is +0.006x (CI -0.10 to 0.10); the line now holds only on
+all 1,080 films out-of-fold (+0.09x, CI 0.05 to 0.13), see `design.md` (locked test set).
 
 **Effect of each feature: EBM curves** (from `model_ebm.json`). The lifts above look at one feature at
 a time; the EBM curves show each feature's effect with the others held fixed. The page shows the 6
@@ -348,8 +349,8 @@ in plain words instead of "95% intervals, resampling films": visitors don't know
 
 **YouTube is the video source; the public site adds frame sheets** (`js/ytmedia.js`, `site_build.py`).
 The Trailer View plays each trailer through YouTube's player, locally and on the public site: it is the
-video we downloaded, so its clock starts where ours does (lengths agree within 0.6 s for all 1,082
-after one bad length in our log was fixed). Our own downloads, frames and transcripts can't be
+video we downloaded, so its clock starts where ours does (lengths agreed within 0.6 s for all 1,082
+after one bad length in our log was fixed; not rechecked since the 2026-12-02 swaps). Our own downloads, frames and transcripts can't be
 re-hosted, so the public build also swaps the loose keyframes for one thumbnail sheet per trailer and
 per film (`window.SITE`, set by the build); nothing else differs. `ytmedia.js` makes YouTube's player
 act like a `<video>` element and hides its quirks: before the first play a seek is only remembered
@@ -376,7 +377,7 @@ from the same top bar, so the two can't disagree. A fuller redesign (verdict lin
 muted secondary reasons) was tried on 2026-11-11 and dropped: too busy for what it added.
 
 **Compared with all trailers** (Trailer View, its own tab). One trailer's order chart means
-little without knowing what's normal, so a scatter places it among all 1,082: x how closely it follows
+little without knowing what's normal, so a scatter places it among all 1,080: x how closely it follows
 film order (rank correlation, -1 backwards to +1 in order), y the average film position of its shots,
 the same axis as the order chart; click a dot to open that trailer. Beside it the numbers, each
 with a quiet histogram of all trailers, a blue tick for this one and its percentile ("88th

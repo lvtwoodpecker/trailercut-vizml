@@ -26,6 +26,7 @@ dependencies = [
   "faster-whisper",
   "rapidfuzz",
   "interpret-core",
+  "tabulate",   # pandas to_markdown (cluster.py summary tables)
 ]
 
 [project.optional-dependencies]

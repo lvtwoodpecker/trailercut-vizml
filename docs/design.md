@@ -32,7 +32,7 @@ videos first, then accept a candidate only if at least 25% of its shots match th
 the 2nd search hit for *The Godfather Part II* is the *Godfather* anniversary trailer. Real trailers
 have a median match share of ~58% and a wrong film should sit near the 5% false-match rate, so 25%
 separates them with room on both sides. This needs the 5% impostor cutoff, not the label-picked one
-(at 0.515, 83% of impostor scores still clear it), so `align` always saves
+(at 0.515, 79% of impostor scores still clear it), so `align` always saves
 `impostor_threshold` next to the cutoff in use and `recover` reads that. Every replaced row has `source=search`, since searched
 trailers can be re-release cuts and we may want to check whether they behave differently.
 The film's own title is removed before the title filter runs: *Freddy vs. Jason* got zero candidates
@@ -102,7 +102,24 @@ modes write their logs after every film, and reruns skip what is already decided
 and recovery logs, or the candidate list). These jobs can run for hours against YouTube; before
 this the logs were only written at the end, so an interrupted run lost every decision it had made.
 The backup of a film's original trailer in `cache/replaced/{id}/` is written once: a resumed run that
-finds one doesn't overwrite it with a half-tried candidate. It is removed after a restore, so the next swap of that film starts clean.
+finds one doesn't overwrite it with a half-tried candidate. It is removed after a restore, and renamed
+to `replaced/{id}.done-N` once a replacement is accepted (`recover.retire_backup`, called by
+`recover`, `swap apply` and `swap apply --batch`), so the next swap of that film starts clean. Before
+that fix an accepted swap left its backup in place. The next `backup()` took it for an interrupted run
+and skipped moving the trailer's files aside; shot detection and embedding then saw finished files and
+skipped too, so the next swap was checked against the old trailer's shots. That hit 22 of 25 swaps on
+2026-12-02 (caught and redone). Plain `swap apply` also clears a film's derived files before each
+candidate (`clear`), for the same reason: `trailer_prep` and `embed` skip files that exist.
+
+**Films dropped on purpose** (`data/ids/dropped.csv`, `paths.dropped()`). Two films have no theatrical
+trailer to study: Payback: Straight Up is the DVD director's cut of Payback, and its only trailer is a
+DVD promo; Be There or Be Square has no trailer at all. They stay in `films_1100.csv` and the status
+log (the record of what was tried) and are skipped from matching on. `align` leaves them out and
+deletes their alignment and dialogue csvs, since later steps list films from those files;
+`dialogue_align`, `trailer_sound`, `av_judge` (listing trailers and in `--collect`), the Trailer View's
+mood cutoffs and the corpus figure skip them too, and `align_diagnostics` skips trailers with no
+alignment file. What we give up: their cached files (transcripts, sound) stay on disk, and every new
+step that lists films from a cache has to check `dropped()` itself.
 
 **Status saves update only their own films** (`recover.save`). Each save used to rewrite all of
 `trailer_status.csv` from the copy loaded at the start, so two jobs at once undid each other: an
@@ -153,8 +170,8 @@ versions, TV spots, dark films and logos or credits, so they stay in the corpus.
 matters for inode quotas on the cluster. Readers accept either a folder or `path.zip::member` refs.
 
 **Film metadata checked against IMDb** (`data/ids/imdb_meta.csv`, from IMDb's `title.basics`, the
-free non-commercial dump). All 1,082 ids are real IMDb titles (1,078 films, 2 direct-to-video, 1 TV
-movie) except Force Majeure (2014), whose MovieNet id is gone from IMDb; it keeps that id as our key
+free non-commercial dump). All 1,080 ids in use are real IMDb titles (1,077 films, 1 direct-to-video,
+1 TV movie) except Force Majeure (2014), whose MovieNet id is gone from IMDb; it keeps that id as our key
 and `imdb_current` points to the live one. Three fixes:
 - **Titles and years.** MovieNet only gives a year inside the title, and it cuts 22 titles at a
   hyphen or colon ("X" for *X-Men*), losing the year. Those 22 take IMDb's title and year, and years
@@ -270,15 +287,19 @@ the margin to the best shot outside ±3 neighbors is saved as a confidence signa
 
 **Hand labels pick the threshold: best F1, now 0.515** (`label_tool.py`, `label_eval.py`). 10 trailers
 sampled across decades, each shot labeled against its top-5 candidates (710 usable shots at first, one
-labeler so far; 2 trailers are meant to be labeled by both of us for Cohen's kappa). The 0.74 impostor
+labeler; a second labeler came later, see the end of this entry). The 0.74 impostor
 cutoff had precision 0.90 but recall 0.60: it threw away 40% of real matches, which become false
 negatives in the RQ1 labels. The best-F1 cutoff was 0.535 (precision 0.85, recall 0.91). After the
 trailer swaps and the re-split, 639 labels are left and the best-F1 cutoff is 0.515 (precision 0.87,
 recall 0.92, `alignment_eval.json`). The `align` stage of
 `run_all.sh` re-runs `align --threshold` with `best_f1.threshold` from `alignment_eval.json` once labels exist. What we
-give up: 83% of impostor scores clear 0.515, so the null no longer limits matches against the wrong
+give up: 79% of impostor scores clear 0.515, so the null no longer limits matches against the wrong
 film, and the labels show most "same scene" and many "not in film" shots get matched too (see
 `limitations.md`). The null's pass rate at `T` is still saved as `fpr`.
+A second labeler (`gold_anonymous.json`, 9 trailers, 6 shared) agrees with the first on 81% of shared
+shots (kappa 0.81). Pooled, the labels pick 0.46, but its F1 is no better than 0.515's (0.906 vs 0.905),
+so 0.515 stays: a rerun at 0.46 would move every downstream number for no real gain. `run_all.sh align`
+re-picks the cutoff from all `gold_*.json` files, so pin 0.515 before the next align rerun.
 
 **Sequence smoothing tried and dropped** (`align.smooth`, `align_tune.py`). Idea: shots cut from the
 same scene should land on nearby film shots, so match the whole trailer with Viterbi. A first version
@@ -293,10 +314,12 @@ keyed `imdb_id:shot_idx`, so they only mean something for the trailer that was l
 the same key points at a different shot of a different video. `label_trailers.csv` records the
 `youtube_id` each labeled film had, and `load_gold` drops a film's labels when the status log now
 shows another trailer. Miami Vice's trailer was swapped, so its 71 labels drop out (639 labels are
-used now, `alignment_eval.json`);
+used now, `alignment_eval.json`), and so do the second labeler's Prometheus labels;
 every step that reads labels (`label_eval`, `align_tune`, `align_diagnostics`, `av_sync`, `rerank`) goes
 through `load_gold`. What we give up: those labels, unless that film is labeled again. `resplit` skips
-hand-labeled trailers for the same reason: splitting a shot renumbers the ones after it.
+hand-labeled trailers for the same reason: splitting a shot renumbers the ones after it. The second
+labeler's Collateral labels use the shot numbers from before one of its shots was re-split, so they
+were remapped to the current shots; the file as exported is kept in `labels/raw/`.
 
 **Label tool copies its own images** (`label_tool.copy_images`). The page used to load images by
 relative path from `data/`, which broke with per-film keyframe zips (`--pack`) and with
@@ -447,13 +470,19 @@ rates and count once each). Changed 2026-11-06; older logged lifts use the poole
 
 **Locked test set** (`model_heldout.py`). `model.py` scores every film out of fold, but its settings
 were picked by `model_tune` on those same folds. So 20% of films (grouped by film) are set aside before
-anything is fit; each model trains once on the rest and is scored once on them. The landing page charts
+anything is fit; each model trains once on the rest and is scored once on them. The test films are
+pinned in `data/features/locked_test_films.csv` (written by the first run, 20% of films, seed 0), so a
+swapped trailer or a dropped film doesn't redraw them: the 2026-12-02 rerun used the same 217. The landing page charts
 these models, as the share of picks that made the trailer (precision at trailer length; the lift over
 random stays in its table). The leak left is that `PARAMS` were still tuned on all films (9 settings,
 small spread). Story position's gain is tested paired by film (t-test, Wilcoxon, film-bootstrap
 interval on the lift difference), since a lift gap alone doesn't say whether it holds across films.
-The page quotes the test on the same held-out films as its chart (+0.096, CI 0.013 to 0.181), not the
-all-films one (+0.049), so the line and the bars agree.
+The page quoted the test on the same held-out films as its chart (+0.096, CI 0.013 to 0.181), not the
+all-films one (+0.049), so the line and the bars agreed. After the 2026-12-02 swaps and drops the two
+flipped: the held-out test is +0.006 (CI -0.10 to 0.10, p 0.90) and all films +0.09 (CI 0.05 to
+0.13, p 2.5e-6). 217 films are too few for a gain this small, and the held-out number swings with a
+handful of trailers. `rq1_export` still exports the held-out test; the page's line ("helps a little:
+real, but small") is fixed text, so it now rests on the all-films test.
 
 ## RQ2 clustering (`cluster.py`)
 
@@ -479,6 +508,28 @@ Hungarian assignment on the films they share; new clusters beyond the old count 
 speech, and stays small (largest 0.103, dialogue); pacing and speech clusters follow decade. The
 speech group's k = 8 sits at the edge of the search range with a flat silhouette, so it isn't a real k. Next step: regress out genre and
 decade and re-cluster the residuals; if structure stays weak, report continuous axes instead of types.
+
+## Model judges (`av_judge.py`, `plot_judge.py`)
+
+**Spoilers are judged from text first** (`plot_judge.py`, Qwen3-32B). A trailer alone can't say what
+is a spoiler: the judge has to know the plot. The line between premise and spoiler is the film's
+official blurb (MovieNet's "overview"), what every viewer knows before watching; levels run 0 (setup)
+to 3 (the ending). Job `paras` rates each paragraph of MovieNet's shot-aligned plot summary (297
+films) without telling the model where in the film it sits, so "late" can't stand in for "spoiler":
+that is the proxy being checked (final-act share). Paragraphs keep their start and end times, so film
+shots map to them by time, not by MovieNet shot numbers. Job `points` turns each full synopsis (815
+films) into ~12 leveled plot points; `av_judge --mode spoiler` then asks which points a trailer piece
+shows. Inputs are built on the laptop (4 MB of MovieNet text), so the cluster needs nothing else. 32B
+in bf16 is ~64 GB of weights, so H200 only.
+
+**The craft prompt shows its JSON shape** (`av_judge --mode craft`, prompt v2). Craft asks for each
+10 s piece's role in the trailer, the mood of the music and of the picture, whether they clash, up to
+3 genres and the title if recognized. On the v1 pilot (3 trailers) 13 of 44 answers came back as prose
+('The role is "setup". The music is tense.') or values without keys. v2 ends with the one-line shape,
+and `parse_craft` also reads the prose forms ('the contrast is 0', 'the genres seem to be X and Y',
+'I recognize this as "..."') and keeps a piece if any of role, music or picture parses (v1 needed the
+role). Each mode has its own prompt version (`MODES`); answers from an older version are redone and
+left out of the csv.
 
 ## Viz pages
 
@@ -534,4 +585,6 @@ folder to a dataset repo, private unless `--public`, so a push can be looked at 
 
 - **0.9 alignment accuracy on augmented film shots.** It measured robustness to crops and color
   grading, not correctness on real trailers. Replaced by hand labels.
-- **Spoiler stretch goals.** Final-act share is the only spoiler measure and is labeled as a proxy.
+- **Spoiler stretch goals.** Final-act share is the only spoiler measure in the results so far and
+  is labeled as a proxy. `plot_judge` and `av_judge --mode spoiler` are set up to check it; their
+  cluster runs are pending.

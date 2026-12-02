@@ -37,7 +37,7 @@ import numpy as np
 import pandas as pd
 from tqdm import tqdm
 
-from .paths import CACHE, FEATURES, TRAILERS
+from .paths import CACHE, FEATURES, TRAILERS, dropped
 
 MODEL = "Qwen/Qwen2.5-Omni-7B"
 EMOTIONS = ["fear", "tension", "excitement", "sadness", "joy", "humor", "romance", "awe"]
@@ -48,6 +48,8 @@ GENRES = ["Drama", "Thriller", "Action", "Comedy", "Adventure", "Crime", "Romanc
 SYSTEM = ("You are Qwen, a virtual human developed by the Qwen Team, Alibaba Group, capable of perceiving "
           "auditory and visual inputs, as well as generating text and speech.")   # the model card's system prompt
 
+# craft v2: v1 had no JSON shape, and on the pilot (3 trailers) 13 of 44 answers came back as prose ("The role is
+# "setup". The music is tense.") or values with no keys; v2 shows the shape, and the parser also reads the prose form.
 # av/video v2: v1 showed the format as {"fear": 0, ...} and the model copied the zeros back on 2 of 5 pilot trailers
 # (Hitchcock thrillers rated 0 tension). Now: placeholders instead of numbers, a meaning for each score, and one
 # sentence about the piece first so it looks and listens before scoring.
@@ -69,7 +71,9 @@ CRAFT = ("This is a 10-second piece of a movie trailer. Using everything you see
          '"contrast": 0 if the music fits the picture (or there is no music), 1 if it is a bit off, 2 if it clearly '
          "goes against it (for example a cheerful song over violence);\n"
          '"genres": a list of up to 3 genres this movie seems to be, from: ' + ", ".join(GENRES) + ";\n"
-         '"recognized": the movie\'s title if you recognize the movie, otherwise null.')
+         '"recognized": the movie\'s title if you recognize the movie, otherwise null.\n'
+         'Write the JSON on one line, in this shape, and nothing after it: '
+         '{"role": "...", "music": "...", "picture": "...", "contrast": n, "genres": ["..."], "recognized": null}')
 SPOILER = ("This is part of a trailer for the movie {title}. The movie's plot points, in story order:\n{points}\n\n"
            "Using everything you see and hear, first write one short sentence about what happens in this piece. Then, "
            'on a new line, give JSON with two keys: "shows": the numbers of the plot points this piece shows or gives '
@@ -81,7 +85,7 @@ SPOILER = ("This is part of a trailer for the movie {title}. The movie's plot po
 MODES = {   # chunk seconds, audio in, prompt version, answer length
     "av": dict(chunk=30, audio=True, version=2, max_new=160),
     "video": dict(chunk=30, audio=False, version=2, max_new=160),
-    "craft": dict(chunk=10, audio=True, version=1, max_new=220),
+    "craft": dict(chunk=10, audio=True, version=2, max_new=220),
     "spoiler": dict(chunk=30, audio=True, version=1, max_new=160),
 }
 OUT = CACHE / "av_judge"
@@ -168,32 +172,39 @@ def _word(d, text, key, allowed):
     v = d.get(key)
     if not isinstance(v, str):
         m = re.search(r'"?' + key + r'"?\s*[:：]\s*"?([A-Za-z-]+)', text)
+        # or in prose: 'The role is "setup".', 'the music is probably epic'
+        m = m or re.search(r"\b" + key + r"(?: mood)? (?:is|seems to be|sounds)\s+(?:probably |mostly |quite |very |a |an )?\"?([A-Za-z-]+)", text, re.I)
         v = m.group(1) if m else None
     v = (v or "").strip().lower()
     return v if v in allowed else None
 
 
 def parse_craft(text):
-    """role, music, picture, contrast, genres, recognized; None unless at least the role is readable."""
+    """role, music, picture, contrast, genres, recognized (each None or empty if unreadable); None if none of
+    role, music and picture is readable."""
     d = _json(text)
     role = _word(d, text, "role", ROLES)
-    if role is None:
-        return None
     c = d.get("contrast")
     if not isinstance(c, int):
-        m = re.search(r'"?contrast"?\s*[:：]\s*([0-2])', text)
+        m = re.search(r'"?contrast"?\s*(?:[:：]|is)\s*([0-2])\b', text, re.I)   # also prose: "the contrast is 0"
         c = int(m.group(1)) if m else None
     g = d.get("genres")
     if not isinstance(g, list):
         m = re.search(r'"?genres"?\s*[:：]\s*\[([^\]]*)\]', text)
         g = re.findall(r"[A-Za-z-]+", m.group(1)) if m else []
+        if not g:   # prose: "The genres seem to be Crime and Thriller."
+            m = re.search(r"\bgenres?\b([^.\n]*)", text, re.I)
+            g = re.findall(r"[A-Za-z-]+", m.group(1)) if m else []
     low = {x.lower(): x for x in GENRES}
     rec = d.get("recognized")
     if "recognized" not in d:
         m = re.search(r'"?recognized"?\s*[:：]\s*"([^"]+)"', text)
+        m = m or re.search(r'\b(?:I recognize (?:this|it) as|The movie is)\s+"([^"]+?)\.?"', text)
         rec = m.group(1) if m else None
-    return dict(role=role, music=_word(d, text, "music", ["none"] + MOODS),
-                picture=_word(d, text, "picture", ["neutral"] + MOODS), contrast=c if c in (0, 1, 2) else None,
+    music, picture = _word(d, text, "music", ["none"] + MOODS), _word(d, text, "picture", ["neutral"] + MOODS)
+    if role is None and music is None and picture is None:
+        return None
+    return dict(role=role, music=music, picture=picture, contrast=c if c in (0, 1, 2) else None,
                 genres=[low[x.lower()] for x in g if isinstance(x, str) and x.lower() in low][:3],
                 recognized=rec if isinstance(rec, str) and rec.strip().lower() not in ("", "null", "none") else None)
 
@@ -263,6 +274,8 @@ def collect(mode):
     """Cache -> csv. Answers are re-parsed from the raw text, so parser fixes apply to old answers."""
     rows, bad, total = [], 0, 0
     for p in sorted((OUT / mode).glob("*.json")):
+        if p.stem in dropped():
+            continue
         rec = json.loads(p.read_text())
         if rec.get("prompt_version") != MODES[mode]["version"]:
             continue   # judged with an older prompt
@@ -304,7 +317,7 @@ def main():
     cfg = MODES[a.mode]
     if a.collect:
         return collect(a.mode)
-    ids = a.ids.split(",") if a.ids else sorted(p.stem for p in TRAILERS.glob("tt*.mp4"))
+    ids = a.ids.split(",") if a.ids else sorted(p.stem for p in TRAILERS.glob("tt*.mp4") if p.stem not in dropped())
     if a.mode == "spoiler":
         ids = [i for i in ids if plot_points(i)]   # films whose plot summary became plot points
     if a.dry:

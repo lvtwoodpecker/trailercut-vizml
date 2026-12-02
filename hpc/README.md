@@ -45,7 +45,9 @@ From NYU's HPC docs and what has worked in our other Torch projects:
 - **Data rules.** HPC is approved for moderate-risk data only. Film keyframes, trailers and frames are
   copyrighted: they stay in your own scratch, never in a shared or public location.
 - **GPU jobs** ask for `--gres=gpu:1 --constraint="l40s|h200" --requeue`; logs go to
-  `logs/<job>_<id>.out` and `.err`.
+  `logs/<job>_<id>.out` and `.err`. When GPUs are busy, a short `--time` starts much sooner, since
+  the scheduler can backfill it into gaps: e.g. `--time=00:40:00` for a 5-film pilot instead of the
+  job's 8 h default.
 - **Watching jobs:** `squeue -u $USER`, `tail -f logs/<job>_*.out`, and after a run
   `sacct -j <id> --format=JobID,Elapsed,MaxRSS,State` or `seff <id>` to right-size time and memory.
   Chain steps with `sbatch --parsable` and `--dependency=afterok:<id>`.
@@ -204,18 +206,44 @@ sbatch --export=VLM_MODEL=Qwen/Qwen2.5-VL-32B-Instruct,VLM_FRAMES=3 --constraint
 ```
 
 
-## Audio+visual emotion judge (Qwen2.5-Omni)
+## Audio+visual judge (Qwen2.5-Omni)
 
-`hpc/av_judge.sbatch` rates every trailer's 30 s pieces for 8 emotions from picture and sound together
-(`trailercut.av_judge`). Needs the trailers on scratch (step 2). `python -m trailercut.av_judge --dry`
-builds one trailer's first input without loading the model, a quick check of the install and the
-audio reading. Each trailer is saved as soon as it's done, so a requeue resumes; answers from an older
-prompt version (`PROMPT_VERSION`) are redone and left out of the csv. Pilot first, then the full array:
+`hpc/av_judge.sbatch` judges every trailer's pieces from picture and sound together
+(`trailercut.av_judge`). Modes: `av` (30 s pieces, 8 emotions), `video` (same, picture only), `craft`
+(10 s pieces: role in the trailer, music vs picture mood, genre guess, title if recognized) and
+`spoiler` (which plot points a piece shows; needs the plot judge's `points` job below done first).
+Needs the trailers on scratch (step 2). `python -m trailercut.av_judge --dry [--mode craft]` builds
+one trailer's first input without loading the model, a quick check of the install and the audio
+reading. Each trailer is saved as soon as it's done, so a requeue resumes; answers from an older
+prompt version of that mode are redone and left out of the csv. Pilot first, then the full array:
 
 ```bash
 sbatch --export=NONE,JUDGE_LIMIT=5 --array=0 --account=<account> hpc/av_judge.sbatch    # 5 trailers
 sbatch --export=NONE --array=0-3 --account=<account> hpc/av_judge.sbatch                  # all, 4 GPUs
 sbatch --export=NONE,JUDGE_MODE=video,JUDGE_LIMIT=50 --array=0-3 --account=<account> hpc/av_judge.sbatch  # picture only
+sbatch --export=NONE,JUDGE_MODE=craft,JUDGE_SHARDS=8 --array=0-7 --account=<account> hpc/av_judge.sbatch  # craft, 8 GPUs
+sbatch --export=NONE,JUDGE_MODE=spoiler --array=0-3 --account=<account> hpc/av_judge.sbatch  # after plot points
 ```
 
 Copy `data/cache/av_judge/` and `data/features/av_judge_*.csv` back down when done.
+
+## Plot judge (Qwen3-32B, text only)
+
+`hpc/plot_judge.sbatch` rates how much each part of a film's plot gives away, 0 (setup) to 3 (the
+ending), against the film's official blurb (`trailercut.plot_judge`; the why is in docs/design.md).
+Job `paras` rates each paragraph of MovieNet's shot-aligned plot summary (297 films); job `points`
+turns each full synopsis (815 films) into ~12 leveled plot points for `av_judge --mode spoiler`. 32B
+needs an H200. The inputs are built on the laptop and copied up, so the job needs nothing else.
+Saved per film, so a requeue resumes.
+
+```bash
+# laptop: build the inputs (MovieNet text, ~4 MB), then copy up
+python -m trailercut.plot_judge --inputs
+rsync -av data/cache/plot_judge/inputs.json <netid>@<dtn node>:<checkout>/data/cache/plot_judge/
+# cluster: pilot (5 films, read the answers), then paras (also downloads the weights), then points
+sbatch --export=NONE,PLOT_JOB=paras,PLOT_LIMIT=5 --array=0 --time=00:40:00 --account=<account> hpc/plot_judge.sbatch
+sbatch --export=NONE,PLOT_JOB=paras --array=0 --account=<account> hpc/plot_judge.sbatch
+sbatch --export=NONE,PLOT_JOB=points,PLOT_SHARDS=2 --array=0-1 --account=<account> hpc/plot_judge.sbatch
+```
+
+Copy `data/cache/plot_judge/` and `data/features/plot_*.csv` back down when done.

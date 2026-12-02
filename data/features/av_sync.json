@@ -1,15 +1,15 @@
 {
-  "trailers": 1082,
-  "trailers_with_found_lines": 688,
-  "lines_paired": 8576,
-  "pooled_sync_rate": 0.49323694029850745,
+  "trailers": 1080,
+  "trailers_with_found_lines": 698,
+  "lines_paired": 8797,
+  "pooled_sync_rate": 0.4964192338297147,
   "median_sync_rate_3plus": 0.5,
-  "trailers_3plus": 605,
-  "median_speech_share": 0.5061953803821047,
-  "median_words_per_min": 82.88328606724934,
+  "trailers_3plus": 615,
+  "median_speech_share": 0.5059387385814038,
+  "median_words_per_min": 82.20442427103276,
   "sync_seconds": 30,
   "labels": {
-    "labeled_shots_under_found_line": 93,
-    "line_within_sync_of_labeled_shot": 0.5913978494623656
+    "labeled_shots_under_found_line": 112,
+    "line_within_sync_of_labeled_shot": 0.5535714285714286
   }
 }

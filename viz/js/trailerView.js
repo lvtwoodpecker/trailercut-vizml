@@ -799,7 +799,7 @@ function groupOf(n) {
 
 function drawAll() { drawMain(); drawSound(); drawOrder(); drawCompare(); render(); }
 
-// where this trailer sits among all 1,082: how closely it follows film order (x) and how far into the
+// where this trailer sits among all 1,080: how closely it follows film order (x) and how far into the
 // film it draws from on average (y, as in the order chart above); click a dot to open that trailer
 function drawCompare() {
     const me = ALL.find(d => d.id === D.id), host = document.getElementById("cmp").parentNode;

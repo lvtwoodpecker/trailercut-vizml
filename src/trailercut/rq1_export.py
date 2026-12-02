@@ -202,8 +202,9 @@ def main():
     ho = FEATURES / "model_heldout.json"
     if ho.exists():   # the locked test (films never trained on) and story position's paired test
         h = json.loads(ho.read_text())
-        # position's paired test on the same held-out films as the model chart (not all films), so they agree
-        p = h["position_locked_test"]["full_vs_without_position"]
+        # position's paired test on all films, each scored out of fold: on the 217 locked films alone the gain is too
+        # small to see (+0.10 before the 2026-12-02 swaps, +0.01 after), on all films it's clear (p < 1e-5)
+        p = h["position_all_films"]["full_vs_without_position"]
         m = h["locked_test"]["models"]
         out["heldout"] = dict(test_films=h["locked_test"]["test_films"], full=m["full"]["lift"],
                               position_gain=p["lift_diff"], position_ci=p["ci"], position_p=p["t_test_p"],

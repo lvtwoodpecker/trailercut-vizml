@@ -3,6 +3,57 @@
 Numbers as of each run, newest first. Source files in brackets. Old entries stay, so we can see how
 numbers moved as the data and methods changed.
 
+## 2026-12-02: 25 trailers swapped, 2 films dropped, second labeler
+
+**Data** [`trailer_status.csv`, `data/ids/dropped.csv`, `summary.json`]: 25 trailers swapped after the
+audit and swap review, Prometheus (tt1446714) and Sans Soleil (tt0084628) among them. Every candidate
+was checked on a contact sheet and its matched shot pairs; 9 bad candidates were rejected and hand
+picks used instead. The Wizard of Oz kept its trailer. 2 films dropped: Payback: Straight Up
+(tt0958860, the DVD director's cut, not the theatrical film) and Be There or Be Square (tt0199354, no
+trailer exists). Now 1,080 films, 1,568,613 film shots, 4.60% positive (was 4.67% on 1,082). 92,766
+trailer shots, 90% matched, per-trailer median match 0.906; median trailer 137 s.
+
+**Locked test** [`model_heldout.json` `locked_test`, the same 217 films, now pinned in
+`data/features/locked_test_films.csv`]: share of picks that made the trailer: random 5.17%, position
+only 6.98%, length only 9.03%, CLIP only 12.79%, readable 13.61%, full 14.69%, full without position
+14.66%. Lift: full 2.85x, without position 2.84x, readable 2.64x, CLIP 2.48x, length 1.75x, position
+1.35x, random 1.00x. Before: full 14.68% (2.86x), random 5.34%.
+
+**Story position** (paired by film): all 1,080 films out-of-fold, full vs without position +0.09x lift
+(95% CI 0.05 to 0.13), better on 454 films, worse on 367, t-test p 2.5e-6, Wilcoxon p 5e-6 (was +0.05,
+CI 0.01 to 0.09, p 0.012). Locked test: +0.006x (CI -0.10 to 0.10), p 0.90 (was +0.10, p 0.025).
+Position alone vs random: +0.35x on both (p < 1e-27 on all films, 1e-6 on the locked test). Read: the
+gain is real across all films, but too small to show on 217 films; the locked-test number swings with
+a handful of trailers.
+
+**EBM** [`model_ebm.json`]: lift 2.38 (LightGBM on the same features 2.58), `ap_film` 0.106.
+
+**SHAP stability** [`shap_stability.json`]: top reason group agrees 0.76 across seeds (chance 0.16),
+rank agreement 0.78, global group order the same (Kendall tau 1.00).
+
+**Explosion-tagged shots** [`rq1.json` `content`]: lift 1.53x (was 1.54x).
+
+**RQ2 clusters** [`clusters.csv`]: 96 to 99% of trailers keep their group in every 2-group view
+(speech 94 to 97%). The dialogue base view (8 groups) keeps 79%: its groups shuffle at the edges but
+each still fits its name. TrailerScope names unchanged. Action-heavy 628 vs Calmer 452; Fast-cut 620
+(median 46 cuts/min) vs Slow-cut 460 (29). Fast-cut share by decade barely moved: 8% 1950s, 10% 1970s,
+20% 1980s, 41% 1990s, 72% 2000s, 78% 2010s.
+
+**Second labeler** [`labels/gold_anonymous.json`; in-session, `alignment_eval.json` still holds the
+first labeler's 639]: 9 trailers, 6 shared with the first labeler. Prometheus's labels dropped (its
+trailer was swapped). Collateral (tt0240772) had a shot re-split, so its indices were remapped; the raw
+file is in `labels/raw/`. On the 374 shared shots:
+- exact agreement 81%, Cohen's kappa 0.809
+- when both named a film shot, same shot 92%
+- kappa on label kind alone 0.31
+- disagreements are mostly about how specific to be: "same scene, other shot" or "not in film" vs an
+  exact shot (37 cases)
+
+Aligner vs the second labeler at 0.515: top-1 0.923, precision 0.888, recall 0.890 (first labeler:
+0.942, 0.87, 0.92). Pooled labels pick a cutoff of 0.46 (F1 0.906 vs 0.905 at 0.515), so 0.515 stays.
+Careful: a fresh `run_all.sh align` re-picks the cutoff from the pooled labels and lands on 0.46 unless
+it is pinned.
+
 ## 2026-12-02: model picks as a share, pacing style by decade
 
 **Share of picks that made the trailer** [`model_heldout.json` `locked_test`, `r_prec`, 217 films]:

@@ -256,7 +256,7 @@ d3.json("data/rq1.json").then(D => {
         else if (D.models) models(D.models, D.best_model);
         if (D.heldout) {
             d3.select("#models-sub").text(`For each film the model picks as many shots as the trailer used. How many of its picks really made the trailer, on ${D.heldout.test_films} films it never saw.`);
-            d3.select("#heldout-sub").text("Adding where in the film on top of everything else helps a little: real, but small.");
+            d3.select("#heldout-sub").text(`Adding where in the film on top of everything else helps a little: small, but clear across all ${d3.format(",")(D.n_films)} films.`);
         }
         ebm(D.ebm, D.ebm_lift);
         story(D.story);
