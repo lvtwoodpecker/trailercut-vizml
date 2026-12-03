@@ -3,6 +3,21 @@
 Numbers as of each run, newest first. Source files in brackets. Old entries stay, so we can see how
 numbers moved as the data and methods changed.
 
+## 2026-12-03: plot paragraphs judged, craft answers collected
+
+**Plot paragraphs** (`plot_judge --job paras`, Qwen3-32B, `data/features/plot_paras.csv`): all 297 films with
+MovieNet's shot-aligned summary, 4,201 paragraphs, 0 unparsed. Levels: 437 setup (0), 2,797 development (1),
+602 major turn (2), 365 ending (3). Not yet compared with what trailers show.
+
+**Craft** (`av_judge --mode craft`, 10 s pieces, `data/features/av_judge_craft.csv`): 1,072 of 1,080 trailers,
+14,901 pieces, 172 unparsed (1.2%). The answers barely vary: role "setup" 81% (conflict 9%, climax 8 pieces),
+music "tense" 71%, picture "tense" 38% or "dark" 28%. Some genre signal (music "tense" in 88% of horror pieces
+vs 65% of comedy; "happy" 11% in comedy, 0% in action), but too weak to use on the pages. The model named the
+film in 236 pieces. 8 trailers are missing (and 4 from the av run): their last piece was a sliver of about 0.1 s
+(2 to 3 frames), the video reader rejected it, its torchvision fallback no longer exists, so the whole trailer
+was skipped. av_judge now drops a last piece under 0.5 s and loses only a failed piece, not the trailer; the 8
+can be redone with `JUDGE_IDS`.
+
 ## 2026-12-03: genre check for the trailer styles, styles renamed, one talk map
 
 **Later rerun: words per shot unknown without subtitles, talk map from trailer audio only**
