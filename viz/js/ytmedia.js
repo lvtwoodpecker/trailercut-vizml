@@ -8,6 +8,9 @@
 //   until then the wanted time is only remembered; play starts from 0 and jumps there once it runs
 // - seekTo() on an ended video starts playback, so that seek re-pauses ("hold")
 // - getCurrentTime() lags right after a seek, so the target time is returned until it catches up
+// - getCurrentTime() only moves a few times a second while playing, so between its updates the clock runs on
+//   from the last value it gave (at the playback rate, at most 0.5 s ahead), and "timeupdate" fires every
+//   animation frame: the playhead moves smoothly and shot changes land on time
 class YTMedia extends EventTarget {
   constructor(el) {
     super();
@@ -91,7 +94,11 @@ class YTMedia extends EventTarget {
       if (Math.abs(now - this._target) < 0.1) this._target = null;
       else return this._target;
     }
-    return now;
+    if (this._paused) return now;
+    const ms = performance.now();
+    if (now !== this._raw) { this._raw = now; this._rawAt = ms; return now; }   // a fresh value from YouTube
+    const rate = (this.p.getPlaybackRate && this.p.getPlaybackRate()) || 1;
+    return now + Math.min(0.5, rate * (ms - this._rawAt) / 1000);
   }
   set currentTime(t) {
     this._t = t; this._target = t;
@@ -142,6 +149,6 @@ class YTMedia extends EventTarget {
   _tick() {
     if (this._paused) return;
     this._emit("timeupdate");
-    setTimeout(() => this._tick(), 250);
+    requestAnimationFrame(() => this._tick());
   }
 }

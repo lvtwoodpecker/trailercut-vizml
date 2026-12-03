@@ -132,35 +132,21 @@ input:focus-visible {
     color: var(--muted);
 }
 
-/* keeps the clicked shot in the panel; filled when on */
-#now .lock-btn {
+/* "Pinned" tag: a double-clicked shot stays in the panel */
+#now .pinned {
     margin-left: 10px;
-    font: inherit;
-    font-size: 12px;
-    line-height: 1.5;
-    padding: 0 9px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background: transparent;
-    color: var(--ink-2);
-    cursor: pointer;
-    white-space: nowrap;
-}
-
-#now .head .tag + .lock-btn,
-#now .head span:not(.pos) + .lock-btn {
-    margin-left: auto;   /* no position text: the button takes the right edge */
-}
-
-#now .lock-btn[aria-pressed="true"] {
     background: var(--ink);
     border-color: var(--ink);
     color: var(--surface);
 }
+#now .head .tag + .pinned,
+#now .head span:not(.pos) + .pinned {
+    margin-left: auto;   /* no position text: the tag takes the right edge */
+}
 
-#now .lock-btn:focus-visible {
-    outline: 2px solid var(--matched);
-    outline-offset: 2px;
+/* double-clicking a chart pins a shot; don't select the chart's text */
+#main, #order, #snd, #cmp {
+    user-select: none;
 }
 
 /* Compact 16:9 media boxes so video + active full-width tab fit above the fold */
@@ -874,4 +860,45 @@ svg {
 .meta-stats b {
     color: var(--ink);
     font-weight: 600;
+}
+
+/* "Where in the film", under the player (trailerView.js drawJump) */
+.player {
+    display: flex;
+    flex-direction: column;
+}
+.jump {
+    margin-top: auto;
+    padding-top: 14px;
+}
+.jump-h {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--ink-2);
+    margin-bottom: 2px;
+}
+#jump-pos {
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+#jumpmap {
+    display: block;
+}
+.jump-tick {
+    stroke: var(--ink-2);
+    stroke-width: 1;
+}
+.jump-arcs path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.5;
+}
+.jump-marker line {
+    stroke: var(--ink);
+    stroke-width: 2;
+}
+.jump-marker circle {
+    fill: var(--ink);
 }

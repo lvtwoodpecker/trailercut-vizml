@@ -390,10 +390,24 @@ up so the playhead never jumps back, a seek while paused plays for a moment so t
 shows, and clicks land on a layer over the player so keyboard focus stays on the page. What we give up: playback depends on YouTube (a removed or unembeddable trailer shows a
 link instead), and seeking is a little less snappy than a local file.
 
-**Click to lock the shot panel.** Hovering any shot previews it in the panel, which got distracting
-while comparing. A click on a shot (either strip, an order dot, the sound chart) locks the panel to it;
-hovering then only shows the small tooltip. The panel's Lock button does the same for whatever is showing;
-the button, Esc, or play unlocks (while playing, the panel follows the video anyway).
+**Double-click to pin the shot panel** (2026-12-03). Hovering any shot previews it in the panel. A single
+click on a shot (either strip, an order dot, the sound chart) only jumps there; a double-click pins the
+panel to the shot (a small "Pinned" tag shows), so hovering then only shows the tooltip. Double-click
+again, Esc or play unpins. Before: every click locked the panel and a Lock button toggled it; the button
+read as clutter and nobody knew what it did.
+
+**Smooth clock** (2026-12-03). YouTube's getCurrentTime() only moves a few times a second, and the page used
+to poll it every 250 ms, so the playhead and the panel moved in steps and a shot change could show up a
+quarter second late. YTMedia now fires "timeupdate" every animation frame and, between YouTube's updates,
+runs the clock on from its last value (at the playback rate, at most 0.5 s ahead). Per frame the page
+only moves the playheads and the clock; the panel and highlights redraw when the shot changes.
+
+**Where in the film, under the player** (2026-12-03, `drawJump` / `updateJump`). The film as a color
+barcode (start to end, same colors as the film strip), a tick under every film shot the trailer uses, a
+marker on the source of the shot playing now with "X% into the film", and fading arcs for the trailer's
+last 5 jumps, so you watch it hop around the film while it plays. Hover shows the film frame; clicking a
+used shot jumps the trailer there. It also fills the space under the controls that the taller shot panel
+next to it left empty.
 
 **Reason verbs say what moved the score, not what happened to the shot.** "Picked for / Passed over
 for" contradicted the data: 16 of Apollo 13's 25 trailer shots read "Passed over". Now "Helped by /
@@ -491,8 +505,8 @@ each decade still shows.
 
 **Group profile: header line plus Compare tabs** (2026-12-03, `profileTabs` in trailerScope.js). Clicking a
 legend entry drops a panel down above the map: one line with the name, count and the map's stats vs all
-trailers, and on the right "Compare: Other maps | By decade | By genre" (for a decade or genre group the
-first tab is "All maps" and its own breakdown tab is left out). One view at a time, in a body of fixed
+trailers, and on the right "Compare: Other maps | By decade and genre" (for a decade or genre group the
+first tab is "All maps" and the second shows only the other breakdown: "By genre" or "By decade"). One view at a time, in a body of fixed
 height (108 px) that spans the full width, so switching tabs never moves the map. The open tab is kept
 between clicks; arrow keys move between tabs. Picked by the user from 5 layouts built side by side the
 same day (a one-row band, a table "ledger", tabs, a cards row with a "decades and genres" expander, a
@@ -502,17 +516,21 @@ floating card over the map).
   density; a style's own map is left out): map name and share on top, the style most of these trailers
   have, a thin bar split into the map's two styles in its dot colors (style 0 `--c1`, style 1 `--c2`).
   Hover shows both shares. No all-trailers marker on these (read as clutter).
-- **By decade / By genre**: `shareColumns`, narrow bars (26 px) packed side by side and left-aligned, one
-  per decade (7, with 10+ trailers) or genre (the 11 biggest). Each bar sits on a grey track that runs to
-  100%, so its height reads as a share without a reference line; the fill is the group's own color (its
-  style, decade or genre color). Percents on one row above, names below. Tried the same day and dropped:
-  a full-width column chart with a dashed all-trailers line (fat, spread-out bars looked bad) and cards
-  with a thin fill bar (consistent with Other maps, but harder to compare at a glance than bars side by
-  side).
-- **Stats** sit in the header as small blocks: label on top, the number, and "vs 40 avg" (the average
-  trailer) next to it, label and comparison at 12 px in `--ink-2` ("all 40" in 11 px `--muted` was hard to
-  read and unclear). For "All" they are cuts per minute, words per minute and shots from the film's
-  last quarter (was "action on screen: more than X% of trailers", a rank nobody could picture).
+- **By decade and genre**: `shareColumns`, one tab with both, titled "Share of trailers in this style" (or
+  "... tagged Horror", "... from the 2000s"). Narrow bars (26 px), one per decade (7, with 10+ trailers)
+  and one per genre (the 11 biggest), each set on its own baseline with a 64 px gap between them; plain
+  bars in the group's own color, the percent right on top of each bar, names below. Picked by the user
+  (`?bars=2`) over the same bars on grey 0 to 100% tracks, with or without a line at the all-trailers
+  share. Earlier the same day: separate tabs, a full-width column chart, and cards with fill bars.
+- **Stats** (`?stats=1`, the user's pick over cards and a small table): the panel title on the left
+  (color swatch, name, "469 of 1,080 trailers"), then one block per stat: the label with "avg 39%" at the
+  right end of the same line, the group's number, and a grey track filled to it in the group's color with
+  a thin grey tick at the average trailer. Medium weight, not bold (bold read as too much). For "All":
+  dark, violent scenes (share of trailers with more guns, screams, night and explosions than the median
+  trailer: Light-hearted 5%, Intense 85%), upbeat dialogue (49% vs 30%) and words per minute (95 vs 74),
+  checked to actually separate the two styles; "shots from the film's last quarter" (15% vs 19%) and
+  "action on screen: more than X% of trailers" didn't. The `?stats=` and `?bars=` URL switches for the
+  other layouts are still in the code.
 
 **Page height** (2026-12-03). The map panel fills the window from its top down (`--scope-top`, measured
 in JS after the web font loads) and the map never goes under 480 px: when the legend plus an open

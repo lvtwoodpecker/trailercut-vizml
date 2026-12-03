@@ -349,6 +349,7 @@ document.addEventListener("themechange", () => {
     updateColorDomain();
     dotsGroup.selectAll("circle.dot").attr("fill", d => getDotColor(d));
     updateLegendAndDocs();
+    syncClusterProfile();   // the profile's bars use the theme's colors too
 });
 
 function loadClustersCsv(paths) {
@@ -1130,8 +1131,8 @@ const PROFILE_MAPS = [
 // Layout switches while we pick one: ?stats=1..3 (no parameter = the original one-line header), ?bars=1..3 for the
 // By decade and genre tab (no parameter = 3)
 const PROFILE_URL = new URLSearchParams(location.search);
-const STATS_LAYOUT = ["1", "2", "3"].includes(PROFILE_URL.get("stats")) ? +PROFILE_URL.get("stats") : 0;
-const BARS_LAYOUT = ["1", "2", "3"].includes(PROFILE_URL.get("bars")) ? +PROFILE_URL.get("bars") : 3;
+const STATS_LAYOUT = ["0", "1", "2", "3"].includes(PROFILE_URL.get("stats")) ? +PROFILE_URL.get("stats") : 1;
+const BARS_LAYOUT = ["1", "2", "3"].includes(PROFILE_URL.get("bars")) ? +PROFILE_URL.get("bars") : 2;
 const num = (d, k) => { const v = +d[k]; return Number.isFinite(v) ? v : null; };
 const fmtN = (dp, unit = "") => v => `${d3.format(`.${dp}f`)(v)}${unit}`;
 const fmtP = v => `${Math.round(100 * v)}%`;
@@ -1145,7 +1146,7 @@ const aboveMedian = f => d => {
     const v = f(d);
     return v == null ? null : v > cuts.get(f) ? 1 : 0;
 };
-const DARK_STAT = ["heavy on guns, screams, night and explosions", aboveMedian(darkScore), fmtP, "share"];
+const DARK_STAT = ["dark, violent scenes", aboveMedian(darkScore), fmtP, "share"];   // more guns, screams, night and explosions than the median trailer
 // [label, accessor, formatter, kind]: "share" accessors return 1 or 0 per trailer and show the share of trailers;
 // the rest show the median
 const STYLE_STATS = {
@@ -1178,7 +1179,7 @@ function statRows(members) {
         return { label, v, all, fmt, share, pos };
     }).filter(Boolean);
 }
-const statTip = (s, g) => `${s.label}: ${s.fmt(s.v)} for ${g.heading}, ${s.fmt(s.all)} for all trailers`;
+const statTip = (s, g) => `${s.label === DARK_STAT[0] ? "dark, violent scenes (more guns, screams, night and explosions than the typical trailer)" : s.label}: ${s.fmt(s.v)} for ${g.heading}, ${s.fmt(s.all)} for all trailers`;
 // a track in grey, filled to the group's value in its color, with a thin ink line at the average trailer
 const trackHtml = (s, color, cls = "") => `<span class="pf-track ${cls}" aria-hidden="true"><span class="pf-fill" style="width: ${(100 * s.pos(s.v)).toFixed(1)}%; background: ${color};"></span><span class="pf-avg" style="left: ${(100 * s.pos(s.all)).toFixed(1)}%;"></span></span>`;
 // the panel title: the group's name with its color swatch, and how many trailers it holds
@@ -1187,13 +1188,11 @@ const titleHtml = g => `<span class="pf-titleblock"><span class="pf-name-line"><
 function profileHeadHtml(g) {
     const stats = statRows(g.members);
     if (STATS_LAYOUT === 1) {
-        // metric blocks: label, then the big number beside a track whose ink line marks the average, named under it
-        return `${titleHtml(g)}<span class="pf-stats">${stats.map(s => {
-            const a = s.pos(s.all), anchor = a < 0.25 ? "start" : a > 0.75 ? "end" : "mid";
-            return `<span class="pf-m" title="${statTip(s, g)}"><span class="pf-m-label">${s.label}</span>
-                <span class="pf-m-row"><b class="pf-m-val">${s.fmt(s.v)}</b><span class="pf-m-chart">${trackHtml(s, g.color)}
-                <span class="pf-avg-label" data-anchor="${anchor}" style="left: ${(100 * a).toFixed(1)}%;">average ${s.fmt(s.all)}</span></span></span></span>`;
-        }).join("")}</span>`;
+        // metric blocks: label with the average on the same line (right, quiet), then the number beside a track
+        // whose light tick marks the average
+        return `${titleHtml(g)}<span class="pf-stats">${stats.map(s =>
+            `<span class="pf-m" title="${statTip(s, g)}"><span class="pf-m-top"><span class="pf-m-label">${s.label}</span><span class="pf-m-avg">avg ${s.fmt(s.all)}</span></span>
+                <span class="pf-m-row"><b class="pf-m-val">${s.fmt(s.v)}</b><span class="pf-m-chart">${trackHtml(s, g.color)}</span></span></span>`).join("")}</span>`;
     }
     if (STATS_LAYOUT === 2) {
         // cards: label, big number with the average beside it, a thin bar along the bottom
@@ -1222,7 +1221,7 @@ function profileHeadHtml(g) {
 // a thin divider between the sets; 3: one chart with the tracks, plus a thin ink line across the bars at the
 // average trailer, named at its right end
 function shareColumns(host, sets, inGroup, color, avg) {
-    const barW = 26, H = 86, top = 16, plot = 52, gap = 40, labelW = 104;
+    const barW = 26, H = 86, top = 16, plot = 52, gap = BARS_LAYOUT === 2 ? 64 : 40, labelW = 104;
     // each column as wide as its name needs (measured in the panel's font), so 18 columns fit at 1280 px
     const ctx = document.createElement("canvas").getContext("2d");
     ctx.font = `12px ${getComputedStyle(host.node()).fontFamily}`;
@@ -1239,8 +1238,9 @@ function shareColumns(host, sets, inGroup, color, avg) {
         if (BARS_LAYOUT !== 2) col.append("rect").attr("x", -barW / 2).attr("y", top).attr("width", barW).attr("height", plot).attr("rx", 3).attr("fill", "var(--grid)");
         col.append("rect").attr("x", -barW / 2).attr("y", r => top + plot * (1 - r.v)).attr("width", barW).attr("height", r => plot * r.v)
             .attr("rx", 3).attr("fill", color);
-        col.append("text").attr("y", 11).attr("text-anchor", "middle").style("font-size", "12px").style("font-weight", "600")
-            .style("fill", "var(--ink)").text(r => fmtP(r.v));
+        // the percent sits on its bar when there's no grey track (layout 2), else in one row above the tracks
+        col.append("text").attr("y", r => BARS_LAYOUT === 2 ? top + plot * (1 - r.v) - 4 : 11).attr("text-anchor", "middle")
+            .style("font-size", "12px").style("font-weight", "500").style("fill", "var(--ink)").text(r => fmtP(r.v));
         col.append("text").attr("y", H - 3).attr("text-anchor", "middle").style("font-size", "12px").style("fill", "var(--ink-2)").text(r => r.k);
     };
     const label = rows => rows.map(r => `${r.k} ${fmtP(r.v)}`).join(", ");
@@ -1260,11 +1260,9 @@ function shareColumns(host, sets, inGroup, color, avg) {
     const svg = host.append("svg").attr("width", svgW).attr("height", H).style("width", `${svgW}px`).style("height", `${H}px`).attr("role", "img")
         .attr("aria-label", charts.map(c => label(c.rows)).join("; ") + (line ? `; all trailers ${fmtP(avg)}` : ""));
     if (BARS_LAYOUT === 2) {
-        // plain columns on one shared baseline, a thin divider between decades and genres
-        svg.append("line").attr("x1", 0).attr("x2", plotW).attr("y1", top + plot + 0.5).attr("y2", top + plot + 0.5)
-            .attr("stroke", "var(--ink-2)").attr("stroke-width", 1);
-        xs.slice(1).forEach(x0 => svg.append("line").attr("x1", x0 - gap / 2).attr("x2", x0 - gap / 2).attr("y1", 4).attr("y2", H - 2)
-            .attr("stroke", "var(--border)").attr("stroke-width", 1));
+        // plain columns, decades and genres each on their own baseline with a wide gap between them
+        charts.forEach((c, i) => svg.append("line").attr("x1", xs[i]).attr("x2", xs[i] + c.width)
+            .attr("y1", top + plot + 0.5).attr("y2", top + plot + 0.5).attr("stroke", "var(--ink-2)").attr("stroke-width", 1));
     }
     charts.forEach((c, i) => drawCols(svg, c, xs[i]));
     if (line) {

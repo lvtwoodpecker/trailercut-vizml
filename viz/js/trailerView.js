@@ -10,7 +10,7 @@ let D = null, starts = [], tx, fx, sndTx, Y, W = 1200;
 let cur = -1;                    // shot under the playhead
 let preview = null;              // hover while paused: {trailer?, film?}
 let focusFilm = null;            // a clicked film shot that isn't in the trailer
-let locked = false;              // a clicked shot stays in the panel; hovering only shows the tooltip
+let locked = false;              // a double-clicked shot stays in the panel ("pinned"); hovering only shows the tooltip
 let expanded = null;             // feature group opened in the "why" bars
 let ALL = [];                    // every trailer's order numbers (data/index.json), for the comparison panel
 let allGroups = false;           // the "why" bars show the top 3 groups unless opened
@@ -369,10 +369,10 @@ function ensureYTMedia() {
         follow(currentTime());
     });
 
-    ytMedia.addEventListener("timeupdate", () => {
+    ytMedia.addEventListener("timeupdate", () => {   // every animation frame while playing
         syncBar();
         if (!ytMedia.paused) {
-            follow(currentTime());
+            follow(currentTime(), false);
         }
     });
 
@@ -566,9 +566,12 @@ addEventListener("resize", () => {
     }, 150);
 });
 
-function follow(t) {
+// full = false (the per-frame updates while playing): move the playhead and clock, and redraw the panel and
+// highlights only when the shot under the playhead changes
+function follow(t, full = true) {
     if (!D || typeof tx !== "function") return;
 
+    const was = cur;
     cur = shotAt(t);
 
     // Update the playhead position
@@ -587,7 +590,7 @@ function follow(t) {
     }
 
     // Update the side panel and highlights
-    render();
+    if (full || cur !== was) render();
 }
 
 // ---- what is shown: preview > clicked film shot > shot under the playhead ----
@@ -613,11 +616,15 @@ function hover(h) {
 
 function unhover() { hideTip(); if (preview) { preview = null; render(); } }
 function setLock(on) { locked = on; preview = null; if (D) render(); }
-// the panel's Lock button (the panel is redrawn on every render, so listen on the panel itself)
-d3.select("#now").on("click.lock", ev => { if (ev.target.closest(".lock-btn")) setLock(!locked); });
+// double-click a shot in any chart to pin it in the panel (hovering then leaves the panel alone); double-click
+// again, press Esc or play to unpin. A single click only jumps there.
+d3.select(document).on("dblclick.pin", ev => {
+    if (ev.target.closest("#main, #order, #snd, #cmp")) { window.getSelection()?.removeAllRanges(); setLock(!locked); }
+});
 function render() { const h = current(); highlight(h); drawNow(h); }
 
 function highlight(h) {
+    updateJump(h);
     const t = h && h.trailer !== undefined ? h.trailer : null, f = h && h.film >= 0 ? h.film : null;
     const onLink = i => t !== null ? i === t : D.shots[i][3] === f;
     const links = d3.select("#main .links").selectAll("path");
@@ -677,8 +684,7 @@ function drawNow(h) {
             <div class="to-text"><b>Trailer only</b><span>not in the film</span></div>
           </div>`;
 
-    const lockBtn = `<button type="button" class="lock-btn" aria-pressed="${locked}"
-      title="${locked ? "Hovering won't change this panel. Click or press Esc to unlock." : "Keep this shot here while you hover around"}">${locked ? "Locked" : "Lock"}</button>`;
+    const lockBtn = locked ? `<span class="tag pinned" title="Double-click a shot again or press Esc to unpin">Pinned</span>` : "";
     box.html(`
     <div class="head">${head}${lockBtn}</div>
     <div class="body">
@@ -686,7 +692,6 @@ function drawNow(h) {
       <div class="why">
         <div class="why-h">
           <span>What moved the model's score, vs the average shot</span>
-          <span>blue: toward the trailer, red: away</span>
         </div>
         <p class="reason" id="reason"></p>
         <svg id="shap"></svg>
@@ -811,7 +816,52 @@ function groupOf(n) {
     return "editing";
 }
 
-function drawAll() { drawMain(); drawSound(); drawOrder(); drawCompare(); render(); }
+function drawAll() { drawMain(); drawSound(); drawOrder(); drawCompare(); drawJump(); render(); }
+
+// ---- "Where in the film", under the player: the film as a color barcode (start to end), ticks under every
+// film shot the trailer uses, a marker on the source of the shot playing now, and fading arcs for the trailer's
+// last few jumps, so you watch it hop around the film. Hover for the film frame; click a used shot to jump there.
+let jx = null;
+const JUMP = { arcTop: 4, bar: [46, 72], ticks: [75, 81], H: 84, trail: 5 };
+function drawJump() {
+    const svg = d3.select("#jumpmap"), node = svg.node();
+    if (!node || !D) return;
+    const f = D.film, n = f.n, w = Math.max(200, node.parentNode.clientWidth), J = JUMP;
+    svg.attr("width", w).attr("height", J.H).attr("viewBox", `0 0 ${w} ${J.H}`).selectAll("*").remove();
+    jx = d3.scaleLinear([f.start[0], f.end[n - 1]], [0, w]);
+    const idx = d3.range(n);
+    svg.append("g").selectAll("rect").data(idx).join("rect")
+        .attr("x", i => jx(f.start[i])).attr("width", i => Math.max(0.6, jx(f.end[i]) - jx(f.start[i])))
+        .attr("y", J.bar[0]).attr("height", J.bar[1] - J.bar[0]).attr("fill", i => (f.color && f.color[i]) || "var(--unmatched)");
+    svg.append("g").selectAll("line").data(idx.filter(i => f.in_trailer[i])).join("line").attr("class", "jump-tick")
+        .attr("x1", i => jx((f.start[i] + f.end[i]) / 2)).attr("x2", i => jx((f.start[i] + f.end[i]) / 2))
+        .attr("y1", J.ticks[0]).attr("y2", J.ticks[1]);
+    svg.append("g").attr("class", "jump-arcs");
+    const mk = svg.append("g").attr("class", "jump-marker").style("display", "none");
+    mk.append("line").attr("y1", J.bar[0] - 6).attr("y2", J.bar[1] + 2);
+    mk.append("circle").attr("cy", J.bar[0] - 6).attr("r", 4);
+    // hover: the film frame under the pointer; click: jump to the first trailer shot that uses it
+    const at = ev => { const t = jx.invert(d3.pointer(ev, node)[0]); return Math.max(0, d3.bisectRight(f.start, t) - 1); };
+    svg.append("rect").attr("width", w).attr("height", J.H).attr("fill", "transparent").style("cursor", "pointer")
+        .on("pointermove", ev => { const i = at(ev); showTip(ev, `${frame("f", i)}<div>${Math.round(100 * f.story_pos[i])}% into the film${f.in_trailer[i] ? ", in the trailer" : ""}</div>`); })
+        .on("pointerleave", hideTip)
+        .on("click", ev => { const u = usersOf(at(ev)); hideTip(); if (u.length) { preview = null; locked = false; seek(D.shots[u[0]][0] + 0.01); } });
+}
+function updateJump(h) {
+    const svg = d3.select("#jumpmap");
+    if (!jx || svg.empty()) return;
+    const f = D.film, mid = i => jx((f.start[i] + f.end[i]) / 2), J = JUMP;
+    const t = h && h.trailer !== undefined ? h.trailer : null, j = h && h.film >= 0 ? h.film : null;
+    svg.select(".jump-marker").style("display", j === null ? "none" : null).attr("transform", j === null ? null : `translate(${mid(j)},0)`);
+    d3.select("#jump-pos").text(j === null ? (t !== null ? "this shot isn't in the film" : "") : `${Math.round(100 * f.story_pos[j])}% into the film`);
+    // the trailer's last few jumps up to this shot (matched shots only), oldest faintest
+    const path = t === null ? [] : D.shots.slice(0, t + 1).map(s => s[3]).filter(k => k >= 0).slice(-J.trail);
+    const arcs = d3.pairs(path).filter(([a, b]) => a !== b);
+    svg.select(".jump-arcs").selectAll("path").data(arcs).join("path")
+        .attr("d", ([a, b]) => { const x1 = mid(a), x2 = mid(b), lift = Math.min(J.bar[0] - J.arcTop - 8, 10 + Math.abs(x2 - x1) * 0.35);
+            return `M${x1},${J.bar[0] - 2}Q${(x1 + x2) / 2},${J.bar[0] - 2 - 2 * lift} ${x2},${J.bar[0] - 2}`; })
+        .attr("opacity", (_, k) => 0.25 + 0.75 * (k + 1) / arcs.length);
+}
 
 // where this trailer sits among all 1,080: how closely it follows film order (x) and how far into the
 // film it draws from on average (y, as in the order chart above); click a dot to open that trailer
@@ -840,12 +890,9 @@ function drawCompare() {
     // its numbers, each as a percentile among all trailers
     const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
     const pct = (k, v) => `${ord(Math.round(100 * d3.mean(ALL, d => d[k] < v)))} percentile`;
-    const rows = [
-        ["Follows film order (rank correlation)", d3.format(".2f")(me.order), pct("order", me.order)],
-        ["Average position in the film", `${Math.round(100 * me.mean_pos)}%`, pct("mean_pos", me.mean_pos)],
-    ];
     // a quiet histogram of all trailers per number, this one marked, the percentile beside it
-    const keys = ["order", "mean_pos", "first", "last"], dom = { order: [-1, 1], mean_pos: [0, 1], first: [0, 1], last: [0, 1] };
+    // (follows film order and average position are the scatter's own axes, so they aren't repeated here)
+    const dom = { first: [0, 1], last: [0, 1] };
     const hist = (k, W2 = 140) => {
         const H2 = 18, x2 = d3.scaleLinear(dom[k], [0, W2]);
         const bins = d3.bin().domain(dom[k]).thresholds(28)(ALL.map(d => d[k]));
@@ -857,9 +904,7 @@ function drawCompare() {
     // first and last quarter share one row, side by side
     const ends = ["first", "last"].map(k => `<div><dd><small>${k}</small>${Math.round(100 * me[k])}%</dd>` +
         `<div class="dist">${hist(k, 96)}<span>${pct(k, me[k])}</span></div></div>`).join("");
-    d3.select("#cmp-stats").html(rows.map(([k, v, s], n) =>
-        `<div><dt>${k}</dt><dd>${v}</dd><div class="dist">${hist(keys[n])}<span>${s}</span></div></div>`).join("") +
-        `<div><dt>Shots from the film's first and last quarter</dt><div class="pair">${ends}</div></div>`);
+    d3.select("#cmp-stats").html(`<div><dt>Shots from the film's first and last quarter</dt><div class="pair">${ends}</div></div>`);
 }
 
 
@@ -924,7 +969,7 @@ function drawSound() {
         const [mx] = d3.pointer(ev, svg.node());
         const t = Math.max(0, Math.min(D.duration, sx.invert(mx)));
         preview = null;
-        locked = true;
+        locked = false;
         hideTip();
         seek(t);
     };
@@ -1007,7 +1052,7 @@ function drawMain() {
     const t = ev => tx.invert(d3.pointer(ev, svg.node())[0]);
     svg.append("rect").attr("class", "scrub").attr("x", padL).attr("width", w - padL - padR)
         .attr("y", Y.tcolor[0]).attr("height", Y.tmatch[1] - Y.tcolor[0]).attr("fill", "transparent")
-        .on("pointerdown", function (ev) { scrubbing = true; this.setPointerCapture(ev.pointerId); hideTip(); preview = null; locked = true; seek(t(ev)); })
+        .on("pointerdown", function (ev) { scrubbing = true; this.setPointerCapture(ev.pointerId); hideTip(); preview = null; locked = false; seek(t(ev)); })
         .on("pointerup pointercancel", () => { scrubbing = false; })
         .on("pointermove", ev => {
             const tt = t(ev);
@@ -1034,7 +1079,7 @@ function drawMain() {
 
             focusFilm = i;
             preview = null;
-            locked = true;
+            locked = false;
             render();
 
             if (users.length) {
@@ -1082,7 +1127,7 @@ function axes(svg, x, y, w, H, m, xf, xl, yl) {
 
 function drawOrder() {
     const host = document.getElementById("order").parentNode;
-    const w = host.clientWidth, H = 300, m = { l: 0, r: 12, t: 24, b: 14 };
+    const w = host.clientWidth, H = 300, m = { l: 0, r: 12, t: 24, b: 34 };   // room for the axis name under the ticks
     const svg = d3.select("#order").attr("width", w).attr("height", H).attr("viewBox", `0 0 ${w} ${H}`);
     svg.selectAll("*").remove();
     const x = d3.scaleLinear([0, D.duration], [m.l, w - m.r]), y = d3.scaleLinear([0, 1], [H - m.b, m.t]);
@@ -1092,7 +1137,7 @@ function drawOrder() {
     scatter(svg, pts, "dot", ([s]) => x((s[0] + s[1]) / 2), ([s]) => y(D.film.story_pos[s[3]]), {
         move: (ev, [s, i]) => { hover({ trailer: i, film: s[3] }); showTip(ev, `<div class="pair">${frame("t", i)}${frame("f", s[3])}</div><div>Shot ${i + 1}</div>`); },
         leave: unhover,
-        click: (ev, [s]) => { preview = null; locked = true; hideTip(); seek(s[0] + 0.01); },
+        click: (ev, [s]) => { preview = null; locked = false; hideTip(); seek(s[0] + 0.01); },
     });
     axes(svg, x, y, w, H, m, fmtT, "trailer time", "");
     svg.append("text").attr("class", "lbl-2").attr("x", 4).attr("y", 10).text("film position");
