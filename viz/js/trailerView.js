@@ -339,7 +339,7 @@ function duration() {
 // is sized to the video's shape and shifted so the baked-in bars fall outside the box (clipped).
 const PLAYER_MAX_H = 280;
 function fitPlayer() {
-    const p = D && D.player, frame = vid.querySelector("iframe");
+    const p = D && D.player, frame = vid.querySelector("iframe, video");
     if (!p || !frame) return;
     const [x0, y0, x1, y1] = p.box, cw = x1 - x0, ch = y1 - y0, shape = p.aspect * cw / ch;
     const h = Math.min(PLAYER_MAX_H, vid.parentElement.clientWidth / shape), w = h * shape;
@@ -350,11 +350,34 @@ function fitPlayer() {
         frame.style.setProperty(k, `${v}px`, "important");
 }
 
-function ensureYTMedia() {
-    if (ytMedia) return ytMedia;
+// A trailer whose page data has `video` plays that file in a <video> element; it already has the API the page
+// uses (currentTime, paused, duration, muted, play/pause, the same events), plus what YTMedia adds here:
+// ready, load(), videoId, and "timeupdate" every animation frame while playing
+function fileMedia(src) {
+    vid.innerHTML = `<video playsinline preload="auto" src="${src}"></video>`;
+    const el = vid.querySelector("video");
+    el.ready = new Promise(res => el.addEventListener("loadedmetadata", res, { once: true }));
+    el.videoId = src;
+    el.load = async (_, t0 = 0) => { await el.ready; if (t0 > 0) el.currentTime = t0; };
+    const tick = () => { if (el.paused) return; el.dispatchEvent(new Event("timeupdate")); requestAnimationFrame(tick); };
+    el.addEventListener("play", () => requestAnimationFrame(tick));
+    return el;
+}
 
-    vid.innerHTML = '<div id="youtube-player"></div>';
-    ytMedia = new YTMedia("youtube-player");
+function ensureYTMedia() {
+    const mode = D && D.video ? "file" : "yt";
+    if (ytMedia && ytMedia._mode === mode && mode === "yt") return ytMedia;
+
+    if (mode === "file") {
+        ytMedia = fileMedia(D.video);
+        ccBtn.style.display = "none";   // captions come from YouTube
+    } else {
+        vid.innerHTML = '<div id="youtube-player"></div>';
+        ytMedia = new YTMedia("youtube-player");
+        ccBtn.style.display = "";
+    }
+    ytMedia._mode = mode;
+    ytMedia.muted = !soundOn;
     ytMedia.ready.then(fitPlayer);
 
     ytMedia.addEventListener("play", () => {

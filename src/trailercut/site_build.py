@@ -27,6 +27,7 @@ import argparse
 import json
 import math
 import shutil
+import subprocess
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -35,9 +36,12 @@ from PIL import Image
 from tqdm import tqdm
 
 from . import movienet_io as mn
-from .paths import CACHE, FEATURES, IDS_DIR, ROOT
+from .paths import CACHE, FEATURES, IDS_DIR, ROOT, TRAILERS
 
 VIZ = ROOT / "viz"
+# YouTube embedding is turned off for these trailers' videos, so the site plays our copy instead
+NO_EMBED = {"tt0090605", "tt0116922", "tt0117500", "tt0118548", "tt0119094", "tt0120591", "tt0122690",
+            "tt0368933", "tt1139797", "tt1396218", "tt1723811"}
 H = 108          # thumbnail height; width keeps the source shape (trailers 16:9, films mostly ~2.4:1)
 MAX_SIDE = 16000  # WebP caps a side at 16,383 px
 
@@ -63,6 +67,17 @@ def film_width(imdb_id):
     except (FileNotFoundError, KeyError, OSError):
         w, h = 16, 9
     return max(1, round(H * w / h))
+
+
+def local_video(imdb_id, out):
+    """Our copy of the trailer as H.264 + AAC (plays in every browser), set up to stream; kept if already there."""
+    dst = out / "video" / f"{imdb_id}.mp4"
+    if not dst.exists():
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        src = next(TRAILERS.glob(f"{imdb_id}.*"))
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-c:v", "libx264", "-crf", "23", "-preset", "medium",
+                        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(dst)], check=True)
+    return f"video/{imdb_id}.mp4"
 
 
 def build_one(job):
@@ -131,6 +146,8 @@ def main():
             d["sheets"] = sheets
             if imdb_id in players:
                 d["player"] = players[imdb_id]
+            if imdb_id in NO_EMBED:
+                d["video"] = local_video(imdb_id, out)
             (out / "data" / f"{imdb_id}.json").write_text(json.dumps(d, separators=(",", ":")))
     size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
     print(f"{len(ids)} trailers -> {out} ({size / 1e9:.2f} GB, {sum(1 for _ in out.rglob('*'))} files)")
