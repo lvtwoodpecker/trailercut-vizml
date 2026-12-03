@@ -87,10 +87,14 @@ What the current data and methods can't tell us, so we don't overclaim in the re
 - **Zero-shot concepts are CLIP's idea of a concept.** "gun" fires on dark metal objects; there is no
   validation set for the 20 concepts. Treat them as soft descriptors.
 - **Subtitle dialogue is a proxy.** The `dialogue` group reads the film's subtitles under matched
-  shots, not what the trailer plays. The `speech` group uses the trailer's own audio instead.
+  shots, not what the trailer plays. The `speech` group uses the trailer's own audio instead, and so
+  does the Dialogue density map (`talk`: `speech_share`, `words_per_min`).
 - **274 films have no MovieNet subtitles.** Their `dialogue` features and sync rates are missing, not
   zero; the models treat them as missing. 808 films have a subtitle file and 787 of them give usable
-  dialogue features; the RQ1 dialogue row uses those 787 (the landing page's count).
+  dialogue features; the RQ1 dialogue row uses those 787 (the landing page's count). In
+  `trailers.parquet` the other 293 trailers have empty dialogue features, `dlg_words_per_shot`
+  included (it was 0 until 2026-12-03, which pushed them toward Quiet); clustering fills the median,
+  so in "all" these trailers look average on dialogue, not silent.
 - **Whisper errors.** It can merge up to ~30 s of speech into one segment and adds stray words. A
   merged segment is matched as one line; only 29% of speech segments are found in the subtitles.
 - **Sync uses a 30 s window.** A line counts as playing over its own scene if its film time is within
@@ -114,10 +118,13 @@ What the current data and methods can't tell us, so we don't overclaim in the re
   from before 1990 (0.036 lower); romance and action don't differ clearly once length is controlled (`error_slices.json`, results.md 2026-11-06).
 - **Slice tests mix length and quality.** `error_slices` lift is a ratio of means, and its permutation
   test rejects when a slice's films differ in length; read it with the length-adjusted numbers.
-- **Clusters are weakly separated** (silhouette 0.10 to 0.31). We report them as reproducible splits,
+- **Clusters are weakly separated** (silhouette 0.10 to 0.48; all features 0.10). We report them as reproducible splits,
   not as distinct trailer types.
 - **Correlated features share credit.** CLIP and the content concepts (both from the same embedding), and story position and act, overlap, so SHAP and EBM split their effect between them; read a group's attribution together with its partner, and as association, not cause.
-- **Decade confounds style.** Pacing follows decade, and decade correlates with almost everything.
-  Residual clustering is planned.
+- **Genre and decade shape the styles.** Pacing follows decade, and decade correlates with almost
+  everything; genre tags and decade together guess the all-features style at AUC 0.75 (results.md
+  2026-12-03, on the earlier labels). The styles don't reduce to them (27% of comedies are Intense), but a style is partly a
+  genre and era signal. The residualized clustering in `cluster.py` only takes out the alphabetically
+  first genre and decade, so it is not a full genre control.
 - **Spoilers.** Final-act share is a proxy for spoilers, not a measure: a final-act shot can be harmless
   and an early shot can reveal a twist.

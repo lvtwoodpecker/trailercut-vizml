@@ -262,7 +262,6 @@ async function load(id) {
 
         history.replaceState(null, "", t0 > 0 ? `?id=${id}&t=${t0}` : `?id=${id}`);
 
-        const nMatched = d3.sum(D.shots, s => s[2]);
         const nUsed = d3.sum(D.film.in_trailer);
 
         const cleanTitle = D.title.replace(/\s*\(\d{4}\)$/, "");
@@ -270,12 +269,7 @@ async function load(id) {
         d3.select("#title").text(cleanTitle);
         d3.select("#sub-title").text([D.year, genresText].filter(Boolean).join(", "));
 
-        // one plain sentence instead of a row of stats
         const n = d3.format(","), b = v => `<b>${n(v)}</b>`;
-        const fromFilm = nMatched === D.shots.length ? "all of them from the film"
-            : nMatched === 0 ? "none of them from the film" : `${b(nMatched)} of them from the film`;
-        d3.select("#meta").html(`${b(D.shots.length)} shots in the trailer, ${fromFilm}. ` +
-            (nUsed ? `They use ${b(nUsed)} of the film's ${b(D.film.n)} shots.` : ""));
 
         // the model on this film: it picks as many shots as the trailer used, from scores it made without
         // ever training on this film (out-of-fold); how many of those picks really made the trailer
@@ -318,6 +312,7 @@ async function load(id) {
 
 let ytMedia = null;
 let captionsOn = true;
+let soundOn = true;
 
 const pp = document.getElementById("pp");
 const clock = document.getElementById("clock");
@@ -338,11 +333,29 @@ function duration() {
     return Number.isFinite(d) && d > 0 ? d : (D?.duration || 0);
 }
 
+// Size the player to the picture. Many trailers have bars baked into the video (a wide film inside a 16:9 or
+// 4:3 frame), and a fixed 16:9 box added more around them. D.player (player_box.py) has the video's shape and
+// the picture's box inside it as fractions; the player box takes the picture's own shape and the YouTube frame
+// is sized to the video's shape and shifted so the baked-in bars fall outside the box (clipped).
+const PLAYER_MAX_H = 280;
+function fitPlayer() {
+    const p = D && D.player, frame = vid.querySelector("iframe");
+    if (!p || !frame) return;
+    const [x0, y0, x1, y1] = p.box, cw = x1 - x0, ch = y1 - y0, shape = p.aspect * cw / ch;
+    const h = Math.min(PLAYER_MAX_H, vid.parentElement.clientWidth / shape), w = h * shape;
+    Object.assign(vid.style, { width: `${w}px`, height: `${h}px`, aspectRatio: "auto" });
+    const fw = w / cw, fh = h / ch;
+    frame.style.setProperty("inset", "auto");   // first: inset would reset left and top
+    for (const [k, v] of Object.entries({ width: fw, height: fh, left: -x0 * fw, top: -y0 * fh }))
+        frame.style.setProperty(k, `${v}px`, "important");
+}
+
 function ensureYTMedia() {
     if (ytMedia) return ytMedia;
 
     vid.innerHTML = '<div id="youtube-player"></div>';
     ytMedia = new YTMedia("youtube-player");
+    ytMedia.ready.then(fitPlayer);
 
     ytMedia.addEventListener("play", () => {
         preview = null;
@@ -445,10 +458,9 @@ function syncBar() {
     clock.textContent =
         `${fmtT(currentTime())} / ${fmtT(duration())}`;
 
-    muteBtn.setAttribute(
-        "aria-pressed",
-        !ytMedia.muted
-    );
+    // our own state: YouTube's isMuted() lags after mute()/unMute(), and YTMedia mutes briefly while it seeks
+    muteBtn.setAttribute("aria-pressed", soundOn);
+    muteBtn.setAttribute("aria-label", soundOn ? "Mute" : "Unmute");
 }
 
 // Captions
@@ -475,7 +487,8 @@ ccBtn.addEventListener("click", toggleCC);
 function toggleMute() {
     if (!ytMedia) return;
 
-    ytMedia.muted = !ytMedia.muted;
+    soundOn = !soundOn;
+    ytMedia.muted = !soundOn;
 
     syncBar();
 }
@@ -542,6 +555,7 @@ addEventListener("keydown", ev => {
 let resizeT;
 
 addEventListener("resize", () => {
+    fitPlayer();
     clearTimeout(resizeT);
 
     resizeT = setTimeout(() => {

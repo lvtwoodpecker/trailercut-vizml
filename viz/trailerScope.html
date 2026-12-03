@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TrailerScope - Trailer Archetypes</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
 
     <!-- Poppins Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,10 +22,11 @@
         <header>
             <div class="header-left">
                 <h1>TrailerScope</h1>
-                <p class="lede">Every dot is a trailer. Close together means they're cut, scored and paced alike.</p>
+                <p class="lede">Map out all the trailers by features!</p>
             </div>
             <nav>
-                <a href="/">← Feature Findings</a>
+                <a href="index.html">Findings</a>
+                <a href="trailerScope.html" aria-current="page">TrailerScope</a>
                 <a href="about.html">About</a>
                 <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle dark or light theme">
                     ☾ Dark
@@ -37,7 +39,7 @@
                 <label style="display: flex; align-items: center; gap: 5px;">
                     Map
                 </label>
-                <select id="map-mode-select">
+                <select id="map-mode-select" autocomplete="off">
                     <option value="fixed">Fixed (Recolor Only)</option>
                     <option value="remap">Remap by Feature</option>
                 </select>
@@ -46,39 +48,28 @@
                 <label style="display: flex; align-items: center; gap: 5px;">
                     Features
                 </label>
-                <select id="modality-select">
+                <select id="modality-select" autocomplete="off">
                     <option value="all">All</option>
                     <option value="pacing">Pacing</option>
                     <option value="audio">Sound</option>
                     <option value="story">Story</option>
-                    <option value="dialogue">Dialogue</option>
                     <option value="visual">Visuals</option>
-                    <option value="speech">Speech</option>
-                </select>
-            </div>
-
-            <!-- kept = the trailers' own features; removed = after taking out what genre and decade explain
-                 (a check that the styles aren't just genre or era). Default kept; Estee to confirm. -->
-            <div class="control-group">
-                <label for="space-select">Genre and Decade</label>
-                <select id="space-select">
-                    <option value="base">Kept</option>
-                    <option value="res">Removed</option>
+                    <option value="talk">Dialogue density</option>
                 </select>
             </div>
 
             <div class="control-group">
                 <label for="color-by-select">Color</label>
-                <select id="color-by-select">
+                <select id="color-by-select" autocomplete="off">
                     <option value="cluster">Style</option>
-                    <option value="genre">Genre</option>
                     <option value="decade">Decade</option>
+                    <option value="genre">Genre</option>
                 </select>
             </div>
 
             <div class="control-group">
                 <label for="genre-select">Genre</label>
-                <select id="genre-select">
+                <select id="genre-select" autocomplete="off">
                     <option value="all">All</option>
                 </select>
             </div>
@@ -102,12 +93,11 @@
                         <div>
                             <div id="legend-items" class="legend-items" style="margin: 0;"></div>
                             <div id="legend-hint" style="font-size: 0.75rem; color: var(--muted); margin-top: 4px;">
-                                Click a group to see its profile. Cmd/Ctrl+click to pin trailers; they stay marked when you switch features.
+                                Click a group to see its profile. Cmd/Ctrl+click to pin trailers.
                             </div>
                         </div>
                     </div>
-                    <div id="cluster-profile"
-                        style="margin-top: 10px; font-size: 0.8125rem; color: var(--ink-2); display: none;"></div>
+                    <div id="cluster-profile" class="profile-panel" style="display: none;"></div>
                 </div>
                 <svg id="scatterplot"></svg>
                 <div id="tooltip" class="tooltip"></div>

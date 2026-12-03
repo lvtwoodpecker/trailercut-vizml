@@ -138,8 +138,9 @@ function models(rows, best) {
     x.ticks(4).forEach(t => svg.append("line").attr("class", "gridline").attr("x1", x(t)).attr("x2", x(t)).attr("y1", m.t).attr("y2", H - m.b));
     const g = svg.selectAll("g.row").data(all).join("g").attr("transform", (_, i) => `translate(0,${m.t + i * rh + rh / 2})`);
     g.append("text").attr("class", "lbl").attr("x", lw - 10).attr("dy", "0.32em").attr("text-anchor", "end").text(r => r.level);
-    // neutral bars (this is accuracy, not "picked more often"); random is the muted baseline
-    g.append("path").attr("d", r => bar(x(0), x(r.v), -7, 14)).attr("fill", (_, i) => i === 0 ? "var(--muted)" : "var(--ink-2)");
+    // the site blue, as on main; random is the faded baseline
+    g.append("path").attr("d", r => bar(x(0), x(r.v), -7, 14)).attr("fill", "var(--pos)")
+        .attr("opacity", (_, i) => i === 0 ? 0.35 : 1);
     g.append("text").attr("class", "lbl-2").attr("x", r => x(r.v) + 6).attr("dy", "0.32em").text(r => fmt(r.v));
     svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b + 4})`)
         .call(d3.axisBottom(x).ticks(4).tickFormat(hasPrec ? d3.format(".0%") : d3.format("d")).tickSizeOuter(0));

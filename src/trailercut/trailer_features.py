@@ -90,7 +90,9 @@ def story_and_dialogue(imdb_id):
         if text:
             sents.append(VADER.polarity_scores(text)["compound"])
     sents = np.array(sents)
-    out.update(dlg_words_per_shot=np.mean(words) if words else 0.0,
+    # no usable subtitles (293 trailers: no file, or a file that parses empty) means unknown, not zero
+    # words: 0 read as "no dialogue" and pushed those trailers toward Quiet; NaN gets the median in cluster.prep
+    out.update(dlg_words_per_shot=np.mean(words) if words and len(subs) else np.nan,
                dlg_sentiment_mean=sents.mean() if len(sents) else np.nan,
                dlg_sentiment_std=sents.std() if len(sents) else np.nan,
                dlg_neg_share=(sents < -0.05).mean() if len(sents) else np.nan)

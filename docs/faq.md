@@ -134,43 +134,58 @@ Source: `viz/data/rq1.json` (`content`), `data/features/film_shots.parquet`, `do
 
 **Each feature group splits trailers into groups. The clearest splits are what's on screen and how fast it's cut.**
 
-- All features: "Action-heavy" (628 trailers) vs "Calmer" (452), on the kept version. The calmer group is lower on all 20 picture tags, most on creatures, screams, running, night, explosions and guns. Even kissing is lower.
-- They don't differ in cutting speed: median 39 vs 40 cuts/min (41 vs 37 on the removed version).
+- All features: "Intense" (611 trailers) vs "Light-hearted" (469).
+- Raw, Intense is higher on all 20 picture tags, because the tags move together (mean correlation 0.38). Take out each trailer's overall tag level and Intense leans night, scream, explosion, creature, space and gun; Light-hearted leans laugh, interior, daytime outdoor and crowd (fight and kiss too).
+- Intense also has fewer words per minute, less upbeat dialogue and fewer first-act shots.
+- They barely differ in cutting speed: median 40 vs 38 cuts/min.
 - Pacing: "Fast-cut" (median 46 cuts/min, 620 trailers) vs "Slow-cut" (29 cuts/min, 460 trailers).
+- Dialogue density: "Talky" (668) vs "Quiet" (412). Talky has someone talking 58% of the time and 105 words/min; Quiet 31% and 45. Both numbers come from the trailer's own audio, so every trailer has them.
+- (Sidenote: there used to be separate Dialogue and Speech maps with 8 and 5 groups. Neither had real groups, so they became this one 2-group map.)
 
-Source: `data/features/clusters.csv` (`cluster_all`, `cluster_res_all`, `cluster_pacing`).
+Source: `data/features/clusters.csv` (`cluster_all`, `cluster_pacing`, `cluster_talk`); the tag leanings are in-session.
 
 ### Are the groups real?
 
 **Stable, yes. Separate, no: more a gradient than islands.**
 
-- Redo the clustering on resampled trailers and the groups come back nearly the same: ARI 0.92 for all features (an agreement score, 1 = identical groups, 0 = chance), 0.97 for pacing.
-- But the groups overlap a lot: silhouette about 0.10 for all features (1 = clean separate blobs, 0 = touching), 0.30 for pacing.
+- Redo the clustering on resampled trailers and the groups come back nearly the same: ARI 0.88 for all features (an agreement score, 1 = identical groups, 0 = chance), 0.97 for pacing, 0.98 for dialogue density.
+- But the groups overlap a lot: silhouette about 0.10 for all features (1 = clean separate blobs, 0 = touching), 0.29 for pacing. Dialogue density is the clearest split at 0.48.
 
 Source: `data/features/rq2_summary_table.md`.
 
 ### Does genre predict style?
 
-**Barely. Era shapes how trailers are cut; genre barely moves any style.**
+**Partly. Genre and decade shape the styles, but don't explain them away.**
 
-- NMI says how much knowing the genre or decade tells you about a trailer's style group (0 = nothing, 1 = tells you exactly).
-- Pacing vs decade: 0.117, the biggest link.
-- Genre: at most about 0.06 to 0.08 (all features 0.058, dialogue 0.084).
-- All on the kept version (genre and decade left in).
-- Fast-cut style went from about 1 in 10 trailers in the 1970s to 3 in 4 in the 2010s (10% to 78%).
+- Genre here = every IMDb genre a film has. The old `primary_genre` is just the alphabetically first one (IMDb lists A to Z), so Thriller, Romance and Sci-Fi were almost never anyone's.
+- Test: guess a trailer's style from its genre tags and decade with a logistic regression, cross-validated. AUC 0.5 = coin flip, 1 = perfect.
+- All features: 0.73 from genre tags, 0.58 from decade, 0.75 from both. Pacing: 0.64 from genre, 0.75 from decade, 0.78 from both. Sound: about 0.55, nothing predicts it.
+- Plain accuracy with both: 72% for all features (58% by always guessing the bigger group), 74% for pacing (57%).
+- Intense: 27% of comedies vs 67% of the rest, 82% of horror vs 54%, 75% of thrillers vs 47%.
+- Fast-cut: 74% of action films vs 51%; comedy and horror exactly average (57%). Decade predicts pacing better than genre does: Fast-cut goes from 10% of 1970s trailers to 78% of 2010s.
+- So genre matters, but 27% of comedies are still Intense. The styles aren't just genre.
+- (Sidenote: the AUCs and accuracies above ran on the All labels before the last rerun. 95.7% of trailers kept their group, so they shouldn't move much, but they weren't redone.)
+- (Sidenote: the "genre NMI 0.056" in the cluster report undersells this. It uses the alphabetical primary genre, and NMI comes out tiny for a 2-group split anyway.)
 
-Source: `data/features/rq2_summary_table.md`, `docs/results.md` (trailers over the decades).
+Source: `docs/results.md` (2026-12-03 genre check), `data/features/clusters.csv`.
 
-### What's kept vs removed?
+### Why not color each dot by its genre?
 
-**Two runs of the clustering, to check if styles are just genre or era in disguise.**
+**A film has 2 to 3 genres, so a dot can't wear one genre color.**
 
-- Kept: clustered on the raw features.
-- Removed: first regress out genre and decade (subtract what they predict for each feature), then cluster what's left.
-- On the removed version, "genre barely predicts style" is true by construction (genre NMI 0.02 or less), so it can't be the evidence.
-- The main map should use kept.
+- And 11 hues can't be told apart on a scatter anyway.
+- There's no main genre to fall back on: IMDb lists up to 3 genres A to Z with no primary, and MovieNet only has the list.
+- So Color: Genre lists all 11 genres in the legend with counts. Each genre has its own color; click one and its films light up in that color, the rest go grey, and its profile opens.
+- The genre bars count a film in each of its genres. That's fine because each bar is a rate (of all thrillers, 75% are Intense), not a slice of a 100% pie.
 
-Source: `data/features/rq2_summary_table.md`.
+### What happened to kept vs removed?
+
+**Dropped from the page.**
+
+- `cluster.py` also clusters after regressing out genre and decade (`cluster_res_*`). TrailerScope used to offer that as "Removed".
+- It confused people, and its genre and decade charts were flat by construction.
+- It also only took out the alphabetical primary genre plus decade, so it never tested "are the styles just genre?". The genre check above does.
+- The map always shows the trailers' own features now.
 
 ## Sound
 

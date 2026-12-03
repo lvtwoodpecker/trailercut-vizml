@@ -5,6 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>About: What Makes the Cut</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
 
   <!-- Poppins Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,11 +21,12 @@
     <header>
       <div class="header-left">
         <h1>About</h1>
-        <p class="lede">What this project does, and how to read the pages.</p>
+        <p class="lede">What is this project?</p>
       </div>
       <nav>
         <a href="index.html">Findings</a>
         <a href="trailerScope.html">TrailerScope</a>
+        <a href="about.html" aria-current="page">About</a>
         <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle dark or light theme">
           ☾ Dark
         </button>
@@ -52,9 +54,7 @@
           <b>Find every trailer shot in its film.</b> We cut each trailer into shots and compare each one to
           every shot of the film with an image model (CLIP), keeping the closest. A typical trailer has
           <b>91%</b> of its shots found in the film; the rest are title cards, text and footage that didn't
-          make the final film. We checked the matching by hand on 9 trailers (554 shots): <b>94%</b> point to
-          the right film shot. A second person labeled the shots too, and where we both named a film shot we
-          picked the same one 92% of the time.
+          make the final film. We manually spot checked the matches to further fine-tune the model and remove bad matches.
         </li>
         <li>
           <b>Which film shots made the cut.</b> Now every film shot has a yes or no: did the trailer use it?
@@ -95,19 +95,17 @@
     </div>
 
     <div class="card">
-      <h2>What it can't tell you</h2>
+      <h2>Words of caution</h2>
+      <p>These visualizations are meant to help you understand the data and the model's behavior, but they should not be taken as definitive proof of anything:</p>
       <ul class="limits">
-        <li>Patterns, not causes. Explosion shots make trailers 53% more often than the average shot, but that
-          doesn't mean adding an explosion gets a shot into the trailer.</li>
-        <li>Matching isn't perfect: about 6 in 100 matched shots point to the wrong film shot.</li>
-        <li>The trailer is the one on YouTube today. Sometimes that's a later re-release trailer, not the
-          original.</li>
-        <li>Only MovieNet's films, so nothing after 2018 and mostly well-known titles.</li>
+        <li>Not Causal! Explosion shots show up in trailers 53% more often than the average, but that
+          doesn't mean adding an explosion gets a shot into the trailer. Don't overdo it!</li>
+        <li>Matching isn't perfect. About 6 in 100 matched trailer shots point to the wrong film shot.</li>
+        <li>No movies after 2018. Skews popular.</li>
       </ul>
     </div>
 
-    <p class="credits">Cedric Lam and Estee Ng, NYU DS-GA 3001 (Data Visualization for Machine Learning), fall 2026.
-      Builds on Argaw et al., <i>Towards Automated Movie Trailer Generation</i> (CVPR 2024).
+    <p class="credits">Cedric Lam and Estee Ng.
       Matches released as <a href="https://huggingface.co/datasets/lvtwoodpecker/movienet-trailer-match">a dataset</a>
       (links and annotations only).</p>
   </main>

@@ -43,8 +43,51 @@ input:focus-visible {
 }
 
 /* CC and sound toggles when off (the panel's Lock button is a toggle too, but "off" is its normal state) */
-.controls button[aria-pressed="false"] {
+.controls button[aria-pressed="false"]:not(#mute) {
     opacity: 0.45;
+}
+
+/* Sound button: a speaker. On: two sound waves. Muted: the waves shrink away and a cross draws in
+   (instead of greying the button out). */
+#mute {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+#mute .spk {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    overflow: visible;
+}
+#mute .spk-body {
+    fill: currentColor;
+}
+#mute .spk-w1,
+#mute .spk-w2 {
+    transform-origin: 12px 12px;
+    transition: opacity 0.2s ease, transform 0.25s ease;
+}
+#mute .spk-w2 {
+    transition-delay: 0.05s;
+}
+#mute .spk-x {
+    stroke-dasharray: 15;
+    stroke-dashoffset: 15;
+    transition: stroke-dashoffset 0.25s ease 0.1s;
+}
+#mute[aria-pressed="false"] .spk-w1,
+#mute[aria-pressed="false"] .spk-w2 {
+    opacity: 0;
+    transform: scale(0.6);
+}
+#mute[aria-pressed="false"] .spk-x {
+    stroke-dashoffset: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+    #mute .spk-w1, #mute .spk-w2, #mute .spk-x { transition: none; }
 }
 
 .card {

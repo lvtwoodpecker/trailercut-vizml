@@ -264,14 +264,15 @@ model's log-odds for that shot.
 ## RQ2: trailers (`data/features/trailers.parquet`, C)
 
 One row per trailer. Ids: `imdb_id`, `imdb_current`, `title`, `year`, `decade`, `genres` (MovieNet's
-plus IMDb's current ones), `genres_movienet`, `primary_genre` (first of `genres` alphabetically; not a main genre).
+plus IMDb's current ones), `genres_movienet`, `primary_genre` (first of `genres` alphabetically, true for every film; not a main genre, and
+Thriller, Romance and Sci-Fi almost never land there).
 
 | group | columns |
 |---|---|
 | pacing | `n_shots`, `duration` (end of last shot, s), `cuts_per_min` (shots per minute), `shot_len_median`, `shot_len_cv` (std / mean), `pace_q1..q4` (shots per minute in each quarter of the trailer, a shot counted in the quarter holding its midpoint), `pace_accel` (slope of log shot length against `trailer_pos`; negative = shots get shorter toward the end; empty under 3 shots) |
 | audio | from the mono WAV, RMS in dB relative to the trailer's loudest frame (so 0 = loudest): `rms_mean_db`, `rms_dynamic_range` (95th minus 5th percentile dB), `quiet_frac` (share of frames below -40 dB), `onset_rate` (onsets per minute), `centroid_mean` (spectral centroid, Hz), `rms_q1..q4` (mean dB per quarter) |
 | story | `match_rate` (matched shots over all shots, blank ones included), then over matched shots' `film_story_pos`: `story_mean`, `story_median`, `story_max`, `story_std`, `first_act_share` (< 0.25), `final_act_share` (> 0.75), `order_corr` (Spearman of trailer position vs story position; empty under 3 matched shots) |
-| dialogue | over each distinct matched film shot, from the film subtitles overlapping it: `dlg_words_per_shot` (mean words), `dlg_sentiment_mean`, `dlg_sentiment_std` (VADER compound, shots with text only), `dlg_neg_share` (share with compound < -0.05) |
+| dialogue | over each distinct matched film shot, from the film subtitles overlapping it: `dlg_words_per_shot` (mean words; empty (NaN) when the film has no usable subtitles, 293 trailers, since unknown is not zero words; 1 trailer has a real 0), `dlg_sentiment_mean`, `dlg_sentiment_std` (VADER compound, shots with text only), `dlg_neg_share` (share with compound < -0.05) |
 | visual | means over trailer shots: `scale_width_mean`, `c_<concept>_mean` for the 20 concepts (e.g. `c_gun_mean`) |
 | speech | copied from `av_sync.csv`: `speech_share`, `words_per_min`, `lines_found`, `sync_rate` (only when that file exists) |
 
@@ -288,21 +289,28 @@ matched shots, 5+ paired lines, or 10+ used shots for `model`) and two lists of 
 ## Clusters
 
 **`clusters.csv`** (C): one row per trailer. `imdb_id`, `title`, `year`, `genres` (every genre,
-`|`-separated), `primary_genre` (first listed, so alphabetically first; kept for reference only),
-`youtube_id`, k-means label `cluster_<group>` for `all`, `pacing`, `audio`, `story`, `dialogue`,
-`visual`, `speech`, the same after regressing out genre and decade as `cluster_res_<group>`, and
+`|`-separated; TrailerScope's genre menu and bars read this), `primary_genre` (first listed, so
+alphabetically first; not a main genre),
+`youtube_id`, k-means label `cluster_<map>` for `all`, `pacing`, `audio`, `story`, `visual`, `talk`
+(`talk` = Dialogue density: `speech_share`, `words_per_min`, the trailer's own audio, 2 groups; it
+replaced `cluster_dialogue` and `cluster_speech` on 2026-12-03), the same after regressing out
+`primary_genre` and decade as `cluster_res_<map>` (not shown on TrailerScope since 2026-12-03), and
 `umap_x_base`, `umap_y_base`, `umap_x_res`, `umap_y_res` (UMAP of all features, before and after).
-It also carries every `trailers.parquet` feature column and a UMAP per group, `umap_base_<group>_x/y`
-and `umap_res_<group>_x/y`. Cluster numbers follow the previous `clusters.csv` (`keep_numbering`: each
+It also carries every `trailers.parquet` feature column and a UMAP per map, `umap_base_<map>_x/y`
+and `umap_res_<map>_x/y`. Cluster numbers follow the previous `clusters.csv` (`keep_numbering`: each
 new cluster takes the number of the old one it shares the most films with, a Hungarian match), since
 TrailerScope names clusters by number.
 
 **`cluster_report.json`** (C): `{baseline, residual}`, each a list with one object per feature set
-(`all` first, then the 6 groups). Keys: `modality`, `n_features`, `best_k`, `silhouette` (k-means
+(`all` first, then the 5 maps: `pacing`, `audio`, `story`, `visual`, `talk`). Keys: `modality`,
+`n_features`, `best_k` (the k used: best silhouette, or the fixed k for `talk`), `silhouette` (k-means
 silhouette for k = 2 to 8, keyed by k as a string), `stability_ari_mean`, `stability_ari_std` (50
-refits on 80% subsamples), `hdbscan_n_clusters`, `hdbscan_noise_frac`, `genre` (mean NMI over genre
-flags with at least 30 films), `decade` (NMI), each `{nmi, null_p95, p}` (`p` = share of 200 shuffles
-with NMI at least as high).
+refits on 80% subsamples), `hdbscan_n_clusters`, `hdbscan_noise_frac`, `genre` (NMI with `primary_genre`),
+`decade` (NMI), each `{nmi, null_p95, p}` (`p` = share of 200 shuffles with NMI at least as high). Also
+`stability_jaccard_*`, `hdbscan_ari_vs_km` and `profiles` (per cluster: count, top features, top
+primary genres and decades). Top level also has `cross_modality_baseline` / `_residual` (ARI, NMI and
+Cramér's V between every pair of maps) and `baseline_vs_residual` (per map, how much the
+residualized clusters keep and how far genre and decade NMI drop).
 
 ## Summary and labels
 
@@ -351,7 +359,17 @@ Written by `viewer_export`, read by `viz/index.html`. Compact JSON, NaN written 
 (`story_mean`), `first`, `last` (`first_act_share`, `final_act_share`).
 
 **`{imdb_id}.json`**: one trailer. `yt` is its YouTube id (from `trailer_status.csv`); the page plays the
-trailer from YouTube.
+trailer from YouTube. The public build's copy (`site/data/{imdb_id}.json`, `site_build`) adds `sheets`
+(where each frame sits in the thumbnail sheets) and `player`, the trailer's entry in `player_box.json`
+(left out for a trailer missing there; the page then uses its fixed player box).
+
+**`data/features/player_box.json`** (C, `player_box`): `{imdb_id: {aspect, box}}`, 1,080 trailers.
+`aspect` is the video's display shape (width / height times the pixel aspect, from ffprobe on the
+local video). `box` is `[x0, y0, x1, y1]`, where the picture sits inside the frame as fractions; it is
+`[0, 0, 1, 1]` when no bars were found and something smaller for the 497 trailers with bars baked in.
+Found from the trailer's thumbnail sheet like `embed.bar_box`: per-pixel max over the tiles, rows and
+columns brighter than 20 on average are picture, tiles for missing frames skipped, and a box under 30%
+of the frame is thrown out.
 
 | key | meaning |
 |---|---|

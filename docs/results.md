@@ -3,6 +3,98 @@
 Numbers as of each run, newest first. Source files in brackets. Old entries stay, so we can see how
 numbers moved as the data and methods changed.
 
+## 2026-12-03: genre check for the trailer styles, styles renamed, one talk map
+
+**Later rerun: words per shot unknown without subtitles, talk map from trailer audio only**
+[`trailers.parquet`, `cluster_report.json`, `rq2_summary_table.md`, `clusters.csv`; 1,080 trailers].
+This replaces the Intense / Light-hearted counts, the genre shares and the talk map numbers further
+down in this entry; those are from the run before it.
+
+- `dlg_words_per_shot` is now empty (NaN) for the 293 trailers whose film has no usable subtitles
+  (it was 0.0 for 294; 1 trailer has a real 0). As 0 it read as "no dialogue": 60% of those trailers
+  were Quiet vs 34% of the rest. `cluster.prep` fills NaN with the median, so unknown pushes neither way.
+- The talk map drops `dlg_words_per_shot` and keeps the trailer's own audio: `speech_share`,
+  `words_per_min`. Still fixed at k = 2.
+- Pacing, audio, story and visual: same groups as before.
+- All: 95.7% of trailers keep their group (ARI 0.83 vs the run before). Intense 611 (was 628),
+  Light-hearted 469 (was 452). Stability ARI 0.88, silhouette 0.101, primary-genre NMI 0.056 (null 0.007).
+- Intense share by genre tag vs the rest: Comedy 27% vs 67%, Horror 82% vs 54%, Thriller 75% vs 47%,
+  Romance 42% vs 60%, Action 70% vs 51%. By decade: 1950s 23% (13 trailers), 1960s 68%, 1970s 73%,
+  1980s 65%, 1990s 62%, 2000s 54%, 2010s 51%.
+- Talk: silhouette k = 2 to 8: 0.484, 0.420, 0.378, 0.400, 0.369, 0.352, 0.362, so 2 is clearly best;
+  stability ARI 0.98 (residualized 0.95); HDBSCAN 2 clusters, 35% noise; primary-genre NMI 0.046
+  (null 0.007), decade NMI 0.008 (null 0.006).
+- Talky (cluster 1): 668 trailers, median someone talking 58% of the time, 105 words per minute.
+  Quiet (cluster 0): 412, 31%, 45. 93% of trailers keep their talk group vs the 3-feature version.
+- Films without usable subtitles: 49% Quiet vs 34% of the rest. That now comes from their trailers'
+  own audio, so it is a real difference, not the 0 fill.
+- Talky share by genre (11 biggest): Comedy 81%, Romance 70%, Crime 67%, Drama 64%, Thriller 59%,
+  Mystery 58%, Action, Adventure and Sci-Fi 51%, Fantasy 47%, Horror 37% (overall 62%).
+
+The genre check AUC table, the tag leanings and the plain accuracies below were computed on the
+earlier All labels (95.7% the same) and the old dialogue and speech maps; not rerun.
+
+**Primary genre is alphabetical** [`clusters.csv`]: IMDb lists genres A to Z, and `primary_genre` is
+the first one for all 1,080 films. Thriller (363 films) is primary for 1, Romance (222) and Sci-Fi
+(182) for none, Drama for 220 of its 679. 21 genres in `genres`.
+
+**Can genre and decade guess the style?** [in-session, no script committed; 1,080 trailers, genre
+flags for genres with 30+ films]: cross-validated AUC of a logistic regression (0.5 = coin flip;
+macro AUC for dialogue's 8 groups and speech's 5). Columns: primary genre / all genre tags / decade /
+tags + decade.
+
+| style | primary genre | genre tags | decade | tags + decade |
+|---|---|---|---|---|
+| all features | 0.67 | 0.73 | 0.58 | 0.75 |
+| pacing | 0.62 | 0.64 | 0.75 | 0.78 |
+| sound | 0.53 | 0.55 | 0.54 | 0.57 |
+| story | 0.60 | 0.62 | 0.58 | 0.65 |
+| visuals | 0.65 | 0.70 | 0.55 | 0.71 |
+| dialogue (8 groups) | 0.63 | 0.65 | 0.54 | 0.66 |
+| speech (5 groups) | 0.58 | 0.61 | 0.55 | 0.63 |
+
+Plain accuracy, tags + decade: all features 72% (58% by always guessing the bigger group), pacing
+74% (57%).
+
+**Shares by genre tag vs the rest** [`clusters.csv`]: Intense: Comedy 29% vs 69%, Horror 87% vs 55%,
+Thriller 75% vs 49% (all p < 1e-11, Fisher exact), Romance 46% vs 61%. Fast-cut: Action 74% vs 51%;
+Comedy and Horror exactly average (57%); genres with 30+ films range from 42% (Family) to 74%
+(Action). Story: Comedy 33% late-act vs 58%, Romance 37% vs 55%; Horror and War lean late. Sound:
+nothing predicts it (AUC about 0.55). Decade predicts pacing better than genre does.
+
+**Read:** genre and decade shape the styles, but don't reduce to them (29% of comedies are still
+Intense). The earlier "genre NMI 0.053" undersold the link: it used the alphabetical primary genre,
+and NMI comes out tiny for 2-group splits.
+
+**All-features styles renamed** [`clusters.csv` `cluster_all`]: cluster 1 "Action-heavy" is now
+"Intense" (628), cluster 0 "Calmer" is now "Light-hearted" (452). The 20 picture-tag scores move
+together (mean pairwise correlation 0.38). With each trailer's overall tag level taken out, Intense
+leans night, scream, explosion, creature, space, gun; Light-hearted leans laugh, interior, daytime
+outdoor, crowd (fight and kiss also lean Light-hearted) (in-session). Intense also has fewer words
+per minute, less upbeat dialogue and fewer first-act shots. Its share by decade: 73% of 1980s
+trailers, 64% of 1990s, 54% of 2000s, 50% of 2010s.
+
+**One talk map replaces dialogue and speech** [`cluster_report.json`, `rq2_summary_table.md`,
+`clusters.csv`; 1,080 trailers]. Old maps (previous `cluster_report.json`): dialogue silhouette 0.36
+to 0.40 over k = 2 to 8, picked k = 8 (top of the range), stability ARI 0.83; speech 0.28 to 0.30,
+picked k = 5. The two agreed only at ARI 0.16, and words per shot vs words per minute is Spearman
+0.40. New `talk` map (Dialogue density: `dlg_words_per_shot`, `speech_share`, `words_per_min`), fixed
+at k = 2:
+
+- silhouette k = 2 to 8: 0.371, 0.316, 0.314, 0.314, 0.302, 0.299, 0.306, so 2 is also its best k
+- stability ARI 0.93 (residualized 0.96); base vs residualized ARI 0.53
+- HDBSCAN: 2 clusters, 70% noise (residualized: none)
+- primary-genre NMI 0.045 (null 0.008), 0.003 after residualizing; decade NMI 0.008 (null 0.006), 0.002
+- Talky (cluster 1): 633 trailers, median someone talking 59% of the time, 107 words per minute, 9.8
+  words per shot. Quiet (cluster 0): 447, 33%, 47, 3.4. Residualized: 0 = Talky (688), 1 = Quiet (392)
+- Talky share by genre (11 biggest): Comedy 78%, Romance 68%, Crime 64%, down to Action, Adventure and
+  Sci-Fi 46%, Fantasy 43% and Horror 34% (overall 59%)
+
+All, pacing, audio, story and visual come out with the same labels and UMAP coordinates. Their
+bootstrap stability moves by up to 0.02 (pacing residualized 0.96 to 0.94), since the bootstrap draws
+follow the order of the maps. The genre check above ran before this change; its dialogue and speech
+rows are for the old maps.
+
 ## 2026-12-02: 25 trailers swapped, 2 films dropped, second labeler
 
 **Data** [`trailer_status.csv`, `data/ids/dropped.csv`, `summary.json`]: 25 trailers swapped after the

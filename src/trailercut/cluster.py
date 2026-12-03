@@ -1,12 +1,13 @@
 """Trailer clustering (RQ2) with stability and metadata-association checks.
 
-For all features combined and for each modality alone:
-  - k-means for k=2..8 (silhouette) and HDBSCAN
+For all features combined and for each map in MAPS alone:
+  - k-means for k=2..8 (silhouette), or a fixed k where FIXED_K says so, and HDBSCAN
   - bootstrap stability: refit on 80% subsamples, ARI against the full-data labels on the overlap
   - association with genre and decade (NMI), against a permutation null so "agreement" has a baseline
 
   python -m trailercut.cluster
-Writes data/features/clusters.csv, data/features/cluster_report.json, figures/clusters_*.png
+Writes data/features/clusters.csv, cluster_report.json, rq2_summary_table.md/.tex and
+figures/rq2_stability_and_permutation.png (the UMAP plots in plot() are no longer saved)
 """
 import warnings
 warnings.simplefilter(action="ignore", category=FutureWarning)
@@ -32,6 +33,21 @@ from scipy.optimize import linear_sum_assignment
 
 from .paths import FEATURES, FIGURES, IDS
 from .trailer_features import GROUPS
+
+# One clustering per map. "all" uses every feature in GROUPS. "talk" (Dialogue density) replaces the
+# separate dialogue and speech maps: neither had real groups (silhouette flat from k=2 to 8, so dialogue
+# took 8 only because 8 was the top of the range, speech took 5), and they partly measured the same
+# thing (how much the trailer talks). It uses the trailer's own audio only (share of time with talking,
+# words per minute): every trailer has both, unlike subtitle words per shot (293 trailers have no usable subtitles).
+# Fixed at 2 groups, talky vs quiet. Subtitle words, dialogue mood, lines_found and sync_rate stay in "all".
+MAPS = {
+    "pacing": GROUPS["pacing"],
+    "audio": GROUPS["audio"],
+    "story": GROUPS["story"],
+    "visual": GROUPS["visual"],
+    "talk": ["speech_share", "words_per_min"],
+}
+FIXED_K = {"talk": 2}
 
 RNG = np.random.default_rng(0)
 N_BOOT = 50
@@ -115,7 +131,7 @@ def cramers_v(labels_a, labels_b):
 
 def cross_modality_agreement(out_df, prefix="cluster_res_", space_label="res"):
     """Computes pairwise ARI, NMI, and Cramér's V across all modality clusterings."""
-    names = ["all", *GROUPS.keys()]
+    names = ["all", *MAPS.keys()]
     n = len(names)
     ari_mat = np.eye(n)
     nmi_mat = np.eye(n)
@@ -258,7 +274,7 @@ def compare_baseline_vs_residual(labels_base, labels_res, df, n_perm=500):
 def analyze(df, cols, name):
     X = prep(df, cols)
     sil = {k: float(silhouette_score(X, kmeans(X, k))) for k in range(2, 9)}
-    k = max(sil, key=sil.get)
+    k = FIXED_K.get(name) or max(sil, key=sil.get)
     labels = kmeans(X, k)
     hdb = HDBSCAN(min_cluster_size=max(5, len(X) // 30)).fit_predict(X)
     stab = stability(X, k)
@@ -531,7 +547,7 @@ def main():
     out = df.merge(status_df, on="imdb_id", how="left")
 
     print("=== RUNNING BASELINE CLUSTERING ===")
-    for name, cols in [("all", all_cols), *GROUPS.items()]:
+    for name, cols in [("all", all_cols), *MAPS.items()]:
         X_base = prep(df, cols)
         labels, r = analyze(df, cols, name)
         labels = keep_numbering(np.asarray(labels), df.imdb_id.values, prev, f"cluster_{name}")
@@ -556,7 +572,7 @@ def main():
         #       f"genreNMI={r['genre']['nmi']:.3f} decadeNMI={r['decade']['nmi']:.3f}")
 
     print("\n=== RUNNING RESIDUAL CLUSTERING ===")
-    for name, cols in [("all", all_cols), *GROUPS.items()]:
+    for name, cols in [("all", all_cols), *MAPS.items()]:
         X_base = prep(df, cols)
         X_res = residualize_features(X_base, df)
 
@@ -587,7 +603,7 @@ def main():
         #       f"genreNMI={r['genre']['nmi']:.3f} decadeNMI={r['decade']['nmi']:.3f}")
         
     base_vs_res_tests = {}
-    for name in ["all", *GROUPS.keys()]:
+    for name in ["all", *MAPS.keys()]:
         base_vs_res_tests[name] = compare_baseline_vs_residual(
             out[f"cluster_{name}"].values,
             out[f"cluster_res_{name}"].values,

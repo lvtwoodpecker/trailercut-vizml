@@ -5,104 +5,104 @@
       "n_features": 56,
       "best_k": 2,
       "silhouette": {
-        "2": 0.09916828240169917,
-        "3": 0.07735005269140381,
-        "4": 0.06693519609322351,
-        "5": 0.05585775600310467,
-        "6": 0.054977194117687846,
-        "7": 0.05124440026668157,
-        "8": 0.050697564222597004
+        "2": 0.10079567479532806,
+        "3": 0.07756419818482588,
+        "4": 0.06646609043946448,
+        "5": 0.05611667514661004,
+        "6": 0.05331752478075792,
+        "7": 0.04942610220328886,
+        "8": 0.048544468757801745
       },
-      "stability_ari_mean": 0.9031496009253195,
-      "stability_ari_std": 0.06240673816942338,
-      "stability_jaccard_mean": 0.9503534149613603,
-      "stability_jaccard_std": 0.03200248123262336,
+      "stability_ari_mean": 0.8797197267325371,
+      "stability_ari_std": 0.07021145084210353,
+      "stability_jaccard_mean": 0.9385484297342388,
+      "stability_jaccard_std": 0.035966522819374416,
       "stability_jaccard_per_cluster": [
-        0.9581,
-        0.9426
+        0.9298,
+        0.9473
       ],
       "hdbscan_n_clusters": 0,
       "hdbscan_noise_frac": 1.0,
       "hdbscan_ari_vs_km": 0.0,
       "genre": {
-        "nmi": 0.05321553297480977,
-        "null_p95": 0.006550126398310523,
+        "nmi": 0.05640142767054223,
+        "null_p95": 0.007225432502701296,
         "p": 0.0
       },
       "decade": {
-        "nmi": 0.01528480827731993,
-        "null_p95": 0.006336352544455249,
+        "nmi": 0.01136267687407757,
+        "null_p95": 0.006578872572436346,
         "p": 0.0
       },
       "profiles": {
         "0": {
-          "count": 452,
-          "pct": 41.9,
+          "count": 469,
+          "pct": 43.4,
           "top_features": [
             {
-              "feature": "c_creature_mean",
-              "mean_z": -0.78,
-              "direction": "low"
-            },
-            {
-              "feature": "c_scream_mean",
+              "feature": "c_running_mean",
               "mean_z": -0.77,
               "direction": "low"
             },
             {
-              "feature": "c_night_mean",
+              "feature": "c_scream_mean",
+              "mean_z": -0.76,
+              "direction": "low"
+            },
+            {
+              "feature": "c_gun_mean",
               "mean_z": -0.75,
               "direction": "low"
             },
             {
-              "feature": "c_running_mean",
-              "mean_z": -0.74,
+              "feature": "c_creature_mean",
+              "mean_z": -0.73,
               "direction": "low"
             }
           ],
           "top_genres": {
-            "Comedy": 156,
-            "Action": 94,
-            "Drama": 75
+            "Comedy": 161,
+            "Action": 92,
+            "Drama": 86
           },
           "top_decades": {
-            "2010": 168,
-            "2000": 153
+            "2010": 166,
+            "2000": 151
           }
         },
         "1": {
-          "count": 628,
-          "pct": 58.1,
+          "count": 611,
+          "pct": 56.6,
           "top_features": [
             {
-              "feature": "c_creature_mean",
-              "mean_z": 0.56,
+              "feature": "c_running_mean",
+              "mean_z": 0.59,
               "direction": "high"
             },
             {
               "feature": "c_scream_mean",
-              "mean_z": 0.55,
+              "mean_z": 0.59,
               "direction": "high"
             },
             {
-              "feature": "c_night_mean",
-              "mean_z": 0.54,
+              "feature": "c_gun_mean",
+              "mean_z": 0.58,
               "direction": "high"
             },
             {
-              "feature": "c_running_mean",
-              "mean_z": 0.53,
+              "feature": "c_creature_mean",
+              "mean_z": 0.56,
               "direction": "high"
             }
           ],
           "top_genres": {
-            "Action": 216,
-            "Drama": 145,
-            "Crime": 72
+            "Action": 218,
+            "Drama": 134,
+            "Crime": 74
           },
           "top_decades": {
-            "2000": 178,
-            "2010": 171
+            "2000": 180,
+            "2010": 173
           }
         }
       }
@@ -429,329 +429,6 @@
       }
     },
     {
-      "modality": "dialogue",
-      "n_features": 4,
-      "best_k": 8,
-      "silhouette": {
-        "2": 0.3560385629461968,
-        "3": 0.3721510633020604,
-        "4": 0.35544477341958525,
-        "5": 0.3787118344477866,
-        "6": 0.38866275114118953,
-        "7": 0.389816141916804,
-        "8": 0.39661762580696547
-      },
-      "stability_ari_mean": 0.8306735537653751,
-      "stability_ari_std": 0.08512928919605865,
-      "stability_jaccard_mean": 0.7632187994319934,
-      "stability_jaccard_std": 0.11974322015733399,
-      "stability_jaccard_per_cluster": [
-        0.7498,
-        0.9431,
-        0.629,
-        0.6726,
-        0.6412,
-        0.8822,
-        0.7822,
-        0.8056
-      ],
-      "hdbscan_n_clusters": 0,
-      "hdbscan_noise_frac": 1.0,
-      "hdbscan_ari_vs_km": 0.0,
-      "genre": {
-        "nmi": 0.07522406712042175,
-        "null_p95": 0.021036538058502353,
-        "p": 0.0
-      },
-      "decade": {
-        "nmi": 0.028243857313497482,
-        "null_p95": 0.01919889519310057,
-        "p": 0.0
-      },
-      "profiles": {
-        "0": {
-          "count": 85,
-          "pct": 7.9,
-          "top_features": [
-            {
-              "feature": "dlg_sentiment_std",
-              "mean_z": 1.52,
-              "direction": "high"
-            },
-            {
-              "feature": "dlg_neg_share",
-              "mean_z": 1.3,
-              "direction": "high"
-            },
-            {
-              "feature": "dlg_words_per_shot",
-              "mean_z": 1.02,
-              "direction": "high"
-            },
-            {
-              "feature": "dlg_sentiment_mean",
-              "mean_z": -0.61,
-              "direction": "low"
-            }
-          ],
-          "top_genres": {
-            "Drama": 23,
-            "Crime": 19,
-            "Action": 16
-          },
-          "top_decades": {
-            "1990": 28,
-            "2000": 23
-          }
-        },
-        "1": {
-          "count": 102,
-          "pct": 9.4,
-          "top_features": [
-            {
-              "feature": "dlg_sentiment_mean",
-              "mean_z": 1.66,
-              "direction": "high"
-            },
-            {
-              "feature": "dlg_neg_share",
-              "mean_z": -1.38,
-              "direction": "low"
-            },
-            {
-              "feature": "dlg_words_per_shot",
-              "mean_z": 0.64,
-              "direction": "high"
-            },
-            {
-              "feature": "dlg_sentiment_std",
-              "mean_z": -0.26,
-              "direction": "low"
-            }
-          ],
-          "top_genres": {
-            "Comedy": 39,
-            "Drama": 21,
-            "Biography": 15
-          },
-          "top_decades": {
-            "2010": 34,
-            "2000": 33
-          }
-        },
-        "2": {
-          "count": 171,
-          "pct": 15.8,
-          "top_features": [
-            {
-              "feature": "dlg_words_per_shot",
-              "mean_z": 0.6,
-              "direction": "high"
-            },
-            {
-              "feature": "dlg_sentiment_mean",
-              "mean_z": 0.57,
-              "direction": "high"
-            },
-            {
-              "feature": "dlg_sentiment_std",
-              "mean_z": 0.53,
-              "direction": "high"
-            },
-            {
-              "feature": "dlg_neg_share",
-              "mean_z": -0.16,
-              "direction": "low"
-            }
-          ],
-          "top_genres": {
-            "Comedy": 57,
-            "Drama": 34,
-            "Action": 25
-          },
-          "top_decades": {
-            "2000": 59,
-            "2010": 57
-          }
-        },
-        "3": {
-          "count": 50,
-          "pct": 4.6,
-          "top_features": [
-            {
-              "feature": "dlg_neg_share",
-              "mean_z": 2.34,
-              "direction": "high"
-            },
-            {
-              "feature": "dlg_sentiment_mean",
-              "mean_z": -2.12,
-              "direction": "low"
-            },
-            {
-              "feature": "dlg_sentiment_std",
-              "mean_z": 0.3,
-              "direction": "high"
-            },
-            {
-              "feature": "dlg_words_per_shot",
-              "mean_z": -0.12,
-              "direction": "low"
-            }
-          ],
-          "top_genres": {
-            "Action": 25,
-            "Crime": 8,
-            "Drama": 4
-          },
-          "top_decades": {
-            "2000": 16,
-            "1990": 15
-          }
-        },
-        "4": {
-          "count": 351,
-          "pct": 32.5,
-          "top_features": [
-            {
-              "feature": "dlg_words_per_shot",
-              "mean_z": -0.86,
-              "direction": "low"
-            },
-            {
-              "feature": "dlg_neg_share",
-              "mean_z": -0.09,
-              "direction": "low"
-            },
-            {
-              "feature": "dlg_sentiment_mean",
-              "mean_z": -0.06,
-              "direction": "low"
-            },
-            {
-              "feature": "dlg_sentiment_std",
-              "mean_z": -0.0,
-              "direction": "low"
-            }
-          ],
-          "top_genres": {
-            "Drama": 103,
-            "Action": 82,
-            "Comedy": 74
-          },
-          "top_decades": {
-            "2010": 99,
-            "2000": 95
-          }
-        },
-        "5": {
-          "count": 29,
-          "pct": 2.7,
-          "top_features": [
-            {
-              "feature": "dlg_words_per_shot",
-              "mean_z": 3.47,
-              "direction": "high"
-            },
-            {
-              "feature": "dlg_sentiment_mean",
-              "mean_z": 1.88,
-              "direction": "high"
-            },
-            {
-              "feature": "dlg_sentiment_std",
-              "mean_z": 1.67,
-              "direction": "high"
-            },
-            {
-              "feature": "dlg_neg_share",
-              "mean_z": -0.41,
-              "direction": "low"
-            }
-          ],
-          "top_genres": {
-            "Comedy": 13,
-            "Drama": 5,
-            "Crime": 4
-          },
-          "top_decades": {
-            "2010": 10,
-            "1980": 5
-          }
-        },
-        "6": {
-          "count": 130,
-          "pct": 12.0,
-          "top_features": [
-            {
-              "feature": "dlg_sentiment_std",
-              "mean_z": -1.63,
-              "direction": "low"
-            },
-            {
-              "feature": "dlg_neg_share",
-              "mean_z": -0.91,
-              "direction": "low"
-            },
-            {
-              "feature": "dlg_words_per_shot",
-              "mean_z": -0.31,
-              "direction": "low"
-            },
-            {
-              "feature": "dlg_sentiment_mean",
-              "mean_z": -0.06,
-              "direction": "low"
-            }
-          ],
-          "top_genres": {
-            "Action": 70,
-            "Adventure": 16,
-            "Drama": 15
-          },
-          "top_decades": {
-            "2010": 60,
-            "2000": 41
-          }
-        },
-        "7": {
-          "count": 162,
-          "pct": 15.0,
-          "top_features": [
-            {
-              "feature": "dlg_sentiment_mean",
-              "mean_z": -0.82,
-              "direction": "low"
-            },
-            {
-              "feature": "dlg_neg_share",
-              "mean_z": 0.62,
-              "direction": "high"
-            },
-            {
-              "feature": "dlg_sentiment_std",
-              "mean_z": -0.28,
-              "direction": "low"
-            },
-            {
-              "feature": "dlg_words_per_shot",
-              "mean_z": -0.05,
-              "direction": "low"
-            }
-          ],
-          "top_genres": {
-            "Action": 82,
-            "Adventure": 18,
-            "Crime": 16
-          },
-          "top_decades": {
-            "2000": 60,
-            "2010": 47
-          }
-        }
-      }
-    },
-    {
       "modality": "visual",
       "n_features": 21,
       "best_k": 2,
@@ -764,25 +441,25 @@
         "7": 0.11227410742383331,
         "8": 0.11179066746485451
       },
-      "stability_ari_mean": 0.9569122684495569,
-      "stability_ari_std": 0.021742922506263487,
-      "stability_jaccard_mean": 0.9779467529595257,
-      "stability_jaccard_std": 0.011152315572971559,
+      "stability_ari_mean": 0.9549930356018304,
+      "stability_ari_std": 0.020466636093799187,
+      "stability_jaccard_mean": 0.9769583111461512,
+      "stability_jaccard_std": 0.010497623748602337,
       "stability_jaccard_per_cluster": [
-        0.9745,
-        0.9814
+        0.9734,
+        0.9806
       ],
       "hdbscan_n_clusters": 0,
       "hdbscan_noise_frac": 1.0,
       "hdbscan_ari_vs_km": 0.0,
       "genre": {
         "nmi": 0.04221432094998177,
-        "null_p95": 0.007111788158444612,
+        "null_p95": 0.007315352895207543,
         "p": 0.0
       },
       "decade": {
         "nmi": 0.012517254158238272,
-        "null_p95": 0.006673192131564481,
+        "null_p95": 0.006214116624397274,
         "p": 0.0
       },
       "profiles": {
@@ -859,216 +536,88 @@
       }
     },
     {
-      "modality": "speech",
-      "n_features": 4,
-      "best_k": 5,
+      "modality": "talk",
+      "n_features": 2,
+      "best_k": 2,
       "silhouette": {
-        "2": 0.27813008902344716,
-        "3": 0.27983738745398185,
-        "4": 0.29134766411982127,
-        "5": 0.3025146698328098,
-        "6": 0.2887461711782255,
-        "7": 0.29536822210626307,
-        "8": 0.2987449660020283
+        "2": 0.4844745386668853,
+        "3": 0.4203640972871694,
+        "4": 0.3777272437598343,
+        "5": 0.40047246056687374,
+        "6": 0.36903283953099947,
+        "7": 0.35225212823134966,
+        "8": 0.3616665759384573
       },
-      "stability_ari_mean": 0.9634711337062754,
-      "stability_ari_std": 0.022707590709915827,
-      "stability_jaccard_mean": 0.9705496362026416,
-      "stability_jaccard_std": 0.01900282568371017,
+      "stability_ari_mean": 0.9779391264113544,
+      "stability_ari_std": 0.022044899020051325,
+      "stability_jaccard_mean": 0.9883920024036291,
+      "stability_jaccard_std": 0.011561447613439977,
       "stability_jaccard_per_cluster": [
-        0.9645,
-        0.9588,
-        0.9832,
-        0.9656,
-        0.9806
+        0.9857,
+        0.9911
       ],
       "hdbscan_n_clusters": 2,
-      "hdbscan_noise_frac": 0.6453703703703704,
-      "hdbscan_ari_vs_km": 0.17614790846974035,
+      "hdbscan_noise_frac": 0.35462962962962963,
+      "hdbscan_ari_vs_km": 0.0445570572582859,
       "genre": {
-        "nmi": 0.043314651911780765,
-        "null_p95": 0.014874682627712948,
+        "nmi": 0.04584921121254656,
+        "null_p95": 0.006888491661009196,
         "p": 0.0
       },
       "decade": {
-        "nmi": 0.030793185946096827,
-        "null_p95": 0.013271171483282433,
-        "p": 0.0
+        "nmi": 0.007900504476044594,
+        "null_p95": 0.005949532460815753,
+        "p": 0.015
       },
       "profiles": {
         "0": {
-          "count": 280,
-          "pct": 25.9,
-          "top_features": [
-            {
-              "feature": "lines_found",
-              "mean_z": -0.93,
-              "direction": "low"
-            },
-            {
-              "feature": "speech_share",
-              "mean_z": 0.68,
-              "direction": "high"
-            },
-            {
-              "feature": "words_per_min",
-              "mean_z": 0.42,
-              "direction": "high"
-            },
-            {
-              "feature": "sync_rate",
-              "mean_z": 0.06,
-              "direction": "high"
-            }
-          ],
-          "top_genres": {
-            "Comedy": 74,
-            "Action": 58,
-            "Drama": 56
-          },
-          "top_decades": {
-            "2010": 78,
-            "2000": 67
-          }
-        },
-        "1": {
-          "count": 148,
-          "pct": 13.7,
-          "top_features": [
-            {
-              "feature": "sync_rate",
-              "mean_z": 1.52,
-              "direction": "high"
-            },
-            {
-              "feature": "lines_found",
-              "mean_z": 0.39,
-              "direction": "high"
-            },
-            {
-              "feature": "speech_share",
-              "mean_z": -0.14,
-              "direction": "low"
-            },
-            {
-              "feature": "words_per_min",
-              "mean_z": -0.12,
-              "direction": "low"
-            }
-          ],
-          "top_genres": {
-            "Comedy": 42,
-            "Action": 41,
-            "Drama": 29
-          },
-          "top_decades": {
-            "2000": 41,
-            "2010": 36
-          }
-        },
-        "2": {
-          "count": 214,
-          "pct": 19.8,
-          "top_features": [
-            {
-              "feature": "sync_rate",
-              "mean_z": -1.35,
-              "direction": "low"
-            },
-            {
-              "feature": "lines_found",
-              "mean_z": 0.69,
-              "direction": "high"
-            },
-            {
-              "feature": "words_per_min",
-              "mean_z": -0.47,
-              "direction": "low"
-            },
-            {
-              "feature": "speech_share",
-              "mean_z": -0.31,
-              "direction": "low"
-            }
-          ],
-          "top_genres": {
-            "Action": 95,
-            "Drama": 39,
-            "Adventure": 21
-          },
-          "top_decades": {
-            "2000": 85,
-            "2010": 80
-          }
-        },
-        "3": {
-          "count": 183,
-          "pct": 16.9,
+          "count": 412,
+          "pct": 38.1,
           "top_features": [
             {
               "feature": "speech_share",
-              "mean_z": -1.38,
-              "direction": "low"
-            },
-            {
-              "feature": "words_per_min",
-              "mean_z": -1.23,
-              "direction": "low"
-            },
-            {
-              "feature": "lines_found",
               "mean_z": -0.99,
               "direction": "low"
             },
             {
-              "feature": "sync_rate",
-              "mean_z": 0.1,
-              "direction": "high"
+              "feature": "words_per_min",
+              "mean_z": -0.94,
+              "direction": "low"
             }
           ],
           "top_genres": {
-            "Drama": 57,
-            "Action": 56,
-            "Comedy": 23
+            "Action": 153,
+            "Drama": 103,
+            "Crime": 39
           },
           "top_decades": {
-            "2010": 67,
-            "2000": 50
+            "2010": 146,
+            "2000": 131
           }
         },
-        "4": {
-          "count": 255,
-          "pct": 23.6,
+        "1": {
+          "count": 668,
+          "pct": 61.9,
           "top_features": [
             {
-              "feature": "lines_found",
-              "mean_z": 0.93,
+              "feature": "speech_share",
+              "mean_z": 0.61,
               "direction": "high"
             },
             {
               "feature": "words_per_min",
-              "mean_z": 0.89,
-              "direction": "high"
-            },
-            {
-              "feature": "speech_share",
-              "mean_z": 0.59,
-              "direction": "high"
-            },
-            {
-              "feature": "sync_rate",
-              "mean_z": 0.11,
+              "mean_z": 0.58,
               "direction": "high"
             }
           ],
           "top_genres": {
-            "Comedy": 66,
-            "Action": 60,
-            "Drama": 39
+            "Comedy": 180,
+            "Action": 157,
+            "Drama": 117
           },
           "top_decades": {
-            "2000": 88,
-            "2010": 78
+            "2000": 200,
+            "2010": 193
           }
         }
       }
@@ -1080,104 +629,104 @@
       "n_features": 56,
       "best_k": 2,
       "silhouette": {
-        "2": 0.1034268063934637,
-        "3": 0.08443898210672879,
-        "4": 0.060678445433909954,
-        "5": 0.05359994897817234,
-        "6": 0.04614444541972618,
-        "7": 0.041845508758512014,
-        "8": 0.03701126248974928
+        "2": 0.10603407274827033,
+        "3": 0.08525423076453655,
+        "4": 0.060921542885147104,
+        "5": 0.05099603470688093,
+        "6": 0.04282775765891017,
+        "7": 0.03743095281993401,
+        "8": 0.039252773660655244
       },
-      "stability_ari_mean": 0.8791250748849256,
-      "stability_ari_std": 0.06445023646107371,
-      "stability_jaccard_mean": 0.9383426766415215,
-      "stability_jaccard_std": 0.033213341062338364,
+      "stability_ari_mean": 0.884862242610724,
+      "stability_ari_std": 0.06728853538318931,
+      "stability_jaccard_mean": 0.9410482730304933,
+      "stability_jaccard_std": 0.03451668631459318,
       "stability_jaccard_per_cluster": [
-        0.9299,
-        0.9468
+        0.9322,
+        0.9499
       ],
       "hdbscan_n_clusters": 0,
       "hdbscan_noise_frac": 1.0,
       "hdbscan_ari_vs_km": 0.0,
       "genre": {
-        "nmi": 0.002166678114901216,
-        "null_p95": 0.007838924925291021,
-        "p": 0.925
+        "nmi": 0.0015599463011195542,
+        "null_p95": 0.006920107610463122,
+        "p": 0.97
       },
       "decade": {
-        "nmi": 0.0016606751101381537,
-        "null_p95": 0.006352126343847669,
-        "p": 0.965
+        "nmi": 0.0016616333455946838,
+        "null_p95": 0.006138894516589024,
+        "p": 0.975
       },
       "profiles": {
         "0": {
-          "count": 605,
-          "pct": 56.0,
+          "count": 624,
+          "pct": 57.8,
           "top_features": [
             {
               "feature": "c_running_mean",
-              "mean_z": 0.56,
+              "mean_z": 0.55,
               "direction": "high"
             },
             {
               "feature": "c_gun_mean",
-              "mean_z": 0.51,
-              "direction": "high"
-            },
-            {
-              "feature": "c_blood_mean",
               "mean_z": 0.5,
               "direction": "high"
             },
             {
+              "feature": "c_blood_mean",
+              "mean_z": 0.48,
+              "direction": "high"
+            },
+            {
               "feature": "c_fight_mean",
-              "mean_z": 0.49,
+              "mean_z": 0.47,
               "direction": "high"
             }
           ],
           "top_genres": {
-            "Action": 165,
-            "Drama": 125,
+            "Action": 172,
+            "Drama": 129,
             "Comedy": 122
           },
           "top_decades": {
-            "2010": 192,
-            "2000": 183
+            "2010": 196,
+            "2000": 192
           }
         },
         "1": {
-          "count": 475,
-          "pct": 44.0,
+          "count": 456,
+          "pct": 42.2,
           "top_features": [
             {
               "feature": "c_running_mean",
-              "mean_z": -0.72,
+              "mean_z": -0.75,
               "direction": "low"
             },
             {
               "feature": "c_gun_mean",
-              "mean_z": -0.66,
+              "mean_z": -0.68,
               "direction": "low"
             },
             {
               "feature": "c_blood_mean",
-              "mean_z": -0.63,
+              "mean_z": -0.66,
               "direction": "low"
             },
             {
               "feature": "c_fight_mean",
-              "mean_z": -0.62,
+              "mean_z": -0.64,
               "direction": "low"
             }
           ],
           "top_genres": {
-            "Action": 145,
-            "Drama": 95,
-            "Comedy": 92
+            "Action": 138,
+            "Comedy": 92,
+            "Drama": 91
           },
           "top_decades": {
-            "2000": 148,
-            "2010": 147
+            "2010": 143,
+            "2000": 139
           }
         }
       }
@@ -1195,26 +744,26 @@
         "7": 0.13793887320287618,
         "8": 0.13618382437322615
       },
-      "stability_ari_mean": 0.9568308343082103,
-      "stability_ari_std": 0.04900391951778192,
-      "stability_jaccard_mean": 0.9782717015859299,
-      "stability_jaccard_std": 0.024594002152222974,
+      "stability_ari_mean": 0.9422290306958618,
+      "stability_ari_std": 0.05330614404300535,
+      "stability_jaccard_mean": 0.9709222170078178,
+      "stability_jaccard_std": 0.026778778550145817,
       "stability_jaccard_per_cluster": [
-        0.98,
-        0.9765
+        0.9733,
+        0.9686
       ],
       "hdbscan_n_clusters": 0,
       "hdbscan_noise_frac": 1.0,
       "hdbscan_ari_vs_km": 0.0,
       "genre": {
         "nmi": 0.0024832120168006774,
-        "null_p95": 0.006966436987211141,
-        "p": 0.805
+        "null_p95": 0.007039328242517534,
+        "p": 0.815
       },
       "decade": {
         "nmi": 0.004295436154360672,
-        "null_p95": 0.006484746422269042,
-        "p": 0.315
+        "null_p95": 0.006293133876264125,
+        "p": 0.29
       },
       "profiles": {
         "0": {
@@ -1302,26 +851,26 @@
         "7": 0.16655972688963527,
         "8": 0.14539525223267288
       },
-      "stability_ari_mean": 0.9251005648745816,
-      "stability_ari_std": 0.047354341009832594,
-      "stability_jaccard_mean": 0.9616197146611063,
-      "stability_jaccard_std": 0.024138861512573818,
+      "stability_ari_mean": 0.9271876512938704,
+      "stability_ari_std": 0.05484967151105502,
+      "stability_jaccard_mean": 0.9626383895015128,
+      "stability_jaccard_std": 0.028020467744225414,
       "stability_jaccard_per_cluster": [
-        0.9556,
-        0.9677
+        0.9567,
+        0.9686
       ],
       "hdbscan_n_clusters": 0,
       "hdbscan_noise_frac": 1.0,
       "hdbscan_ari_vs_km": 0.0,
       "genre": {
         "nmi": 0.002304663157893025,
-        "null_p95": 0.007281696237730161,
-        "p": 0.9
+        "null_p95": 0.00679027856914126,
+        "p": 0.865
       },
       "decade": {
         "nmi": 0.0038570292893174212,
-        "null_p95": 0.006594575267381026,
-        "p": 0.35
+        "null_p95": 0.005773479308395303,
+        "p": 0.315
       },
       "profiles": {
         "0": {
@@ -1409,26 +958,26 @@
         "7": 0.1377518636423795,
         "8": 0.1374260926227341
       },
-      "stability_ari_mean": 0.9213834189716356,
-      "stability_ari_std": 0.05273615731350779,
-      "stability_jaccard_mean": 0.9606498437688011,
-      "stability_jaccard_std": 0.026444520111743357,
+      "stability_ari_mean": 0.9339842907799596,
+      "stability_ari_std": 0.043393476752177834,
+      "stability_jaccard_mean": 0.966967568837799,
+      "stability_jaccard_std": 0.021759542672530066,
       "stability_jaccard_per_cluster": [
-        0.9615,
-        0.9598
+        0.9674,
+        0.9665
       ],
       "hdbscan_n_clusters": 0,
       "hdbscan_noise_frac": 1.0,
       "hdbscan_ari_vs_km": 0.0,
       "genre": {
         "nmi": 0.0012313474878200591,
-        "null_p95": 0.007359003797876525,
-        "p": 0.99
+        "null_p95": 0.007264413726895418,
+        "p": 0.995
       },
       "decade": {
         "nmi": 0.002066285422470431,
-        "null_p95": 0.006360655783950607,
-        "p": 0.87
+        "null_p95": 0.005751198446969387,
+        "p": 0.89
       },
       "profiles": {
         "0": {
@@ -1504,221 +1053,6 @@
       }
     },
     {
-      "modality": "dialogue",
-      "n_features": 4,
-      "best_k": 5,
-      "silhouette": {
-        "2": 0.3212663952167664,
-        "3": 0.32082788358768277,
-        "4": 0.31004027699040554,
-        "5": 0.3247278654622582,
-        "6": 0.32184592782746435,
-        "7": 0.2933766257940845,
-        "8": 0.2980212993838216
-      },
-      "stability_ari_mean": 0.7519965779468771,
-      "stability_ari_std": 0.19494666558332158,
-      "stability_jaccard_mean": 0.732680055456165,
-      "stability_jaccard_std": 0.2061826331846106,
-      "stability_jaccard_per_cluster": [
-        0.7816,
-        0.8646,
-        0.8049,
-        0.542,
-        0.6703
-      ],
-      "hdbscan_n_clusters": 2,
-      "hdbscan_noise_frac": 0.8009259259259259,
-      "hdbscan_ari_vs_km": -0.08381117753885653,
-      "genre": {
-        "nmi": 0.018039998157221945,
-        "null_p95": 0.01530035812208982,
-        "p": 0.01
-      },
-      "decade": {
-        "nmi": 0.008220370672956686,
-        "null_p95": 0.013350429896416724,
-        "p": 0.7
-      },
-      "profiles": {
-        "0": {
-          "count": 156,
-          "pct": 14.4,
-          "top_features": [
-            {
-              "feature": "dlg_sentiment_std",
-              "mean_z": -1.34,
-              "direction": "low"
-            },
-            {
-              "feature": "dlg_neg_share",
-              "mean_z": -1.1,
-              "direction": "low"
-            },
-            {
-              "feature": "dlg_sentiment_mean",
-              "mean_z": 0.38,
-              "direction": "high"
-            },
-            {
-              "feature": "dlg_words_per_shot",
-              "mean_z": -0.04,
-              "direction": "low"
-            }
-          ],
-          "top_genres": {
-            "Action": 62,
-            "Drama": 26,
-            "Comedy": 19
-          },
-          "top_decades": {
-            "2010": 59,
-            "2000": 49
-          }
-        },
-        "1": {
-          "count": 504,
-          "pct": 46.7,
-          "top_features": [
-            {
-              "feature": "dlg_words_per_shot",
-              "mean_z": -0.59,
-              "direction": "low"
-            },
-            {
-              "feature": "dlg_sentiment_mean",
-              "mean_z": -0.21,
-              "direction": "low"
-            },
-            {
-              "feature": "dlg_sentiment_std",
-              "mean_z": -0.15,
-              "direction": "low"
-            },
-            {
-              "feature": "dlg_neg_share",
-              "mean_z": 0.02,
-              "direction": "high"
-            }
-          ],
-          "top_genres": {
-            "Drama": 125,
-            "Action": 122,
-            "Comedy": 112
-          },
-          "top_decades": {
-            "2010": 156,
-            "2000": 151
-          }
-        },
-        "2": {
-          "count": 175,
-          "pct": 16.2,
-          "top_features": [
-            {
-              "feature": "dlg_sentiment_std",
-              "mean_z": 1.16,
-              "direction": "high"
-            },
-            {
-              "feature": "dlg_words_per_shot",
-              "mean_z": 0.94,
-              "direction": "high"
-            },
-            {
-              "feature": "dlg_neg_share",
-              "mean_z": 0.63,
-              "direction": "high"
-            },
-            {
-              "feature": "dlg_sentiment_mean",
-              "mean_z": -0.0,
-              "direction": "low"
-            }
-          ],
-          "top_genres": {
-            "Action": 56,
-            "Comedy": 31,
-            "Drama": 29
-          },
-          "top_decades": {
-            "2010": 60,
-            "2000": 54
-          }
-        },
-        "3": {
-          "count": 101,
-          "pct": 9.4,
-          "top_features": [
-            {
-              "feature": "dlg_neg_share",
-              "mean_z": 1.82,
-              "direction": "high"
-            },
-            {
-              "feature": "dlg_sentiment_mean",
-              "mean_z": -1.57,
-              "direction": "low"
-            },
-            {
-              "feature": "dlg_sentiment_std",
-              "mean_z": 0.41,
-              "direction": "high"
-            },
-            {
-              "feature": "dlg_words_per_shot",
-              "mean_z": 0.16,
-              "direction": "high"
-            }
-          ],
-          "top_genres": {
-            "Action": 35,
-            "Drama": 14,
-            "Crime": 14
-          },
-          "top_decades": {
-            "2000": 33,
-            "2010": 27
-          }
-        },
-        "4": {
-          "count": 144,
-          "pct": 13.3,
-          "top_features": [
-            {
-              "feature": "dlg_sentiment_mean",
-              "mean_z": 1.43,
-              "direction": "high"
-            },
-            {
-              "feature": "dlg_neg_share",
-              "mean_z": -0.93,
-              "direction": "low"
-            },
-            {
-              "feature": "dlg_words_per_shot",
-              "mean_z": 0.85,
-              "direction": "high"
-            },
-            {
-              "feature": "dlg_sentiment_std",
-              "mean_z": 0.29,
-              "direction": "high"
-            }
-          ],
-          "top_genres": {
-            "Comedy": 38,
-            "Action": 35,
-            "Drama": 26
-          },
-          "top_decades": {
-            "2000": 44,
-            "2010": 37
-          }
-        }
-      }
-    },
-    {
       "modality": "visual",
       "n_features": 21,
       "best_k": 2,
@@ -1731,26 +1065,26 @@
         "7": 0.10432376982139357,
         "8": 0.10036323514429046
       },
-      "stability_ari_mean": 0.9612325837752037,
-      "stability_ari_std": 0.03755717478353466,
-      "stability_jaccard_mean": 0.9799823802579575,
-      "stability_jaccard_std": 0.019260548150709836,
+      "stability_ari_mean": 0.9540251444617119,
+      "stability_ari_std": 0.04352334410366399,
+      "stability_jaccard_mean": 0.9763532554482101,
+      "stability_jaccard_std": 0.02220376135332267,
       "stability_jaccard_per_cluster": [
-        0.9764,
-        0.9836
+        0.9724,
+        0.9803
       ],
       "hdbscan_n_clusters": 0,
       "hdbscan_noise_frac": 1.0,
       "hdbscan_ari_vs_km": 0.0,
       "genre": {
         "nmi": 0.0022741690833698956,
-        "null_p95": 0.007023801143635315,
-        "p": 0.89
+        "null_p95": 0.007037418293436075,
+        "p": 0.855
       },
       "decade": {
         "nmi": 0.0016197639514252482,
-        "null_p95": 0.005972651007622532,
-        "p": 0.975
+        "null_p95": 0.006448549810427385,
+        "p": 0.965
       },
       "profiles": {
         "0": {
@@ -1826,324 +1160,88 @@
       }
     },
     {
-      "modality": "speech",
-      "n_features": 4,
-      "best_k": 8,
+      "modality": "talk",
+      "n_features": 2,
+      "best_k": 2,
       "silhouette": {
-        "2": 0.2700921767268891,
-        "3": 0.26490214716934607,
-        "4": 0.2762642821839101,
-        "5": 0.27562889103948907,
-        "6": 0.2705497446947113,
-        "7": 0.28106834718323215,
-        "8": 0.2892325449822898
+        "2": 0.4603406089209657,
+        "3": 0.4186002666200397,
+        "4": 0.3760025985133129,
+        "5": 0.38554692504183286,
+        "6": 0.3638372721439463,
+        "7": 0.35806419117773625,
+        "8": 0.3473182385305519
       },
-      "stability_ari_mean": 0.8614422271509702,
-      "stability_ari_std": 0.08502259252339076,
-      "stability_jaccard_mean": 0.8542803798379113,
-      "stability_jaccard_std": 0.08943707074929089,
+      "stability_ari_mean": 0.9478839842904773,
+      "stability_ari_std": 0.04109900841148087,
+      "stability_jaccard_mean": 0.9725619099387417,
+      "stability_jaccard_std": 0.021340435523012322,
       "stability_jaccard_per_cluster": [
-        0.7734,
-        0.947,
-        0.7925,
-        0.8567,
-        0.9402,
-        0.9654,
-        0.8671,
-        0.6921
+        0.9663,
+        0.9789
       ],
-      "hdbscan_n_clusters": 2,
-      "hdbscan_noise_frac": 0.6833333333333333,
-      "hdbscan_ari_vs_km": 0.06259620028741028,
+      "hdbscan_n_clusters": 0,
+      "hdbscan_noise_frac": 1.0,
+      "hdbscan_ari_vs_km": 0.0,
       "genre": {
-        "nmi": 0.020381657079906263,
-        "null_p95": 0.02116689793293417,
-        "p": 0.095
+        "nmi": 0.002181834573570459,
+        "null_p95": 0.007381342675299227,
+        "p": 0.89
       },
       "decade": {
-        "nmi": 0.020119492725347125,
-        "null_p95": 0.01812776803214838,
-        "p": 0.015
+        "nmi": 0.0026695670101333745,
+        "null_p95": 0.006044687833030295,
+        "p": 0.68
       },
       "profiles": {
         "0": {
-          "count": 103,
-          "pct": 9.5,
+          "count": 672,
+          "pct": 62.2,
           "top_features": [
             {
               "feature": "speech_share",
-              "mean_z": -1.82,
-              "direction": "low"
+              "mean_z": 0.57,
+              "direction": "high"
             },
             {
               "feature": "words_per_min",
-              "mean_z": -1.53,
-              "direction": "low"
-            },
-            {
-              "feature": "lines_found",
-              "mean_z": -1.02,
-              "direction": "low"
-            },
-            {
-              "feature": "sync_rate",
-              "mean_z": 0.03,
+              "mean_z": 0.5,
               "direction": "high"
             }
           ],
           "top_genres": {
-            "Drama": 27,
-            "Comedy": 23,
-            "Action": 23
+            "Action": 193,
+            "Comedy": 143,
+            "Drama": 132
           },
           "top_decades": {
-            "2010": 28,
-            "2000": 27
+            "2000": 208,
+            "2010": 203
           }
         },
         "1": {
-          "count": 211,
-          "pct": 19.5,
+          "count": 408,
+          "pct": 37.8,
           "top_features": [
             {
-              "feature": "lines_found",
-              "mean_z": -0.96,
+              "feature": "speech_share",
+              "mean_z": -0.93,
               "direction": "low"
             },
             {
               "feature": "words_per_min",
-              "mean_z": -0.39,
-              "direction": "low"
-            },
-            {
-              "feature": "sync_rate",
-              "mean_z": 0.05,
-              "direction": "high"
-            },
-            {
-              "feature": "speech_share",
-              "mean_z": 0.01,
-              "direction": "high"
-            }
-          ],
-          "top_genres": {
-            "Action": 55,
-            "Drama": 51,
-            "Comedy": 39
-          },
-          "top_decades": {
-            "2010": 72,
-            "2000": 55
-          }
-        },
-        "2": {
-          "count": 214,
-          "pct": 19.8,
-          "top_features": [
-            {
-              "feature": "lines_found",
-              "mean_z": 1.02,
-              "direction": "high"
-            },
-            {
-              "feature": "words_per_min",
-              "mean_z": 0.75,
-              "direction": "high"
-            },
-            {
-              "feature": "speech_share",
-              "mean_z": 0.48,
-              "direction": "high"
-            },
-            {
-              "feature": "sync_rate",
-              "mean_z": 0.15,
-              "direction": "high"
-            }
-          ],
-          "top_genres": {
-            "Action": 61,
-            "Drama": 42,
-            "Comedy": 40
-          },
-          "top_decades": {
-            "2010": 74,
-            "2000": 67
-          }
-        },
-        "3": {
-          "count": 151,
-          "pct": 14.0,
-          "top_features": [
-            {
-              "feature": "words_per_min",
-              "mean_z": 1.03,
-              "direction": "high"
-            },
-            {
-              "feature": "speech_share",
-              "mean_z": 0.96,
-              "direction": "high"
-            },
-            {
-              "feature": "lines_found",
-              "mean_z": -0.75,
-              "direction": "low"
-            },
-            {
-              "feature": "sync_rate",
-              "mean_z": 0.11,
-              "direction": "high"
-            }
-          ],
-          "top_genres": {
-            "Action": 40,
-            "Drama": 34,
-            "Comedy": 31
-          },
-          "top_decades": {
-            "2010": 48,
-            "2000": 46
-          }
-        },
-        "4": {
-          "count": 101,
-          "pct": 9.4,
-          "top_features": [
-            {
-              "feature": "sync_rate",
-              "mean_z": -1.59,
-              "direction": "low"
-            },
-            {
-              "feature": "speech_share",
-              "mean_z": 0.56,
-              "direction": "high"
-            },
-            {
-              "feature": "lines_found",
-              "mean_z": 0.24,
-              "direction": "high"
-            },
-            {
-              "feature": "words_per_min",
-              "mean_z": 0.1,
-              "direction": "high"
-            }
-          ],
-          "top_genres": {
-            "Action": 35,
-            "Drama": 20,
-            "Comedy": 15
-          },
-          "top_decades": {
-            "2000": 35,
-            "2010": 28
-          }
-        },
-        "5": {
-          "count": 119,
-          "pct": 11.0,
-          "top_features": [
-            {
-              "feature": "sync_rate",
-              "mean_z": -1.12,
-              "direction": "low"
-            },
-            {
-              "feature": "lines_found",
-              "mean_z": 0.85,
-              "direction": "high"
-            },
-            {
-              "feature": "speech_share",
-              "mean_z": -0.69,
-              "direction": "low"
-            },
-            {
-              "feature": "words_per_min",
-              "mean_z": -0.51,
+              "mean_z": -0.83,
               "direction": "low"
             }
           ],
           "top_genres": {
-            "Action": 45,
-            "Drama": 18,
-            "Biography": 14
+            "Action": 117,
+            "Drama": 88,
+            "Comedy": 71
           },
           "top_decades": {
-            "2000": 49,
-            "2010": 44
-          }
-        },
-        "6": {
-          "count": 94,
-          "pct": 8.7,
-          "top_features": [
-            {
-              "feature": "sync_rate",
-              "mean_z": 0.92,
-              "direction": "high"
-            },
-            {
-              "feature": "lines_found",
-              "mean_z": 0.83,
-              "direction": "high"
-            },
-            {
-              "feature": "speech_share",
-              "mean_z": -0.73,
-              "direction": "low"
-            },
-            {
-              "feature": "words_per_min",
-              "mean_z": -0.47,
-              "direction": "low"
-            }
-          ],
-          "top_genres": {
-            "Action": 30,
-            "Comedy": 25,
-            "Drama": 16
-          },
-          "top_decades": {
-            "2010": 27,
-            "2000": 25
-          }
-        },
-        "7": {
-          "count": 87,
-          "pct": 8.1,
-          "top_features": [
-            {
-              "feature": "sync_rate",
-              "mean_z": 1.68,
-              "direction": "high"
-            },
-            {
-              "feature": "speech_share",
-              "mean_z": 0.36,
-              "direction": "high"
-            },
-            {
-              "feature": "words_per_min",
-              "mean_z": 0.22,
-              "direction": "high"
-            },
-            {
-              "feature": "lines_found",
-              "mean_z": -0.0,
-              "direction": "low"
-            }
-          ],
-          "top_genres": {
-            "Comedy": 29,
-            "Action": 21,
-            "Drama": 12
-          },
-          "top_decades": {
-            "2000": 27,
-            "1990": 19
+            "2010": 136,
+            "2000": 123
           }
         }
       }
@@ -2155,240 +1253,188 @@
       "pacing",
       "audio",
       "story",
-      "dialogue",
       "visual",
-      "speech"
+      "talk"
     ],
     "ari_matrix": [
       [
         1.0,
-        0.0009,
-        0.0003,
-        0.058,
-        0.0181,
-        0.6817,
-        0.0167
+        -0.0,
+        0.0008,
+        0.0391,
+        0.7669,
+        0.0136
       ],
       [
-        0.0009,
+        -0.0,
         1.0,
         -0.0008,
         0.0127,
-        0.0081,
         -0.0007,
-        0.0344
+        0.0351
       ],
       [
-        0.0003,
+        0.0008,
         -0.0008,
         1.0,
         0.0003,
-        0.0077,
         0.002,
-        0.0093
+        0.0184
       ],
       [
-        0.058,
+        0.0391,
         0.0127,
         0.0003,
         1.0,
-        0.0099,
         0.0184,
-        0.0094
+        0.0174
       ],
       [
-        0.0181,
-        0.0081,
-        0.0077,
-        0.0099,
-        1.0,
-        0.0027,
-        0.1619
-      ],
-      [
-        0.6817,
+        0.7669,
         -0.0007,
         0.002,
         0.0184,
-        0.0027,
         1.0,
-        0.0023
+        0.0018
       ],
       [
-        0.0167,
-        0.0344,
-        0.0093,
-        0.0094,
-        0.1619,
-        0.0023,
+        0.0136,
+        0.0351,
+        0.0184,
+        0.0174,
+        0.0018,
         1.0
       ]
     ],
     "nmi_matrix": [
       [
         1.0,
-        0.004,
         0.0002,
-        0.0431,
-        0.0313,
-        0.5677,
-        0.023
-      ],
-      [
-        0.004,
-        1.0,
-        0.0,
-        0.0108,
-        0.019,
-        0.0,
-        0.0384
+        0.0004,
+        0.0288,
+        0.6617,
+        0.0195
       ],
       [
         0.0002,
+        1.0,
+        0.0,
+        0.0108,
+        0.0,
+        0.0199
+      ],
+      [
+        0.0004,
         0.0,
         1.0,
         0.0007,
-        0.0042,
         0.0009,
-        0.01
+        0.0088
       ],
       [
-        0.0431,
+        0.0288,
         0.0108,
         0.0007,
         1.0,
-        0.0129,
         0.0137,
-        0.0125
+        0.0156
       ],
       [
-        0.0313,
-        0.019,
-        0.0042,
-        0.0129,
-        1.0,
-        0.0115,
-        0.1539
-      ],
-      [
-        0.5677,
+        0.6617,
         0.0,
         0.0009,
         0.0137,
-        0.0115,
         1.0,
-        0.0051
+        0.0079
       ],
       [
-        0.023,
-        0.0384,
-        0.01,
-        0.0125,
-        0.1539,
-        0.0051,
+        0.0195,
+        0.0199,
+        0.0088,
+        0.0156,
+        0.0079,
         1.0
       ]
     ],
     "cramers_v_matrix": [
       [
         1.0,
-        0.0655,
         0.0,
-        0.2383,
-        0.2679,
-        0.8195,
-        0.2176
+        0.0,
+        0.1945,
+        0.8716,
+        0.1564
       ],
       [
-        0.0655,
+        0.0,
         1.0,
         0.0,
         0.1159,
-        0.2027,
         0.0,
-        0.2856
+        0.1592
       ],
       [
         0.0,
         0.0,
         1.0,
         0.0,
-        0.0649,
         0.011,
-        0.1379
+        0.1024
       ],
       [
-        0.2383,
+        0.1945,
         0.1159,
         0.0,
         1.0,
-        0.162,
         0.1316,
-        0.1562
+        0.14
       ],
       [
-        0.2679,
-        0.2027,
-        0.0649,
-        0.162,
-        1.0,
-        0.1493,
-        0.3475
-      ],
-      [
-        0.8195,
+        0.8716,
         0.0,
         0.011,
         0.1316,
-        0.1493,
         1.0,
-        0.087
+        0.0965
       ],
       [
-        0.2176,
-        0.2856,
-        0.1379,
-        0.1562,
-        0.3475,
-        0.087,
+        0.1564,
+        0.1592,
+        0.1024,
+        0.14,
+        0.0965,
         1.0
       ]
     ],
     "pairs": {
       "all_vs_pacing": {
-        "ari": 0.0009,
-        "nmi": 0.004,
-        "cramers_v": 0.0655,
-        "chi2_p": 0.0177
-      },
-      "all_vs_audio": {
-        "ari": 0.0003,
+        "ari": -0.0,
         "nmi": 0.0002,
         "cramers_v": 0.0,
-        "chi2_p": 0.6162
+        "chi2_p": 0.6423
+      },
+      "all_vs_audio": {
+        "ari": 0.0008,
+        "nmi": 0.0004,
+        "cramers_v": 0.0,
+        "chi2_p": 0.4583
       },
       "all_vs_story": {
-        "ari": 0.058,
-        "nmi": 0.0431,
-        "cramers_v": 0.2383,
-        "chi2_p": 0.0
-      },
-      "all_vs_dialogue": {
-        "ari": 0.0181,
-        "nmi": 0.0313,
-        "cramers_v": 0.2679,
+        "ari": 0.0391,
+        "nmi": 0.0288,
+        "cramers_v": 0.1945,
         "chi2_p": 0.0
       },
       "all_vs_visual": {
-        "ari": 0.6817,
-        "nmi": 0.5677,
-        "cramers_v": 0.8195,
+        "ari": 0.7669,
+        "nmi": 0.6617,
+        "cramers_v": 0.8716,
         "chi2_p": 0.0
       },
-      "all_vs_speech": {
-        "ari": 0.0167,
-        "nmi": 0.023,
-        "cramers_v": 0.2176,
+      "all_vs_talk": {
+        "ari": 0.0136,
+        "nmi": 0.0195,
+        "cramers_v": 0.1564,
         "chi2_p": 0.0
       },
       "pacing_vs_audio": {
@@ -2403,22 +1449,16 @@
         "cramers_v": 0.1159,
         "chi2_p": 0.0001
       },
-      "pacing_vs_dialogue": {
-        "ari": 0.0081,
-        "nmi": 0.019,
-        "cramers_v": 0.2027,
-        "chi2_p": 0.0
-      },
       "pacing_vs_visual": {
         "ari": -0.0007,
         "nmi": 0.0,
         "cramers_v": 0.0,
         "chi2_p": 0.9577
       },
-      "pacing_vs_speech": {
-        "ari": 0.0344,
-        "nmi": 0.0384,
-        "cramers_v": 0.2856,
+      "pacing_vs_talk": {
+        "ari": 0.0351,
+        "nmi": 0.0199,
+        "cramers_v": 0.1592,
         "chi2_p": 0.0
       },
       "audio_vs_story": {
@@ -2427,29 +1467,17 @@
         "cramers_v": 0.0,
         "chi2_p": 0.3295
       },
-      "audio_vs_dialogue": {
-        "ari": 0.0077,
-        "nmi": 0.0042,
-        "cramers_v": 0.0649,
-        "chi2_p": 0.1163
-      },
       "audio_vs_visual": {
         "ari": 0.002,
         "nmi": 0.0009,
         "cramers_v": 0.011,
         "chi2_p": 0.2873
       },
-      "audio_vs_speech": {
-        "ari": 0.0093,
-        "nmi": 0.01,
-        "cramers_v": 0.1379,
-        "chi2_p": 0.0001
-      },
-      "story_vs_dialogue": {
-        "ari": 0.0099,
-        "nmi": 0.0129,
-        "cramers_v": 0.162,
-        "chi2_p": 0.0
+      "audio_vs_talk": {
+        "ari": 0.0184,
+        "nmi": 0.0088,
+        "cramers_v": 0.1024,
+        "chi2_p": 0.0005
       },
       "story_vs_visual": {
         "ari": 0.0184,
@@ -2457,29 +1485,17 @@
         "cramers_v": 0.1316,
         "chi2_p": 0.0
       },
-      "story_vs_speech": {
-        "ari": 0.0094,
-        "nmi": 0.0125,
-        "cramers_v": 0.1562,
+      "story_vs_talk": {
+        "ari": 0.0174,
+        "nmi": 0.0156,
+        "cramers_v": 0.14,
         "chi2_p": 0.0
       },
-      "dialogue_vs_visual": {
-        "ari": 0.0027,
-        "nmi": 0.0115,
-        "cramers_v": 0.1493,
-        "chi2_p": 0.0001
-      },
-      "dialogue_vs_speech": {
-        "ari": 0.1619,
-        "nmi": 0.1539,
-        "cramers_v": 0.3475,
-        "chi2_p": 0.0
-      },
-      "visual_vs_speech": {
-        "ari": 0.0023,
-        "nmi": 0.0051,
-        "cramers_v": 0.087,
-        "chi2_p": 0.0162
+      "visual_vs_talk": {
+        "ari": 0.0018,
+        "nmi": 0.0079,
+        "cramers_v": 0.0965,
+        "chi2_p": 0.0009
       }
     }
   },
@@ -2489,241 +1505,189 @@
       "pacing",
       "audio",
       "story",
-      "dialogue",
       "visual",
-      "speech"
+      "talk"
     ],
     "ari_matrix": [
       [
         1.0,
-        0.0204,
-        0.0185,
-        0.0095,
-        0.0007,
-        0.7443,
-        0.0008
+        0.0279,
+        0.0166,
+        0.0123,
+        0.7347,
+        0.0032
       ],
       [
-        0.0204,
+        0.0279,
         1.0,
         0.0151,
         0.0026,
-        -0.0007,
         0.0029,
-        0.0218
+        0.0677
       ],
       [
-        0.0185,
+        0.0166,
         0.0151,
         1.0,
         -0.0009,
-        0.0082,
         0.0065,
-        0.0081
+        0.022
       ],
       [
-        0.0095,
+        0.0123,
         0.0026,
         -0.0009,
         1.0,
-        0.0034,
         0.0049,
-        0.0051
+        0.0052
       ],
       [
-        0.0007,
-        -0.0007,
-        0.0082,
-        0.0034,
-        1.0,
-        -0.0004,
-        0.0689
-      ],
-      [
-        0.7443,
+        0.7347,
         0.0029,
         0.0065,
         0.0049,
-        -0.0004,
         1.0,
-        0.0012
+        -0.0015
       ],
       [
-        0.0008,
-        0.0218,
-        0.0081,
-        0.0051,
-        0.0689,
-        0.0012,
+        0.0032,
+        0.0677,
+        0.022,
+        0.0052,
+        -0.0015,
         1.0
       ]
     ],
     "nmi_matrix": [
       [
         1.0,
-        0.0134,
-        0.0108,
-        0.0078,
-        0.0032,
-        0.6472,
-        0.002
+        0.018,
+        0.0089,
+        0.0101,
+        0.6257,
+        0.0011
       ],
       [
-        0.0134,
+        0.018,
         1.0,
         0.0091,
         0.0025,
-        0.0031,
         0.0016,
-        0.0292
+        0.0451
       ],
       [
-        0.0108,
+        0.0089,
         0.0091,
         1.0,
         0.0,
-        0.0043,
         0.0026,
-        0.0129
+        0.0104
       ],
       [
-        0.0078,
+        0.0101,
         0.0025,
         0.0,
         1.0,
-        0.0066,
         0.0045,
-        0.0092
+        0.0045
       ],
       [
-        0.0032,
-        0.0031,
-        0.0043,
-        0.0066,
-        1.0,
-        0.0017,
-        0.075
-      ],
-      [
-        0.6472,
+        0.6257,
         0.0016,
         0.0026,
         0.0045,
-        0.0017,
         1.0,
-        0.0017
+        0.0
       ],
       [
-        0.002,
-        0.0292,
-        0.0129,
-        0.0092,
-        0.075,
-        0.0017,
+        0.0011,
+        0.0451,
+        0.0104,
+        0.0045,
+        0.0,
         1.0
       ]
     ],
     "cramers_v_matrix": [
       [
         1.0,
-        0.1302,
-        0.1158,
-        0.097,
-        0.0544,
-        0.8599,
-        0.0
+        0.1522,
+        0.1036,
+        0.1115,
+        0.8515,
+        0.0187
       ],
       [
-        0.1302,
+        0.1522,
         1.0,
         0.1051,
         0.0481,
-        0.0528,
         0.0321,
-        0.2645
+        0.2427
       ],
       [
-        0.1158,
+        0.1036,
         0.1051,
         1.0,
         0.0,
-        0.0733,
         0.0491,
-        0.1669
+        0.1122
       ],
       [
-        0.097,
+        0.1115,
         0.0481,
         0.0,
         1.0,
-        0.1013,
         0.0707,
-        0.1354
+        0.0701
       ],
       [
-        0.0544,
-        0.0528,
-        0.0733,
-        0.1013,
-        1.0,
-        0.0,
-        0.2381
-      ],
-      [
-        0.8599,
+        0.8515,
         0.0321,
         0.0491,
         0.0707,
-        0.0,
         1.0,
         0.0
       ],
       [
-        0.0,
-        0.2645,
-        0.1669,
-        0.1354,
-        0.2381,
+        0.0187,
+        0.2427,
+        0.1122,
+        0.0701,
         0.0,
         1.0
       ]
     ],
     "pairs": {
       "all_vs_pacing": {
-        "ari": 0.0204,
-        "nmi": 0.0134,
-        "cramers_v": 0.1302,
+        "ari": 0.0279,
+        "nmi": 0.018,
+        "cramers_v": 0.1522,
         "chi2_p": 0.0
       },
       "all_vs_audio": {
-        "ari": 0.0185,
-        "nmi": 0.0108,
-        "cramers_v": 0.1158,
-        "chi2_p": 0.0001
+        "ari": 0.0166,
+        "nmi": 0.0089,
+        "cramers_v": 0.1036,
+        "chi2_p": 0.0004
       },
       "all_vs_story": {
-        "ari": 0.0095,
-        "nmi": 0.0078,
-        "cramers_v": 0.097,
-        "chi2_p": 0.0008
-      },
-      "all_vs_dialogue": {
-        "ari": 0.0007,
-        "nmi": 0.0032,
-        "cramers_v": 0.0544,
-        "chi2_p": 0.1258
+        "ari": 0.0123,
+        "nmi": 0.0101,
+        "cramers_v": 0.1115,
+        "chi2_p": 0.0001
       },
       "all_vs_visual": {
-        "ari": 0.7443,
-        "nmi": 0.6472,
-        "cramers_v": 0.8599,
+        "ari": 0.7347,
+        "nmi": 0.6257,
+        "cramers_v": 0.8515,
         "chi2_p": 0.0
       },
-      "all_vs_speech": {
-        "ari": 0.0008,
-        "nmi": 0.002,
-        "cramers_v": 0.0,
-        "chi2_p": 0.5544
+      "all_vs_talk": {
+        "ari": 0.0032,
+        "nmi": 0.0011,
+        "cramers_v": 0.0187,
+        "chi2_p": 0.2407
       },
       "pacing_vs_audio": {
         "ari": 0.0151,
@@ -2737,22 +1701,16 @@
         "cramers_v": 0.0481,
         "chi2_p": 0.0613
       },
-      "pacing_vs_dialogue": {
-        "ari": -0.0007,
-        "nmi": 0.0031,
-        "cramers_v": 0.0528,
-        "chi2_p": 0.135
-      },
       "pacing_vs_visual": {
         "ari": 0.0029,
         "nmi": 0.0016,
         "cramers_v": 0.0321,
         "chi2_p": 0.1461
       },
-      "pacing_vs_speech": {
-        "ari": 0.0218,
-        "nmi": 0.0292,
-        "cramers_v": 0.2645,
+      "pacing_vs_talk": {
+        "ari": 0.0677,
+        "nmi": 0.0451,
+        "cramers_v": 0.2427,
         "chi2_p": 0.0
       },
       "audio_vs_story": {
@@ -2761,29 +1719,17 @@
         "cramers_v": 0.0,
         "chi2_p": 1.0
       },
-      "audio_vs_dialogue": {
-        "ari": 0.0082,
-        "nmi": 0.0043,
-        "cramers_v": 0.0733,
-        "chi2_p": 0.0439
-      },
       "audio_vs_visual": {
         "ari": 0.0065,
         "nmi": 0.0026,
         "cramers_v": 0.0491,
         "chi2_p": 0.0575
       },
-      "audio_vs_speech": {
-        "ari": 0.0081,
-        "nmi": 0.0129,
-        "cramers_v": 0.1669,
-        "chi2_p": 0.0
-      },
-      "story_vs_dialogue": {
-        "ari": 0.0034,
-        "nmi": 0.0066,
-        "cramers_v": 0.1013,
-        "chi2_p": 0.0046
+      "audio_vs_talk": {
+        "ari": 0.022,
+        "nmi": 0.0104,
+        "cramers_v": 0.1122,
+        "chi2_p": 0.0001
       },
       "story_vs_visual": {
         "ari": 0.0049,
@@ -2791,77 +1737,65 @@
         "cramers_v": 0.0707,
         "chi2_p": 0.0115
       },
-      "story_vs_speech": {
-        "ari": 0.0051,
-        "nmi": 0.0092,
-        "cramers_v": 0.1354,
-        "chi2_p": 0.0004
+      "story_vs_talk": {
+        "ari": 0.0052,
+        "nmi": 0.0045,
+        "cramers_v": 0.0701,
+        "chi2_p": 0.012
       },
-      "dialogue_vs_visual": {
-        "ari": -0.0004,
-        "nmi": 0.0017,
+      "visual_vs_talk": {
+        "ari": -0.0015,
+        "nmi": 0.0,
         "cramers_v": 0.0,
-        "chi2_p": 0.4279
-      },
-      "dialogue_vs_speech": {
-        "ari": 0.0689,
-        "nmi": 0.075,
-        "cramers_v": 0.2381,
-        "chi2_p": 0.0
-      },
-      "visual_vs_speech": {
-        "ari": 0.0012,
-        "nmi": 0.0017,
-        "cramers_v": 0.0,
-        "chi2_p": 0.6842
+        "chi2_p": 0.839
       }
     }
   },
   "baseline_vs_residual": {
     "all": {
-      "base_vs_res_ari": 0.3438,
-      "ari_null_p95": 0.0039,
+      "base_vs_res_ari": 0.4217,
+      "ari_null_p95": 0.0034,
       "ari_p": 0.0,
-      "base_vs_res_nmi": 0.2594,
-      "nmi_null_p95": 0.0027,
+      "base_vs_res_nmi": 0.3245,
+      "nmi_null_p95": 0.0024,
       "nmi_p": 0.0,
       "confound_reduction": {
         "primary_genre": {
-          "nmi_baseline": 0.0532,
-          "nmi_residual": 0.0022,
-          "nmi_drop": 0.051,
+          "nmi_baseline": 0.0564,
+          "nmi_residual": 0.0016,
+          "nmi_drop": 0.0548,
           "drop_null_p95": 0.0132,
           "drop_p": 0.0
         },
         "decade": {
-          "nmi_baseline": 0.0153,
+          "nmi_baseline": 0.0114,
           "nmi_residual": 0.0017,
-          "nmi_drop": 0.0136,
-          "drop_null_p95": 0.0069,
-          "drop_p": 0.0
+          "nmi_drop": 0.0097,
+          "drop_null_p95": 0.0056,
+          "drop_p": 0.002
         }
       }
     },
     "pacing": {
       "base_vs_res_ari": 0.3417,
-      "ari_null_p95": 0.0033,
+      "ari_null_p95": 0.0028,
       "ari_p": 0.0,
       "base_vs_res_nmi": 0.2591,
-      "nmi_null_p95": 0.0027,
+      "nmi_null_p95": 0.0026,
       "nmi_p": 0.0,
       "confound_reduction": {
         "primary_genre": {
           "nmi_baseline": 0.0303,
           "nmi_residual": 0.0025,
           "nmi_drop": 0.0278,
-          "drop_null_p95": 0.0089,
+          "drop_null_p95": 0.0091,
           "drop_p": 0.0
         },
         "decade": {
           "nmi_baseline": 0.1148,
           "nmi_residual": 0.0043,
           "nmi_drop": 0.1105,
-          "drop_null_p95": 0.0167,
+          "drop_null_p95": 0.0169,
           "drop_p": 0.0
         }
       }
@@ -2871,22 +1805,22 @@
       "ari_null_p95": 0.0045,
       "ari_p": 0.0,
       "base_vs_res_nmi": 0.7048,
-      "nmi_null_p95": 0.0024,
+      "nmi_null_p95": 0.0028,
       "nmi_p": 0.0,
       "confound_reduction": {
         "primary_genre": {
           "nmi_baseline": 0.0078,
           "nmi_residual": 0.0023,
           "nmi_drop": 0.0055,
-          "drop_null_p95": 0.0043,
-          "drop_p": 0.026
+          "drop_null_p95": 0.0045,
+          "drop_p": 0.016
         },
         "decade": {
           "nmi_baseline": 0.0087,
           "nmi_residual": 0.0039,
           "nmi_drop": 0.0048,
           "drop_null_p95": 0.0038,
-          "drop_p": 0.018
+          "drop_p": 0.02
         }
       }
     },
@@ -2902,55 +1836,31 @@
           "nmi_baseline": 0.0233,
           "nmi_residual": 0.0012,
           "nmi_drop": 0.0221,
-          "drop_null_p95": 0.0082,
+          "drop_null_p95": 0.0087,
           "drop_p": 0.0
         },
         "decade": {
           "nmi_baseline": 0.0205,
           "nmi_residual": 0.0021,
           "nmi_drop": 0.0184,
-          "drop_null_p95": 0.0094,
-          "drop_p": 0.0
-        }
-      }
-    },
-    "dialogue": {
-      "base_vs_res_ari": 0.4386,
-      "ari_null_p95": 0.0101,
-      "ari_p": 0.0,
-      "base_vs_res_nmi": 0.4948,
-      "nmi_null_p95": 0.0117,
-      "nmi_p": 0.0,
-      "confound_reduction": {
-        "primary_genre": {
-          "nmi_baseline": 0.0752,
-          "nmi_residual": 0.018,
-          "nmi_drop": 0.0572,
-          "drop_null_p95": 0.0102,
-          "drop_p": 0.0
-        },
-        "decade": {
-          "nmi_baseline": 0.0282,
-          "nmi_residual": 0.0082,
-          "nmi_drop": 0.02,
-          "drop_null_p95": 0.0063,
+          "drop_null_p95": 0.0095,
           "drop_p": 0.0
         }
       }
     },
     "visual": {
       "base_vs_res_ari": 0.5022,
-      "ari_null_p95": 0.0041,
+      "ari_null_p95": 0.0046,
       "ari_p": 0.0,
       "base_vs_res_nmi": 0.3941,
-      "nmi_null_p95": 0.0023,
+      "nmi_null_p95": 0.0026,
       "nmi_p": 0.0,
       "confound_reduction": {
         "primary_genre": {
           "nmi_baseline": 0.0422,
           "nmi_residual": 0.0023,
           "nmi_drop": 0.0399,
-          "drop_null_p95": 0.0064,
+          "drop_null_p95": 0.0065,
           "drop_p": 0.0
         },
         "decade": {
@@ -2962,27 +1872,27 @@
         }
       }
     },
-    "speech": {
-      "base_vs_res_ari": 0.4611,
-      "ari_null_p95": 0.0027,
+    "talk": {
+      "base_vs_res_ari": 0.5747,
+      "ari_null_p95": 0.0066,
       "ari_p": 0.0,
-      "base_vs_res_nmi": 0.5695,
-      "nmi_null_p95": 0.011,
+      "base_vs_res_nmi": 0.4524,
+      "nmi_null_p95": 0.0029,
       "nmi_p": 0.0,
       "confound_reduction": {
         "primary_genre": {
-          "nmi_baseline": 0.0433,
-          "nmi_residual": 0.0204,
-          "nmi_drop": 0.0229,
-          "drop_null_p95": 0.0083,
+          "nmi_baseline": 0.0458,
+          "nmi_residual": 0.0022,
+          "nmi_drop": 0.0437,
+          "drop_null_p95": 0.0099,
           "drop_p": 0.0
         },
         "decade": {
-          "nmi_baseline": 0.0308,
-          "nmi_residual": 0.0201,
-          "nmi_drop": 0.0107,
-          "drop_null_p95": 0.0073,
-          "drop_p": 0.006
+          "nmi_baseline": 0.0079,
+          "nmi_residual": 0.0027,
+          "nmi_drop": 0.0052,
+          "drop_null_p95": 0.0047,
+          "drop_p": 0.032
         }
       }
     }

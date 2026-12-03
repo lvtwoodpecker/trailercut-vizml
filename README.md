@@ -45,6 +45,7 @@ Its `trailers.csv` has one row per film with only the trailer link in use: `imdb
 | `data/features/model_tune.json` | RQ1 model variants (extra feature groups, ranker, LightGBM settings) on the same folds |
 | `data/features/model_heldout.json`, `locked_test_films.csv` | RQ1 models on a locked 20% of films never trained on, and story position's paired test; the test films, pinned so reruns use the same ones |
 | `data/features/model_ebm.json` | glass-box EBM on the readable features: metrics and one curve per feature |
+| `data/features/player_box.json` | per trailer the video's shape and where the picture sits in the frame (bars baked in), so the public Trailer View can clip the bars (`player_box`, run after `site_build`, then `site_build` again) |
 | `data/features/case_studies.json` | trailers at the extremes of order, ending share, sound sync and model hits |
 | `data/features/alignment_diagnostics.json` | match scores by hand label, match rate by trailer language, likely missed cuts |
 | `data/features/alignment_threshold.json`, `alignment_eval.json`, `align_tune.json` | match threshold and impostor null stats; alignment scored against the hand labels; raw vs smoothed matching against the labels |

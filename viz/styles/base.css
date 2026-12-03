@@ -14,18 +14,22 @@
     --pos: #2a7fa8;   /* more/less pair checked with the dataviz palette validator (CVD, chroma) */
     --neg: #c8474f;
     --band: color-mix(in srgb, var(--pos) 15%, transparent);
-    --c1: #2e9a6e;   /* style colors kept apart from the more/less pair */
-    --c2: #731DD8;
-    --c3: #c07a2c;
-    --c4: #D4B483;
-    --c5: #4A7C9B;
-    --c6: #D98A4E;
-    --c7: #7A9A65;
-    --c8: #A8578A;
-    /* TrailerScope genre (top 3, all pairs pass the palette validator) and decade ramp (ordinal, one hue) */
-    --g1: #2a78d6;
-    --g2: #eb6834;
-    --g3: #1baf7a;
+    /* TrailerScope style colors: the Findings blue and red first (most maps have 2 styles; that pair passes
+       every palette-validator check on a scatter), then 6 more for Speech (5) and Dialogue (8), checked as
+       neighbors; the clickable legend tells those apart */
+    --c1: #2a7fa8;
+    --c2: #c8474f;
+    --c3: #d38a1c;
+    --c4: #2f8f5b;
+    --c5: #a05aa8;
+    --c6: #e07fa8;
+    --c7: #8f7f22;
+    --c8: #4c4a9e;
+    /* 3 more for the 11 genres (one genre is lit at a time, so they only need to differ in the legend) */
+    --c9: #22918c;
+    --c10: #9a6436;
+    --c11: #687591;
+    /* TrailerScope decade ramp (ordinal, one hue) */
     --seq-old: #6da7ec;
     --seq-new: #0d366b;
 }
@@ -46,17 +50,17 @@
     --pos: #3987e5;
     --neg: #e66767;
     --band: color-mix(in srgb, var(--pos) 15%, transparent);
-    --c1: #52B8B5;
-    --c2: #8E44E8;
-    --c3: #CF767B;
-    --c4: #DEC092;
-    --c5: #5E92B2;
-    --c6: #E39960;
-    --c7: #8CAD77;
-    --c8: #BE6C9F;
-    --g1: #3987e5;
-    --g2: #d95926;
-    --g3: #199e70;
+    --c1: #3987e5;
+    --c2: #e66767;
+    --c3: #b98d12;
+    --c4: #2f9a63;
+    --c5: #9a5ce0;
+    --c6: #d6688f;
+    --c7: #9a8a26;
+    --c8: #6a74e0;
+    --c9: #36b0a9;
+    --c10: #bb8350;
+    --c11: #8d9bbd;
     --seq-old: #184f95;
     --seq-new: #b7d3f6;
 }
@@ -159,4 +163,8 @@ header nav a {
 header nav a:hover {
     color: var(--ink);
     text-decoration: underline;
+}
+header nav a[aria-current="page"] {
+    color: var(--ink);
+    font-weight: 600;
 }

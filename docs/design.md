@@ -182,8 +182,18 @@ and `imdb_current` points to the live one. Three fixes:
   lack (*Jaws*, *Aliens* and *The Silence of the Lambs* had no Horror). IMDb's dump only gives its top
   3, so `genres` is the union of MovieNet's list and IMDb's current 3, and `genres_movienet` keeps the
   original. Only genre slices and RQ2's genre controls use genres; the RQ1 model doesn't.
-- **What we give up:** nothing ranks genres (IMDb lists them alphabetically), so there is still no
-  main genre; analyses use every genre a film has.
+- **What we give up:** nothing ranks genres (IMDb lists them A to Z), so there is no main genre.
+  `primary_genre` is just the alphabetically first one (true for every film): Thriller (363 films) is
+  primary for 1, Romance (222) and Sci-Fi (182) for none, Drama for 220 of its 679. Error slices,
+  TrailerScope and the genre check use every genre a film has; `cluster.py` still uses
+  `primary_genre` for its genre NMI and its residualizing (see RQ2).
+- **No main genre on purpose** (2026-12-03). IMDb publishes up to 3 genres A to Z with no primary
+  field, and MovieNet's meta has only the list (plus `tmdb_id`). Options we looked at: TMDb's genre
+  order (needs an API key and 1,080 outside calls, and TMDb doesn't say its order means primary), or
+  the rarest tag as the "main genre" (offline, but it's our own rule). We kept all tags: each genre
+  bar on TrailerScope is a rate ("of all thrillers, X% are Intense"), so a film should count in each of
+  its genres. A main genre only matters when each film has to sit in one bucket (one dot color, a 100%
+  composition), and the page no longer has one.
 Film lengths match a listed runtime within 15% for all but 2 films (*Australia*, *The Hills Have
 Eyes* 2006), probably shorter cuts; alignment doesn't depend on it.
 
@@ -201,6 +211,16 @@ keyframes aren't; the black bars pull similarity down. Bars are found from the p
 of a trailer's frames: real bars stay black in every frame, dark scenes don't. Cropping per frame
 was tried first and hurt dark films (*The Godfather* 0.65 to 0.60); per-trailer crop moved *Rebel
 Without a Cause* from 32% to 43% matched with no loss elsewhere.
+
+**Player box from the same bar test** (`player_box.py`, 2026-12-03). The same baked-in bars made the
+Trailer View's player look bad: a wide film inside a 16:9 or 4:3 video, put in a fixed box, got
+pillarbox bars on top of its own, so the picture sat small in a big black area. So for each trailer
+we store the video's display shape (ffprobe) and the picture's box inside the frame, found like
+`bar_box` (per-pixel max, threshold 20) but over the tiles of the site's thumbnail sheet; tiles for
+missing frames are skipped. 497 of 1,080 trailers have bars baked in. The page sizes its box to the
+picture and clips the bars off (see [viz_design.md](viz_design.md)). The tiles are 108 px tall, so the
+box is only good to about 1% of the frame, and the step needs the site's sheets, so it runs after
+`site_build` and `site_build` runs again to pick it up.
 
 **Re-split likely missed cuts** (`resplit.py`). A trailer shot whose 3 keyframes disagree more than
 99% of MovieNet film shots do (lowest keyframe cosine below `film_floor_1pct` in
@@ -487,27 +507,71 @@ real, but small") is fixed text, so it now rests on the all-films test.
 ## RQ2 clustering (`cluster.py`)
 
 **Features per trailer in 6 groups:** pacing, audio, story sampling, dialogue, visual, speech (from
-`av_sync.csv`; dropped when that file is missing). Clustered on
-all features and on each group alone, so we can tell which modality drives any structure.
+`av_sync.csv`; dropped when that file is missing). Clustered on all features and on 5 maps alone
+(`MAPS`): pacing, audio, story, visual, and talk (Dialogue density), so we can tell which modality
+drives any structure.
 
 **k-means with k = 2..8 by silhouette, checked against HDBSCAN.** k-means for interpretable centroids;
-HDBSCAN as a check on whether density-based structure exists at all.
+HDBSCAN as a check on whether density-based structure exists at all. Talk is fixed at k = 2
+(`FIXED_K`).
+
+**One talk map instead of separate dialogue and speech maps** (2026-12-03). The talk map clusters
+`speech_share` and `words_per_min` into 2 groups, talky vs quiet. Why: neither
+old map had real groups. Their silhouette was flat from k = 2 to 8 (dialogue 0.36 to 0.40, speech 0.28
+to 0.30), so dialogue took k = 8 only because 8 is the top of the range, and speech took 5. They also
+partly measured the same thing, how much the trailer talks (words per shot vs words per minute:
+Spearman 0.40), and the two maps agreed only at ARI 0.16. With k fixed at 2, talk's own silhouette
+still peaks at 2 (0.48, next best 0.42 at k = 3). What we give up: dialogue mood (`dlg_sentiment_*`,
+`dlg_neg_share`), subtitle words per shot, `lines_found` and `sync_rate` get no map of their own;
+they still count in "all".
+
+**Talk uses the trailer's own audio only** (later on 2026-12-03). The first talk map also had
+`dlg_words_per_shot`, which comes from the film's subtitles. 293 trailers have no usable subtitles,
+and they got 0 words per shot, which read as "no dialogue": 60% of them were Quiet vs 34% of the rest.
+Now `dlg_words_per_shot` is NaN when the film has no subtitles (unknown, not zero; `cluster.prep`
+fills the median, so it pushes neither way in "all"), and the talk map uses only `speech_share` and
+`words_per_min`, which every trailer has. 93% of trailers kept their talk group. Films without
+subtitles are still Quiet more often (49% vs 34%), but now that comes from their trailers' audio.
 
 **Stability:** refit on 50 bootstrap 80% subsamples and compare to the full-data labels with ARI.
 
 **Genre/era with a baseline:** NMI with primary genre and decade, compared against the 95th percentile
-of NMI with shuffled labels. Without the null, any NMI looks like agreement.
+of NMI with shuffled labels. Without the null, any NMI looks like agreement. Two catches found later:
+`primary_genre` is the alphabetically first genre, not a main one, and NMI comes out tiny for a
+2-group split even when genre matters (all features: NMI 0.056, yet 27% of comedies vs 82% of horror
+films are Intense). So the genre question is answered by the genre check below, not by NMI.
+
+**Residualized clustering is computed but not shown** (`cluster_res_*`, `umap_res_*`). `cluster.py`
+regresses one-hot `primary_genre` and decade out of the features (ridge) and re-clusters the rest.
+TrailerScope showed it as "Genre and Decade: Removed" until 2026-12-03, then dropped it: it confused
+people, its genre and decade bars were flat by construction, and since it only controls for one
+alphabetical genre it doesn't test whether the styles are just genre. `TODO(why):` whether to switch
+the residualizing to all genre flags or drop it from `cluster.py`.
+
+**Genre check: can genre and decade guess the style?** A logistic regression predicts a trailer's
+style from its genre tags (every IMDb genre with 30+ films, as flags), its decade, or both;
+cross-validated AUC (macro for the old 5 and 8 group dialogue and speech views). AUC is on the same 0.5 to 1 scale for any
+number of groups, unlike NMI, and the flags use every genre instead of the alphabetical first. Plain
+accuracy against always guessing the bigger group is reported beside it. Numbers in `results.md`
+(2026-12-03; run on the All labels before the talk rerun, 95.7% the same). Read: genre and decade
+shape the styles but don't reduce to them.
+
+**Style names from what is left after the overall tag level** (TrailerScope). The 20 picture-tag scores
+move together (mean pairwise correlation 0.38), so a cluster high on one is high on all, and raw
+differences only say "more of everything". Names come from each style's tags after taking out the
+trailer's overall tag level, plus the other feature groups: Intense leans night, scream, explosion,
+creature, space and gun, Light-hearted leans laugh, interior, daytime outdoor and crowd. The old name
+"Action-heavy" fit the raw tags, but fight leans Light-hearted once the level is out.
 
 **Cluster numbers stay put across reruns** (`keep_numbering`). k-means numbers its clusters
 arbitrarily, and TrailerScope names them by number ("cluster 1 = fast cuts"), so a rerun could swap
 the names onto the wrong groups. Each new labeling is matched to the previous `clusters.csv` with a
 Hungarian assignment on the films they share; new clusters beyond the old count get fresh numbers.
 
-**Current read** (threshold 0.535): clusters are stable (ARI 0.79 to 0.94) but weakly separated
-(silhouette 0.10 to 0.31). Genre NMI beats the null for all, story, dialogue, visual and (barely)
-speech, and stays small (largest 0.103, dialogue); pacing and speech clusters follow decade. The
-speech group's k = 8 sits at the edge of the search range with a flat silhouette, so it isn't a real k. Next step: regress out genre and
-decade and re-cluster the residuals; if structure stays weak, report continuous axes instead of types.
+**Current read** (1,080 trailers, `cluster_report.json`): every map has 2 groups. Clusters are
+stable (ARI 0.88 to 0.98) but weakly separated (silhouette 0.10 to 0.48, talk the highest). Primary-genre NMI beats the
+null in every map (audio barely, 0.008 vs 0.007) and stays small (largest 0.056, all); pacing follows
+decade (NMI 0.115). For how much genre and decade shape the styles, see the genre check above.
 
 ## Model judges (`av_judge.py`, `plot_judge.py`)
 

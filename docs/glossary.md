@@ -34,6 +34,11 @@
 | ARI | adjusted Rand index: agreement between two clusterings, 0 = chance, 1 = identical |
 | NMI | normalized mutual information between clusters and a label (genre, decade) |
 | permutation null | NMI with shuffled labels; its 95th percentile is the "beats chance" bar |
+| genre tags | every IMDb genre a film has (`genres`, pipe-separated); a film counts for each one |
+| primary genre | `primary_genre`: the alphabetically first genre tag, not a main genre (IMDb doesn't rank them) |
+| map (TrailerScope) | one clustering and its UMAP: All, or one of `cluster.py`'s `MAPS` (pacing, audio, story, visual, talk) |
+| Dialogue density | the `talk` map: share of time with talking and words per minute, both from the trailer's own audio; 2 groups, Talky / Quiet |
+| residualized clusters | `cluster_res_*`: clusters after regressing primary genre and decade out of the features; not shown on TrailerScope |
 | final-act share | share of a trailer's matched shots from the last quarter of the film; our spoiler proxy |
 | order correlation | rank correlation between trailer order and film order of matched shots |
 | match share | fraction of a trailer's non-blank shots that are matched; used to verify recovered trailers |

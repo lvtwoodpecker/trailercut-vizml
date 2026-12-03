@@ -115,6 +115,9 @@ def main():
         shutil.copy(VIZ / "data" / f, out / "data" / f)
 
     yt = dict(pd.read_csv(IDS_DIR / "trailer_status.csv", dtype=str)[["imdb_id", "youtube_id"]].values)
+    # the picture's shape and box inside each trailer's video (player_box.py), so the player can drop baked-in bars
+    pbox = FEATURES / "player_box.json"
+    players = json.loads(pbox.read_text()) if pbox.exists() else {}
     ids = [d["id"] for d in json.loads((VIZ / "data" / "index.json").read_text())]
     ids = ids[: a.limit] if a.limit else ids
     docs = {i: json.loads((VIZ / "data" / f"{i}.json").read_text()) for i in ids}
@@ -124,6 +127,8 @@ def main():
             d = docs[imdb_id]
             d["yt"] = yt.get(imdb_id)
             d["sheets"] = sheets
+            if imdb_id in players:
+                d["player"] = players[imdb_id]
             (out / "data" / f"{imdb_id}.json").write_text(json.dumps(d, separators=(",", ":")))
     size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
     print(f"{len(ids)} trailers -> {out} ({size / 1e9:.2f} GB, {sum(1 for _ in out.rglob('*'))} files)")
