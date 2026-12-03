@@ -353,10 +353,17 @@ function fitPlayer() {
 // A trailer whose page data has `video` plays that file in a <video> element; it already has the API the page
 // uses (currentTime, paused, duration, muted, play/pause, the same events), plus what YTMedia adds here:
 // ready, load(), videoId, and "timeupdate" every animation frame while playing
+// The file is fetched whole and played from memory: the host answers byte-range requests with the full file, and
+// without ranges the browser can't seek in an MP4 (every seek fell back to 0:00). The files are small (4 to 15 MB).
+let fileUrl = null;
 function fileMedia(src) {
-    vid.innerHTML = `<video playsinline preload="auto" src="${src}"></video>`;
+    vid.innerHTML = `<video playsinline preload="auto"></video>`;
     const el = vid.querySelector("video");
-    el.ready = new Promise(res => el.addEventListener("loadedmetadata", res, { once: true }));
+    if (fileUrl) URL.revokeObjectURL(fileUrl);
+    el.ready = fetch(src).then(r => r.blob()).then(b => {
+        fileUrl = el.src = URL.createObjectURL(b);
+        return new Promise(res => el.addEventListener("loadedmetadata", res, { once: true }));
+    });
     el.videoId = src;
     el.load = async (_, t0 = 0) => { await el.ready; if (t0 > 0) el.currentTime = t0; };
     const tick = () => { if (el.paused) return; el.dispatchEvent(new Event("timeupdate")); requestAnimationFrame(tick); };
