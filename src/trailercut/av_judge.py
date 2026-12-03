@@ -129,9 +129,12 @@ def duration(path):
 
 def pieces(path, tmp, chunk):
     """Cut the trailer into chunk-second mp4 pieces (picture and sound) in tmp."""
-    n = max(1, int(np.ceil(duration(path) / chunk)))
+    d = duration(path)
+    n = max(1, int(np.ceil(d / chunk)))
     out = []
     for k in range(n):
+        if k and d - k * chunk < 0.5:   # a last sliver of a few frames: the video readers reject it
+            break
         p = Path(tmp) / f"{k:03d}.mp4"
         subprocess.run([ffmpeg(), "-v", "error", "-y", "-ss", str(k * chunk), "-t", str(chunk), "-i", str(path),
                         "-vf", "scale=-2:360", "-c:v", "libx264", "-preset", "veryfast", "-c:a", "aac", "-ac", "1",
@@ -347,7 +350,11 @@ def main():
             try:
                 rec = []
                 for t0, p in pieces(TRAILERS / f"{i}.mp4", tmp, cfg["chunk"]):
-                    raw = judge.rate(p, prompt)
+                    try:
+                        raw = judge.rate(p, prompt)
+                    except Exception as e:   # one unreadable piece loses that piece, not the whole trailer
+                        print(i, f"piece at {t0}s failed:", type(e).__name__, e)
+                        raw = ""
                     rec.append(dict(t0=t0, raw=raw))
                     bad += PARSE[a.mode](raw) is None
             except Exception as e:   # one broken video shouldn't stop the shard; it gets retried next run

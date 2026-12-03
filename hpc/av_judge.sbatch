@@ -8,6 +8,7 @@
 #     sbatch --export=NONE --array=0-3 --account=<account> hpc/av_judge.sbatch
 #   picture only (what the sound adds), on 200 trailers:
 #     sbatch --export=NONE,JUDGE_MODE=video,JUDGE_LIMIT=50 --array=0-3 --account=<account> hpc/av_judge.sbatch
+#     sbatch --export=NONE,JUDGE_MODE=craft,JUDGE_SHARDS=1,JUDGE_IDS=tt1:tt2 --array=0 --account=<account> hpc/av_judge.sbatch
 #   craft (10 s pieces: role, music vs picture, genre guess), 8 shards:
 #     sbatch --export=NONE,JUDGE_MODE=craft,JUDGE_SHARDS=8 --array=0-7 --account=<account> hpc/av_judge.sbatch
 #   spoiler (needs plot_judge.sbatch --job points done first):
@@ -31,6 +32,7 @@ export PATH=$HOME/.local/bin:$PATH
 $PY -c "import qwen_omni_utils, transformers, audioread" 2>/dev/null || VIRTUAL_ENV=$UV_PROJECT_ENVIRONMENT uv pip install -e ".[hpc,judge]"
 
 MODE=${JUDGE_MODE:-av}; LIMIT=${JUDGE_LIMIT:-0}; SHARDS=${JUDGE_SHARDS:-4}
-$PY -m trailercut.av_judge --mode "$MODE" --shard "$SLURM_ARRAY_TASK_ID" --shards "$SHARDS" --limit "$LIMIT"
+# JUDGE_IDS=tt1:tt2 (colon-separated: --export splits on commas) judges only those trailers, e.g. ones a run skipped
+$PY -m trailercut.av_judge --mode "$MODE" --shard "$SLURM_ARRAY_TASK_ID" --shards "$SHARDS" --limit "$LIMIT" ${JUDGE_IDS:+--ids "${JUDGE_IDS//:/,}"}
 $PY -m trailercut.av_judge --mode "$MODE" --collect
 echo "finished $(date)"
