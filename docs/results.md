@@ -13,10 +13,11 @@ MovieNet's shot-aligned summary, 4,201 paragraphs, 0 unparsed. Levels: 437 setup
 14,901 pieces, 172 unparsed (1.2%). The answers barely vary: role "setup" 81% (conflict 9%, climax 8 pieces),
 music "tense" 71%, picture "tense" 38% or "dark" 28%. Some genre signal (music "tense" in 88% of horror pieces
 vs 65% of comedy; "happy" 11% in comedy, 0% in action), but too weak to use on the pages. The model named the
-film in 236 pieces. 8 trailers are missing (and 4 from the av run): their last piece was a sliver of about 0.1 s
-(2 to 3 frames), the video reader rejected it, its torchvision fallback no longer exists, so the whole trailer
-was skipped. av_judge now drops a last piece under 0.5 s and loses only a failed piece, not the trailer; the 8
-can be redone with `JUDGE_IDS`.
+film in 236 pieces. 8 trailers were missing at first (and 4 from the av run): their last piece was a sliver of
+about 0.1 s (2 to 3 frames), the video reader rejected it, its torchvision fallback no longer exists, so the whole
+trailer was skipped. av_judge now drops a last piece under 0.5 s and loses only a failed piece, not the trailer;
+the 8 were redone with `JUDGE_IDS`, so craft (15,014 pieces, 175 unparsed) and av (5,362 pieces, 148 unparsed)
+now cover all 1,080 trailers.
 
 ## 2026-12-03: genre check for the trailer styles, styles renamed, one talk map
 
