@@ -11,13 +11,15 @@ trailer (every trailer shot) and per film (every film shot), about 2,200 files i
   site/trailerView.html                one trailer (gets the public config: no server, frames from sheets)
   site/js/, site/styles/               the pages' scripts and stylesheets, copied from viz/
   site/data/{id}.json                  per-trailer data + `yt` (YouTube id) + `sheets` (where each frame is)
+                                       + `player` (picture shape and box in the video, from player_box.json)
   site/data/index.json, rq1.json       as in viz/data/
   site/data/features/clusters.csv      RQ2's table
   site/_redirects                      the old page names (rq1.html, rq2/overview.html) to the new ones
   site/thumbs/{id}_t.webp, {id}_f.webp thumbnail sheets (or upload them elsewhere and pass --frames-base)
 
 Needs viz/data/ (viewer_export, rq1_export), trailer frames and film keyframes. Sheets already built are
-kept, so a rerun only does what's missing.
+kept, so a rerun only does what's missing. player_box.py reads the trailer sheets, so on a fresh build run
+site_build, then player_box, then site_build again (quick) to put `player` into the page data.
 
   python -m trailercut.site_build [--out site] [--frames-base thumbs/] [--limit N] [--workers 8]
 """

@@ -363,7 +363,8 @@ trailer from YouTube. The public build's copy (`site/data/{imdb_id}.json`, `site
 (where each frame sits in the thumbnail sheets) and `player`, the trailer's entry in `player_box.json`
 (left out for a trailer missing there; the page then uses its fixed player box).
 
-**`data/features/player_box.json`** (C, `player_box`): `{imdb_id: {aspect, box}}`, 1,080 trailers.
+**`data/features/player_box.json`** (C, `player_box`): `{imdb_id: {aspect, box}}`, 1,080 trailers
+(679 at 16:9, 90 at 4:3, 63 at 2.35, 32 at 1.85, 22 at 2.41, the rest scattered).
 `aspect` is the video's display shape (width / height times the pixel aspect, from ffprobe on the
 local video). `box` is `[x0, y0, x1, y1]`, where the picture sits inside the frame as fractions; it is
 `[0, 0, 1, 1]` when no bars were found and something smaller for the 497 trailers with bars baked in.
