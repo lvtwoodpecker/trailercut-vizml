@@ -624,7 +624,6 @@ d3.select(document).on("dblclick.pin", ev => {
 function render() { const h = current(); highlight(h); drawNow(h); }
 
 function highlight(h) {
-    updateJump(h);
     const t = h && h.trailer !== undefined ? h.trailer : null, f = h && h.film >= 0 ? h.film : null;
     const onLink = i => t !== null ? i === t : D.shots[i][3] === f;
     const links = d3.select("#main .links").selectAll("path");
@@ -816,52 +815,7 @@ function groupOf(n) {
     return "editing";
 }
 
-function drawAll() { drawMain(); drawSound(); drawOrder(); drawCompare(); drawJump(); render(); }
-
-// ---- "Where in the film", under the player: the film as a color barcode (start to end), ticks under every
-// film shot the trailer uses, a marker on the source of the shot playing now, and fading arcs for the trailer's
-// last few jumps, so you watch it hop around the film. Hover for the film frame; click a used shot to jump there.
-let jx = null;
-const JUMP = { arcTop: 4, bar: [46, 72], ticks: [75, 81], H: 84, trail: 5 };
-function drawJump() {
-    const svg = d3.select("#jumpmap"), node = svg.node();
-    if (!node || !D) return;
-    const f = D.film, n = f.n, w = Math.max(200, node.parentNode.clientWidth), J = JUMP;
-    svg.attr("width", w).attr("height", J.H).attr("viewBox", `0 0 ${w} ${J.H}`).selectAll("*").remove();
-    jx = d3.scaleLinear([f.start[0], f.end[n - 1]], [0, w]);
-    const idx = d3.range(n);
-    svg.append("g").selectAll("rect").data(idx).join("rect")
-        .attr("x", i => jx(f.start[i])).attr("width", i => Math.max(0.6, jx(f.end[i]) - jx(f.start[i])))
-        .attr("y", J.bar[0]).attr("height", J.bar[1] - J.bar[0]).attr("fill", i => (f.color && f.color[i]) || "var(--unmatched)");
-    svg.append("g").selectAll("line").data(idx.filter(i => f.in_trailer[i])).join("line").attr("class", "jump-tick")
-        .attr("x1", i => jx((f.start[i] + f.end[i]) / 2)).attr("x2", i => jx((f.start[i] + f.end[i]) / 2))
-        .attr("y1", J.ticks[0]).attr("y2", J.ticks[1]);
-    svg.append("g").attr("class", "jump-arcs");
-    const mk = svg.append("g").attr("class", "jump-marker").style("display", "none");
-    mk.append("line").attr("y1", J.bar[0] - 6).attr("y2", J.bar[1] + 2);
-    mk.append("circle").attr("cy", J.bar[0] - 6).attr("r", 4);
-    // hover: the film frame under the pointer; click: jump to the first trailer shot that uses it
-    const at = ev => { const t = jx.invert(d3.pointer(ev, node)[0]); return Math.max(0, d3.bisectRight(f.start, t) - 1); };
-    svg.append("rect").attr("width", w).attr("height", J.H).attr("fill", "transparent").style("cursor", "pointer")
-        .on("pointermove", ev => { const i = at(ev); showTip(ev, `${frame("f", i)}<div>${Math.round(100 * f.story_pos[i])}% into the film${f.in_trailer[i] ? ", in the trailer" : ""}</div>`); })
-        .on("pointerleave", hideTip)
-        .on("click", ev => { const u = usersOf(at(ev)); hideTip(); if (u.length) { preview = null; locked = false; seek(D.shots[u[0]][0] + 0.01); } });
-}
-function updateJump(h) {
-    const svg = d3.select("#jumpmap");
-    if (!jx || svg.empty()) return;
-    const f = D.film, mid = i => jx((f.start[i] + f.end[i]) / 2), J = JUMP;
-    const t = h && h.trailer !== undefined ? h.trailer : null, j = h && h.film >= 0 ? h.film : null;
-    svg.select(".jump-marker").style("display", j === null ? "none" : null).attr("transform", j === null ? null : `translate(${mid(j)},0)`);
-    d3.select("#jump-pos").text(j === null ? (t !== null ? "this shot isn't in the film" : "") : `${Math.round(100 * f.story_pos[j])}% into the film`);
-    // the trailer's last few jumps up to this shot (matched shots only), oldest faintest
-    const path = t === null ? [] : D.shots.slice(0, t + 1).map(s => s[3]).filter(k => k >= 0).slice(-J.trail);
-    const arcs = d3.pairs(path).filter(([a, b]) => a !== b);
-    svg.select(".jump-arcs").selectAll("path").data(arcs).join("path")
-        .attr("d", ([a, b]) => { const x1 = mid(a), x2 = mid(b), lift = Math.min(J.bar[0] - J.arcTop - 8, 10 + Math.abs(x2 - x1) * 0.35);
-            return `M${x1},${J.bar[0] - 2}Q${(x1 + x2) / 2},${J.bar[0] - 2 - 2 * lift} ${x2},${J.bar[0] - 2}`; })
-        .attr("opacity", (_, k) => 0.25 + 0.75 * (k + 1) / arcs.length);
-}
+function drawAll() { drawMain(); drawSound(); drawOrder(); drawCompare(); render(); }
 
 // where this trailer sits among all 1,080: how closely it follows film order (x) and how far into the
 // film it draws from on average (y, as in the order chart above); click a dot to open that trailer

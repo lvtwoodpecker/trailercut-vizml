@@ -402,12 +402,9 @@ quarter second late. YTMedia now fires "timeupdate" every animation frame and, b
 runs the clock on from its last value (at the playback rate, at most 0.5 s ahead). Per frame the page
 only moves the playheads and the clock; the panel and highlights redraw when the shot changes.
 
-**Where in the film, under the player** (2026-12-03, `drawJump` / `updateJump`). The film as a color
-barcode (start to end, same colors as the film strip), a tick under every film shot the trailer uses, a
-marker on the source of the shot playing now with "X% into the film", and fading arcs for the trailer's
-last 5 jumps, so you watch it hop around the film while it plays. Hover shows the film frame; clicking a
-used shot jumps the trailer there. It also fills the space under the controls that the taller shot panel
-next to it left empty.
+**Tried and dropped: a "Where in the film" strip under the player** (2026-12-03). The film as a color
+barcode with a marker on the current shot's source and arcs for the trailer's last jumps, to fill the
+space under the controls. The user found it ugly; the space under the player stays empty.
 
 **Reason verbs say what moved the score, not what happened to the shot.** "Picked for / Passed over
 for" contradicted the data: 16 of Apollo 13's 25 trailer shots read "Passed over". Now "Helped by /
