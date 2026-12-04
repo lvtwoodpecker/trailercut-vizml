@@ -15,13 +15,18 @@ trailer (every trailer shot) and per film (every film shot), about 2,200 files i
   site/data/index.json, rq1.json       as in viz/data/
   site/data/features/clusters.csv      RQ2's table
   site/_redirects                      the old page names (rq1.html, rq2/overview.html) to the new ones
-  site/thumbs/{id}_t.webp, {id}_f.webp thumbnail sheets (or upload them elsewhere and pass --frames-base)
+  site/thumbs/{id}_t.webp, {id}_f.webp thumbnail sheets
+  site/video/
+
+The public site serves this in two halves: the code (site_code.py, deployed by GitHub on every push) and the
+heavy files here (thumbs/, video/, data/ except features/), deployed by hand with scripts/deploy_assets.sh after
+a rebuild. This folder on its own is also a complete site (handy to test locally).
 
 Needs viz/data/ (viewer_export, rq1_export), trailer frames and film keyframes. Sheets already built are
 kept, so a rerun only does what's missing. player_box.py reads the trailer sheets, so on a fresh build run
 site_build, then player_box, then site_build again (quick) to put `player` into the page data.
 
-  python -m trailercut.site_build [--out site] [--frames-base thumbs/] [--limit N] [--workers 8]
+  python -m trailercut.site_build [--out site] [--limit N] [--workers 8]
 """
 import argparse
 import json
@@ -36,6 +41,7 @@ from PIL import Image
 from tqdm import tqdm
 
 from . import movienet_io as mn
+from . import site_code
 from .paths import CACHE, FEATURES, IDS_DIR, ROOT, TRAILERS
 
 VIZ = ROOT / "viz"
@@ -100,7 +106,6 @@ def build_one(job):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="site")
-    ap.add_argument("--frames-base", default="thumbs/", help="URL prefix of the thumbnail sheets as the page sees it")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--workers", type=int, default=8)
     a = ap.parse_args()
@@ -109,25 +114,12 @@ def main():
     (out / "data").mkdir(parents=True, exist_ok=True)
     thumbs.mkdir(exist_ok=True)
 
-    page = (VIZ / "trailerView.html").read_text()
-    config = f'<script>window.SITE = {json.dumps(dict(mode="public", frames=a.frames_base))};</script>'
-    assert "<!-- site-config -->" in page
-    (out / "trailerView.html").write_text(page.replace("<!-- site-config -->", config))
-    # the Trailer View used to be the home page: send its old links (/?id=...) on
-    hop = '<script>if (new URLSearchParams(location.search).get("id")) location.replace("/trailerView.html" + location.search);</script>'
-    (out / "index.html").write_text((VIZ / "index.html").read_text().replace("<head>", "<head>\n  " + hop, 1))
-    for f in ["trailerScope.html", "about.html"]:
-        shutil.copy(VIZ / f, out / f)
-    for d in ["js", "styles"]:   # the pages' scripts and stylesheets
-        shutil.rmtree(out / d, ignore_errors=True)
-        shutil.copytree(VIZ / d, out / d)
+    # the pages, scripts, styles, _redirects and the RQ2 table, with everything else in this same folder
+    site_code.build(out, assets="")
     # pages from before the redesign, and scripts from before they moved into js/
     for old in ["rq1.html", "rq2", "trailerView.js", "trailerScope.js", "ytmedia.js"]:
         p = out / old
         shutil.rmtree(p) if p.is_dir() else p.unlink(missing_ok=True)
-    (out / "_redirects").write_text("/rq1.html / 301\n/rq1 / 301\n/rq2/overview.html /trailerScope.html 301\n/rq2/overview /trailerScope 301\n")
-    (out / "data" / "features").mkdir(parents=True, exist_ok=True)
-    shutil.copy(FEATURES / "clusters.csv", out / "data" / "features" / "clusters.csv")
     for f in ["index.json", "rq1.json"]:
         shutil.copy(VIZ / "data" / f, out / "data" / f)
 

@@ -250,7 +250,8 @@ function decades(series) {
     }])], series);
 }
 
-d3.json("data/rq1.json").then(D => {
+// the public site loads page data from its assets project (window.SITE.data, set by site_code); locally, data/
+d3.json(`${(window.SITE && window.SITE.data) || "data/"}rq1.json`).then(D => {
     d3.select("#lede").text(`How often each kind of shot makes the trailer, vs the average shot, across ${d3.format(",")(D.n_films)} films.`);
     const draw = () => {
         if (D.heldout && D.heldout.models) models(D.heldout.models);

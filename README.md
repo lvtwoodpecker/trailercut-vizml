@@ -14,8 +14,11 @@ Builds on Argaw et al., *Towards Automated Movie Trailer Generation* (CVPR 2024)
 ## Data policy
 
 The public site plays trailers from YouTube (the videos we matched against) and shows small thumbnail
-sheets; it is built with `python -m trailercut.site_build` and deployed to Cloudflare Pages
-(`npx wrangler pages deploy site --project-name what-makes-the-cut --branch main`).
+sheets. It is served from two Cloudflare Pages projects: the code (pages, scripts, styles), which a GitHub
+Action builds with `trailercut.site_code` and deploys on every push (main to production, other branches to
+`<branch>.what-makes-the-cut.pages.dev`), and the heavy files (thumbnail sheets, page data), built with
+`python -m trailercut.site_build` and deployed by hand with `scripts/deploy_assets.sh` when the pipeline output
+changes. `site/` on its own is also a complete local copy of the site.
 
 Nothing copyrighted is committed. The repo holds YouTube IDs, download scripts and extracted features;
 raw MovieNet archives, keyframes, trailer videos and CLIP embeddings live in gitignored `data/` folders and are rebuilt by the scripts.

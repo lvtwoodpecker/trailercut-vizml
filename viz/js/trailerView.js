@@ -60,6 +60,8 @@ const pad4 = i => String(i).padStart(4, "0");
 // the public site (window.SITE, set by site_build) has no server: page data are files and frames come
 // from one thumbnail sheet per trailer and per film
 const SITE = window.SITE || null;
+// page data and the local trailer copies: the assets project on the public site (SITE.data, SITE.assets), else here
+const DATA = (SITE && SITE.data) || "data/", ASSETS = (SITE && SITE.assets) || "";
 function frame(kind, i) {
     if (!SITE) return img(kind === "t" ? tImg(i) : fImg(i));
     const s = D.sheets && D.sheets[kind];
@@ -130,10 +132,10 @@ const hideTip = () => tip.style("display", "none");
 async function init() {
     await loadClusters();
 
-    const index = SITE ? (await d3.json("data/index.json")).map(d => ({ id: d.id, title: d.title }))
+    const index = SITE ? (await d3.json(`${DATA}index.json`)).map(d => ({ id: d.id, title: d.title }))
         : await d3.json("/api/films");
     // every trailer's order numbers for the comparison panel; absent when the page data is built one film at a time
-    try { ALL = ((await d3.json("data/index.json")) || []).filter(d => d.order != null); } catch (e) { ALL = []; }
+    try { ALL = ((await d3.json(`${DATA}index.json`)) || []).filter(d => d.order != null); } catch (e) { ALL = []; }
     index.sort((a, b) => d3.ascending(a.title, b.title));
 
     const input = document.getElementById("search");
@@ -194,7 +196,7 @@ function getYoutubeId(id) {
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function ensureViewerData(id) {
-    if (SITE) return d3.json(`data/${id}.json`);   // every trailer is prepared ahead on the public site
+    if (SITE) return d3.json(`${DATA}${id}.json`);   // every trailer is prepared ahead on the public site
     const response = await fetch(`${API}/api/trailer/${id}`);
 
     if (!response.ok) {
@@ -376,7 +378,7 @@ function ensureYTMedia() {
     if (ytMedia && ytMedia._mode === mode && mode === "yt") return ytMedia;
 
     if (mode === "file") {
-        ytMedia = fileMedia(D.video);
+        ytMedia = fileMedia(ASSETS + D.video);
         ccBtn.style.display = "none";   // captions come from YouTube
     } else {
         vid.innerHTML = '<div id="youtube-player"></div>';

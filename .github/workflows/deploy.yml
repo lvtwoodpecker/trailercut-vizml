@@ -1,0 +1,34 @@
+# Deploy the code half of the public site on every push that touches it: main goes to production
+# (what-makes-the-cut.pages.dev), any other branch to its own preview (<branch>.what-makes-the-cut.pages.dev).
+# The heavy half (thumbnails, page data) is a separate project, deployed by hand with
+# scripts/deploy_assets.sh; see src/trailercut/site_code.py.
+name: deploy site
+
+on:
+  push:
+    paths:
+      - "viz/**"
+      - "src/trailercut/site_code.py"
+      - "data/features/clusters.csv"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the code half (standard library only)
+        run: PYTHONPATH=src python3 -m trailercut.site_code --out site_code
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site_code --project-name=what-makes-the-cut --branch=${{ github.ref_name }} --commit-hash=${{ github.sha }}
