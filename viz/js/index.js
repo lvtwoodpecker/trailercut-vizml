@@ -144,22 +144,22 @@ function models(rows, best) {
         .attr("width", null)
         .attr("height", null);
     svg.selectAll("*").remove();
-    // precision: reach 25% so the published-results band fits
+    // precision: reach 25% so the published reference line fits
     const x = d3.scaleLinear([0, Math.max(d3.max(all, r => r.v) * 1.15, hasPrec ? 0.25 : 0)], [lw, w - rPad]).nice();
-    // published exact-match results on other datasets (SSMP, BEAT): a reference, not one of our bars
+    // one published exact-match result (SSMP, CVPR 2026, its 74-film test set): a reference, not one of our bars
     if (hasPrec) {
+        const PUB = 0.237;
         const pub = svg.append("g").attr("class", "pub")
-            .on("mousemove", ev => showTip(ev, "Published exact-match results on other datasets: SSMP (CVPR 2026) 16 to 24%, BEAT (2026) 19 to 23%, MMSC (IJCAI 2025) 14 to 20%.<br>They use full video and different films, so this is a rough reference, not a head-to-head."))
+            .on("mousemove", ev => showTip(ev, "SSMP (CVPR 2026) gets 24% exact match on its 74-film test set.<br>It uses more comprehensive data (full video, not three stills per shot) and a bigger model, on different films, so it's a reference, not a head-to-head."))
             .on("mouseleave", hideTip);
-        pub.append("rect").attr("class", "pub-band")
-            .attr("x", x(0.16)).attr("width", x(0.24) - x(0.16))
-            .attr("y", m.t - 4).attr("height", H - m.b - m.t + 4);
-        [0.19, 0.23].forEach(t => pub.append("line").attr("class", "pub-tick")
-            .attr("x1", x(t)).attr("x2", x(t)).attr("y1", m.t - 4).attr("y2", H - m.b));
+        pub.append("line").attr("class", "pub-tick")
+            .attr("x1", x(PUB)).attr("x2", x(PUB)).attr("y1", m.t - 4).attr("y2", H - m.b);
+        pub.append("rect").attr("fill", "transparent")   // wider hover target than the 1 px line
+            .attr("x", x(PUB) - 6).attr("width", 12).attr("y", m.t - 18).attr("height", H - m.b - m.t + 18);
         const lab = pub.append("text").attr("class", "lbl-2").attr("y", m.t - 9).attr("text-anchor", "middle")
-            .attr("x", x(0.2)).text("published models, other data: 16 to 24%");
+            .attr("x", x(PUB)).text("published model (more data, bigger model): 24%");
         const tw = lab.node().getComputedTextLength();
-        lab.attr("x", Math.min(x(0.2), w - 2 - tw / 2));
+        lab.attr("x", Math.min(x(PUB), w - 2 - tw / 2));
     }
     x.ticks(4).forEach(t => svg.append("line")
         .attr("class", "gridline")
