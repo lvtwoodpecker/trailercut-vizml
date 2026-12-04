@@ -260,6 +260,30 @@ films and scored on the other 20%). `position_all_films` (out-of-fold scores) an
 film: `films`, `lift_a`, `lift_b`, `lift_diff`, `ci` (95%, films resampled), `films_better`,
 `films_worse`, `films_tied`, `t_test_p`, `wilcoxon_p`.
 
+**`star_experiment.json`** (C, `star_experiment`; an experiment, read by no other step): do star features
+help the RQ1 model. `n_shots`, `n_films` (the 565 films with named cast annotations), `positive_rate`,
+`folds`, `clip_pcs`, `features` (the 5 star features). `models`: `full`, `full+star`, `readable`,
+`readable+star`, `full+person`, each with the `model_report` metrics plus `lift` (`r_prec /
+positive_rate`). `paired_delta`: `full+star vs full`, `readable+star vs readable`, `full+person vs full`,
+each with `r_prec` and `ap_film`: `mean` (per-film difference), `ci95` (bootstrap over films),
+`films_better`, `films_worse`, `n_films`. `univariate`: per feature and `person_on`, `share_on` (share of
+shots where it is above 0), `p_trailer_on`, `p_trailer_off` (share of those shots in a trailer).
+`coverage`: `any_box`, `any_named` (share of shots), `films_with_lead_detected`. `star_gain_share`: each
+star feature's share of the model's total split gain, for the two +star models.
+
+Star features (`star_features.star_table`, computed in memory, not saved; from MovieNet's
+`annotation/{imdb_id}.json` cast boxes and the billed cast order in `meta/{imdb_id}.json`). Per film
+shot, 0 when the shot has no box, which also covers shots MovieNet never annotated:
+
+| column | meaning |
+|---|---|
+| `lead_on` | 1 if the top-billed actor is detected on any of the shot's 3 keyframes |
+| `top3_on` | 1 if any of the top 3 billed actors is detected |
+| `n_named` | distinct named people (IMDb person ids) detected |
+| `star_area` | largest body box of a top-3 actor, as a share of the frame |
+| `star_share` | for the named people in the shot, the highest share of the film's named shots they are in (how much of a main character is on screen, relative to the film) |
+| `person_on` | 1 if the shot has any body box, named or not (the control: a person vs a star) |
+
 **`locked_test_films.csv`** (C, `model_heldout`): `imdb_id` of the 217 locked test films. Written on the
 first run (20% of films, seed 0) and read on every later one, so data changes don't redraw the test.
 
@@ -413,7 +437,21 @@ the film left out). `decades`: one series per trailer measure, `key`, `label`, `
 `%` share), `pts` per decade from the 1960s with 10+ trailers (`dec`, `v` median, or mean of a 0/1
 column, `lo`, `hi` 95% from resampling that decade's trailers, `n`). Series: cuts per minute,
 fast-cut style (base pacing cluster 1), last-quarter share, match rate, and from `trailer_sound.csv`
-when present music share, dark mood, booms or whooshes, clear orchestra.
+when present music share, dark mood, booms or whooshes, clear orchestra. `genres` (`--only-genres`
+recomputes just this key in an existing file): one series per measure, `key`, `label`, `unit` (`x`
+number, `%` share, `lift`), `all` (all trailers' median, or mean of a 0/1 column; 1.0 for `lift`), `pts`
+sorted high to low, one per genre for the 11 genres with the most films (a film counts in each of its
+genres): `genre`, `v`, `n` (trailers, or films for `lift`). No intervals. Series: cuts per minute, shots
+from the film's last quarter, kiss shots picked, laughing shots picked (`lift`: pick rate of the film's
+top-10% shots for the concept over that genre's average shot), and from `trailer_sound.csv` when present
+time with music, dark music, has booms or whooshes; then words per minute. Only if
+`star_experiment.json` exists: `stars` (`--only-stars` refreshes just this key in an existing file,
+without loading the shot table): `films`, `shots` (the annotated subset, 565 films), `rows`, one each for
+lead actor on screen (`lead_on`), a top-3 billed actor on screen (`top3_on`) and anyone on screen
+(`person_on`): `level` (label), `rate_with`, `rate_without` (pick rate of shots with and without),
+`ratio` (`rate_with` over `rate_without`, not a lift over the average shot), `share` (share of shots
+with); `model`: `delta`, `lo`, `hi`, the paired change in precision at trailer length from adding the
+star features to the full model, with its 95% interval. No intervals on the rows.
 
 ## Caches (G, under `$TRAILERCUT_DATA/cache/`)
 

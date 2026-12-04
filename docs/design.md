@@ -464,6 +464,17 @@ means different things in different films. `model_tune.py` tried them, plus a la
 LightGBM settings, on the same folds: all within 0.003 precision at trailer length of the plain full
 model, so `model.py` keeps the original groups. The RQ1 page still uses the relative ranks to bin shots.
 
+**Star features aren't in the model** (`star_features.py`, `star_experiment.py`, 2026-12-04). "Who the
+stars are" was one of the inputs an editor has and the model lacked, and MovieNet has cast boxes with
+IMDb person ids for 565 of the films, so we tested it: lead on screen, top-3 on screen, number of named
+people, the star's box area and a main-character share, added to the full and readable models on the same
+folds and settings. Precision at trailer length moved by +0.0007 (95% interval -0.0019 to +0.0032, paired
+by film), and a plain "a person is on screen" control did the same. Adding them would also cut the model
+to about half the films, so they stay out and the run is kept as a negative result
+(`star_experiment.json`). The Findings page shows it as its own card (`rq1_export.stars`,
+`viz_design.md`): a negative result is still a result. What the test can't say: the boxes are body boxes on 3 keyframes per shot, an
+unannotated shot and an empty one both read 0, and billing order stands in for stardom.
+
 **Tolerance eval (`model_eval.py`).** The aligner can land one or two shots off the true source
 (shot/reverse-shot, continuous coverage), which at shot level is a full miss. `model_eval` rescores the
 saved out-of-fold predictions counting a pick as a hit if a used shot is within ±k film shots, to see
@@ -474,8 +485,11 @@ that base rate is the fair comparison. Result: lift drops as k grows, so near mi
 **EBM for the report's feature curves** (`model_ebm.py`). An explainable boosting machine learns one
 curve per feature and adds them up, so the curves are the model, not an approximation of it after the
 fact like SHAP on LightGBM. No pairwise interactions, so each effect is one curve. Same readable
-features, folds and metrics as LightGBM: lift 2.74 vs 2.82 (`model_ebm.json`), close enough that we
-use its curves to explain trailerness. LightGBM stays the main model (it also takes the CLIP block);
+features, folds and metrics as LightGBM. Out of fold, the EBM gets precision at trailer length 12.9%,
+lift 2.38x, per-film AP 0.107 (`model_ebm.json`); LightGBM on the same readable features gets 14.0%,
+lift 2.58x, and the full LightGBM with CLIP 15.0%, lift 2.77x (`model_eval.json`). So the glass box gives
+up about 1 point of precision for curves you can read, close enough that we use them to explain
+trailerness. LightGBM stays the main model (it also takes the CLIP block);
 `figures/model_shapes.png` shows its binned SHAP for the same features. Curves
 are drawn as odds multipliers on one shared log scale, clipped to where 98% of shots fall, since the
 outermost bins hold a handful of shots and swing. It takes ~30 min, so it is an opt-in stage.
@@ -498,10 +512,11 @@ random stays in its table). The leak left is that `PARAMS` were still tuned on a
 small spread). Story position's gain is tested paired by film (t-test, Wilcoxon, film-bootstrap
 interval on the lift difference), since a lift gap alone doesn't say whether it holds across films.
 The page quoted the test on the same held-out films as its chart (+0.096, CI 0.013 to 0.181), not the
-all-films one (+0.049), so the line and the bars agreed. After the 2026-12-02 swaps and drops the two
-flipped: the held-out test is +0.006 (CI -0.10 to 0.10, p 0.90) and all films +0.09 (CI 0.05 to
-0.13, p 2.5e-6). 217 films are too few for a gain this small, and the held-out number swings with a
-handful of trailers. `rq1_export` still exports the held-out test; the page's line ("helps a little:
+all-films one (+0.049), so the line and the bars agreed. Since then the held-out test has flipped
+twice: +0.006 (p 0.90) after the 2026-12-02 swaps and drops, then +0.084 (CI 0.002 to 0.164, p 0.048)
+after 16 more trailers were swapped on 2026-12-04. So the locked-test position result is fragile, not
+settled: on 217 films a handful of trailers moves it. All films is the steady one: +0.082 (CI 0.043 to
+0.121, p 6e-5). `rq1_export` still exports the held-out test; the page's line ("helps a little:
 real, but small") is fixed text, so it now rests on the all-films test.
 
 ## RQ2 clustering (`cluster.py`)
@@ -599,6 +614,19 @@ left out of the csv.
 
 The Trailer View and RQ1 page decisions moved to [viz_design.md](viz_design.md), with the shared
 viz design system.
+
+**Across genres on the landing page** (`rq1_export.genres`, 2026-12-04). The 11 genres with the most
+films, as on TrailerScope, and a film counts in each of its genres. Not one primary genre per film:
+`primary_genre` is just the first IMDb tag (listed A to Z), so it says nothing about the film. The 8
+measures came from a scan of about 100 trailer measures ranked by how much they vary across genres
+(Kruskal-Wallis effect size), keeping only ones with plain units (per minute, share of trailers, pick
+rate vs the average shot). Raw CLIP concept means were left out: their units mean nothing to a
+reader. The two "picked" measures are shot level (pick rate of the film's top 10% shots for kiss or
+laugh vs that genre's average shot), so a genre's own pick rate doesn't move them. No intervals: the
+chart is a ranking against all trailers, not a test. Caveat: genres differ in decade mix (Action and
+Sci-Fi skew newer), so a genre gap is partly an era gap. Booms or whooshes is the most affected (its
+genre effect drops by about half once the decade effect is taken out); dark music and words per minute
+barely change. The scan and the decade adjustment were run in session, not saved as outputs.
 
 ## Pipeline structure
 

@@ -91,7 +91,7 @@ neighbors, not all pairs, so the clickable legend would be how you tell those ap
   to readers. Effects show as "+47%" / "−26%" (axis ticks: −50%, average, +50%), subtitles in words
   ("47% more often"), and the 1x line is labeled "average". The model chart is the exception: its bars
   are the share of the model's picks that made the trailer ("15%", random 5%), and its table adds
-  "vs random" as a multiple ("2.86x"), since "+186%" is harder to picture. One meaning for % per chart:
+  "vs random" as a multiple ("2.83x"), since "+183%" is harder to picture. One meaning for % per chart:
   where % already means a position or a share (the "where in the film" chart, "longest 20%",
   "most typical 20%"), that chart's effects read as a multiple with a plain letter x ("1.5x as often",
   axis 0.5x, average, 1.5x). Never the × glyph. The Trailer View's reason bars
@@ -221,8 +221,9 @@ in the committed page too. Average color is cheap (JPEG decoded at reduced size,
 and cached per film in `cache/shot_colors/`. We give up any notion of shot content; the hover frames
 cover that.
 
-**Charts in four tabs under the player.** One card holds Shot Alignment (shot links and the shots
-table), Sound & Dialogue, Trailer vs Film Order and Compared with All Trailers; one tab shows at a time.
+**Charts in tabs under the player.** One card holds Shot Alignment (shot links and the shots
+table), Sound & Dialogue, Trailer vs Film Order, Trailer vs Model Picks (below) and Compared with All
+Trailers; one tab shows at a time.
 `TODO(why):` reason for tabs over the earlier stacked and two-column layout. The header gives the
 title with year and genres. A sentence with the shot counts ("N shots in the trailer, M of them from
 the film. They use K of the film's F shots.", `#meta`) sat under it until 2026-12-03; it was dropped as
@@ -235,10 +236,27 @@ footage comes from, but with 70+ shots they cross into a tangle that's hard to r
 scatter (trailer position vs film position, diagonal = film order) answers "does the trailer follow the
 film?" at a glance, so both are shown.
 
-**No trailerness chart.** We first drew the model's score as a bar per film shot, then replaced it
+**No score-along-the-film chart.** We first drew the model's score as a bar per film shot, then replaced it
 with a "Would the model have picked the same shots?" panel (top-k thumbnails, rank of each used shot,
-hits vs random). Neither told a clear story (~700 thin bars per film were hard to read), so both were dropped. The model score now shows in the
-film-shot tooltip, in the "why this shot" bars of the "now" panel, and as the one-line result in the header. We give up a view of the score profile along the film.
+hits vs random). Neither told a clear story (~700 thin bars per film were hard to read), so both were dropped. The model score shows in the
+film-shot tooltip, in the "why this shot" bars of the "now" panel, as the one-line result in the header,
+and in the Trailer vs Model Picks tab (below), which shows the picks as frames, not scores. We give up a view of the score profile along the film.
+
+**Trailer vs Model Picks** (`drawCombined()`, fourth tab, 2026-12-04). It puts the film shots the
+trailer used next to the model's picks (its top-scored shots by out-of-fold `film.trailerness`, as many
+as the trailer used, the same picks as the header line). It compares frames, not counts: a rank or a
+hit count never shows which shots either side chose. Both sides are shown by their film frame, so
+trailer title cards and logos with no film shot drop out.
+- Timeline: two rows of ticks along the film, Trailer in `--used` orange and Model Picks in `--pos`
+  blue; a shot both chose is one ink tick through both rows. It says where in the film each side picks.
+- Frames: three groups side by side, each shot once and in film order (`pickGroups()`): Trailer only,
+  Both, Model Picks. Every group has the same number of rows, so a group's width shows its size. They
+  say what the shots look like.
+- Hover is linked both ways (`wirePicks()`), dragging across the timeline selects a stretch of the film
+  (the rest fades and the headers count what is inside), and a click on a trailer shot plays it.
+- Only the same shot counts as a hit. Near misses are a small edge (31% of the model's misses fall
+  within 3 film shots of a real trailer shot vs 23% for random non-trailer shots, an in-session count),
+  so the tab doesn't count them.
 
 **The video clock is the single source of truth.** Every highlight (current shot, its link, the film
 outline, the scatter dot, the "now" panel) follows the video's time, and every click seeks the video:
@@ -274,10 +292,14 @@ The native controls look different in every browser and duplicate the timeline; 
 **Player box fits the picture, not the video** (`fitPlayer()`, 2026-12-03). Many YouTube trailers
 have bars baked in (a wide film inside a 16:9 or 4:3 frame), and the old fixed box added its own
 bars around them, so the picture sat small inside a big black area. With `player` in the page data
-(`player_box.json`, public build), the box takes the picture's own shape (at most 280 px tall, width
-from the shape), and the YouTube iframe is sized to the whole video and shifted so the baked-in bars
-fall outside the box and get clipped. It re-fits on window resize. Without `player` (the local API
-mode) the old box stays.
+(`player_box.json`, public build), the box takes the picture's own shape (at most 220 px tall, width
+from the shape, measured inside the card's padding), and the YouTube iframe is sized to the whole video
+and shifted so the baked-in bars fall outside the box and get clipped. It re-fits on window resize.
+Without `player` (the local API mode) the old box stays. The current-shot frame beside it takes the
+same height (`--media-h`), so the two panels line up.
+
+**The alignment map is the main view** (2026-12-04). The player is at most 220 px tall and the Shot
+Alignment drawing about 400 px, so the trailer-to-film links get the room.
 
 **Sound button is a speaker.** It was a music note, which read as "music only". Now a speaker icon
 (SVG): on, two sound waves; muted, the waves shrink away and a cross draws in, instead of greying the
@@ -351,16 +373,20 @@ the bar is the share of those picks that were in the trailer (`prec`): random 5%
 7%, shot length 9%, look 13%, tagged features 14%, everything 15%. Random is the first bar, so the gap
 reads directly. Bars are the site blue (`--pos`), random at 35% opacity, as on main
 (2026-12-03: an earlier neutral-ink version was reverted because the blue looked better); the axis says "share of picks that made the trailer" and the table keeps "vs random" (the
-lift, e.g. 2.85x). The held-out numbers are the honest ones, so they are the ones charted; without
+lift, e.g. 2.83x). The held-out numbers are the honest ones, so they are the ones charted; without
 `model_heldout.json` the chart falls back to `model_eval.json`'s out-of-fold lift. Model names are
 plain words, same reason as raw names in the Lessons. The subtitle carries the held-out film count;
 the line under the chart says adding where in the film on top of everything else helps a little.
+Trial, undecided (`TODO.md`): a shaded band behind the bars, "published models, other data: 16 to 24%",
+as a rough reference for our 15%. It is other films and full-video models, not a head-to-head.
 That was story position's paired test on the same 217 films (+0.10x, CI 0.01 to 0.18), so the two
-agreed. Since the 2026-12-02 rerun that test is +0.006x (CI -0.10 to 0.10); the line now holds only on
-all 1,080 films out-of-fold (+0.09x, CI 0.05 to 0.13), see `design.md` (locked test set).
+agreed. That test has since moved to +0.006x (2026-12-02 rerun) and +0.08x (CI 0.00 to 0.16, p 0.048,
+after the 2026-12-04 swap of 16 trailers), so it is too fragile to lean on; the line rests on all 1,080
+films out-of-fold (+0.08x, CI 0.04 to 0.12), see `design.md` (locked test set).
 
 **Effect of each feature: EBM curves** (from `model_ebm.json`). The lifts above look at one feature at
-a time; the EBM curves show each feature's effect with the others held fixed. The page shows the 6
+a time; the EBM curves show each feature's effect with the others held fixed. The EBM is about 1 point
+of precision behind LightGBM on the same features (12.9% vs 14.0%, lift 2.38x vs 2.58x; `design.md`). The page shows the 6
 curves with the highest importance, as odds multipliers on one shared log scale (same reason as the
 lift bars), its range taken from the data so no curve is clipped, cut to the feature's 1st to 99th percentile since the outer bins hold few shots. Each bin draws as
 a flat step to its own end. Concept features are raw CLIP similarities, which mean nothing as numbers,
@@ -368,6 +394,15 @@ so their x axis reads only "low" and "high". The
 section is hidden when `model_ebm.json` doesn't exist.
 Each curve is blue where it is above 1x and red below, the page's more/less colors, so a reader
 doesn't have to check the axis to see which side a stretch is on.
+
+**Does star power matter?** (2026-12-04, `#stars-sec`, `stars()` in `js/index.js`). A negative result
+is still a result, so it gets a card: the subtitle answers "Not really". Three rows, each the pick rate
+of shots with someone on screen over the pick rate of shots without: lead actor on screen 1.10x, a
+top-3 billed actor 1.02x, anyone on screen 0.71x. The ratio is to shots without, not to the average
+shot like the lift tables, because the question is with vs without. The note under the chart says "565
+films with actor tags", since the card covers about half the films. Same stem-and-dot marks as Across
+genres; the card hides when `rq1.json` has no `stars` key. Where the card sits on the page is open
+(`TODO.md`).
 
 **Over the decades.** Small multiples, one per trailer measure, decades on x from the 1960s (earlier
 decades have 1 to 13 trailers), each a median (or share) with a 95% band from resampling that
@@ -377,6 +412,15 @@ TrailerScope, since decade is what the pacing styles follow. Each chart has a on
 explainer under its title (`DECADE_EXPLAIN` in `js/index.js`), and the subtitle says what the band means
 in plain words instead of "95% intervals, resampling films": visitors don't know what a measure like
 "has clear orchestra" means, and the stats jargon told them nothing.
+
+**Across genres** (2026-12-04, after Over the decades). One small chart per measure (8, picture on the
+first row, sound on the second, like the decades), genres sorted by value. Each genre is a stem from
+the all-trailers line (for the two "picked" measures, the genre's average shot at 1x) to its dot: blue
+above, red below, grey within 2% of the line. The x axis spans the genres' own range, not zero: genre
+differences are relative, and a zero-based bar hid them (cuts per minute runs from about 38 to 45, which
+looked flat). A film counts in each of its genres, since no single tag is its main genre (`design.md`,
+Viz pages, also for why these genres and measures). Hovering a genre lights it up in all 8 charts; a
+Table view lists every value. No intervals: the point is the ranking and the gap to all trailers.
 
 **YouTube is the video source; the public site adds frame sheets** (`js/ytmedia.js`, `site_build.py`).
 The Trailer View plays each trailer through YouTube's player, locally and on the public site: it is the
@@ -426,6 +470,40 @@ with a quiet histogram of all trailers, a blue tick for this one and its percent
 percentile"); the first and last quarter share one row. Percentiles, not "more than 87% of trailers",
 and "average position in the film", not "draws from", after a read-through found both hard to parse.
 
+
+### About page (`viz/about.html`, `styles/about.css`)
+
+**Two columns of cards, with the two models named** (2026-12-04). Left: "The project" and "The data,
+and who else works on this". Right: "How it works" (five numbered steps) and "Words of caution". Below:
+three cards that link to the pages.
+- "The project" opens with a plain introduction (what the site is, who made it, the course), then the
+  question, then one paragraph on the two-model setup: the first model finds every trailer shot in its
+  film, which gives the answer key; the second guesses which shots the trailer will use, and we open it
+  up to see what it learned. Visitors, and we ourselves, could not say in one sentence what the project
+  does, and the matching model and the predicting model blurred into "the model".
+- Steps 2 and 4 are titled "Model 1, matching" and "Model 2, prediction" for the same reason, and step 5
+  (trailer styles) opens "No prediction here", so TrailerScope isn't read as a third model. No nicknames
+  for the models; the other pages and the code keep "alignment" and "model".
+- Step 4 gives the held-out test (217 films, 14.5% vs 5.1% random) and says the Findings curves come
+  from a simpler twin we can read directly (the EBM), about one point of accuracy behind.
+- "The data, and who else works on this" gives MovieNet (2020, 1,100 films, three still frames per
+  shot) and the field: Smeaton 2006, IBM Watson's Morgan trailer in 2016, and newer systems whose best
+  exact-match scores are 16% to 24% on their own films, so our 15% has a reference. Checked against the
+  MovieNet paper and `related_work.md`.
+- "For copyright reasons the download holds three small still frames per shot" is our inference. The
+  MovieNet paper does not give copyright as the reason it ships keyframes instead of video; the
+  sentence is kept on purpose as the likely explanation.
+- Step 1 says MovieNet's own trailer link is used "when it still works and is a proper trailer (about
+  4 in 10)": 468 of the 1,082 rows in `trailer_status.csv` have `source` = `movienet`, the rest are
+  search picks.
+- "Words of caution" has four items: not causal, matching isn't perfect, the model misses most picks
+  (85 of 100 are wrong even though it beats random by a wide margin), no films after 2018.
+
+**Trial, undecided: `viz/about2.html`** (`styles/about2.css`, `js/about2.js`). A more visual version
+with the same facts: a six-stage flow and a stepper with a diagram per step. It is not in
+`site_code.PAGES`, so it is not deployed; one of the two pages will stay (`TODO.md`).
+
+Numbers on the page are typed in, so check them after a rerun.
 
 ### TrailerScope (`viz/trailerScope.html`, `js/trailerScope.js`, `clusters.csv`)
 

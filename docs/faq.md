@@ -8,8 +8,8 @@ Plain answers to the questions a grader, a reader or the Q&A crowd will ask. "Li
 
 **No. It's about 2.8 times random, and in the same ballpark as published work that uses full video.**
 
-- On 217 films the model never saw, it picks as many film shots as the trailer used. 14.7% of those picks were really in the trailer; random picks got 5.2%. Lift 2.85x.
-- (Sidenote: lift divides by the expected random rate, about 5.2%, which this random run landed on.)
+- On 217 films the model never saw, it picks as many film shots as the trailer used. 14.5% of those picks were really in the trailer; random picks got 5.1%. Lift 2.83x.
+- (Sidenote: lift divides by the expected random rate, about 5.1%, which this random run landed on.)
 - Because we pick exactly as many shots as the trailer used, our precision = recall = exact F1 (F1 is the usual mix of the two). So we can sit next to F1 papers.
 - Published exact-match numbers, with full video, on a different dataset (CMTD): TGT reimplemented 0.12 to 0.16 F1, SSMP 0.16 to 0.24, BEAT 0.19 to 0.23 (best published). SSMP and BEAT are preprints.
 - Papalampidi et al. (TPAMI 2024), share of 10 picked shots that are in the trailer: random 5.6, CCANet 15.1, theirs 16.4 to 17.8. Smeaton et al. 2006 used our exact metric (R-Precision: precision at the trailer's shot count).
@@ -33,7 +33,7 @@ Source: `docs/related_work.md` section 1.
 
 - Tolerance: a pick counts as right if it lands within N shots of a real trailer shot. Editors pick moments, so the shot next door is almost right.
 - We tried ±1, ±3 and ±5 shots on 2026-10-28. Our picks score higher, but random picks get the same boost.
-- Lift over random fell from 3.6x exact to 2.4x at ±1 and 1.9x at ±3 (an older model run, so the exact lift isn't today's 2.85x).
+- Lift over random fell from 3.6x exact to 2.4x at ±1 and 1.9x at ±3 (an older model run, so the exact lift isn't today's 2.83x).
 - Papers that use tolerance can't go next to exact numbers: SSMP jumps from 0.16 to 0.63 F1 at ±2 shots.
 
 Source: `docs/experiments.md` (2026-10-28), `docs/related_work.md` section 1.
@@ -64,11 +64,11 @@ Source: `docs/design.md`, `docs/experiments.md`.
 
 ### Does where in the film matter once you know everything else?
 
-**A little. Clear across all 1,080 films, too small to see on the 217 held-out ones alone.**
+**A little. Clear across all 1,080 films, too noisy to call on the 217 held-out ones alone.**
 
-- Across all 1,080 films (each scored by a model that didn't train on it): adding position on top of everything else raises lift by 0.09 (95% interval 0.05 to 0.13, p < 0.0001), better on 454 films, worse on 367.
-- On the 217 held-out films: +0.01 (interval -0.10 to 0.10), no clear gain. 217 films is too few to see a gain this small. (Before the December trailer swaps this came out +0.10, p 0.025, so it bounces around.)
-- Position alone is 1.35x random, on both.
+- Across all 1,080 films (each scored by a model that didn't train on it): adding position on top of everything else raises lift by 0.08 (95% interval 0.04 to 0.12, p < 0.0001), better on 490 films, worse on 361.
+- On the 217 held-out films: +0.08 (interval 0.00 to 0.16, p 0.048), borderline. Not settled though: it was +0.01 (p 0.90) before the 2026-12-04 swap of 16 trailers and +0.10 (p 0.025) before the 2026-12-02 swaps. On 217 films a handful of trailers flips it.
+- Position alone is about 1.35x random, on both.
 
 Source: `data/features/model_heldout.json` (`position_locked_test`, `position_all_films`).
 

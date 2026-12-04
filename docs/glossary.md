@@ -16,12 +16,16 @@
 | FPR | false positive rate: share of impostor scores (best match in a different film) at or above the threshold |
 | blank shot | a shot that looks like a solid black, white or grey frame (fades, black frames) |
 | margin | best score minus the best score outside ±3 neighboring film shots; low margin = ambiguous |
+| Model 1, matching | the About page's name for the alignment step: CLIP compares every trailer shot with every shot of its film and keeps the closest one if it is close enough; its output is the answer key (`in_trailer`) |
+| Model 2, prediction | the About page's name for the RQ1 model (LightGBM): scores every film shot for whether the trailer used it, tested on the 217 locked films; its simpler readable twin is the EBM |
+| star features | `lead_on`, `top3_on`, `n_named`, `star_area`, `star_share`: who is on screen, from MovieNet cast boxes and billing order (565 films); tested, not in the model (`star_experiment.json`) |
 | trailerness | the RQ1 model's predicted probability that a film shot appears in the trailer |
 | `in_trailer` | label: at least one matched trailer shot points at this film shot |
 | readable features | features with names people understand (position, dialogue, scale, content, editing) |
 | CLIP block | the shot embedding (PCA'd) as one feature group; SHAP shown as one "other appearance" value |
 | AP / PR-AUC | average precision, area under the precision/recall curve; used because only about 4% of shots are positive |
 | precision at trailer length | per film, precision of the top-k shots where k is how many shots the trailer used (R-precision, `r_prec`); the landing page and the Trailer View header call it the share of the model's picks that made the trailer |
+| model's picks | in the Trailer View, the film's top-scored shots by `film.trailerness`, as many as the trailer used; the header line counts how many made the trailer, and the Trailer vs Model Picks tab shows them next to the trailer's shots |
 | tolerance (±k shots) | in `model_eval`, a top-ranked film shot counts as a hit if a used shot is within k film shots of it; random gets the same tolerance |
 | lift | a rate over the rate you'd get by chance. Model: precision at trailer length over the films' mean base rate, at the same tolerance (random = 1x). RQ1 page: pick rate of a kind of shot over the average shot's pick rate (1x = no difference) |
 | edge shots | film shots in the first and last 1% of a film (studio logos, credits); left out of the RQ1 model and page |

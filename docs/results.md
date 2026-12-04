@@ -3,6 +3,113 @@
 Numbers as of each run, newest first. Source files in brackets. Old entries stay, so we can see how
 numbers moved as the data and methods changed.
 
+## 2026-12-04: 16 more trailers swapped for clean studio uploads
+
+**Data** [`trailer_status.csv`, `trailer_recovery.csv`, `summary.json`]: 13 foreign-market uploads
+(burned-in subtitles or local branding), 2 videos holding several trailers (The Royal Tenenbaums, The
+Brothers Bloom) and Battles Without Honor and Humanity's subtitled copy were replaced; every pick was
+checked on a contact sheet and its matched shot pairs, and all 16 passed `swap apply`'s check. Love
+Contractually kept its copy (no clean one found); No Strings Attached kept its subtitled trailer
+because it is hand-labeled. Same 1,080 films and 1,568,613 film shots, 4.59% positive (was 4.60%).
+92,612 trailer shots (was 92,766), 90% matched, per-trailer median match 0.906. Cutoff pinned at 0.515.
+RQ2 clusters were not refit (see `limitations.md`).
+
+**Model** [`model_eval.json`, `model_heldout.json`, `model_ebm.json`]: out of fold, full 14.96% (lift
+2.77x), readable 13.95% (2.58x). Locked test, same 217 films: full 14.55% (2.83x, was 14.69%, 2.85x),
+random 5.14% (was 5.17%), readable 13.73% (2.67x). EBM lift 2.38, `ap_film` 0.107.
+
+**Story position** (paired by film): all films +0.08x (CI 0.04 to 0.12, p 6e-5, was +0.09). Locked
+test +0.08x (CI 0.00 to 0.16, t-test p 0.048, Wilcoxon p 0.032), was +0.006 (p 0.90). Swapping 16
+trailers (4 in the test set) moved it from nothing to borderline, so the locked-test number is still
+too noisy to cite either way; the all-films test is the one to quote.
+
+## 2026-12-04: stars don't help the model
+
+Does "a star is on screen" help predict which shots make the trailer? No. (`star_experiment.json`;
+`star_features.py`, `star_experiment.py`.) Run on the 565 films with named MovieNet cast annotations
+(896,133 shots, 4.3% in a trailer), 5 folds grouped by film, same LightGBM settings as `model.py`. Five
+features: `lead_on` (top-billed actor on screen), `top3_on`, `n_named`, `star_area`, `star_share`.
+
+| model | precision at trailer length | lift |
+|---|---|---|
+| full | 0.1353 | 3.12x |
+| full + star | 0.1360 | 3.13x |
+| full + person (any body box, no identity) | 0.1357 | 3.13x |
+| readable | 0.1243 | 2.86x |
+| readable + star | 0.1232 | 2.84x |
+
+- Paired by film (bootstrap 95% interval over the 565 films): full + star vs full +0.0007 (-0.0019 to
+  +0.0032; 227 films better, 207 worse); readable + star vs readable -0.0012 (-0.0037 to +0.0014);
+  full + person vs full +0.0004 (-0.0023 to +0.0033). All three intervals cover zero, and the plain
+  "a person is on screen" control does as much as the star features.
+- On their own: the lead is on screen in 28.5% of shots, and those are picked 4.65% of the time vs 4.22%
+  without (1.10x). A top-3 actor: 4.38% vs 4.30%. Any person box (83.3% of shots): 4.06% vs 5.73% without,
+  so shots with no people are picked more.
+- The star features get 2.4% of the full + star model's split gain (5.1% in readable + star). Coverage:
+  65.3% of shots have a named person; the lead is detected at least once in 550 of the 565 films.
+- Caveats: body boxes only (face boxes are null in our copy), 3 keyframes per shot, an unannotated shot and an empty one both read 0,
+  billing order is a proxy for stardom, and 565 of 1,080 films. Precision here (0.135) is below the
+  all-film 0.150 because the positive rate is lower (4.3%); the lift is higher (3.12x).
+- Decision: not added to `model.py`. Kept as a negative result.
+
+## 2026-12-04: why about 15%: is it a data problem?
+
+Exact match is 15.0% out of fold (`model_eval.json`), 14.5% on the locked test (`model_heldout.json`, after the 2026-12-04 swap). Why not higher:
+- **Labels aren't the ceiling.** Matching is about 87 to 89% right against hand labels (precision 0.87,
+  recall 0.92; second labeler P 0.89 R 0.89), and two labelers agree 81% (kappa 0.81). That caps us near
+  85%, not 15%.
+- **More data and bigger models hit the same wall.** Published models use full video features and up to
+  about 20x more films, yet exact match lands at 16% to 24% (SSMP, BEAT). TGT, trained on 23,304 pairs,
+  gets 7% to 16% when others re-run it with exact matching (MMSC, SSMP).
+- **The real limit is likely the task itself** (hypothesis, not measured). A scene has several
+  near-interchangeable shots, and which one the editor took is close to a coin flip. Consistent with: under
+  the any-trailer-shot rule the model's gap over random grows from 9.6 points (exact) to 14.2 (±2), so the
+  model finds the right stretch more than the exact shot. A human-ceiling test would check it (TODO).
+- **Missing inputs editors use.** Film audio (not in MovieNet; quotability could be scored from subtitle
+  text), spoiler awareness (feasible: `plot_paras`, and the HPC spoiler judge run is in progress), studio
+  marketing choices (not observable), motion (we have keyframes only). Stars were on this list; tested
+  the same day, no gain (entry above). Scene boundaries exist for 318 films and could support a
+  scene-level metric.
+
+## 2026-12-04: tolerance rules and windows, against random
+
+In-session, from the Trailer View page data (out-of-fold scores, all 1,082 films), not saved as a script yet.
+Precision at trailer length, model vs random. Full table and the papers' rules in `related_work.md` section 4.
+- exact: 15.3% vs 5.7%
+- any trailer shot within w (the papers' rule): ±1 26.8% vs 14.2%, ±2 35.2% vs 21.0%; the earlier ±3 42% vs
+  27% and ±5 51% vs 36% use this rule too
+- one-to-one (each trailer shot credits one pick): ±1 22.5% vs 13.5%, ±2 27.3% vs 19.1%, ±3 30.9% vs 23.6%,
+  ±5 36.2% vs 30.8%
+- scaled to film length, one-to-one: ±0.25/0.5/1% of the film's shots 32.5/40.5/49.8% vs 26.1/36.8/49.1%
+- time windows, one-to-one: ±10/30/60 s 24.8/37.0/46.8% vs 19.8/35.8/47.4%
+- picks forced at least 11 shots apart: exact 15.3% to 11.8%; the model's picks cluster no more than the
+  trailer's (27% vs 26% within 2 shots of the next)
+
+Read: wide or length-scaled windows lift random as much as the model. Exact stays the headline; ±1 and ±2
+under the any-trailer-shot rule are the literature anchor, always with random.
+
+## 2026-12-04: trailer measures across genres
+
+**By genre** [`rq1.json` `genres`, from `clusters.csv`, `trailer_sound.csv` and the film shot table]. The 11
+genres with the most films (Drama 679 trailers down to Horror 110); a film counts in each of its genres. Medians
+per trailer, shares of trailers, or for kiss and laugh the pick rate of the film's top 10% shots for the concept
+over that genre's average shot. No intervals.
+
+| measure | all trailers | highest | lowest |
+|---|---|---|---|
+| cuts per minute | 39.6 | Action 44.8 | Romance 37.6 |
+| shots from the film's last quarter | 17.1% | Horror 19.8% | Comedy 13.9% |
+| kiss shots picked | 1x | Romance 1.21x | Adventure 0.89x |
+| laughing shots picked | 1x | Comedy 0.97x | Sci-Fi 0.76x |
+| time with music | 64.7% | Romance 73.3% | Horror 57.1% |
+| dark music (scary or angry) | 45.4% | Horror 84.5% | Romance 14.9% |
+| has booms or whooshes | 15.7% | Action 38.1% | Romance 3.2% |
+| words per minute | 82.2 | Comedy 105.6 | Horror 57.0 |
+
+Laughing shots are picked less than the average shot in every genre, comedy included. Genres differ in decade
+mix (Action and Sci-Fi skew newer): booms or whooshes keeps about half its genre effect once decade is taken
+out, dark music and words per minute barely change (in-session check, not saved).
+
 ## 2026-12-03: trailers avoid late film, not spoilers (`spoiler_paras`)
 
 297 films with plot paragraphs judged 0 (setup) to 3 (the ending); each film shot takes its paragraph's level

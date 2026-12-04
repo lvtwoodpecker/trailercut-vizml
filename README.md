@@ -48,6 +48,7 @@ Its `trailers.csv` has one row per film with only the trailer link in use: `imdb
 | `data/features/model_tune.json` | RQ1 model variants (extra feature groups, ranker, LightGBM settings) on the same folds |
 | `data/features/model_heldout.json`, `locked_test_films.csv` | RQ1 models on a locked 20% of films never trained on, and story position's paired test; the test films, pinned so reruns use the same ones |
 | `data/features/model_ebm.json` | glass-box EBM on the readable features: metrics and one curve per feature |
+| `data/features/star_experiment.json` | experiment: star features (lead actor on screen and related, from MovieNet cast boxes) added to the RQ1 model on the 565 annotated films; no gain |
 | `data/features/player_box.json` | per trailer the video's shape and where the picture sits in the frame (bars baked in), so the public Trailer View can clip the bars (`player_box`, run after `site_build`, then `site_build` again) |
 | `data/features/case_studies.json` | trailers at the extremes of order, ending share, sound sync and model hits |
 | `data/features/alignment_diagnostics.json` | match scores by hand label, match rate by trailer language, likely missed cuts |
@@ -56,7 +57,7 @@ Its `trailers.csv` has one row per film with only the trailer link in use: `imdb
 | `data/features/trailers.parquet` | RQ2 table: one row per trailer |
 | `data/features/clusters.csv`, `cluster_report.json` | cluster labels, stability, genre/decade association |
 | `labels/` | hand-labeling sample, gold labels for alignment, and `label_trailers.csv` (which trailer each labeled film had); the generated pages (`label_tool.html`, `swap_review.html`, `audit_review.html`, `split_review.html`) and their images (`labels/img/`, `labels/swap_img/`, `labels/split_img/`) are not committed |
-| `viz/index.html`, `viz/trailerScope.html`, `viz/trailerView.html` | the D3 pages: landing page (what gets picked across all films, over the decades), TrailerScope (trailer styles) and the Trailer View; scripts in `viz/js/`, styles in `viz/styles/`; their data (`viz/data/`) is generated and not committed |
+| `viz/index.html`, `viz/trailerScope.html`, `viz/trailerView.html` | the D3 pages: landing page (what gets picked across all films, over the decades, across genres), TrailerScope (trailer styles) and the Trailer View; scripts in `viz/js/`, styles in `viz/styles/`; their data (`viz/data/`) is generated and not committed |
 
 ## Setup
 
@@ -105,7 +106,7 @@ not in `run_all.sh`; they live in `scripts/curate.sh` (below).
 | rq2 (opt-in) | clustering | `trailercut.cluster` | k-means + HDBSCAN, bootstrap stability, NMI vs genre/decade against a permutation null |
 | rq2 (opt-in) | case finder | `trailercut.case_studies` | trailers at the extremes of order, ending share, sync and model hits |
 | viz | Trailer View data | `trailercut.viewer_export` | one JSON per trailer in `viz/data/` (gitignored), average shot colors for the movie barcode, and the loudness/cut curves (computed here, cached in `cache/curves/`) |
-| viz | RQ1 page data | `trailercut.rq1_export` | pick-rate lifts with film-bootstrap intervals, plus the 6 most important EBM curves if `model_ebm.json` exists and the held-out model results if `model_heldout.json` does; `viz/data/rq1.json` (gitignored) |
+| viz | RQ1 page data | `trailercut.rq1_export` | pick-rate lifts with film-bootstrap intervals, plus the 6 most important EBM curves if `model_ebm.json` exists and the held-out model results if `model_heldout.json` does, trailer measures by decade and by genre (`--only-genres` redoes just the genres), the star pick rates if `star_experiment.json` exists (`--only-stars` refreshes just those); `viz/data/rq1.json` (gitignored) |
 | ebm (opt-in) | glass-box model | `trailercut.model_ebm` | explainable boosting machine on the readable features, same folds; one curve per feature (`--plot-only` redraws the figure) |
 
 ### Changing the inputs (`scripts/curate.sh`)
@@ -168,10 +169,11 @@ Type your name in the Labeler box (empty exports `gold_anon.json`, which counts 
 D3 page for one trailer at a time. The header also says how the model did on this film: it picks as
 many film shots as the trailer used (out-of-fold scores) and the share that made the trailer. The
 trailer plays next to a "now" panel (the current trailer frame
-vs the film frame it matched, and why the model rates that film shot). Under it, one card with four
+vs the film frame it matched, and why the model rates that film shot). Under it, one card with
 tabs: Shot Alignment (the trailer's cuts, a sound track, the film as a movie barcode and a curve from
-each matched trailer shot to where it sits in the film), Sound & Dialogue, Trailer vs Film Order and
-Compared with All Trailers. The video drives everything: drag the strip or a sound track to scrub,
+each matched trailer shot to where it sits in the film), Sound & Dialogue, Trailer vs Film Order,
+Trailer vs Model Picks (a two-row timeline of where each side picks, over the frames of the shots only the
+trailer used, the shots both chose and the model's other picks) and Compared with All Trailers. The video drives everything: drag the strip or a sound track to scrub,
 click a film shot to jump to the trailer shot that uses it (click again for its next use), click a dot
 in the order scatter to seek there. Hover previews while paused. Keys: space or `k` play/pause,
 left/right shot, Home, `c` captions, `m` sound, Esc. `?t=41` opens at 0:41; without it the page opens
