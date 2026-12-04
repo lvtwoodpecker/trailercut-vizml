@@ -121,7 +121,7 @@ function story(rows) {
     const first = rows[0], late = rows.reduce((a, b) => b.lift < a.lift ? b : a);
     table("story", [["position in film", r => `${Math.round(100 * (r.level - 0.025))} to ${Math.round(100 * (r.level + 0.025))}%`],
     ["picked vs average", r => xm(r.lift)], ["95% interval", xci], ["shots", nfmt], exCol], rows);
-    d3.select("#story-sub").text(`Shots from the start of the film make the trailer ${asOften(first.lift)} as average; shots around ${Math.round(100 * late.level)}% in, ${asOften(late.lift)}.`);
+    d3.select("#story-sub").html(`Shots from the start of the film make the trailer ${asOften(first.lift)} as average! A lot of trailers use the final shot, but generally later shots are not used as often.`);
 }
 
 // share of the model's picks that really made the trailer (it picks as many shots as the trailer used);
@@ -158,7 +158,7 @@ const label = n => ({
 function ebm(curves, lift) {
     const box = d3.select("#ebm").html("");
     if (!curves) { d3.select("#ebm-card").style("display", "none"); return; }
-    d3.select("#ebm-sub").text("Odds of making the trailer vs the average shot. Band: model uncertainty. Grey: where the shots are.");
+    d3.select("#ebm-sub").text("Odds of making the trailer vs the average shot. Grey: where the shots are.");
     // one y range for every panel, from the data, so nothing is clipped and panels compare
     const all = curves.flatMap(c => c.y), Y = [Math.min(0.8, d3.min(all) / 1.08), Math.max(1.25, d3.max(all) * 1.08)];
     const ticks = [0.5, 0.75, 1, 1.5, 2, 3].filter(t => t >= Y[0] && t <= Y[1]);   // few, so the labels don't crowd
@@ -210,10 +210,10 @@ function ebm(curves, lift) {
 
 // what each decade chart measures, in plain words
 const DECADE_EXPLAIN = {
-    cuts: "How many times a minute the trailer jumps to a new shot. The dot is the typical trailer that decade.",
-    fast: "Share of trailers in the quick-cutting group on TrailerScope's pacing map: lots of short shots, back to back.",
-    ending: "How much of a typical trailer comes from the last quarter of the movie. Lower means they hold more of the ending back.",
-    found: "How much of the trailer we could match to a real shot in the film. The rest is mostly made just for the trailer: title cards, logos, alternate takes.",
+    cuts: "How many times a minute the trailer cuts to a new shot.",
+    fast: "Share of trailers that feature quick cuts.",
+    ending: "How much of a typical trailer comes from the last quarter of the movie.",
+    found: "How much our model matched trailer shots to the film. Most of the mismatches came from title cards, logos, or alternate takes.",
     music: "How much of the trailer has music playing. An AI that recognizes sounds listens in 10-second chunks.",
     dark: "Share of trailers whose music leans scary or angry more than sad, tender, happy or funny.",
     boom: "Share of trailers with at least one of those big BWOMP hits or swooshes modern trailers love.",
@@ -257,13 +257,12 @@ d3.json(`${(window.SITE && window.SITE.data) || "data/"}rq1.json`).then(D => {
         if (D.heldout && D.heldout.models) models(D.heldout.models);
         else if (D.models) models(D.models, D.best_model);
         if (D.heldout) {
-            d3.select("#models-sub").text(`For each film the model picks as many shots as the trailer used. How many of its picks really made the trailer, on ${D.heldout.test_films} films it never saw.`);
+            d3.select("#models-sub").text(`For each film, the model picks the same number of shots as the real trailer. We then test it on ${D.heldout.test_films} films it never saw to see how many it got right.`);
             d3.select("#heldout-sub").text(`Adding where in the film on top of everything else helps a little: small, but clear across all ${d3.format(",")(D.n_films)} films.`);
         }
         ebm(D.ebm, D.ebm_lift);
         story(D.story);
-        if (D.depth) d3.select("#depth-sub").text(`Most trailers peek at the ending (${Math.round(100 * D.depth.reach_last_10)}% use a shot from the last 10%), ` +
-            `but 90% of their shots come from the first ${Math.round(100 * D.depth.median_p90)}%.`);
+        if (D.depth) d3.select("#depth-sub").text(``);
         for (const k of ["scale", "length", "dialogue"]) { dotPlot(k, D[k]); sub(k + "-sub", D[k]); }
         if (D.dialogue_films) { const el = d3.select("#dialogue-sub"); el.text(`${el.text()} ${D.dialogue_films} films with subtitles.`); }
         dotPlot("content", D.content, 120);
