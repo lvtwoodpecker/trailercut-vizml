@@ -1,6 +1,7 @@
 """Export what gets picked across all films, for the RQ1 page (viz/rq1.html).
 
-Every number is a lift: the pick rate of a kind of shot divided by the pick rate of the average shot.
+The shot tables are lifts: the pick rate of a kind of shot divided by the pick rate of the average shot.
+It also exports per-trailer measures by decade and across the 11 biggest genres (`decades`, `genres`).
 Intervals are 95% from resampling films (not shots), so one film can't carry a result.
 Uses the same shots as the model (logos/credits at the film's edges excluded, see model.EDGE).
 
@@ -10,6 +11,8 @@ page links to the Trailer View.
 Writes viz/data/rq1.json (gitignored, rebuilt in under a minute)
 
   python -m trailercut.rq1_export [--boot 300]
+  python -m trailercut.rq1_export --only-genres   # recompute just `genres` into the existing rq1.json
+  python -m trailercut.rq1_export --only-stars    # refresh just `stars` from star_experiment.json
 """
 import argparse
 import json
@@ -137,12 +140,98 @@ def decades(rng, boot=500):
     return out
 
 
+# genres: the 11 with the most films (as in TrailerScope); a film counts in each of its genres. Picture on the
+# first row, sound on the second, like the decades. A "pick" series is shot level: how often that kind of shot
+# (the film's top 10% for the concept) makes the trailer vs that genre's average shot.
+GENRE_N = 11
+GENRE_SERIES = [  # key, label, column or concept, kind (median | share | pick), unit (x: number, %: fraction, lift)
+    ("cuts", "cuts per minute", "cuts_per_min", "median", "x"),
+    ("ending", "shots from the film's last quarter", "final_act_share", "median", "%"),
+    ("kiss", "kiss shots picked", "c_kiss", "pick", "lift"),
+    ("laugh", "laughing shots picked", "c_laugh", "pick", "lift"),
+    ("music", "time with music", "music_share", "median", "%"),
+    ("dark", "dark music (scary or angry)", "dark_mood", "share", "%"),
+    ("boom", "has booms or whooshes", "boom_whoosh", "share", "%"),
+    ("words", "words per minute", "words_per_min", "median", "x"),
+]
+
+
+def genres(df):
+    tr = pd.read_csv(FEATURES / "clusters.csv")
+    snd = FEATURES / "trailer_sound.csv"
+    if snd.exists():
+        tr = tr.merge(pd.read_csv(snd), on="imdb_id", how="left")
+        for c in ["dark_mood", "boom_whoosh"]:
+            tr[c] = tr[c].astype(float)
+    names = tr.genres.str.split("|").explode().value_counts().head(GENRE_N).index.tolist()
+    has = lambda frame, g: frame.genres.fillna("").str.split("|").apply(lambda l: g in l)
+    shots = df.merge(tr[["imdb_id", "genres"]], on="imdb_id", how="left")
+    in_g = {g: (has(tr, g), has(shots, g)) for g in names}
+    out = []
+    for key, label, col, kind, unit in GENRE_SERIES:
+        pts = []
+        for g in names:
+            t, sh = in_g[g]
+            if kind == "pick":
+                d = shots[sh]
+                v, n = d.in_trailer[d[f"rel_{col}"] >= 0.9].mean() / d.in_trailer.mean(), int(d.imdb_id.nunique())
+            else:
+                if col not in tr:
+                    break
+                x = tr.loc[t, col].dropna()
+                v, n = (x.mean() if kind == "share" else x.median()), len(x)
+            pts.append(dict(genre=g, v=float(v), n=n))
+        if not pts:
+            continue
+        if kind == "pick":
+            allv = 1.0   # the genre's own average shot
+        else:
+            x = tr[col].dropna()
+            allv = float(x.mean() if kind == "share" else x.median())
+        out.append(dict(key=key, label=label, unit=unit, all=allv, pts=sorted(pts, key=lambda p: -p["v"])))
+    return out
+
+
+# star power (negative result): pick rates with vs without billed actors on screen, and what the star
+# features add to the model. Reads star_experiment.json (star_experiment.py); None if it hasn't been run.
+STAR_ROWS = [("lead_on", "lead actor on screen"), ("top3_on", "a top-3 billed actor on screen"), ("person_on", "anyone on screen")]
+
+
+def stars():
+    path = FEATURES / "star_experiment.json"
+    if not path.exists():
+        return None
+    d = json.loads(path.read_text())
+    rows = [dict(level=label, rate_with=u["p_trailer_on"], rate_without=u["p_trailer_off"],
+                 ratio=u["p_trailer_on"] / u["p_trailer_off"], share=u["share_on"])
+            for key, label in STAR_ROWS if (u := d["univariate"].get(key))]
+    dl = d["paired_delta"]["full+star vs full"]["r_prec"]
+    return dict(films=d["n_films"], shots=d["n_shots"], rows=rows,
+                model=dict(delta=dl["mean"], lo=dl["ci95"][0], hi=dl["ci95"][1]))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--boot", type=int, default=300)
+    ap.add_argument("--only-genres", action="store_true", help="recompute only the genre section of an existing rq1.json")
+    ap.add_argument("--only-stars", action="store_true", help="refresh only the star section of an existing rq1.json (no shot table load)")
     a = ap.parse_args()
+    if a.only_stars:
+        out = json.loads(OUT.read_text())
+        out["stars"] = stars()
+        if out["stars"] is None:
+            out.pop("stars")
+        OUT.write_text(json.dumps(out, allow_nan=False))
+        print("->", OUT)
+        return
     rng = np.random.default_rng(0)
     df = load(pcs=2)  # only need the context/relative features here
+    if a.only_genres:
+        out = json.loads(OUT.read_text())
+        out["genres"] = genres(df)
+        OUT.write_text(json.dumps(out, allow_nan=False))
+        print("->", OUT)
+        return
     out = dict(n_shots=len(df), n_films=int(df.imdb_id.nunique()), positive_rate=float(df.in_trailer.mean()))
 
     df["pos_bin"] = (np.clip(df.story_pos, 0, 0.9999) * 20).astype(int) / 20 + 0.025
@@ -224,6 +313,9 @@ def main():
     out["depth"] = dict(trailers=len(deep), median_deepest=float(np.median(deep[:, 0])),
                         reach_last_10=float((deep[:, 0] > 0.9).mean()), median_p90=float(np.median(deep[:, 1])))
     out["decades"] = decades(rng)
+    out["genres"] = genres(df)
+    if (st := stars()) is not None:
+        out["stars"] = st
     OUT.write_text(json.dumps(out, allow_nan=False))
     print("->", OUT)
 

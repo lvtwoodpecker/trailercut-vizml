@@ -11,6 +11,7 @@
 #   bash scripts/curate.sh swap-download     download them slowly, one at a time (resumable)
 #   bash scripts/curate.sh swap-apply        check and swap in the downloaded candidates (resumable; --batch for hundreds)
 #   bash scripts/curate.sh swap-review       page to check replaced trailers by eye (labels/swap_review.html)
+#   bash scripts/curate.sh pending-review    page for trailers no person has checked yet, most doubtful first (labels/pending_review.html)
 #   (add --set expand to swap-prepare/-search/-download/-apply to work on new films instead of flagged core ones)
 #   bash scripts/curate.sh split-propose     propose cuts inside glued trailer shots with CLIP (changes nothing)
 #   bash scripts/curate.sh split-review      page to spot-check a sample of them (labels/split_review.html)
@@ -32,6 +33,7 @@ case "${1:-}" in
   swap-download) shift; $PY -m trailercut.swap download "$@" ;;
   swap-apply)    shift; $PY -m trailercut.swap apply "$@" ;;
   swap-review)   $PY -m trailercut.swap_review ;;
+  pending-review) shift; $PY -m trailercut.pending_review "$@" ;;
   split-propose) shift; $PY -m trailercut.resplit_clip propose "$@" ;;
   split-review)  shift; $PY -m trailercut.resplit_clip review "$@" ;;
   split-report)  $PY -m trailercut.resplit_clip report ;;

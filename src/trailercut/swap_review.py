@@ -137,6 +137,7 @@ function draw(){
   <div class="old">${it.old_url ? `<a href="${it.old_url}" target="_blank">${it.old}</a>` : it.old}</div>
   <div class="new"><a href="${it.url}" target="_blank">${it.new}</a> <small>${it.channel}</small></div>
   ${it.flags ? `<div class="old">audit flags: ${it.flags}</div>` : ''}
+  ${it.why ? `<div><small>${it.why}</small></div>` : ''}
   <div class="main" style="margin-top:10px"><video id="vid" src="../data/trailers/${it.id}.mp4" controls preload="metadata"></video>
   <div class="pairs">${it.pairs.map(p => `<div><div class="pair"><img src="${p.t}"><img src="${p.f}"></div>
     <small>trailer ${p.time}s, film ${Math.round(p.pos * 100)}%</small></div>`).join('')}</div></div>
