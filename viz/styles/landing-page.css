@@ -34,6 +34,17 @@ main {
     height: auto;
 }
 
+#models .pub-band {
+    fill: var(--muted);
+    opacity: 0.12;
+}
+
+#models .pub-tick {
+    stroke: var(--muted);
+    stroke-dasharray: 2 3;
+    opacity: 0.5;
+}
+
 .section-head {
     display: flex;
     flex-direction: column;
@@ -226,13 +237,15 @@ svg {
     }
 }
 
-/* decades: picture on the first row, sound on the second */
-#decades {
+/* decades and genres: picture on the first row, sound on the second */
+#decades,
+#genres {
     grid-template-columns: repeat(4, 1fr);
 }
 
 @media (max-width: 900px) {
-    #decades {
+    #decades,
+    #genres {
         grid-template-columns: repeat(2, 1fr);
     }
 }
@@ -244,16 +257,19 @@ svg {
 }
 
 /* decades: a short explainer under each title; charts sit at the bottom so a row lines up */
-#decades>div {
+#decades>div,
+#genres>div {
     display: flex;
     flex-direction: column;
 }
 
-#decades>div>svg {
+#decades>div>svg,
+#genres>div>svg {
     margin-top: auto;
 }
 
-#decades .explain {
+#decades .explain,
+#genres .explain {
     margin: 2px 0 6px;
     font-size: 12px;
     line-height: 1.4;

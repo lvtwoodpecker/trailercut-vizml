@@ -208,7 +208,7 @@ input:focus-visible {
 .trailer-only {
     width: 100%;
     max-width: none;
-    height: 280px;
+    height: var(--media-h, 220px);
     aspect-ratio: 16 / 9;
     border-radius: 4px;
     margin: 0 auto;
@@ -926,12 +926,13 @@ svg {
 
 .tab-pane {
     width: 100%;
-    height: 300px;
+    min-height: 300px;   /* the alignment map is taller than the other tabs; let it show whole */
     margin-top: 18px;
 }
 
 .tab-pane.is-hidden {
     height: 0;
+    min-height: 0;
     overflow: hidden;
     visibility: hidden;
     pointer-events: none;
@@ -940,10 +941,15 @@ svg {
 }
 
 #snd,
-#order,
-#main {
+#order {
     width: 100%;
     height: 280px;
+}
+
+/* the alignment map is the main view: its height comes from the drawing */
+#main {
+    width: 100%;
+    height: auto;
 }
 
 /* header line: one muted sentence, numbers in ink */
@@ -965,4 +971,221 @@ svg text,
 .lbl-2 {
     font-family: "Poppins", sans-serif;
     font-variant-numeric: tabular-nums;
+}
+/* Trailer vs Model Picks: frames are film thumbnails */
+.pthumb .sprite-box,
+.pthumb img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 3px;
+}
+
+.pthumb {
+    border-radius: 3px;
+    outline: 2px dashed transparent;
+    outline-offset: 1px;
+}
+
+.pthumb.playable {
+    cursor: pointer;
+}
+
+.pthumb.near {
+    outline-color: var(--muted);
+}
+
+/* picks Combined: the timeline (drag to select a stretch) over three groups of frames. Neutral chrome: the
+   frames carry the color; ticks: trailer = --used, model = --pos, match = ink */
+.cbar {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-height: 20px;
+    margin: 0 0 4px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.cbar .cnote {
+    margin-right: auto;
+}
+
+.cbar .crange,
+.cbar .cclear,
+.cbar.used .chint {
+    display: none;
+}
+
+.cbar.on .crange,
+.cbar.on .cclear {
+    display: inline;
+}
+
+.cbar .crange {
+    color: var(--ink);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.cclear {
+    font: inherit;
+    color: var(--ink-2);
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0 8px;
+    cursor: pointer;
+}
+
+.cclear:hover {
+    color: var(--ink);
+}
+
+#combo {
+    /* the model's color here: the site's blue, next to the trailer's orange (--used); a match is an ink tick */
+    --c-model: var(--pos);
+}
+
+.combo-svg {
+    display: block;
+}
+
+/* a group's swatch, the same square as the Shot Alignment legend, in its timeline row's color */
+.csw {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+    align-self: center;
+}
+
+.csw-t {
+    background: var(--used);
+    fill: var(--used);
+}
+
+.csw-m {
+    background: var(--c-model);
+    fill: var(--c-model);
+}
+
+.csw-b {
+    background: var(--ink);
+}
+
+.chead .cdesc {
+    margin-left: 4px;
+    font-size: 12px;
+    font-weight: 400;
+    font-style: normal;
+    color: var(--muted);
+}
+
+.c-tenth {
+    stroke: var(--grid);
+}
+
+.ctk {
+    stroke-width: 1.5;
+    transition: opacity 0.15s;
+}
+
+.ctk-t {
+    stroke: var(--used);
+}
+
+.ctk-m {
+    stroke: var(--c-model);
+}
+
+.ctk-b {
+    stroke: var(--ink);
+    stroke-width: 2.5;
+}
+
+.ctk.hot {
+    stroke: var(--ink);
+    stroke-width: 3;
+    transform: scaleY(1.2);
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.ctk.out {
+    opacity: 0.2;
+}
+
+#combo .brush .selection {
+    fill: var(--ink);
+    fill-opacity: 0.07;
+    stroke: var(--axis);
+    shape-rendering: crispEdges;
+}
+
+/* three groups side by side, split by hairlines */
+.cgroups {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+
+.cgroup + .cgroup {
+    margin-left: 20px;
+    padding-left: 20px;
+    border-left: 1px solid var(--border);
+    align-self: stretch;
+}
+
+.chead {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-height: 22px;
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+}
+
+.chead b {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.chead small {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted);
+}
+
+.cgrid {
+    display: grid;
+}
+
+.cnone {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+#combo .pthumb {
+    transition: opacity 0.15s, filter 0.15s;
+}
+
+#combo .pthumb.out {
+    opacity: 0.18;
+    filter: grayscale(1);
+}
+
+#combo .pthumb.lit {
+    outline: 2px solid var(--ink);
+    opacity: 1;
+    filter: none;
 }

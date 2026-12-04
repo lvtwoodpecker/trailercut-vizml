@@ -339,13 +339,17 @@ function duration() {
 // 4:3 frame), and a fixed 16:9 box added more around them. D.player (player_box.py) has the video's shape and
 // the picture's box inside it as fractions; the player box takes the picture's own shape and the YouTube frame
 // is sized to the video's shape and shifted so the baked-in bars fall outside the box (clipped).
-const PLAYER_MAX_H = 280;
+const PLAYER_MAX_H = 220;   // kept short so the alignment map below is the main view
 function fitPlayer() {
     const p = D && D.player, frame = vid.querySelector("iframe, video");
     if (!p || !frame) return;
     const [x0, y0, x1, y1] = p.box, cw = x1 - x0, ch = y1 - y0, shape = p.aspect * cw / ch;
-    const h = Math.min(PLAYER_MAX_H, vid.parentElement.clientWidth / shape), w = h * shape;
+    const card = vid.parentElement, cs = getComputedStyle(card);
+    const room = card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);   // inside the padding, or it spills
+    const h = Math.min(PLAYER_MAX_H, room / shape), w = h * shape;
     Object.assign(vid.style, { width: `${w}px`, height: `${h}px`, aspectRatio: "auto" });
+    // the shot frame beside it takes the same height so the two panels line up
+    document.querySelector(".stage")?.style.setProperty("--media-h", `${Math.round(h)}px`);
     const fw = w / cw, fh = h / ch;
     frame.style.setProperty("inset", "auto");   // first: inset would reset left and top
     for (const [k, v] of Object.entries({ width: fw, height: fh, left: -x0 * fw, top: -y0 * fh }))
@@ -927,7 +931,156 @@ function groupOf(n) {
     return "editing";
 }
 
-function drawAll() { drawMain(); drawSound(); drawOrder(); drawCompare(); render(); }
+// ---- Trailer vs Model Picks: the trailer's shots vs the model's picks ----
+// Both sides are film shots shown by their film frame: the trailer's are the film shots it used, the model's
+// are its top-scored shots, as many as the trailer used.
+function cutSets() {
+    const f = D.film, { order, k } = modelPicks();
+    const editor = d3.range(f.n).filter(i => f.in_trailer[i]);
+    const model = order.slice(0, k).sort((a, b) => a - b);
+    const mSet = new Set(model);
+    return { editor, model, both: new Set(editor.filter(i => mSet.has(i))), k };
+}
+// three groups, each shot once, film order inside each: trailer only | both | model only
+function pickGroups() {
+    const { editor, model, both, k } = cutSets();
+    return { k, both, tOnly: editor.filter(i => !both.has(i)), bothL: editor.filter(i => both.has(i)), mOnly: model.filter(i => !both.has(i)), editor, model };
+}
+const pct = i => Math.round(100 * D.film.story_pos[i]);
+const shotsApart = (from, to) => { const d = to - from; return d === 0 ? "same shot" : `${Math.abs(d)} shot${Math.abs(d) > 1 ? "s" : ""} ${d > 0 ? "later" : "earlier"}`; };
+const pThumb = (i, g, style = "") => `<div class="pthumb" data-i="${i}" data-g="${g}"${style ? ` style="${style}"` : ""}>${frame("f", i)}</div>`;
+// hover: bigger frame and place; a one-sided shot also outlines the nearest shot from the other side (never counted)
+function wirePicks(root, G, onHover) {
+    const f = D.film;
+    root.querySelectorAll(".pthumb").forEach(el => {
+        const i = +el.dataset.i, g = el.dataset.g;
+        const other = g === "t" ? G.model : g === "m" ? G.editor : null;
+        const near = other && other.length ? d3.least(other, j => Math.abs(j - i)) : null;
+        const nearTxt = near == null ? "" : `<br>nearest ${g === "t" ? "model pick" : "trailer shot"}: ${shotsApart(i, near)}`;
+        el.addEventListener("pointermove", ev => {
+            if (near != null) root.querySelectorAll(`.pthumb[data-i="${near}"]`).forEach(t => t.classList.add("near"));
+            if (onHover) onHover(i, true);
+            showTip(ev, frame("f", i) + `<div>Film shot ${i + 1}, ${pct(i)}% in${nearTxt}</div>`);
+        });
+        el.addEventListener("pointerleave", () => {
+            root.querySelectorAll(".pthumb.near").forEach(t => t.classList.remove("near"));
+            if (onHover) onHover(i, false);
+            hideTip();
+        });
+        if (f.in_trailer[i]) {
+            el.classList.add("playable");
+            el.addEventListener("click", () => {
+                const users = usersOf(i);
+                if (users.length) { hideTip(); seek(starts[users.find(u => u > cur) ?? users[0]] + 0.01); }
+            });
+        }
+    });
+}
+
+// Trailer vs Model Picks: the barcode on top (where each side picks; drag across it to select a stretch of the film) over the
+// three groups of frames. Every group gets the same number of rows, so a group's width is its size. Hover links a
+// frame and its tick both ways
+let comboSel = null;   // the selected stretch [from, to] as fractions of the film, null = none; kept across redraws
+let comboUsed = false; // the drag hint shows until the first selection
+// frame width and columns per group: the biggest frame (96px down) whose rows fit in ~480px; rows shared by all groups
+function comboLayout(W, ns, sep) {
+    const gap = 4;
+    for (const tw of [96, 88, 80, 72, 64, 56, 48]) {
+        const C = Math.floor((W - 2 * sep + gap) / (tw + gap)), rowH = Math.round(tw * 9 / 16) + gap;
+        for (let R = 1; R <= 400; R++) {
+            const cols = ns.map(n => Math.max(1, Math.ceil(n / R)));
+            if (d3.sum(cols) > C) continue;
+            if (R * rowH <= 480 || tw === 48) return { tw, gap, cols, R };
+            break;
+        }
+    }
+}
+function drawCombined() {
+    const box = document.getElementById("combo");
+    const G = pickGroups();
+    if (!G.k) { box.innerHTML = ""; return; }
+    const sp = i => D.film.story_pos[i];
+    const W = Math.max(560, Math.floor(box.getBoundingClientRect().width));
+    const gut = 92, bc = { t: [16, 40], m: [44, 68] }, H = 72;
+    const x = d3.scaleLinear([0, 1], [gut, W - 2]);
+
+    let svg = `<svg class="combo-svg" width="${W}" height="${H}">`;
+    for (let j = 0; j <= 10; j++) svg += `<line class="c-tenth" x1="${x(j / 10)}" x2="${x(j / 10)}" y1="${bc.t[0]}" y2="${bc.m[1]}"/>`;
+    [[0, "start"], [0.5, "middle"], [1, "end"]].forEach(([v, a]) => { svg += `<text class="lbl-2" x="${x(v)}" y="10" text-anchor="${a}">${v * 100}%</text>`; });
+    // row labels carry the same swatch as their group's header (the Shot Alignment legend's square)
+    const lab = (y, t, g) => `<rect class="csw-${g}" x="0" y="${y - 5}" width="9" height="9" rx="2"/><text class="lbl-2" x="14" y="${y + 4}">${t}</text>`;
+    svg += lab((bc.t[0] + bc.t[1]) / 2, "Trailer", "t") + lab((bc.m[0] + bc.m[1]) / 2, "Model Picks", "m");
+    const tick = (i, cls, y1, y2) => `<line class="ctk ${cls}" data-i="${i}" x1="${x(sp(i))}" x2="${x(sp(i))}" y1="${y1}" y2="${y2}"/>`;
+    svg += G.tOnly.map(i => tick(i, "ctk-t", ...bc.t)).join("") + G.mOnly.map(i => tick(i, "ctk-m", ...bc.m)).join("") +
+        G.bothL.map(i => tick(i, "ctk-b", bc.t[0], bc.m[1])).join("");
+    svg += `<g class="brush"></g></svg>`;
+
+    const groups = [["t", "Trailer only", G.tOnly, ""], ["b", "Both", G.bothL, ""], ["m", "Model Picks", G.mOnly, ""]];
+    const L = comboLayout(W, groups.map(g => g[2].length), 41);
+    const group = ([g, label, ids, desc], q) => `<div class="cgroup" data-g="${g}"><div class="chead"><i class="csw csw-${g}"></i><span>${label}</span>` +
+        `<b></b><small></small>${desc ? `<em class="cdesc">${desc}</em>` : ""}</div>` +
+        (ids.length ? `<div class="cgrid" style="grid-template-columns:repeat(${L.cols[q]}, ${L.tw}px);gap:${L.gap}px">${ids.map(i => pThumb(i, g)).join("")}</div>`
+            : `<div class="cnone">none</div>`) + `</div>`;
+    box.innerHTML = `<div class="cbar"><span class="cnote">Each group in film order</span><span class="chint">drag across the timeline to pick a stretch of the film</span>` +
+        `<span class="crange"></span><button type="button" class="cclear">clear</button></div>${svg}` +
+        `<div class="cgroups">${groups.map(group).join("")}</div>`;
+
+    const hot = (i, on) => box.querySelectorAll(`.ctk[data-i="${i}"]`).forEach(t => t.classList.toggle("hot", on));
+    wirePicks(box, G, hot);
+
+    // the selection: frames and ticks outside it fade; headers count what is inside
+    const byG = { t: G.tOnly, b: G.bothL, m: G.mOnly };
+    const bar = box.querySelector(".cbar");
+    const apply = () => {
+        const s = comboSel, inSel = i => !s || (sp(i) >= s[0] && sp(i) <= s[1]);
+        box.querySelectorAll(".pthumb, .ctk").forEach(e => e.classList.toggle("out", !inSel(+e.dataset.i)));
+        box.querySelectorAll(".cgroup").forEach(p => {
+            const ids = byG[p.dataset.g];
+            p.querySelector(".chead b").textContent = s ? ids.filter(inSel).length : ids.length;
+            p.querySelector(".chead small").textContent = s ? `of ${ids.length}` : p.dataset.g === "b" ? `of ${G.k}` : "";
+        });
+        if (s) comboUsed = true;
+        bar.classList.toggle("on", !!s);
+        bar.classList.toggle("used", comboUsed);
+        if (s) box.querySelector(".crange").textContent = `${Math.round(100 * s[0])}% to ${Math.round(100 * s[1])}%`;
+    };
+    const svgEl = box.querySelector("svg");
+    const brush = d3.brushX().extent([[gut, bc.t[0] - 4], [W - 2, bc.m[1] + 3]]).on("start brush end", ev => {
+        const s = ev.selection;
+        comboSel = s && s[1] - s[0] >= 2 ? s.map(v => Math.max(0, Math.min(1, x.invert(v)))) : null;
+        apply();
+    });
+    const gB = d3.select(svgEl).select("g.brush").call(brush);
+    if (comboSel) gB.call(brush.move, comboSel.map(x)); else apply();
+    box.querySelector(".cclear").addEventListener("click", () => gB.call(brush.move, null));
+
+    // hover a tick (nearest one in that row, within 6px): light its frame and show it
+    const rowT = G.tOnly.concat(G.bothL), rowM = G.mOnly.concat(G.bothL);
+    let lit = null;
+    const light = i => {
+        if (lit === i) return;
+        if (lit != null) { hot(lit, false); box.querySelectorAll(".pthumb.lit").forEach(e => e.classList.remove("lit")); }
+        lit = i;
+        if (i != null) { hot(i, true); box.querySelectorAll(`.pthumb[data-i="${i}"]`).forEach(e => e.classList.add("lit")); }
+    };
+    const off = () => { light(null); hideTip(); };
+    svgEl.addEventListener("pointermove", ev => {
+        if (ev.buttons) return off();
+        const r = svgEl.getBoundingClientRect(), px = ev.clientX - r.left, py = ev.clientY - r.top;
+        if (py < bc.t[0] - 6 || py > bc.m[1] + 6) return off();
+        const ids = py < (bc.t[1] + bc.m[0]) / 2 ? rowT : rowM;
+        const i = d3.least(ids, j => Math.abs(x(sp(j)) - px));
+        if (i == null || Math.abs(x(sp(i)) - px) > 6) return off();
+        light(i);
+        showTip(ev, frame("f", i) + `<div>Film shot ${i + 1}, ${pct(i)}% in</div>`);
+    });
+    svgEl.addEventListener("pointerleave", off);
+}
+addEventListener("keydown", ev => {
+    if (ev.key === "Escape" && comboSel && !document.getElementById("tab-combo").classList.contains("is-hidden")) { comboSel = null; hideTip(); drawCombined(); }
+});
+
+function drawAll() { drawMain(); drawSound(); drawOrder(); drawCompare(); drawCombined(); render(); }
 
 // where this trailer sits among all 1,080: how closely it follows film order (x) and how far into the
 // film it draws from on average (y, as in the order chart above); click a dot to open that trailer
@@ -1109,13 +1262,20 @@ function drawSound() {
         .attr("x1", sx(curT)).attr("x2", sx(curT)).style("pointer-events", "none");
 }
 
+// the model's picks for this film: its top-scored shots, as many as the trailer used (scores are out of fold)
+function modelPicks() {
+    const f = D.film, tn = f.trailerness || [];
+    const order = d3.range(f.n).filter(i => tn[i] != null).sort((a, b) => tn[b] - tn[a]);
+    return { order, k: d3.sum(f.in_trailer) };
+}
+
 function drawMain() {
     const wrap = document.getElementById("main-wrap");
     const w = Math.max(560, Math.floor(wrap.getBoundingClientRect().width));
     const padL = 44, padR = 14;
     const f = D.film;
     Y = {
-        tAxis: 20, tcolor: [24, 70], tmatch: [73, 79], link: [82, 194], used: [196, 205], barcode: [207, 252]
+        tAxis: 20, tcolor: [24, 88], tmatch: [92, 100], link: [104, 290], used: [293, 304], barcode: [307, 371]
     };
     Y.fAxis = Y.barcode[1] + 4;
     const H = Y.fAxis + 24;
@@ -1274,7 +1434,7 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
         document.getElementById(btn.dataset.tab).classList.remove("is-hidden");
 
         // each tab shows its own legend, if it has one
-        document.querySelectorAll(".tab-legend").forEach(l => { l.style.display = l.dataset.for === btn.dataset.tab ? "flex" : "none"; });
+        document.querySelectorAll(".tab-legend").forEach(l => { l.style.display = l.dataset.for.split(" ").includes(btn.dataset.tab) ? "flex" : "none"; });
     });
 });
 

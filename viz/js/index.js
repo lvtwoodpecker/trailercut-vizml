@@ -138,13 +138,29 @@ function models(rows, best) {
     const fmt = hasPrec ? d3.format(".0%") : timesN;
     const el = document.getElementById("models");
     const w = Math.max(320, Math.floor(el.getBoundingClientRect().width) || width("models"));
-    const rh = 30, lw = 130, rPad = 56, m = { t: 6, b: 42 }, H = all.length * rh + m.t + m.b;
+    const rh = 30, lw = 130, rPad = 56, m = { t: hasPrec ? 24 : 6, b: 42 }, H = all.length * rh + m.t + m.b;
     const svg = d3.select(el)
         .attr("viewBox", `0 0 ${w} ${H}`)
         .attr("width", null)
         .attr("height", null);
     svg.selectAll("*").remove();
-    const x = d3.scaleLinear([0, d3.max(all, r => r.v) * 1.15], [lw, w - rPad]).nice();
+    // precision: reach 25% so the published-results band fits
+    const x = d3.scaleLinear([0, Math.max(d3.max(all, r => r.v) * 1.15, hasPrec ? 0.25 : 0)], [lw, w - rPad]).nice();
+    // published exact-match results on other datasets (SSMP, BEAT): a reference, not one of our bars
+    if (hasPrec) {
+        const pub = svg.append("g").attr("class", "pub")
+            .on("mousemove", ev => showTip(ev, "Published exact-match results on other datasets: SSMP (CVPR 2026) 16 to 24%, BEAT (2026) 19 to 23%, MMSC (IJCAI 2025) 14 to 20%.<br>They use full video and different films, so this is a rough reference, not a head-to-head."))
+            .on("mouseleave", hideTip);
+        pub.append("rect").attr("class", "pub-band")
+            .attr("x", x(0.16)).attr("width", x(0.24) - x(0.16))
+            .attr("y", m.t - 4).attr("height", H - m.b - m.t + 4);
+        [0.19, 0.23].forEach(t => pub.append("line").attr("class", "pub-tick")
+            .attr("x1", x(t)).attr("x2", x(t)).attr("y1", m.t - 4).attr("y2", H - m.b));
+        const lab = pub.append("text").attr("class", "lbl-2").attr("y", m.t - 9).attr("text-anchor", "middle")
+            .attr("x", x(0.2)).text("published models, other data: 16 to 24%");
+        const tw = lab.node().getComputedTextLength();
+        lab.attr("x", Math.min(x(0.2), w - 2 - tw / 2));
+    }
     x.ticks(4).forEach(t => svg.append("line")
         .attr("class", "gridline")
         .attr("x1", x(t)).attr("x2", x(t))
@@ -292,6 +308,92 @@ function decades(series) {
     }])], series);
 }
 
+const GENRE_EXPLAIN = {
+    cuts: "How many times a minute the trailer cuts to a new shot.",
+    ending: "How much of a typical trailer comes from the last quarter of the movie.",
+    kiss: "How often a film's kiss shots make its trailer, vs the average shot.",
+    laugh: "How often a film's laughing shots make its trailer, vs the average shot.",
+    music: "How much of the trailer has music playing.",
+    dark: "Share of trailers with scary or angry music.",
+    boom: "Share of trailers with at least one big boom or whoosh.",
+    words: "How many words are spoken per minute of trailer.",
+};
+
+// one small chart per series, genres sorted by value: a stem from all trailers (or, for picks, the average shot)
+// to each genre's dot, blue above, red below; the axis spans the genres so small gaps stay visible.
+// Hovering a genre lights it up in every chart.
+function genres(series) {
+    const box = d3.select("#genres").html("");
+    if (!series || !series.length) { d3.select("#genres-sec").style("display", "none"); return; }
+    const fmtOf = u => u === "%" ? d3.format(".0%") : u === "lift" ? (v => `${d3.format(".2f")(v)}x`) : d3.format(".0f");
+    const side = (v, all) => v > all * 1.02 ? "var(--pos)" : v < all * 0.98 ? "var(--neg)" : "var(--muted)";
+    const light = g => box.selectAll(".grow").attr("opacity", d => !g || d.genre === g ? 1 : 0.25);
+    series.forEach(sr => {
+        const cell = box.append("div");
+        cell.append("h3").text(sr.label);
+        if (GENRE_EXPLAIN[sr.key]) cell.append("p").attr("class", "explain").text(GENRE_EXPLAIN[sr.key]);
+        const pts = sr.pts, fmt = fmtOf(sr.unit), rh = 15, m = { l: 70, r: 36, t: 4, b: 20 };
+        const w = cell.node().clientWidth || 240, H = pts.length * rh + m.t + m.b;
+        const svg = cell.append("svg").attr("width", w).attr("height", H);
+        const ext = d3.extent([...pts.map(p => p.v), sr.all]), pad = (ext[1] - ext[0]) * 0.08;
+        const x = d3.scaleLinear([ext[0] - pad, ext[1] + pad], [m.l + 36, w - m.r]);   // 36: room for a value left of its dot
+        const y = d3.scaleBand(pts.map(p => p.genre), [m.t, H - m.b]).padding(0.25);
+        const cy = p => y(p.genre) + y.bandwidth() / 2;
+        svg.append("line").attr("class", "ref").attr("x1", x(sr.all)).attr("x2", x(sr.all)).attr("y1", m.t - 2).attr("y2", H - m.b);
+        svg.append("text").attr("class", "lbl-2").attr("x", x(sr.all)).attr("y", H - m.b + 13).attr("text-anchor", "middle")
+            .text(sr.unit === "lift" ? "average" : `all ${fmt(sr.all)}`);
+        const row = svg.selectAll("g.grow").data(pts).join("g").attr("class", "grow");
+        row.append("text").attr("class", "lbl-2").attr("x", m.l - 8).attr("y", p => cy(p) + 4).attr("text-anchor", "end").text(p => p.genre);
+        row.append("line").attr("x1", x(sr.all)).attr("x2", p => x(p.v)).attr("y1", cy).attr("y2", cy)
+            .attr("stroke", p => side(p.v, sr.all)).attr("stroke-width", 2);
+        row.append("circle").attr("cx", p => x(p.v)).attr("cy", cy).attr("r", 4).attr("fill", p => side(p.v, sr.all))
+            .attr("stroke", "var(--surface)").attr("stroke-width", 1.5);
+        // value on the outer side of the dot, away from the stem
+        row.append("text").attr("class", "lbl-2").attr("y", p => cy(p) + 4)
+            .attr("x", p => p.v >= sr.all ? x(p.v) + 7 : x(p.v) - 7).attr("text-anchor", p => p.v >= sr.all ? "start" : "end")
+            .text(p => fmt(p.v));
+        svg.selectAll("rect.hit").data(pts).join("rect").attr("class", "hit").attr("x", 0).attr("width", w)
+            .attr("y", p => y(p.genre) - y.step() * y.paddingInner() / 2).attr("height", y.step())
+            .on("mousemove", (ev, p) => {
+                light(p.genre);
+                showTip(ev, sr.unit === "lift" ? `<b>${p.genre}</b>: picked ${fmt(p.v)} as often as the average shot<br>${p.n} films`
+                    : `<b>${p.genre}</b>: ${fmt(p.v)}<br>${p.n} trailers`);
+            })
+            .on("mouseleave", () => { light(null); hideTip(); });
+    });
+    const names = series[0].pts.map(p => p.genre).sort();
+    table("genres", [["", r => r.label], ...names.map(g => [g, r => {
+        const q = r.pts.find(z => z.genre === g); return q ? fmtOf(r.unit)(q.v) : "";
+    }])], series);
+}
+
+// star power (a negative result): how much more or less often shots with an actor on screen are picked than
+// shots without. Same stem-and-dot language as genres(): blue above, red below, grey when about the same.
+function stars(S) {
+    if (!S || !S.rows || !S.rows.length) { d3.select("#stars-sec").style("display", "none"); return; }
+    const rows = S.rows, pct = d3.format(".2%"), xf = v => `${d3.format(".2f")(v)}x`, films = `${d3.format(",")(S.films)} films with actor tags`;
+    const side = v => v > 1.02 ? "var(--pos)" : v < 0.98 ? "var(--neg)" : "var(--muted)";
+    const w = Math.min(width("stars"), 620), rh = 26, m = { l: 190, r: 44, t: 6, b: 22 }, H = rows.length * rh + m.t + m.b;
+    const svg = d3.select("#stars").attr("width", w).attr("height", H);
+    svg.selectAll("*").remove();
+    const far = Math.max(1.5, d3.max(rows, r => Math.max(r.ratio, 1 / r.ratio)) * 1.05);
+    const x = d3.scaleLog([1 / far, far], [m.l + 40, w - m.r]);   // 40: room for a value left of its dot
+    svg.append("line").attr("class", "ref").attr("x1", x(1)).attr("x2", x(1)).attr("y1", m.t).attr("y2", H - m.b);
+    svg.append("text").attr("class", "lbl-2").attr("x", x(1)).attr("y", H - m.b + 14).attr("text-anchor", "middle").text("same as shots without");
+    const g = svg.selectAll("g.row").data(rows).join("g").attr("class", "row").attr("transform", (_, i) => `translate(0,${m.t + i * rh + rh / 2})`);
+    g.append("text").attr("class", "lbl").attr("x", m.l - 10).attr("dy", "0.32em").attr("text-anchor", "end").text(r => r.level);
+    g.append("line").attr("x1", x(1)).attr("x2", r => x(r.ratio)).attr("stroke", r => side(r.ratio)).attr("stroke-width", 2);
+    g.append("circle").attr("cx", r => x(r.ratio)).attr("r", 5.5).attr("fill", r => side(r.ratio)).attr("stroke", "var(--surface)").attr("stroke-width", 2);
+    g.append("text").attr("class", "lbl-2").attr("dy", "0.32em")
+        .attr("x", r => r.ratio >= 1 ? x(r.ratio) + 10 : x(r.ratio) - 10).attr("text-anchor", r => r.ratio >= 1 ? "start" : "end")
+        .text(r => xf(r.ratio));
+    g.append("rect").attr("class", "hit").attr("x", 0).attr("y", -rh / 2).attr("width", w).attr("height", rh)
+        .on("mousemove", (ev, r) => showTip(ev, `<b>${esc(r.level)}</b>: picked ${pct(r.rate_with)} of the time vs ${pct(r.rate_without)} without<br>${films}`))
+        .on("mouseleave", hideTip);
+    d3.select("#stars-note").text(films);
+    table("stars", [["", r => r.level], ["picked with", r => pct(r.rate_with)], ["picked without", r => pct(r.rate_without)], ["with vs without", r => xf(r.ratio)]], rows);
+}
+
 // the public site loads page data from its assets project (window.SITE.data, set by site_code); locally, data/
 d3.json(`${(window.SITE && window.SITE.data) || "data/"}rq1.json`).then(D => {
     d3.select("#lede").text(`How often each kind of shot makes the trailer across ${d3.format(",")(D.n_films)} films.`);
@@ -309,7 +411,9 @@ d3.json(`${(window.SITE && window.SITE.data) || "data/"}rq1.json`).then(D => {
         if (D.dialogue_films) { const el = d3.select("#dialogue-sub"); el.text(`${el.text()} ${D.dialogue_films} films with subtitles.`); }
         dotPlot("content", D.content, 120);
         d3.select("#content-sub").text("");
+        stars(D.stars);
         decades(D.decades);
+        genres(D.genres);
     };
     draw();
     let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(draw, 150); });

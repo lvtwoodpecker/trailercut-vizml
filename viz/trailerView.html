@@ -100,6 +100,7 @@
           <button type="button" class="tab-btn active" data-tab="tab-align">Shot Alignment</button>
           <button type="button" class="tab-btn" data-tab="tab-snd">Sound & Dialogue</button>
           <button type="button" class="tab-btn" data-tab="tab-order">Trailer vs Film Order</button>
+          <button type="button" class="tab-btn" data-tab="tab-combo">Trailer vs Model Picks</button>
           <button type="button" class="tab-btn" data-tab="tab-cmp">Compared with All Trailers</button>
         </div>
         <div class="legend tab-legend" id="align-legend" data-for="tab-align"
@@ -135,6 +136,9 @@
       <div id="tab-order" class="tab-pane is-hidden">
         <svg id="order"></svg>
       </div>
+
+      <!-- Trailer vs Model Picks: the trailer's shots next to the model's picks -->
+      <div id="tab-combo" class="tab-pane is-hidden"><div id="combo"></div></div>
 
       <!-- Tab 4: Compared with All Trailers -->
       <div id="tab-cmp" class="tab-pane is-hidden">
