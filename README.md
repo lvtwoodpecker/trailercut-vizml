@@ -179,6 +179,12 @@ in the order scatter to seek there. Hover previews while paused. Keys: space or 
 left/right shot, Home, `c` captions, `m` sound, Esc. `?t=41` opens at 0:41; without it the page opens
 on the first trailer shot found in the film.
 
+**Just working on the pages?** `python3 scripts/serve_local.py`, then open http://127.0.0.1:8000. It
+serves `viz/` as you edit it and takes the page data and thumbnails from the live site, so a fresh
+clone runs with no data files (needs internet). `--data site/data` shows your own page data instead.
+
+To build the page data yourself:
+
 ```bash
 python -m trailercut.viewer_export   # writes viz/data/
 ```
