@@ -2,34 +2,34 @@
   "threshold": 0.515,
   "labels": {
     "not in film": {
-      "n": 54,
-      "median_score": 0.47185,
-      "above_cutoff": 0.42592592592592593
+      "n": 57,
+      "median_score": 0.4597,
+      "above_cutoff": 0.40350877192982454
     },
     "right shot": {
-      "n": 518,
-      "median_score": 0.773,
-      "above_cutoff": 0.9787644787644788
+      "n": 671,
+      "median_score": 0.7681,
+      "above_cutoff": 0.977645305514158
     },
     "same scene, other shot": {
-      "n": 27,
-      "median_score": 0.7255,
-      "above_cutoff": 0.9629629629629629
+      "n": 8,
+      "median_score": 0.60095,
+      "above_cutoff": 0.75
     },
     "wrong shot": {
-      "n": 31,
-      "median_score": 0.7142,
-      "above_cutoff": 0.8387096774193549
+      "n": 45,
+      "median_score": 0.7032,
+      "above_cutoff": 0.9555555555555556
     }
   },
   "language": {
     "English": {
-      "trailers": 888,
-      "median_match": 0.9375
+      "trailers": 894,
+      "median_match": 0.9377422480620154
     },
     "other language": {
-      "trailers": 138,
-      "median_match": 0.9348146223146223
+      "trailers": 141,
+      "median_match": 0.9369369369369369
     },
     "no speech": {
       "trailers": 29,
@@ -38,7 +38,7 @@
   },
   "cuts": {
     "film_floor_1pct": 0.4117773175239563,
-    "trailer_shots": 92932,
-    "trailer_below_floor": 0.01363362458571859
+    "trailer_shots": 92778,
+    "trailer_below_floor": 0.014604755437711527
   }
 }

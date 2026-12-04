@@ -7,19 +7,19 @@
   },
   "corpus": {
     "trailers": 1080,
-    "trailer_len_median": 137.2079,
+    "trailer_len_median": 137.47485,
     "shots_per_trailer_median": 85.0,
     "shot_len_median": 1.1678
   },
   "story_depth": {
-    "pooled_final_quarter": 0.18034633590988075,
-    "pooled_first_quarter": 0.33492719755527595,
-    "median_trailer_final_act_share": 0.17073170731707318
+    "pooled_final_quarter": 0.18035992801439713,
+    "pooled_first_quarter": 0.33505698860227956,
+    "median_trailer_final_act_share": 0.17027151403589508
   },
   "alignment": {
-    "trailer_shots": 92766,
-    "blank": 0.03337429661729513,
-    "matched": 0.8995213763663411,
-    "match_rate_per_trailer_median": 0.9061164529914529
+    "trailer_shots": 92612,
+    "blank": 0.03327862480024187,
+    "matched": 0.8999913618105645,
+    "match_rate_per_trailer_median": 0.90625
   }
 }
