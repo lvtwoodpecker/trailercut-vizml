@@ -146,18 +146,18 @@ function models(rows, best) {
     svg.selectAll("*").remove();
     // precision: reach 25% so the published reference line fits
     const x = d3.scaleLinear([0, Math.max(d3.max(all, r => r.v) * 1.15, hasPrec ? 0.25 : 0)], [lw, w - rPad]).nice();
-    // one published exact-match result (SSMP, CVPR 2026, its 74-film test set): a reference, not one of our bars
+    // published exact-match results on other datasets (SSMP, BEAT, MMSC: 16 to 24%), shown as one line at their middle, 20%: a reference, not one of our bars
     if (hasPrec) {
-        const PUB = 0.237;
+        const PUB = 0.20;
         const pub = svg.append("g").attr("class", "pub")
-            .on("mousemove", ev => showTip(ev, "SSMP (CVPR 2026) gets 24% exact match on its 74-film test set.<br>It uses more comprehensive data (full video, not three stills per shot) and a bigger model, on different films, so it's a reference, not a head-to-head."))
+            .on("mousemove", ev => showTip(ev, "Other published models get 16 to 24% exact match, about 20% in the middle (SSMP, BEAT, MMSC, 2025 to 2026).<br>They use more comprehensive data (full video, not three stills per shot) and bigger models, on different films, so it's a reference, not a head-to-head."))
             .on("mouseleave", hideTip);
         pub.append("line").attr("class", "pub-tick")
             .attr("x1", x(PUB)).attr("x2", x(PUB)).attr("y1", m.t - 4).attr("y2", H - m.b);
         pub.append("rect").attr("fill", "transparent")   // wider hover target than the 1 px line
             .attr("x", x(PUB) - 6).attr("width", 12).attr("y", m.t - 18).attr("height", H - m.b - m.t + 18);
         const lab = pub.append("text").attr("class", "lbl-2").attr("y", m.t - 9).attr("text-anchor", "middle")
-            .attr("x", x(PUB)).text("published model (more data, bigger model): 24%");
+            .attr("x", x(PUB)).text("other models (more data, bigger models): about 20%");
         const tw = lab.node().getComputedTextLength();
         lab.attr("x", Math.min(x(PUB), w - 2 - tw / 2));
     }
