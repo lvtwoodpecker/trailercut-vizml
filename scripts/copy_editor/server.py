@@ -135,12 +135,18 @@ def save_template(old, new):
     hits = find_template(old.strip())
     if len(hits) != 1:
         return dict(ok=False, reason="Couldn't pin down the template this came from. Tell Claude the wording you want.")
-    f, start, end, lits, exprs, _ = hits[0]
-    slots = re.findall(r"\{[^{}]*\}", new)
-    if len(slots) != len(exprs):
-        return dict(ok=False, reason=f"Keep exactly {len(exprs)} {{...}} part(s): the page fills those in. You have {len(slots)}.")
+    f, start, end, lits, exprs, vals = hits[0]
+    # each {...} left in the new text is matched to the computed part it showed (by its value, in order);
+    # a deleted one drops its ${...} code; a changed value is refused, since the page computes it
+    used, keep = set(), []
+    for v in re.findall(r"\{([^{}]*)\}", new):
+        k = next((k for k, x in enumerate(vals) if k not in used and " ".join(x.split()) == " ".join(v.split())), None)
+        if k is None:
+            return dict(ok=False, reason=f"{{{v}}} isn't one of the computed parts ({', '.join('{' + x + '}' for x in vals)}). Keep them as they are, or delete them.")
+        used.add(k)
+        keep.append(exprs[k])
     pieces = re.split(r"\{[^{}]*\}", new.strip())
-    body = pieces[0] + "".join("${" + e + "}" + p for e, p in zip(exprs, pieces[1:]))
+    body = pieces[0] + "".join("${" + e + "}" + p for e, p in zip(keep, pieces[1:]))
     src = f.read_text()
     f.write_text(src[:start] + "`" + body.replace("`", "\\`") + "`" + src[end:])
     return dict(ok=True, file=str(f.relative_to(ROOT)), line=src[:start].count("\n") + 1)

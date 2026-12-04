@@ -47,7 +47,7 @@
         box = document.createElement("div");
         box.className = "ce-box";
         box.innerHTML = `<textarea spellcheck="true"></textarea>
-            <div class="ce-row"><span class="ce-hint">${tpl ? "Keep the {...} parts, the page fills them in. " : ""}Cmd+Enter saves, Esc cancels${/<\w/.test(old) ? ". Keep tags like &lt;b&gt; as they are" : ""}</span>
+            <div class="ce-row"><span class="ce-hint">${tpl ? "The {...} parts are filled in by the page: move or delete them, but don't change them. " : ""}Cmd+Enter saves, Esc cancels${/<\w/.test(old) ? ". Keep tags like &lt;b&gt; as they are" : ""}</span>
             <button type="button" class="ce-cancel">Cancel</button><button type="button" class="ce-save">Save</button></div>`;
         const ta = box.querySelector("textarea");
         ta.value = tpl ? how.text : old;
