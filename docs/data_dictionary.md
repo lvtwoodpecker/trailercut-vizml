@@ -163,10 +163,16 @@ prompt version (`MODES`) count.
   (numbers of the plot points it shows, `|`-separated), `points_level` (highest `plot_points.csv`
   level among them; -1 if it shows none).
 
-**`plot_paras.csv`** (C, `plot_judge --job paras`; not written yet, pending on the cluster): one row per paragraph of
+**`plot_paras.csv`** (C, `plot_judge --job paras`; 297 films, 4,201 paragraphs): one row per paragraph of
 MovieNet's shot-aligned plot summary. `imdb_id`, `para` (0-based), `t_start`, `t_end` (s in the film,
 so film shots map by time), `level` (0 setup to 3 the ending, against the official blurb; empty if
 unparsed).
+
+**`spoiler_paras.json`** (C, `spoiler_paras`): do trailers avoid spoilers or just late film. `films`, `shots`,
+`picked_share`; `levels` per spoiler level 0 to 3: `share_of_shots`, `raw` and `adjusted` (`lift`, `lo`, `hi`: picked
+vs the average shot, and vs picks expected from position alone, the pick rate in the same twentieth of the film;
+95% intervals from resampling films); `trailers`: `n`, `with_an_ending_shot`, `with_an_ending_shot_if_random`,
+`trailer_shots_from_endings`, `film_shots_in_endings`.
 
 **`plot_points.csv`** (C, `plot_judge --job points`; not written yet, pending on the cluster): ~12 rows per film with a
 full synopsis. `imdb_id`, `point` (1-based, story order), `level` (0 to 3), `text` (one sentence).

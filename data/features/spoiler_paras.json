@@ -1,0 +1,66 @@
+{
+  "films": 297,
+  "shots": 367551,
+  "picked_share": 0.0424,
+  "levels": {
+    "0": {
+      "share_of_shots": 0.0527,
+      "raw": {
+        "lift": 1.377,
+        "lo": 1.222,
+        "hi": 1.558
+      },
+      "adjusted": {
+        "lift": 1.066,
+        "lo": 0.948,
+        "hi": 1.182
+      }
+    },
+    "1": {
+      "share_of_shots": 0.6544,
+      "raw": {
+        "lift": 1.033,
+        "lo": 1.009,
+        "hi": 1.057
+      },
+      "adjusted": {
+        "lift": 0.997,
+        "lo": 0.977,
+        "hi": 1.018
+      }
+    },
+    "2": {
+      "share_of_shots": 0.1883,
+      "raw": {
+        "lift": 0.884,
+        "lo": 0.819,
+        "hi": 0.958
+      },
+      "adjusted": {
+        "lift": 0.963,
+        "lo": 0.895,
+        "hi": 1.043
+      }
+    },
+    "3": {
+      "share_of_shots": 0.1046,
+      "raw": {
+        "lift": 0.813,
+        "lo": 0.721,
+        "hi": 0.916
+      },
+      "adjusted": {
+        "lift": 1.047,
+        "lo": 0.944,
+        "hi": 1.146
+      }
+    }
+  },
+  "trailers": {
+    "n": 297,
+    "with_an_ending_shot": 0.566,
+    "with_an_ending_shot_if_random": 0.637,
+    "trailer_shots_from_endings": 0.0851,
+    "film_shots_in_endings": 0.1046
+  }
+}

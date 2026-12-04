@@ -3,6 +3,26 @@
 Numbers as of each run, newest first. Source files in brackets. Old entries stay, so we can see how
 numbers moved as the data and methods changed.
 
+## 2026-12-03: trailers avoid late film, not spoilers (`spoiler_paras`)
+
+297 films with plot paragraphs judged 0 (setup) to 3 (the ending); each film shot takes its paragraph's level
+(367,551 shots inside a paragraph, first and last 1% left out; 4.2% used by the trailer).
+
+| level | share of shots | picked vs average shot | vs shots at the same point in the film |
+|---|---|---|---|
+| 0 setup | 5% | 1.38x [1.22, 1.56] | 1.07x [0.95, 1.18] |
+| 1 development | 65% | 1.03x [1.01, 1.06] | 1.00x [0.98, 1.02] |
+| 2 major turn | 19% | 0.88x [0.82, 0.96] | 0.96x [0.90, 1.04] |
+| 3 ending | 10% | 0.81x [0.72, 0.92] | 1.05x [0.94, 1.15] |
+
+Position-matched = picks over the picks expected from the pick rate of all shots in the same twentieth of
+the film; intervals from 300 resamples of films. The raw spoiler avoidance is all position: trailers draw from
+early in the film and endings sit late. 57% of trailers show at least one ending shot (64% if picks were
+random); ending paragraphs hold 10.5% of film shots and supply 8.5% of trailer shots. Caveats: paragraphs are
+coarse (about 11 per film), levels come from Qwen3-32B, and position and level overlap heavily (almost all
+ending shots are in the last quarter). The direct test (which plot points a trailer piece shows,
+`av_judge --mode spoiler`) waits on the `points` job.
+
 ## 2026-12-03: plot paragraphs judged, craft answers collected
 
 **Plot paragraphs** (`plot_judge --job paras`, Qwen3-32B, `data/features/plot_paras.csv`): all 297 films with

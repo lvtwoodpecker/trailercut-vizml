@@ -72,6 +72,18 @@ Source: `docs/design.md`, `docs/experiments.md`.
 
 Source: `data/features/model_heldout.json` (`position_locked_test`, `position_all_films`).
 
+### Do trailers avoid spoilers?
+
+**Not as such. They avoid the late part of the film, and that's where the spoilers are.**
+
+- 297 films have MovieNet's paragraph-by-paragraph plot summary; an LLM (Qwen3-32B) rated each paragraph 0 (setup) to 3 (the ending), and every film shot took its paragraph's level (367,551 shots, 4.2% used by the trailer).
+- Raw: ending shots make the trailer 0.81x as often as the average shot (95% interval 0.72 to 0.92), major turns 0.88x, setup 1.38x. Looks like spoiler avoidance.
+- Against shots at the same point in the film, every level is about 1x: ending 1.05x (0.94 to 1.15), major turn 0.96x, setup 1.07x. An ending shot is picked as often as an ordinary story shot just as late.
+- 57% of trailers still show at least one shot from an ending paragraph (64% if the same number of shots were picked at random).
+- Caveats: paragraphs are coarse (about 11 per film), the levels come from a model, and almost all ending shots are in the last quarter, so position and spoiler level overlap heavily. Still, anything much below 0.94x beyond position is ruled out.
+
+Source: `data/features/spoiler_paras.json` (`trailercut.spoiler_paras`), `data/features/plot_paras.csv`.
+
 ## Method
 
 ### How does the matching work?
