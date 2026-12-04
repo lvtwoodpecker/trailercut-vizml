@@ -377,8 +377,10 @@ lift, e.g. 2.83x). The held-out numbers are the honest ones, so they are the one
 `model_heldout.json` the chart falls back to `model_eval.json`'s out-of-fold lift. Model names are
 plain words, same reason as raw names in the Lessons. The subtitle carries the held-out film count;
 the line under the chart says adding where in the film on top of everything else helps a little.
-Trial, undecided (`TODO.md`): a shaded band behind the bars, "published models, other data: 16 to 24%",
-as a rough reference for our 15%. It is other films and full-video models, not a head-to-head.
+A dashed line at 20%, "other models (more data, bigger models): about 20%", is the middle of published
+exact-match results (16 to 24%, SSMP, BEAT, MMSC) as a rough reference for our 15%. One line, not the
+16 to 24% band we tried first: the band read as too wide a range. It is other films and full-video
+models, not a head-to-head; the hover says so.
 That was story position's paired test on the same 217 films (+0.10x, CI 0.01 to 0.18), so the two
 agreed. That test has since moved to +0.006x (2026-12-02 rerun) and +0.08x (CI 0.00 to 0.16, p 0.048,
 after the 2026-12-04 swap of 16 trailers), so it is too fragile to lean on; the line rests on all 1,080

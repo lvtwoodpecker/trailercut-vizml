@@ -24,7 +24,6 @@ current block lives in `plan.md`.
 - [ ] Spoiler awareness from `plot_paras` once the HPC spoiler judge run is in
 - [ ] Scene-level metric from MovieNet scene boundaries (318 films)
 
-- [ ] Findings: keep or drop the trial "published models, other data: 16 to 24%" band on the model chart
 - [ ] Findings: decide where the "Does star power matter?" card sits, and whether to flip "anyone on screen" (0.71x) into "no one on screen" so the row reads as what gets picked more
 - [ ] About: choose between `about.html` (deployed) and the trial `about2.html` (not in `site_code.PAGES`); delete the loser with its CSS and JS
 - [ ] Review `ideas_whimsy.md` (small delights for the site; 1 to 3 are cheap and 1 is also a bug fix) and pick which to build before the demo
