@@ -269,7 +269,7 @@ async function load(id) {
         const cleanTitle = D.title.replace(/\s*\(\d{4}\)$/, "");
         const genresText = (D.genres || []).slice(0, 2).join(", ");
         d3.select("#title").text(cleanTitle);
-        d3.select("#sub-title").text([D.year, genresText].filter(Boolean).join(", "));
+        d3.select("#sub-title").text([D.year, genresText].filter(Boolean).join(" · "));
 
         const n = d3.format(","), b = v => `<b>${n(v)}</b>`;
 
@@ -1275,7 +1275,12 @@ function drawMain() {
     const padL = 44, padR = 14;
     const f = D.film;
     Y = {
-        tAxis: 20, tcolor: [24, 88], tmatch: [92, 100], link: [104, 290], used: [293, 304], barcode: [307, 371]
+        tAxis: 20,
+        tcolor: [24, 70],
+        tmatch: [73, 79],
+        link: [82, 194],
+        used: [196, 205],
+        barcode: [207, 252]
     };
     Y.fAxis = Y.barcode[1] + 4;
     const H = Y.fAxis + 24;

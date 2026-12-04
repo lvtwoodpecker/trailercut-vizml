@@ -682,6 +682,9 @@ function syncClusterProfile() {
             mode: currentColorBy,
             key: activeLegendKey
         });
+        svg.transition()
+            .duration(400)
+            .call(zoomBehavior.transform, d3.zoomIdentity);
         return;
     }
 
@@ -993,7 +996,7 @@ function refreshDrawerFromSelection() {
     d3.select("#detail-clusters").style("display", null);
 
     d3.select("#detail-title").text(item.title.replace(/\s*\(\d{4}\)$/, ""));
-    d3.select("#detail-meta").text(`${item.year}, ${genreText(item)}`);
+    d3.select("#detail-meta").text(`${item.year} · ${genreText(item)}`);
 
     const rowsData = detailModalities.map(m => {
         const cluster = getClusterValue(item, m.key, currentSpace);
@@ -1221,58 +1224,79 @@ function profileHeadHtml(g) {
 // a thin divider between the sets; 3: one chart with the tracks, plus a thin ink line across the bars at the
 // average trailer, named at its right end
 function shareColumns(host, sets, inGroup, color, avg) {
-    const barW = 26, H = 86, top = 16, plot = 52, gap = BARS_LAYOUT === 2 ? 64 : 40, labelW = 104;
-    // each column as wide as its name needs (measured in the panel's font), so 18 columns fit at 1280 px
+    const barW = 24, H = 70, top = 14, plot = 38;
     const ctx = document.createElement("canvas").getContext("2d");
-    ctx.font = `12px ${getComputedStyle(host.node()).fontFamily}`;
-    const charts = sets.map(groups => {
-        const rows = groups.map(([k, g]) => ({ k, v: d3.mean(g, inGroup), n: g.length, w: Math.max(barW + 18, Math.ceil(ctx.measureText(k).width) + 12) }));
+    ctx.font = `11px ${getComputedStyle(host.node()).fontFamily}`;
+
+    const row = host.append("div").attr("class", "pf-barsets");
+
+    sets.forEach(groups => {
+        const isDecade = /^\d{4}s$/.test(groups[0]?.[0] || "");
+        const title = isDecade ? "By decade" : "By genre";
+
         let x = 0;
-        rows.forEach(r => { r.x = x + r.w / 2; x += r.w; });
-        return { rows, width: x };
-    });
-    const drawCols = (sel, chart, x0) => {
-        const col = sel.selectAll(null).data(chart.rows).join("g")
-            .attr("transform", r => `translate(${x0 + r.x},0)`);
-        col.append("title").text(r => `${r.k}: ${fmtP(r.v)} of ${r.n} trailers`);
-        if (BARS_LAYOUT !== 2) col.append("rect").attr("x", -barW / 2).attr("y", top).attr("width", barW).attr("height", plot).attr("rx", 3).attr("fill", "var(--grid)");
-        col.append("rect").attr("x", -barW / 2).attr("y", r => top + plot * (1 - r.v)).attr("width", barW).attr("height", r => plot * r.v)
-            .attr("rx", 3).attr("fill", color);
-        // the percent sits on its bar when there's no grey track (layout 2), else in one row above the tracks
-        col.append("text").attr("y", r => BARS_LAYOUT === 2 ? top + plot * (1 - r.v) - 4 : 11).attr("text-anchor", "middle")
-            .style("font-size", "12px").style("font-weight", "500").style("fill", "var(--ink)").text(r => fmtP(r.v));
-        col.append("text").attr("y", H - 3).attr("text-anchor", "middle").style("font-size", "12px").style("fill", "var(--ink-2)").text(r => r.k);
-    };
-    const label = rows => rows.map(r => `${r.k} ${fmtP(r.v)}`).join(", ");
-    if (BARS_LAYOUT === 1) {
-        const row = host.append("div").attr("class", "pf-barsets");
-        charts.forEach(c => {
-            const svg = row.append("svg").attr("width", c.width).attr("height", H).style("width", `${c.width}px`).style("height", `${H}px`).attr("role", "img").attr("aria-label", label(c.rows));
-            drawCols(svg, c, 0);
+        const rows = groups.map(([k, g]) => {
+            const w = Math.max(barW + 14, Math.ceil(ctx.measureText(k).width) + 12);
+            const r = { k, v: d3.mean(g, inGroup), n: g.length, w, x: x + w / 2 };
+            x += w;
+            return r;
         });
-        return;
-    }
-    const xs = [];
-    let x = 0;
-    charts.forEach(c => { xs.push(x); x += c.width + gap; });
-    const plotW = x - gap, line = BARS_LAYOUT === 3 && Number.isFinite(avg);
-    const svgW = plotW + (line ? labelW : 0);
-    const svg = host.append("svg").attr("width", svgW).attr("height", H).style("width", `${svgW}px`).style("height", `${H}px`).attr("role", "img")
-        .attr("aria-label", charts.map(c => label(c.rows)).join("; ") + (line ? `; all trailers ${fmtP(avg)}` : ""));
-    if (BARS_LAYOUT === 2) {
-        // plain columns, decades and genres each on their own baseline with a wide gap between them
-        charts.forEach((c, i) => svg.append("line").attr("x1", xs[i]).attr("x2", xs[i] + c.width)
-            .attr("y1", top + plot + 0.5).attr("y2", top + plot + 0.5).attr("stroke", "var(--ink-2)").attr("stroke-width", 1));
-    }
-    charts.forEach((c, i) => drawCols(svg, c, xs[i]));
-    if (line) {
-        const y = top + plot * (1 - avg);
-        svg.append("line").attr("x1", 0).attr("x2", plotW + 6).attr("y1", y).attr("y2", y)
-            .attr("stroke", "var(--ink)").attr("stroke-width", 1.5);
-        svg.append("text").attr("x", plotW + 10).attr("y", y + 4).style("font-size", "12px").style("fill", "var(--ink)")
-            .text(`all trailers ${fmtP(avg)}`);
-    }
+
+        const card = row.append("div").attr("class", "pf-chip pf-barcard");
+        const head = card.append("div").attr("class", "pf-top");
+        head.append("span").attr("class", "pf-name").text(title);
+        if (Number.isFinite(avg)) {
+            head.append("span").attr("class", "pf-name");
+        }
+
+        const svg = card.append("svg")
+            .attr("width", x)
+            .attr("height", H)
+            .style("width", `${x}px`)
+            .style("height", `${H}px`)
+            .attr("role", "img")
+            .attr("aria-label", `${title}: ` + rows.map(r => `${r.k} ${fmtP(r.v)}`).join(", "));
+
+        const col = svg.selectAll("g")
+            .data(rows)
+            .join("g")
+            .attr("transform", r => `translate(${r.x}, 0)`);
+
+        col.append("title").text(r => `${r.k}: ${fmtP(r.v)} of ${r.n} trailers`);
+
+        col.append("rect")
+            .attr("x", -barW / 2)
+            .attr("y", top)
+            .attr("width", barW)
+            .attr("height", plot)
+            .attr("rx", 3)
+            .attr("fill", "var(--grid)");
+
+        col.append("rect")
+            .attr("x", -barW / 2)
+            .attr("y", r => top + plot * (1 - r.v))
+            .attr("width", barW)
+            .attr("height", r => Math.max(2, plot * r.v))
+            .attr("rx", 3)
+            .attr("fill", color);
+
+        col.append("text")
+            .attr("y", 10)
+            .attr("text-anchor", "middle")
+            .style("font-size", "11px")
+            .style("font-weight", "500")
+            .style("fill", "var(--ink)")
+            .text(r => fmtP(r.v));
+
+        col.append("text")
+            .attr("y", H - 3)
+            .attr("text-anchor", "middle")
+            .style("font-size", "11px")
+            .style("fill", "var(--ink-2)")
+            .text(r => r.k);
+    });
 }
+
 // decades with at least 10 trailers (the 1930s to 1950s have 1 to 13)
 const decadeGroups = () => d3.groups(globalData, getDecadeLabel).filter(([k, g]) => k && g.length >= 10)
     .sort((a, b) => d3.ascending(a[0], b[0]));
@@ -1329,18 +1353,25 @@ function renderClusterProfile(target) {
 let profileTab = "maps";
 
 // Per map, in PROFILE_MAPS order: the style most of the group falls in, its share, and the 2-way split for the bar
-function mapSplits(members, includeCurrent) {
+function mapSplits(members, includeCurrent, target) {
+    const activeStyle = target?.mode === "cluster" ? +target.key : null;
+
     return PROFILE_MAPS.filter(m => includeCurrent || m.key !== currentModality).map(m => {
         const p0 = Math.round(100 * d3.mean(members, d => getClusterValue(d, m.key, currentSpace) === 0 ? 1 : 0));
         const top = p0 >= 50 ? 0 : 1;
+        const bright = activeStyle !== null ? activeStyle : top;
         return {
-            name: m.name, label: getClusterLabel(m.key, top, currentSpace), pct: top === 0 ? p0 : 100 - p0, p0,
+            name: m.name,
+            label: getClusterLabel(m.key, top, currentSpace),
+            pct: top === 0 ? p0 : 100 - p0,
+            p0,
+            bright,
             tip: `${p0}% ${getClusterLabel(m.key, 0, currentSpace)}, ${100 - p0}% ${getClusterLabel(m.key, 1, currentSpace)}`
         };
     });
 }
-// thin bar split into the map's 2 styles (style 0 --c1, style 1 --c2)
-const splitBarHtml = s => `<span class="pf-split" aria-hidden="true"><span style="width: ${s.p0}%; background: var(--c1);"></span><span style="background: var(--c2);"></span></span>`;
+
+const splitBarHtml = s => `<span class="pf-split" aria-hidden="true"><span style="width: ${s.p0}%; background: var(--c1); opacity: ${s.bright === 0 ? "1" : "0.22"} !important;"></span><span style="background: var(--c2); opacity: ${s.bright === 1 ? "1" : "0.22"} !important;"></span></span>`;
 // one equal column per map: name and share on top, the style below, split bar along the bottom
 const mapChipsHtml = splits => `<div class="pf-chips" style="grid-template-columns: repeat(${splits.length}, minmax(0, 1fr));">${splits.map(s => `
     <div class="pf-chip" title="${s.tip}"><span class="pf-top"><span class="pf-name">${s.name}</span><b>${s.pct}%</b></span>
@@ -1353,7 +1384,7 @@ function profileTabs(container, g) {
     const tabs = [["maps", g.includeCurrent ? "All maps" : "Other maps"], ["mix", mixName]];
     if (!tabs.some(([k]) => k === profileTab)) profileTab = tabs[0][0];
     const titles = {
-        maps: g.includeCurrent ? "Which style most of these trailers have on each map" : "Which style most of these trailers have on the other maps",
+        maps: g.includeCurrent ? "Styles these trailers have on each map" : "Styles these trailers have on the other maps",
         mix: `Share of trailers ${g.phrase}`
     };
     container.html(`
@@ -1370,7 +1401,7 @@ function profileTabs(container, g) {
         container.select(".pf-title").text(titles[profileTab]);
         const view = container.select(".pf-view").html("");
         if (profileTab === "mix") shareColumns(view, sets, g.inGroup, g.color, d3.mean(globalData, g.inGroup));
-        else view.html(mapChipsHtml(mapSplits(g.members, g.includeCurrent)));
+        else view.html(mapChipsHtml(mapSplits(g.members, g.includeCurrent, g.target)));
     };
     buttons.on("click", function () { profileTab = this.dataset.tab; draw(); })
         .on("keydown", function (event) {

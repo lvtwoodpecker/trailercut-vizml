@@ -92,34 +92,76 @@
     }
     // the last panel's findings: the position curve at full size, and three more effects read from the same data
     function figLearned(D, rows, lo, hi) {
-        const W = 460, H = 178, x0 = 8, x1 = 452, t = 24, base = 144;
-        const x = v => x0 + (x1 - x0) * v, y = v => base - (base - t) * (Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo));
-        const first = rows[0], last = rows[rows.length - 1];
-        const curve = `<line class="ref" x1="${x0}" x2="${x1}" y1="${y(1)}" y2="${y(1)}"/>` +
-            `<text x="${x0}" y="${y(1) + 17}">average</text>` +
-            `<path class="slope pos" d="${pathOf(rows.map(r => [r.level, r.lift]), x, y)}"/>` +
-            `<circle class="dot pos" cx="${x(first.level)}" cy="${y(first.lift)}" r="6"/>` +
-            `<text class="big" x="${x(first.level) + 12}" y="${y(first.lift) + 2}">${xm(first.lift)}</text>` +
-            `<circle class="dot pos" cx="${x(last.level)}" cy="${y(last.lift)}" r="4"/>` +
-            `<text x="${x0}" y="${H - 8}">start of film</text><text x="${x1}" y="${H - 8}" text-anchor="end">end</text>`;
-        const pick = (key, level, name) => { const r = (D[key] || []).find(q => q.level === level); return r && r.lift > 0 ? [name, r.lift] : null; };
-        const more = [pick("scale", "long", "long shots"), pick("length", "longest 20%", "longest shots"), pick("scale", "close-up", "close-ups")].filter(Boolean);
-        let side = "";
+        const W = 300, H = 175, x0 = 8, x1 = 292, t = 22, base = 148;
+        const x = v => x0 + (x1 - x0) * v;
+        const y = v => base - (base - t) * (Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo));
+
+        const first = rows[0];
+        const last = rows[rows.length - 1];
+
+        const curve = `
+        <line class="ref" x1="${x0}" x2="${x1}" y1="${y(1)}" y2="${y(1)}"/>
+        <text x="${x0}" y="${y(1) + 16}">average</text>
+        <path class="slope pos" d="${pathOf(rows.map(r => [r.level, r.lift]), x, y)}"/>
+        <circle class="dot pos" cx="${x(first.level)}" cy="${y(first.lift)}" r="6"/>
+        <text class="big" x="${x(first.level) + 12}" y="${y(first.lift) + 2}">${xm(first.lift)}</text>
+        <circle class="dot pos" cx="${x(last.level)}" cy="${y(last.lift)}" r="4"/>
+        <text x="${x0}" y="${H - 6}">start of film</text>
+        <text x="${x1}" y="${H - 6}" text-anchor="end">end</text>
+    `;
+
+        const curveCol = `
+        <div class="fig-col">
+            <p class="fig-note">How often a shot is picked, by where it sits in the film</p>
+            ${svg(W, H, curve, `Shots from the start of the film are picked ${xm(first.lift)} as often as average`)}
+        </div>
+    `;
+
+        const pick = (key, level, name) => {
+            const r = (D[key] || []).find(q => q.level === level);
+            return r && r.lift > 0 ? [name, r.lift] : null;
+        };
+
+        const more = [
+            pick("scale", "long", "long shots"),
+            pick("length", "longest 20%", "longest shots"),
+            pick("scale", "close-up", "close-ups")
+        ].filter(Boolean);
+
+        let barCol = "";
         if (more.length) {
-            const BW = 300, mid = 150, k = 190;   // bars grow from the average line, on a log scale like the curve
+            const BW = 300, BH = 175, mid = 145, k = 320;
             const bx = v => mid + k * Math.log(v);
-            let rowsSvg = `<line class="ref" x1="${mid}" x2="${mid}" y1="20" y2="${28 + more.length * 44}"/>` +
-                `<text x="${mid}" y="12" text-anchor="middle">average</text>`;
+            const rowGap = 52;
+            const startY = 38;
+
+            let rowsSvg = `
+            <line class="ref" x1="${mid}" x2="${mid}" y1="22" y2="${BH - 14}"/>
+            <text x="${mid}" y="14" text-anchor="middle">average</text>
+        `;
+
             more.forEach(([name, v], i) => {
-                const yy = 30 + i * 44, a = Math.min(mid, bx(v)), b = Math.max(mid, bx(v)), up = v >= 1;
-                rowsSvg += `<rect class="${up ? "up" : "dn"}" x="${a}" y="${yy}" width="${b - a}" height="18" rx="2"/>` +
-                    `<text class="lab" x="${up ? b + 6 : a - 6}" y="${yy + 14}" text-anchor="${up ? "start" : "end"}">${xm(v)}</text>` +
-                    `<text class="name" x="${up ? mid - 8 : mid + 8}" y="${yy + 14}" text-anchor="${up ? "end" : "start"}">${name}</text>`;
+                const yy = startY + i * rowGap;
+                const a = Math.min(mid, bx(v));
+                const b = Math.max(mid, bx(v));
+                const up = v >= 1;
+
+                rowsSvg += `
+                <rect class="${up ? "up" : "dn"}" x="${a}" y="${yy}" width="${Math.max(3, b - a)}" height="22" rx="3"/>
+                <text class="lab" x="${up ? b + 8 : a - 8}" y="${yy + 16}" text-anchor="${up ? "start" : "end"}">${xm(v)}</text>
+                <text class="name" x="${up ? mid - 10 : mid + 10}" y="${yy + 16}" text-anchor="${up ? "end" : "start"}">${name}</text>
+            `;
             });
-            side = `<div><p class="fig-note">Against the average shot</p>${svg(BW, 30 + more.length * 44, rowsSvg, more.map(m => `${m[0]} ${xm(m[1])}`).join(", "))}</div>`;
+
+            barCol = `
+            <div class="fig-col">
+                <p class="fig-note">Against the average shot</p>
+                ${svg(BW, BH, rowsSvg, more.map(m => `${m[0]} ${xm(m[1])}`).join(", "))}
+            </div>
+        `;
         }
-        put("fig-4a", `<div class="findfig"><div><p class="fig-note">How often a shot is picked, by where it sits in the film</p>` +
-            svg(W, H, curve, `Shots from the start of the film are picked ${xm(first.lift)} as often as average`) + `</div>${side}</div>`);
+
+        put("fig-4a", `${curveCol}${barCol}`);
     }
 
     // numbers count up and the flow draws itself, once, when the card scrolls into view

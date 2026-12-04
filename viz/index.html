@@ -2,159 +2,127 @@
 <html lang="en">
 
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>What Makes the Cut</title>
-  <!-- site-config -->
-  <link rel="icon"
-    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>What Makes the Cut</title>
+    <!-- site-config -->
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
 
-  <!-- Poppins Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/base.css" />
-  <link rel="stylesheet" href="styles/landing-page.css">
+    <!-- Poppins Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/index.css">
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 </head>
 
 <body>
-  <nav class="site-nav" aria-label="Primary">
-    <a href="/" class="brand">
-      <svg width="20" height="20" viewBox="0 0 24 26" fill="none" aria-hidden="true">
-        <!-- Reels -->
-        <circle cx="6.5" cy="6.5" r="2.35" fill="var(--muted)" />
-        <circle cx="13.25" cy="5.5" r="3.25" fill="var(--muted)" />
-        <!-- Body & Lens -->
-        <rect x="4" y="10" width="12.5" height="8" rx="1.8" fill="var(--ink)" />
-        <path d="M16.5 12.2L21 10.4V17.6L16.5 15.8V12.2Z" fill="var(--ink)" />
-        <!-- Tripod Legs -->
-        <path d="M10.25 18L6 24.5M10.25 18V24.5M10.25 18L14.5 24.5" stroke="var(--ink)" stroke-width="1.65"
-          stroke-linecap="round" />
-      </svg>
-      <span>What makes the cut?</span>
-    </a>
-
-    <div class="nav-links">
-      <a href="about.html">About</a>
-      <a href="index.html" class="is-active">Findings</a>
-      <a href="trailerScope.html">TrailerScope</a>
-      <button type="button" id="theme-toggle" class="theme-btn">☾</button>
-    </div>
-  </nav>
-  <main>
-    <header>
-      <div class="page-header">
-        <h1>Findings</h1>
-        <p class="lede" id="lede"></p>
-      </div>
-    </header>
-
-    <div class="card hero-card">
-      <div class="hero-copy">
-        <h2>Can we predict which shots from a film will be in the trailer?</h2>
-        <p class="sub" id="models-sub">For each film the model picks as many shots as the trailer used. How many of its
-          picks really made the trailer, on films it never saw.</p>
-        <p class="sub" id="heldout-sub"></p>
-      </div>
-      <svg id="models"></svg>
+    <div class="ambient-bg" aria-hidden="true">
+        <span class="orb orb-1"></span>
+        <span class="orb orb-2"></span>
     </div>
 
-    <div class="grid grid-2">
-      <div class="card">
-        <div class="card-top">
-          <div class="section-head">
-            <h2>Where in the film do trailers take their shots from?</h2>
-            <p class="sub" id="story-sub"></p>
-            <p class="sub" id="depth-sub"></p>
-          </div>
-          <svg id="story"></svg>
+    <nav class="site-nav home-nav" aria-label="Primary">
+        <a href="#top" class="brand">
+            <svg width="20" height="20" viewBox="0 0 24 26" fill="none" aria-hidden="true">
+                <!-- Reels -->
+                <circle cx="6.5" cy="6.5" r="2.35" fill="var(--muted)" />
+                <circle cx="13.25" cy="5.5" r="3.25" fill="var(--muted)" />
+                <!-- Body & Lens -->
+                <rect x="4" y="10" width="12.5" height="8" rx="1.8" fill="var(--ink)" />
+                <path d="M16.5 12.2L21 10.4V17.6L16.5 15.8V12.2Z" fill="var(--ink)" />
+                <!-- Tripod Legs -->
+                <path d="M10.25 18L6 24.5M10.25 18V24.5M10.25 18L14.5 24.5" stroke="var(--ink)" stroke-width="1.65"
+                    stroke-linecap="round" />
+            </svg>
+            <span>What makes the cut?</span>
+        </a>
+
+        <div class="nav-links">
+            <a href="#sec-about">About</a>
+            <a href="#sec-findings">Findings</a>
+            <a href="#sec-scope">TrailerScope</a>
+            <!-- <a href="#sec-view" id="nav-trailer-view" hidden>Trailer View</a> -->
+            <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle theme">☾</button>
         </div>
-      </div>
+    </nav>
 
-      <div class="card" id="ebm-card">
-        <div class="card-top">
-          <div class="section-head">
-            <h2>Effect of each feature</h2>
-            <p class="sub" id="ebm-sub"></p>
-          </div>
-          <div id="ebm" class="ebm-grid"></div>
-        </div>
-      </div>
-    </div>
+    <!-- Floating directional pills (appear briefly on scroll up / scroll down) -->
+    <a class="edge-pill edge-up" id="edge-up" href="#top" hidden>↑ Home</a>
+    <a class="edge-pill edge-down" id="edge-down" href="#sec-about" hidden>About ↓</a>
 
-    <div class="grid grid-3">
-      <div class="card">
-        <div class="card-top">
-          <div class="section-head">
-            <h2>Shot scale</h2>
-            <p class="sub" id="scale-sub"></p>
-          </div>
-          <svg id="scale"></svg>
-        </div>
-      </div>
+    <main class="snap-container" id="snap-root">
+        <!-- Screen 1: Hero + 3 Jump Cards + About cue -->
+        <section class="snap-section hero-section" id="top">
+            <div class="home-center">
+                <header class="home-title">
+                    <h1>What makes the cut?</h1>
+                    <p>1,080 films and their trailers, aligned shot by shot.</p>
+                </header>
 
-      <div class="card">
-        <div class="card-top">
-          <div class="section-head">
-            <h2>Shot length, within its film</h2>
-            <p class="sub" id="length-sub"></p>
-          </div>
-          <svg id="length"></svg>
-        </div>
-      </div>
+                <div class="home-cards">
+                    <a class="page-card" href="#sec-findings" style="--i: 0">
+                        <div class="card-top">
+                            <h2>Findings</h2>
+                            <span class="jump-badge">Jump to <span class="arrow" aria-hidden="true">↓</span></span>
+                        </div>
+                        <p class="sub">Which kinds of shots make trailers, across all 1,080 films: where in the film,
+                            how close,
+                            how long, what's on screen. Click a row to see examples.</p>
+                    </a>
 
-      <div class="card">
-        <div class="card-top">
-          <div class="section-head">
-            <h2>Dialogue</h2>
-            <p class="sub" id="dialogue-sub"></p>
-          </div>
-          <svg id="dialogue"></svg>
-        </div>
-      </div>
-    </div>
+                    <a class="page-card" href="#sec-scope" style="--i: 1">
+                        <div class="card-top">
+                            <h2>TrailerScope</h2>
+                            <span class="jump-badge">Jump to <span class="arrow" aria-hidden="true">↓</span></span>
+                        </div>
+                        <p class="sub">Every trailer as a dot, close together when they're cut alike. Click a group to
+                            see what
+                            it is and which decades and genres lean into it.</p>
+                    </a>
 
-    <div class="card">
-      <div class="section-head">
-        <h2>Which components get picked vs. average?</h2>
-        <p class="sub" id="content-sub"></p>
-      </div>
-      <svg id="content"></svg>
-    </div>
-    <div class="card" id="stars-sec">
-      <div class="section-head">
-        <h2>Does star power matter?</h2>
-        <p class="sub">Not really. Shots with the lead actor are picked about as often as shots without, and telling the model who is on screen didn't improve its picks.</p>
-      </div>
-      <svg id="stars"></svg>
-      <p class="note" id="stars-note"></p>
-    </div>
-    <div class="card" id="decades-sec">
-      <div class="section-head">
-        <div>
-          <h2 style="display:inline">Over the decades</h2><a href="trailerScope.html" class="inline-cta">Explore
-            trailer
-            styles in TrailerScope
-            →</a>
-        </div>
-        <p class="sub"></p>
-      </div>
-      <div id="decades" class="ebm-grid"></div>
-    </div>
-    <div class="card" id="genres-sec">
-      <div class="section-head">
-        <h2>Across genres</h2>
-        <p class="sub"></p>
-      </div>
-      <div id="genres" class="ebm-grid"></div>
-    </div>
-  </main>
-  <div id="tip"></div>
+                    <a class="page-card" href="#sec-view" data-trailer-id="tt0032138" style="--i: 2">
+                        <div class="card-top">
+                            <h2>Explore a trailer: The Wizard of Oz</h2>
+                            <span class="jump-badge">Jump to <span class="arrow" aria-hidden="true">↓</span></span>
+                        </div>
+                        <p class="sub">See one trailer next to its film: every trailer shot linked to the film shot it
+                            came from,
+                            the model's picks, and why it scored each shot the way it did.</p>
+                    </a>
+                </div>
 
-  <script src="js/index.js"></script>
-  <script src="js/toggle-system.js"></script>
+                <div class="scroll-wrap">
+                    <a class="scroll-cue" href="#sec-about">Learn more about the project ↓</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Screen 2: Full About Page -->
+        <section class="snap-section app-section" id="sec-about">
+            <iframe class="app-frame" src="about2.html?embed=1" title="About"></iframe>
+        </section>
+
+        <!-- Screen 3: Full Findings Page -->
+        <section class="snap-section app-section" id="sec-findings">
+            <iframe class="app-frame" src="findings.html?embed=1" title="Findings"></iframe>
+        </section>
+
+        <!-- Screen 4: Full TrailerScope Page -->
+        <section class="snap-section app-section" id="sec-scope">
+            <iframe class="app-frame" src="trailerScope.html?embed=1" title="TrailerScope"></iframe>
+        </section>
+
+        <!-- Screen 5 (Unlocks when Wizard of Oz card or a film in Findings/TrailerScope is clicked) -->
+        <section class="snap-section app-section" id="sec-view" hidden>
+            <iframe class="app-frame" id="trailer-view-frame" title="Trailer View"></iframe>
+        </section>
+    </main>
+
+    <script src="js/index.js"></script>
 </body>
 
 </html>

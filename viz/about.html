@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles/base.css" />
-  <link rel="stylesheet" href="styles/landing-page.css">
+  <link rel="stylesheet" href="styles/findings.css">
   <link rel="stylesheet" href="styles/about.css">
 </head>
 
@@ -87,47 +87,47 @@
       </div>
 
       <div class="about-side">
-      <div class="card">
-        <h2>How it works</h2>
-        <ol class="steps">
-          <li>
-            <b>Films and trailers.</b> 1,080 MovieNet films (1939 to 2018) that we could pair with a trailer:
-            1.57 million film shots in all. The trailers come from YouTube: MovieNet's own link when it still
-            works and is a proper trailer (about 4 in 10), otherwise one we found by search and checked against
-            the film.
-          </li>
-          <li>
-            <b>Model 1, matching: find every trailer shot in its film.</b> Here's the annoying part nobody tells
-            you: a trailer is just a video. It doesn't come with a list saying "this shot is from minute 47". So
-            we build that list. We cut each trailer into shots and compare each one to every shot of the film
-            with an image model (CLIP), which turns pictures into numbers so that pictures that look alike get
-            numbers that are alike. The closest film shot wins, if it's close enough. A typical trailer has
-            <b>91%</b> of its shots found in the film; the rest are title cards, text and footage that didn't
-            make the final film. We spot checked the matches by hand to tune the cutoff and remove bad ones.
-          </li>
-          <li>
-            <b>Which film shots made the cut.</b> Now every film shot has a yes or no: did the trailer use it?
-            Only <b>4.6%</b> did. We break down each shot to core ideas: where it sits in the film, how
-            long it lasts, how close the camera is, whether someone is talking, and what's in it (a gun, a kiss,
-            a crowd, ...).
-          </li>
-          <li>
-            <b>Model 2, prediction: can a model pick them?</b> Now we get to play the editor's game. A tree model
-            (LightGBM) learns from those descriptions, then gets tested on 217 films it never saw. For each film
-            it picks as many shots as the trailer used. <b>14.5%</b> of its picks really are trailer shots,
-            against 5.1% for random picks: about <b>2.8 times</b> better. Is 15% good? Honestly, we hoped for
-            more. But it lands just under the big video models, from three still frames a shot. And the model
-            isn't here to make trailers. It's here to be interrogated: whatever it leans on to make its guesses
-            tells us what trailer shots have in common. The curves on the Findings page come from a simpler twin
-            of it that we can read directly, at a cost of about one point of accuracy.
-          </li>
-          <li>
-            <b>Trailer styles.</b> No prediction here, more of a sorting hat. For each trailer we measure its
-            pacing, sound, dialogue and which parts of the story it shows, then group trailers that are alike.
-            Fast-cut trailers went from 8% of 1950s trailers to 78% of 2010s ones.
-          </li>
-        </ol>
-      </div>
+        <div class="card">
+          <h2>How it works</h2>
+          <ol class="steps">
+            <li>
+              <b>Films and trailers.</b> 1,080 MovieNet films (1939 to 2018) that we could pair with a trailer:
+              1.57 million film shots in all. The trailers come from YouTube: MovieNet's own link when it still
+              works and is a proper trailer (about 4 in 10), otherwise one we found by search and checked against
+              the film.
+            </li>
+            <li>
+              <b>Model 1, matching: find every trailer shot in its film.</b> Here's the annoying part nobody tells
+              you: a trailer is just a video. It doesn't come with a list saying "this shot is from minute 47". So
+              we build that list. We cut each trailer into shots and compare each one to every shot of the film
+              with an image model (CLIP), which turns pictures into numbers so that pictures that look alike get
+              numbers that are alike. The closest film shot wins, if it's close enough. A typical trailer has
+              <b>91%</b> of its shots found in the film; the rest are title cards, text and footage that didn't
+              make the final film. We spot checked the matches by hand to tune the cutoff and remove bad ones.
+            </li>
+            <li>
+              <b>Which film shots made the cut.</b> Now every film shot has a yes or no: did the trailer use it?
+              Only <b>4.6%</b> did. We break down each shot to core ideas: where it sits in the film, how
+              long it lasts, how close the camera is, whether someone is talking, and what's in it (a gun, a kiss,
+              a crowd, ...).
+            </li>
+            <li>
+              <b>Model 2, prediction: can a model pick them?</b> Now we get to play the editor's game. A tree model
+              (LightGBM) learns from those descriptions, then gets tested on 217 films it never saw. For each film
+              it picks as many shots as the trailer used. <b>14.5%</b> of its picks really are trailer shots,
+              against 5.1% for random picks: about <b>2.8 times</b> better. Is 15% good? Honestly, we hoped for
+              more. But it lands just under the big video models, from three still frames a shot. And the model
+              isn't here to make trailers. It's here to be interrogated: whatever it leans on to make its guesses
+              tells us what trailer shots have in common. The curves on the Findings page come from a simpler twin
+              of it that we can read directly, at a cost of about one point of accuracy.
+            </li>
+            <li>
+              <b>Trailer styles.</b> No prediction here, more of a sorting hat. For each trailer we measure its
+              pacing, sound, dialogue and which parts of the story it shows, then group trailers that are alike.
+              Fast-cut trailers went from 8% of 1950s trailers to 78% of 2010s ones.
+            </li>
+          </ol>
+        </div>
 
         <div class="card">
           <h2>Words of caution</h2>

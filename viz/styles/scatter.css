@@ -677,8 +677,21 @@ svg {
 
 /* ?bars=1: one chart per set, side by side */
 .pf-barsets {
-    display: flex;
-    gap: 40px;
+    display: inline-flex;
+    flex-wrap: nowrap;
+    gap: 10px;
+    width: fit-content;
+    max-width: 100%;
+}
+
+.pf-barcard {
+    flex: none;
+    width: fit-content;
+    padding: 5px 10px 4px;
+}
+
+.pf-barcard svg {
+    display: block;
 }
 
 .pf-view svg {

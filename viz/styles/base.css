@@ -169,6 +169,7 @@ select {
 
 .nav-links a.is-active {
     color: var(--ink);
+    text-decoration: underline;
     font-weight: 700;
 }
 

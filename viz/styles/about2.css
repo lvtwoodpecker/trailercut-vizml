@@ -24,7 +24,7 @@
 
 /* ---------- intro: one real film across the card, then the question and why it matters ---------- */
 .intro {
-    padding: 22px 22px 26px;
+    padding: 26px 30px;
 }
 
 /* every shot of one film in its own color, in film order; ticks above mark the shots the trailer used */
@@ -96,19 +96,19 @@
 
 .intro-cols {
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    gap: 24px 64px;
-    align-items: end;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 24px 100px;
+    align-items: center;
 }
 
-.intro .kicker {
+.intro #kicker {
     margin: 0;
     font-size: 13px;
     color: var(--ink-2);
 }
 
 .intro .headline {
-    margin: 10px 0 0;
+    margin: 20px 0 0;
     font-size: clamp(1.5rem, 1.15rem + 1.1vw, 2rem);
     font-weight: 700;
     line-height: 1.15;
@@ -117,14 +117,17 @@
 }
 
 .intro .ask {
-    max-width: 70ch;
     margin: 12px 0 0;
     font-size: 15px;
     line-height: 1.65;
 }
 
+.intro-why {
+    margin-right: 12px;
+}
+
 .intro-why h3 {
-    margin: 0;
+    margin-top: 20px;
     font-size: 13px;
     font-weight: 600;
     color: var(--ink-2);
@@ -137,7 +140,7 @@
     color: var(--ink);
 }
 
-.about2 .intro-why p + p {
+.about2 .intro-why p+p {
     margin-top: 10px;
 }
 
@@ -159,18 +162,18 @@
 
 /* ---------- the project in one picture ---------- */
 .flow {
-    padding: 16px 22px 18px;
+    padding: 26px 30px;
 }
 
 .flow-head h2 {
     margin: 0;
 }
 
-.flow-head .sub {
-    max-width: 96ch;
-    margin: 4px 0 0 !important;
-    font-size: 14px !important;
-    color: var(--ink-2) !important;
+#flow-h-sub {
+    margin-top: 4px;
+    margin-bottom: 28px;
+    font-size: 14px;
+    color: var(--ink-2);
 }
 
 .flow-row {
@@ -178,7 +181,9 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
     margin: 14px 0 0;
     padding: 0;
+    padding-bottom: 20px;
     list-style: none;
+    border-bottom: 1px solid var(--muted)
 }
 
 .flow-row li {
@@ -393,18 +398,27 @@
     transition: opacity 0.4s ease calc(var(--i) * 220ms + 150ms);
 }
 
-.flow-row li:nth-child(1) { --i: 0; }
-.flow-row li:nth-child(2) { --i: 1; }
-.flow-row li:nth-child(3) { --i: 2; }
-.flow-row li:nth-child(4) { --i: 3; }
-.flow-row li:nth-child(5) { --i: 4; }
-
-/* ---------- the open stage's detail ---------- */
-.panels {
-    margin-top: 18px;
-    border-top: 1px solid var(--grid);
+.flow-row li:nth-child(1) {
+    --i: 0;
 }
 
+.flow-row li:nth-child(2) {
+    --i: 1;
+}
+
+.flow-row li:nth-child(3) {
+    --i: 2;
+}
+
+.flow-row li:nth-child(4) {
+    --i: 3;
+}
+
+.flow-row li:nth-child(5) {
+    --i: 4;
+}
+
+/* ---------- the open stage's detail ---------- */
 /* without the script every panel shows, one under the other, with nothing to draw in them */
 .flow:not(.is-live) .step-fig {
     display: none;
@@ -812,18 +826,6 @@
 }
 
 /* what it learned: the findings on top, the styles under them */
-.learnfig {
-    justify-items: stretch !important;
-    gap: 18px;
-    width: 100%;
-}
-
-#fig-4 {
-    display: grid;
-    min-height: 296px;
-    align-content: center;
-}
-
 .findfig {
     display: grid;
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
@@ -853,22 +855,90 @@
 }
 
 /* step 5: the TrailerScope pacing map next to the fast-cut share by decade */
-.stylefig {
+#step-4 {
     display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 16px 28px;
+    grid-template-columns: minmax(320px, 38%) minmax(0, 1fr);
+    align-items: start;
+    gap: 28px 36px;
+}
+
+#step-4 .step-text {
+    max-width: none;
     width: 100%;
 }
 
-.stylefig svg+.fig-note,
-.stylefig a+.fig-note {
-    margin: 8px 0 0 !important;
+#step-4 .step-fig {
+    grid-column: 2;
+    width: 100%;
+    margin: 0;
+    min-width: 0;
 }
 
-.stylefig a {
+/* Let the 2 columns fill the right side evenly without pushing apart */
+.learnfig {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 10px 16px;
+    width: 100%;
+}
+
+.learnfig svg {
+    width: 100%;
+    max-width: none;
+    height: auto;
     display: block;
-    border-radius: 6px;
+}
+
+#fig-4a,
+#fig-4,
+#fig-4>.stylefig {
+    display: contents;
+}
+
+/* Remove extra bottom padding/margin inside each chart cell */
+.fig-col,
+#fig-4 .stylefig>div {
+    min-width: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    margin: 0;
+}
+
+/* Remove the vertical centering margin on bottom charts so Row 2 sits flush under Row 1 */
+#fig-4 .stylefig>div>a,
+#fig-4 .stylefig>div>svg {
+    margin-block: 0;
+}
+
+.learnfig .fig-note {
+    margin: 0;
+}
+
+.learnfig svg {
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+    display: block;
+}
+
+@media (max-width: 960px) {
+    #step-4 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #step-4 .step-fig {
+        grid-column: 1;
+    }
+}
+
+@media (max-width: 640px) {
+    .learnfig {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 /* ---------- data and caveats ---------- */

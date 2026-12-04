@@ -14,36 +14,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles/base.css" />
-  <link rel="stylesheet" href="styles/landing-page.css">
+  <link rel="stylesheet" href="styles/findings.css">
   <link rel="stylesheet" href="styles/about2.css">
 </head>
 
 <body>
-  <nav class="site-nav" aria-label="Primary">
-    <a href="/" class="brand">
-      <svg width="20" height="20" viewBox="0 0 24 26" fill="none" aria-hidden="true">
-        <!-- Reels -->
-        <circle cx="6.5" cy="6.5" r="2.35" fill="var(--muted)" />
-        <circle cx="13.25" cy="5.5" r="3.25" fill="var(--muted)" />
-        <!-- Body & Lens -->
-        <rect x="4" y="10" width="12.5" height="8" rx="1.8" fill="var(--ink)" />
-        <path d="M16.5 12.2L21 10.4V17.6L16.5 15.8V12.2Z" fill="var(--ink)" />
-        <!-- Tripod Legs -->
-        <path d="M10.25 18L6 24.5M10.25 18V24.5M10.25 18L14.5 24.5" stroke="var(--ink)" stroke-width="1.65"
-          stroke-linecap="round" />
-      </svg>
-      <span>What makes the cut?</span>
-    </a>
-
-    <div class="nav-links">
-
-      <a href="about.html" class="is-active">About</a>
-      <a href="index.html">Findings</a>
-      <a href="trailerScope.html">TrailerScope</a>
-      <button type="button" id="theme-toggle" class="theme-btn">☾</button>
-    </div>
-  </nav>
-
   <main class="about2">
     <header class="page-header">
       <h1>About</h1>
@@ -62,13 +37,13 @@
       </figure>
       <div class="intro-cols">
         <div class="intro-main">
-          <p class="kicker"><b>What Makes the Cut?</b> is a study of how movie trailers get cut, by Cedric Lam and
-            Estee Ng for Data Visualization for Machine Learning at NYU.</p>
+          <p id="kicker"><b>What Makes the Cut?</b> is an interactive look at how movie trailers are assembled, <br>by
+            Cedric Lam and Estee Ng for Data Visualization for Machine Learning at NYU.</p>
           <h2 id="intro-h" class="headline">Every trailer is a pile of decisions.</h2>
           <p class="ask">Somebody sat through a two-hour film, around 1,400 shots, and kept about 70 of them. The
-            other 1,300 never stood a chance. We ask <b>which shots get chosen, and why</b>: the ending? the
-            explosions? the close-ups? the lines people say? And do trailers come in a few styles, or does it all
-            come down to genre and era?</p>
+            other 1,300 never stood a chance. We ask <b>which shots make the cut, and why</b>: the ending, the
+            explosions, the close-ups, or the best lines? And do trailers fall into a few distinct styles, or does it
+            all come down to genre and era?</p>
         </div>
         <div class="intro-why">
           <h3>Why it matters</h3>
@@ -84,8 +59,9 @@
     <section class="card flow" id="flow" aria-labelledby="flow-h">
       <div class="flow-head">
         <h2 id="flow-h">Two models, one after the other</h2>
-        <p class="sub">The first finds every trailer shot inside its film. The second guesses which shots the
-          trailer will use. Then comes the fun part: we open up the second model to see what it had to learn.</p>
+        <p id="flow-h-sub" class="sub">The first finds every trailer shot inside its film. The second guesses which
+          shots the
+          trailer will use. <br>Then comes the fun part: we open up the second model to see what it had to learn.</p>
       </div>
       <ol class="flow-row">
         <li><a class="stage" id="tab-0" href="#step-0">
@@ -205,7 +181,8 @@
             <p>No prediction here, more of a sorting hat. For each trailer we measure its pacing, sound, dialogue
               and which parts of the story it shows, then group trailers that are alike.</p>
             <p>Fast-cut trailers went from <b>5%</b> of 1960s trailers to <b>78%</b> of 2010s ones.
-              <a href="trailerScope.html">Explore TrailerScope</a></p>
+              <a href="trailerScope.html">Explore TrailerScope</a>
+            </p>
           </div>
           <figure class="step-fig">
             <div class="fig learnfig">
@@ -260,7 +237,7 @@
       </section>
     </div>
 
-    <div class="grid grid-3 about-pages">
+    <!-- <div class="grid grid-3 about-pages">
       <a class="card page-card" href="index.html">
         <h2>Findings</h2>
         <p class="sub">Which kinds of shots make trailers, across all 1,080 films: where in the film, how close,
@@ -276,7 +253,7 @@
         <p class="sub">Every trailer as a dot, close together when they're cut alike. Click a group to see what
           it is and which decades and genres lean into it.</p>
       </a>
-    </div>
+    </div> -->
 
     <p class="credits">Cedric Lam and Estee Ng.
       Matches released as <a href="https://huggingface.co/datasets/lvtwoodpecker/movienet-trailer-match">a dataset</a>
