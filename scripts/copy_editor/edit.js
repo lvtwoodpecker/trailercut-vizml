@@ -35,17 +35,23 @@
     let box = null;
     const close = () => { box?.remove(); box = null; };
 
-    function open(el) {
+    async function open(el) {
         close();
         const svg = el instanceof SVGElement;
         const old = (svg ? el.textContent : el.innerHTML).trim();
+        // text built from a template comes back with its computed parts in {braces}
+        const how = await fetch("/__edit/lookup", { method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ old }) }).then(r => r.json()).catch(() => ({ mode: "plain" }));
+        if (how.mode === "none") return toast(how.reason, true);
+        const tpl = how.mode === "template";
         box = document.createElement("div");
         box.className = "ce-box";
         box.innerHTML = `<textarea spellcheck="true"></textarea>
-            <div class="ce-row"><span class="ce-hint">Cmd+Enter saves, Esc cancels${/<\w/.test(old) ? ". Keep tags like &lt;b&gt; as they are" : ""}</span>
+            <div class="ce-row"><span class="ce-hint">${tpl ? "Keep the {...} parts, the page fills them in. " : ""}Cmd+Enter saves, Esc cancels${/<\w/.test(old) ? ". Keep tags like &lt;b&gt; as they are" : ""}</span>
             <button type="button" class="ce-cancel">Cancel</button><button type="button" class="ce-save">Save</button></div>`;
         const ta = box.querySelector("textarea");
-        ta.value = old;
+        ta.value = tpl ? how.text : old;
+        const start = ta.value;
         document.body.appendChild(box);
         const r = el.getBoundingClientRect();
         box.style.left = `${Math.max(8, Math.min(r.left + scrollX, scrollX + innerWidth - box.offsetWidth - 8))}px`;
@@ -56,11 +62,12 @@
 
         const save = async () => {
             const val = ta.value.trim();
-            if (val === old) return close();
+            if (val === start.trim()) return close();
             const res = await fetch("/__edit/save", { method: "POST", headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ old, new: val }) }).then(r => r.json()).catch(e => ({ ok: false, reason: String(e) }));
+                body: JSON.stringify({ old, new: val, template: tpl }) }).then(r => r.json()).catch(e => ({ ok: false, reason: String(e) }));
             if (!res.ok) return toast(res.reason, true);
-            if (svg) el.textContent = val; else el.innerHTML = val;
+            const shown = tpl ? val.replace(/\{([^{}]*)\}/g, "$1") : val;   // braces only mark the computed parts
+            if (svg) el.textContent = shown; else el.innerHTML = shown;
             close();
             toast(`Saved to ${res.file}, line ${res.line}`);
         };

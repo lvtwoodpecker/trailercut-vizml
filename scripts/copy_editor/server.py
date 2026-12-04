@@ -5,9 +5,11 @@ everything else (page data, thumbnails, video) from the local build in site/, li
 Each page gets edit.js: hover outlines text, double-click opens a box, Save writes the new wording into the
 source file it came from (an HTML page or a script in viz/js/) and the page updates.
 
-Saving finds the old wording in viz/*.html and viz/js/*.js (whitespace and line breaks may differ). It has to
-be found exactly once: text that code builds from numbers ("611 of 1,080 trailers") isn't in any file as
-is, and wording used in two places is ambiguous, so those are refused with the reason.
+Saving finds the old wording in viz/*.html and viz/js/*.js (whitespace and line breaks may differ) and it has to
+be found exactly once. Text that code builds from a template (`across ${...} films`) is matched against the
+scripts' template strings instead: the box shows the computed bits in {braces}, the words around them can
+change, and on save each {...} goes back to its ${...} code. Wording used in two places, or text glued
+together from several pieces, is refused with the reason.
 
 Local only (127.0.0.1); nothing here is deployed. Needs a built site/ (python -m trailercut.site_build).
 
@@ -32,6 +34,116 @@ def pattern(text):
     """The text as a regex where any run of whitespace matches any other (source files wrap lines)."""
     parts = [re.escape(p) for p in re.split(r"\s+", text.strip()) if p]
     return re.compile(r"\s+".join(parts)) if parts else None
+
+
+def templates(src):
+    """Top-level template strings in a script: (start, end, literal parts, ${} expressions), start/end
+    around the backticks. Tracks ${...} nesting, so a template inside an expression stays part of it."""
+    out, i, n = [], 0, len(src)
+    while i < n:
+        c = src[i]
+        if c in "\"'":   # skip ordinary strings so a backtick inside one isn't a template
+            j = i + 1
+            while j < n and src[j] != c:
+                j += 2 if src[j] == "\\" else 1
+            i = j + 1
+            continue
+        if c == "/" and src[i + 1:i + 2] == "/":
+            i = src.find("\n", i)
+            i = n if i < 0 else i
+            continue
+        if c == "/" and src[i + 1:i + 2] == "*":
+            i = src.find("*/", i + 2)
+            i = n if i < 0 else i + 2
+            continue
+        if c == "/" and (src[:i].rstrip()[-1:] or "(") in "(,=:[!&|?{};+-*%<>~^":
+            # a regex literal (after an operator, not after a value): skip it, quotes inside don't start strings
+            j, cls = i + 1, False
+            while j < n and src[j] != "\n" and (cls or src[j] != "/"):
+                if src[j] == "\\":
+                    j += 1
+                elif src[j] == "[":
+                    cls = True
+                elif src[j] == "]":
+                    cls = False
+                j += 1
+            i = j + 1
+            continue
+        if c != "`":
+            i += 1
+            continue
+        start, j, lits, exprs, buf = i, i + 1, [], [], []
+        while j < n and src[j] != "`":
+            if src[j] == "\\":
+                buf.append(src[j:j + 2]); j += 2
+            elif src[j:j + 2] == "${":
+                depth, k = 1, j + 2
+                while k < n and depth:
+                    depth += {"{": 1, "}": -1}.get(src[k], 0)
+                    k += 1
+                lits.append("".join(buf)); buf = []
+                exprs.append(src[j + 2:k - 1]); j = k
+            else:
+                buf.append(src[j]); j += 1
+        lits.append("".join(buf))
+        if exprs:
+            out.append((start, j + 1, lits, exprs))
+        i = j + 1
+    return out
+
+
+def find_template(old):
+    """The one template string whose filled-in form is old (computed parts match anything)."""
+    hits = []
+    for f in sorted((VIZ / "js").glob("*.js")):
+        src = f.read_text()
+        for start, end, lits, exprs in templates(src):
+            parts = [pattern(l).pattern if l.strip() else "" for l in lits]
+            rx = r"\s*" + r"\s*(.+?)\s*".join(parts) + r"\s*"
+            for variant in (old, html.unescape(old)):
+                m = re.fullmatch(rx, variant, re.S)
+                if m:
+                    hits.append((f, start, end, lits, exprs, m.groups()))
+                    break
+    # a template like `${a}` or `${a} ${b}` matches anything: keep the ones whose own words cover most of the
+    # text, and only those with real wording of their own (at least 4 letters)
+    words = lambda h: len(re.sub(r"\W", "", "".join(h[3])))
+    hits = [h for h in hits if words(h) >= 4]
+    if hits:
+        best = max(words(h) for h in hits)
+        hits = [h for h in hits if words(h) == best]
+    return hits
+
+
+def lookup(old):
+    """How the box should show this text: as is, or as a template with its computed parts in {braces}."""
+    old = old.strip()
+    if any(pattern(v) and pattern(v).search(f.read_text()) for v in (old, html.unescape(old)) for f in SOURCES()):
+        return dict(mode="plain")
+    hits = find_template(old)
+    if len(hits) == 1:
+        f, start, end, lits, exprs, vals = hits[0]
+        text = lits[0] + "".join("{" + v + "}" + l for v, l in zip(vals, lits[1:]))
+        return dict(mode="template", text=" ".join(text.split()), slots=len(exprs))
+    if len(hits) > 1:
+        return dict(mode="none", reason=f"This text could come from {len(hits)} templates in the scripts, so it's unclear which. Tell Claude the wording you want.")
+    return dict(mode="none", reason="This text is glued together from several pieces by code, so it can't be edited here. Tell Claude the wording you want.")
+
+
+def save_template(old, new):
+    """Rewrite the template string old came from: each {...} in new goes back to its ${...} code, in order."""
+    hits = find_template(old.strip())
+    if len(hits) != 1:
+        return dict(ok=False, reason="Couldn't pin down the template this came from. Tell Claude the wording you want.")
+    f, start, end, lits, exprs, _ = hits[0]
+    slots = re.findall(r"\{[^{}]*\}", new)
+    if len(slots) != len(exprs):
+        return dict(ok=False, reason=f"Keep exactly {len(exprs)} {{...}} part(s): the page fills those in. You have {len(slots)}.")
+    pieces = re.split(r"\{[^{}]*\}", new.strip())
+    body = pieces[0] + "".join("${" + e + "}" + p for e, p in zip(exprs, pieces[1:]))
+    src = f.read_text()
+    f.write_text(src[:start] + "`" + body.replace("`", "\\`") + "`" + src[end:])
+    return dict(ok=True, file=str(f.relative_to(ROOT)), line=src[:start].count("\n") + 1)
 
 
 def save(old, new):
@@ -108,10 +220,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self._send(200, data, ctype, {"Accept-Ranges": "bytes"})
 
     def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        if self.path == "/__edit/lookup":
+            return self._send(200, json.dumps(lookup(body.get("old", ""))).encode(), "application/json")
         if self.path != "/__edit/save":
             return self._send(404, b"not found", "text/plain")
-        body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
-        res = save(body.get("old", ""), body.get("new", ""))
+        fn = save_template if body.get("template") else save
+        res = fn(body.get("old", ""), body.get("new", ""))
         if res.get("ok"):
             print(f"saved: {res['file']} line {res['line']}")
         self._send(200, json.dumps(res).encode(), "application/json")
