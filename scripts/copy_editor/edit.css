@@ -1,0 +1,80 @@
+/* Draft mode for the copy editor (local only) */
+.ce-hover {
+    outline: 1px dashed #c8474f;
+    outline-offset: 2px;
+    cursor: text;
+}
+.ce-bar {
+    position: fixed;
+    left: 12px;
+    bottom: 12px;
+    z-index: 9998;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #c8474f;
+    color: #fff;
+    font: 600 12px/1.2 Poppins, system-ui, sans-serif;
+    pointer-events: none;
+}
+.ce-box {
+    position: absolute;
+    z-index: 9999;
+    width: min(520px, calc(100vw - 16px));
+    padding: 10px;
+    border-radius: 8px;
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #ccc);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+}
+.ce-box textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px;
+    font: 14px/1.5 Poppins, system-ui, sans-serif;
+    color: var(--ink, #222);
+    background: var(--page, #fafafa);
+    border: 1px solid var(--border, #ccc);
+    border-radius: 6px;
+    resize: vertical;
+}
+.ce-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+.ce-hint {
+    flex: 1;
+    font: 12px Poppins, system-ui, sans-serif;
+    color: var(--ink-2, #666);
+}
+.ce-row button {
+    font: 600 12px Poppins, system-ui, sans-serif;
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border, #ccc);
+    background: transparent;
+    color: var(--ink, #222);
+    cursor: pointer;
+}
+.ce-row .ce-save {
+    background: #c8474f;
+    border-color: #c8474f;
+    color: #fff;
+}
+.ce-toast {
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    z-index: 9999;
+    max-width: 420px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #2a7fa8;
+    color: #fff;
+    font: 13px/1.4 Poppins, system-ui, sans-serif;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+.ce-toast.ce-bad {
+    background: #8a2c33;
+}
