@@ -993,7 +993,7 @@ function refreshDrawerFromSelection() {
     d3.select("#detail-clusters").style("display", null);
 
     d3.select("#detail-title").text(item.title.replace(/\s*\(\d{4}\)$/, ""));
-    d3.select("#detail-meta").text(`${item.year}, ${genreText(item)}`);
+    d3.select("#detail-meta").text(`${item.year} · ${genreText(item)}`);
 
     const rowsData = detailModalities.map(m => {
         const cluster = getClusterValue(item, m.key, currentSpace);
@@ -1151,13 +1151,13 @@ const DARK_STAT = ["dark, violent scenes", aboveMedian(darkScore), fmtP, "share"
 // the rest show the median
 const STYLE_STATS = {
     all: [DARK_STAT, ["upbeat dialogue", d => (+d.dlg_sentiment_mean > 0.05 ? 1 : 0), fmtP, "share"],
-          ["words per minute", d => num(d, "words_per_min"), fmtN(0)]],
+        ["words per minute", d => num(d, "words_per_min"), fmtN(0)]],
     pacing: [["cuts per minute", d => num(d, "cuts_per_min"), fmtN(0)], ["typical shot", d => num(d, "shot_len_median"), fmtN(1, " s")],
-             ["shots in the trailer", d => num(d, "n_shots"), fmtN(0)]],
+    ["shots in the trailer", d => num(d, "n_shots"), fmtN(0)]],
     audio: [["loudness", d => num(d, "rms_mean_db"), fmtN(0, " dB")], ["quiet moments", d => num(d, "quiet_frac"), fmtP],
-            ["hits and beats per second", d => num(d, "onset_rate"), fmtN(1)]],
+    ["hits and beats per second", d => num(d, "onset_rate"), fmtN(1)]],
     story: [["footage from the film", d => num(d, "match_rate"), fmtP], ["average spot in the film", d => num(d, "story_mean"), fmtP],
-            ["shots from the last quarter", d => num(d, "final_act_share"), fmtP]],
+    ["shots from the last quarter", d => num(d, "final_act_share"), fmtP]],
     visual: [DARK_STAT, ["wider shots than the typical trailer", aboveMedian(d => num(d, "scale_width_mean")), fmtP, "share"]],
     talk: [["time with talking", d => num(d, "speech_share"), fmtP], ["words per minute", d => num(d, "words_per_min"), fmtN(0)]],
 };
@@ -1360,7 +1360,7 @@ function profileTabs(container, g) {
         <div class="pf-head pf-head-v${STATS_LAYOUT}">${profileHeadHtml(g)}
             <span class="pf-compare"><span class="pf-compare-label">Compare</span>
                 <span class="pf-seg" role="tablist" aria-label="Compare">${tabs.map(([k, name]) =>
-                    `<button type="button" role="tab" data-tab="${k}">${name}</button>`).join("")}</span></span>
+        `<button type="button" role="tab" data-tab="${k}">${name}</button>`).join("")}</span></span>
         </div>
         <div class="pf-tabbody" role="tabpanel"><div class="pf-title"></div><div class="pf-view"></div></div>`);
     const buttons = container.selectAll(".pf-seg button");

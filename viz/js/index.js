@@ -131,23 +131,30 @@ function models(rows, best) {
     const all = rows.map(r => ({ level: label(r.name), v: hasPrec ? r.prec : r.lift, lift: r.lift }));
     if (best && !hasPrec) all.push({ level: `tuned (${best.name})`, v: best.lift, lift: best.lift });
     const fmt = hasPrec ? d3.format(".0%") : timesN;
-    const w = width("models"), rh = 26, lw = 200, m = { t: 6, b: 42 }, H = all.length * rh + m.t + m.b;
-    const svg = d3.select("#models").attr("width", w).attr("height", H);
+    const el = document.getElementById("models");
+    const w = Math.max(320, Math.floor(el.getBoundingClientRect().width) || width("models"));
+    const rh = 30, lw = 130, rPad = 56, m = { t: 6, b: 42 }, H = all.length * rh + m.t + m.b;
+    const svg = d3.select(el)
+        .attr("viewBox", `0 0 ${w} ${H}`)
+        .attr("width", null)
+        .attr("height", null);
     svg.selectAll("*").remove();
-    const x = d3.scaleLinear([0, d3.max(all, r => r.v) * 1.15], [lw, w - 50]).nice();
-    x.ticks(4).forEach(t => svg.append("line").attr("class", "gridline").attr("x1", x(t)).attr("x2", x(t)).attr("y1", m.t).attr("y2", H - m.b));
-    const g = svg.selectAll("g.row").data(all).join("g").attr("transform", (_, i) => `translate(0,${m.t + i * rh + rh / 2})`);
+    const x = d3.scaleLinear([0, d3.max(all, r => r.v) * 1.15], [lw, w - rPad]).nice();
+    x.ticks(4).forEach(t => svg.append("line")
+        .attr("class", "gridline")
+        .attr("x1", x(t)).attr("x2", x(t))
+        .attr("y1", m.t).attr("y2", H - m.b));
+
+    const g = svg.selectAll("g.row").data(all).join("g")
+        .attr("transform", (_, i) => `translate(0,${m.t + i * rh + rh / 2})`);
     g.append("text").attr("class", "lbl").attr("x", lw - 10).attr("dy", "0.32em").attr("text-anchor", "end").text(r => r.level);
-    // the site blue, as on main; random is the faded baseline
-    g.append("path").attr("d", r => bar(x(0), x(r.v), -7, 14)).attr("fill", "var(--pos)")
+    g.append("path").attr("d", r => bar(x(0), x(r.v), -7, 20)).attr("fill", "var(--pos)")
         .attr("opacity", (_, i) => i === 0 ? 0.35 : 1);
     g.append("text").attr("class", "lbl-2").attr("x", r => x(r.v) + 6).attr("dy", "0.32em").text(r => fmt(r.v));
     svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b + 4})`)
         .call(d3.axisBottom(x).ticks(4).tickFormat(hasPrec ? d3.format(".0%") : d3.format("d")).tickSizeOuter(0));
-    svg.append("text").attr("class", "lbl-2").attr("x", w - 50).attr("y", H - 2).attr("text-anchor", "end")
+    svg.append("text").attr("class", "lbl-2").attr("x", w - rPad).attr("y", H - 2).attr("text-anchor", "end")
         .text(hasPrec ? "share of picks that made the trailer" : "times as many hits as random picks");
-    table("models", [["model", r => r.level], ...(hasPrec ? [["picks that made the trailer", r => fmt(r.v)]] : []),
-        ["vs random", r => timesN(r.lift)]], all);
 }
 const label = n => ({
     random: "random", position_only: "where in the film", length_only: "shot length",
@@ -159,40 +166,79 @@ function ebm(curves, lift) {
     const box = d3.select("#ebm").html("");
     if (!curves) { d3.select("#ebm-card").style("display", "none"); return; }
     d3.select("#ebm-sub").text("Odds of making the trailer vs the average shot. Band: model uncertainty. Grey: where the shots are.");
-    // one y range for every panel, from the data, so nothing is clipped and panels compare
-    const all = curves.flatMap(c => c.y), Y = [Math.min(0.8, d3.min(all) / 1.08), Math.max(1.25, d3.max(all) * 1.08)];
-    const ticks = [0.5, 0.75, 1, 1.5, 2, 3].filter(t => t >= Y[0] && t <= Y[1]);   // few, so the labels don't crowd
-    curves.forEach(c => {
-        const cell = box.append("div");
+
+    // include lo/hi in Y domain as well so confidence bands never touch the top/bottom edge
+    const all = curves.flatMap(c => [...c.y, ...(c.lo || []), ...(c.hi || [])]);
+    const Y = [Math.min(0.8, d3.min(all) / 1.12), Math.max(1.25, d3.max(all) * 1.12)];
+    const ticks = [0.5, 0.75, 1, 1.5, 2, 3].filter(t => t >= Y[0] && t <= Y[1]);
+
+    // detect actual column count of #ebm (3 on desktop, 2/1 on smaller screens)
+    const cols = getComputedStyle(box.node()).gridTemplateColumns.split(" ").filter(Boolean).length || 3;
+
+    curves.forEach((c, idx) => {
+        const showY = idx % cols === 0;
+        const cell = box.append("div").style("min-width", "0");
         cell.append("h3").text(c.name);
-        const w = cell.node().clientWidth || 260, H = 150, m = { l: 34, r: 8, t: 6, b: 22 };
-        const svg = cell.append("svg").attr("width", w).attr("height", H);
-        const x = d3.scaleLinear(d3.extent(c.x), [m.l, w - m.r]), y = d3.scaleLog(Y, [H - m.b, m.t]).clamp(true);
-        ticks.forEach(t => svg.append("line").attr("class", t === 1 ? "ref" : "gridline").attr("x1", m.l).attr("x2", w - m.r).attr("y1", y(t)).attr("y2", y(t)));
+
+        const w = Math.max(160, Math.floor(cell.node().getBoundingClientRect().width) || 240);
+        const H = 150;
+        const m = { l: showY ? 44 : 8, r: 8, t: 10, b: 22 };
+
+        const svg = cell.append("svg")
+            .attr("viewBox", `0 0 ${w} ${H}`)
+            .style("display", "block")
+            .style("width", "100%")
+            .style("height", "auto");
+
+        const x = d3.scaleLinear(d3.extent(c.x), [m.l, w - m.r]);
+        const y = d3.scaleLog(Y, [H - m.b, m.t]).clamp(true);
+
+        ticks.forEach(t => svg.append("line")
+            .attr("class", t === 1 ? "ref" : "gridline")
+            .attr("x1", m.l).attr("x2", w - m.r)
+            .attr("y1", y(t)).attr("y2", y(t)));
+
         const pts = c.x.map((v, i) => [v, c.y[i]]);
-        // a curve is only as good as its support: shots per bin as a strip along the bottom, and the
-        // spread over the model's bags as a band
-        if (c.n) {  // data density (shots per unit of the feature): the EBM's bins hold equal counts, so narrow bins = dense data
-            const xs = [...c.x, x.domain()[1]], dens = c.n.map((n, i) => n / Math.max(1e-9, xs[i + 1] - xs[i]));
+
+        if (c.n) {
+            const xs = [...c.x, x.domain()[1]];
+            const dens = c.n.map((n, i) => n / Math.max(1e-9, xs[i + 1] - xs[i]));
             const dMax = d3.quantile([...dens].sort(d3.ascending), 0.95) || 1;
             svg.append("g").selectAll("rect").data(dens).join("rect").attr("fill", "var(--axis)")
-                .attr("x", (_, i) => x(xs[i])).attr("width", (_, i) => Math.max(0.5, x(xs[i + 1]) - x(xs[i])))
-                .attr("y", v => H - m.b - 12 * Math.min(1, v / dMax)).attr("height", v => 12 * Math.min(1, v / dMax));
+                .attr("x", (_, i) => x(xs[i]))
+                .attr("width", (_, i) => Math.max(0.5, x(xs[i + 1]) - x(xs[i])))
+                .attr("y", v => H - m.b - 12 * Math.min(1, v / dMax))
+                .attr("height", v => 12 * Math.min(1, v / dMax));
         }
-        if (c.lo) svg.append("path").attr("fill", "var(--band)")
-            .attr("d", d3.area().x(d => x(d[0])).y0(d => y(d[1])).y1(d => y(d[2])).curve(d3.curveStepAfter)(c.x.map((v, i) => [v, c.lo[i], c.hi[i]])));
-        // the curve takes the page legend's colors: blue where it's above 1x, red below
-        const line = d3.line().x(d => x(d[0])).y(d => y(d[1])).curve(d3.curveStepAfter)(pts), cid = "clip-" + c.name.replace(/\W/g, "");
-        svg.append("clipPath").attr("id", cid + "-up").append("rect").attr("x", 0).attr("y", 0).attr("width", w).attr("height", y(1));
-        svg.append("clipPath").attr("id", cid + "-dn").append("rect").attr("x", 0).attr("y", y(1)).attr("width", w).attr("height", H);
-        for (const [side, col] of [["up", "var(--pos)"], ["dn", "var(--neg)"]])
+
+        if (c.lo) {
+            svg.append("path").attr("fill", "var(--band)")
+                .attr("d", d3.area().x(d => x(d[0])).y0(d => y(d[1])).y1(d => y(d[2])).curve(d3.curveStepAfter)(c.x.map((v, i) => [v, c.lo[i], c.hi[i]])));
+        }
+
+        const line = d3.line().x(d => x(d[0])).y(d => y(d[1])).curve(d3.curveStepAfter)(pts);
+        const cid = "clip-" + c.name.replace(/\W/g, "");
+        svg.append("clipPath").attr("id", cid + "-up").append("rect").attr("x", m.l).attr("y", m.t).attr("width", w - m.l - m.r).attr("height", Math.max(0, y(1) - m.t));
+        svg.append("clipPath").attr("id", cid + "-dn").append("rect").attr("x", m.l).attr("y", y(1)).attr("width", w - m.l - m.r).attr("height", Math.max(0, H - m.b - y(1)));
+
+        for (const [side, col] of [["up", "var(--pos)"], ["dn", "var(--neg)"]]) {
             svg.append("path").attr("fill", "none").attr("stroke", col).attr("stroke-width", 2).attr("clip-path", `url(#${cid}-${side})`).attr("d", line);
-        // concept scores are raw CLIP similarities with no unit: show the ends as less and more
-        const xAxis = c.concept ? d3.axisBottom(x).tickValues(x.domain()).tickFormat((_, i) => i ? "more" : "less") : d3.axisBottom(x).ticks(4);
+        }
+
+        const xAxis = c.concept
+            ? d3.axisBottom(x).tickValues(x.domain()).tickFormat((_, i) => i ? "more" : "less")
+            : d3.axisBottom(x).ticks(4);
         svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`).call(xAxis.tickSizeOuter(0));
-        svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues(ticks).tickFormat(tick).tickSizeOuter(0));
+
+        const yAxis = d3.axisLeft(y)
+            .tickValues(ticks)
+            .tickFormat(showY ? tick : () => "")
+            .tickSize(showY ? 4 : 0);
+        svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(yAxis.tickSizeOuter(0));
+
         const hair = svg.append("line").attr("class", "xhair").attr("y1", m.t).attr("y2", H - m.b).style("display", "none");
         const dot = svg.append("circle").attr("r", 4).attr("fill", "var(--pos)").attr("stroke", "var(--surface)").attr("stroke-width", 2).style("display", "none");
+
         svg.append("rect").attr("class", "hit").attr("x", m.l).attr("width", w - m.l - m.r).attr("y", m.t).attr("height", H - m.t - m.b)
             .on("mousemove", ev => {
                 const px = d3.pointer(ev)[0], v = x.invert(px), k = Math.max(0, d3.bisectRight(c.x, v) - 1);
@@ -203,6 +249,7 @@ function ebm(curves, lift) {
             })
             .on("mouseleave", () => { hideTip(); hair.style("display", "none"); dot.style("display", "none"); });
     });
+
     table("ebm", [["feature", r => r.name], ["value from", r => d3.format(".3~g")(r.x)], ["odds vs average", r => times(r.y)],
     ["band", r => r.lo != null ? `${times(r.lo)} to ${times(r.hi)}` : ""], ["shots", r => r.n != null ? d3.format(",")(r.n) : ""]],
         curves.flatMap(c => c.x.map((v, i) => ({ name: c.name, x: v, y: c.y[i], lo: c.lo && c.lo[i], hi: c.hi && c.hi[i], n: c.n && c.n[i] }))));

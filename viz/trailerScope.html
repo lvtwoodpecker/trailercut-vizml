@@ -5,7 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TrailerScope - Trailer Archetypes</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
 
     <!-- Poppins Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,20 +19,35 @@
 </head>
 
 <body>
+    <nav class="site-nav" aria-label="Primary">
+        <a href="/" class="brand">
+            <svg width="20" height="20" viewBox="0 0 24 26" fill="none" aria-hidden="true">
+                <!-- Reels -->
+                <circle cx="6.5" cy="6.5" r="2.35" fill="var(--muted)" />
+                <circle cx="13.25" cy="5.5" r="3.25" fill="var(--muted)" />
+                <!-- Body & Lens -->
+                <rect x="4" y="10" width="12.5" height="8" rx="1.8" fill="var(--ink)" />
+                <path d="M16.5 12.2L21 10.4V17.6L16.5 15.8V12.2Z" fill="var(--ink)" />
+                <!-- Tripod Legs -->
+                <path d="M10.25 18L6 24.5M10.25 18V24.5M10.25 18L14.5 24.5" stroke="var(--ink)" stroke-width="1.65"
+                    stroke-linecap="round" />
+            </svg>
+            <span>What makes the cut?</span>
+        </a>
+
+        <div class="nav-links">
+            <!-- <a href="index.html" class="is-active">Findings</a> -->
+            <a href="about.html">About</a>
+            <a href="trailerScope.html" class="is-active">TrailerScope</a>
+            <button type="button" id="theme-toggle" class="theme-btn">☾</button>
+        </div>
+    </nav>
     <main>
         <header>
-            <div class="header-left">
+            <div class="page-header">
                 <h1>TrailerScope</h1>
                 <p class="lede">Map out all the trailers by features!</p>
             </div>
-            <nav>
-                <a href="index.html">Findings</a>
-                <a href="trailerScope.html" aria-current="page">TrailerScope</a>
-                <a href="about.html">About</a>
-                <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle dark or light theme">
-                    ☾ Dark
-                </button>
-            </nav>
         </header>
 
         <div id="controls">

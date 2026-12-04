@@ -4,14 +4,18 @@
     --surface: #eeeae6;
     --ink: #241f29;
     --ink-2: #524a59;
-    --muted: #665d6f;   /* 5.2:1 on the surface, 4.7:1 on the page */
-    --grid: #d6d0c9;   /* a step darker than the page so gridlines show */
+    --muted: #665d6f;
+    /* 5.2:1 on the surface, 4.7:1 on the page */
+    --grid: #d6d0c9;
+    /* a step darker than the page so gridlines show */
     --axis: #b8b0a8;
     --border: rgba(36, 31, 41, 0.14);
     --matched: #2a7fa8;
-    --used: #d98326;   /* its own orange: not the "less often" red */
+    --used: #d98326;
+    /* its own orange: not the "less often" red */
     --unmatched: #E4DFDA;
-    --pos: #2a7fa8;   /* more/less pair checked with the dataviz palette validator (CVD, chroma) */
+    --pos: #2a7fa8;
+    /* more/less pair checked with the dataviz palette validator (CVD, chroma) */
     --neg: #c8474f;
     --band: color-mix(in srgb, var(--pos) 15%, transparent);
     /* TrailerScope style colors: the Findings blue and red first (most maps have 2 styles; that pair passes
@@ -75,43 +79,11 @@ html {
     scrollbar-gutter: stable;
 }
 
-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 0 2px 12px 2px;
-    border-bottom: 1px solid var(--border);
-    line-height: 1.4;
-    flex-shrink: 0;
-}
-
 .header-left {
     display: flex;
     flex-direction: column;
     gap: 2px;
     min-width: 0;
-}
-
-.header-left h1 {
-    margin: 0;
-    font-size: 1.25rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-    white-space: nowrap;
-}
-
-.header-left .lede,
-.header-left .meta {
-    margin: 0;
-    font-size: 0.8125rem;
-    font-weight: 400;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 
 /* form controls use the page font (browsers default them to Arial) */
@@ -144,27 +116,92 @@ select {
     background: var(--grid);
 }
 
-header nav {
+.site-nav {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 16px;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
     flex-shrink: 0;
 }
 
-header nav a {
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--ink);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: opacity 0.15s ease;
+}
+
+.brand:hover {
+    opacity: 0.85;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-shrink: 0;
+}
+
+.nav-links a {
     color: var(--ink-2);
     font-size: 0.8125rem;
     font-weight: 500;
-    text-decoration: none;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
     white-space: nowrap;
-    transition: color 0.15s ease;
+    transition: color 0.15s ease, text-decoration-color 0.15s ease;
 }
 
-header nav a:hover {
+.nav-links a:hover {
     color: var(--ink);
-    text-decoration: underline;
+    text-decoration-color: currentColor;
 }
-header nav a[aria-current="page"] {
+
+.nav-links a.is-active {
     color: var(--ink);
-    font-weight: 600;
+    font-weight: 700;
+}
+
+.page-header {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.page-header h1 {
+    margin: 0;
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--ink);
+    flex-shrink: 0;
+}
+
+.page-header .lede {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--muted);
+    /* slightly softer so h1 stays the clear anchor */
+}
+
+@media (max-width: 640px) {
+    .page-header {
+        flex-direction: column;
+        gap: 2px;
+    }
 }
