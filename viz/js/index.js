@@ -91,9 +91,11 @@ window.openTrailerView = (imdbId) => {
     if (!imdbId) return;
     trailerFrame.src = `trailerView.html?id=${encodeURIComponent(imdbId)}&embed=1`;
     trailerSection.hidden = false;
-    trailerNavLink.hidden = false;
+    if (trailerNavLink) trailerNavLink.hidden = false;
+
+    void trailerSection.offsetHeight;
     requestAnimationFrame(() => {
-        trailerSection.scrollIntoView({ behavior: "smooth" });
+        trailerSection.scrollIntoView({ behavior: "smooth", block: "start" });
     });
 };
 
