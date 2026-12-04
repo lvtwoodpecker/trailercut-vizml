@@ -1059,7 +1059,7 @@ function refreshDrawerFromSelection() {
             .style("font-weight", "600")
             .style("font-size", "0.8125rem")
             .style("margin-bottom", "6px")
-            .text(`Top 5 Most Similar (${modTitle})`);
+            .text(`Top 5 Most Similar`);
 
         similar.forEach(({ item: simItem }, idx) => {
             const row = simBox.append("div")

@@ -213,11 +213,11 @@ const DECADE_EXPLAIN = {
     cuts: "How many times a minute the trailer cuts to a new shot.",
     fast: "Share of trailers that feature quick cuts.",
     ending: "How much of a typical trailer comes from the last quarter of the movie.",
-    found: "How much our model matched trailer shots to the film. Most of the mismatches came from title cards, logos, or alternate takes.",
-    music: "How much of the trailer has music playing. An AI that recognizes sounds listens in 10-second chunks.",
-    dark: "Share of trailers whose music leans scary or angry more than sad, tender, happy or funny.",
-    boom: "Share of trailers with at least one of those big BWOMP hits or swooshes modern trailers love.",
-    orchestra: "Share of trailers where the AI clearly hears a classic orchestra at some point: strings, brass, the old-Hollywood sound.",
+    found: "How much our model matched trailer shots to the film. Most of the misses came from title cards, logos, or alternate takes.",
+    music: "How much of the trailer has music playing.",
+    dark: "Share of trailers with scary or angry music (judged by our model)",
+    boom: "Share of trailers with at least one big \"BWOMP\" or \"swoosh\" you hear in all trailers these days.",
+    orchestra: "Share of trailers where we hear a classic orchestra at some point (strings, brass, etc.)",
 };
 
 // one small chart per series, decades on x; a share reads as %, a count as a plain number
@@ -266,7 +266,7 @@ d3.json(`${(window.SITE && window.SITE.data) || "data/"}rq1.json`).then(D => {
         for (const k of ["scale", "length", "dialogue"]) { dotPlot(k, D[k]); sub(k + "-sub", D[k]); }
         if (D.dialogue_films) { const el = d3.select("#dialogue-sub"); el.text(`${el.text()} ${D.dialogue_films} films with subtitles.`); }
         dotPlot("content", D.content, 120);
-        d3.select("#content-sub").text("Top 10% of each film's shots for the concept.");
+        d3.select("#content-sub").text("");
         decades(D.decades);
     };
     draw();

@@ -32,7 +32,8 @@ INJECT = '<link rel="stylesheet" href="/__edit/edit.css"><script src="/__edit/ed
 
 def pattern(text):
     """The text as a regex where any run of whitespace matches any other (source files wrap lines)."""
-    parts = [re.escape(p) for p in re.split(r"\s+", text.strip()) if p]
+    # a quote mark may sit escaped in a script's string (\"), so allow a backslash before each one
+    parts = [re.escape(p).replace('"', r'\\?"').replace("'", r"\\?'") for p in re.split(r"\s+", text.strip()) if p]
     return re.compile(r"\s+".join(parts)) if parts else None
 
 
@@ -230,12 +231,16 @@ def save(old, new, tag="", svg=False):
             return dict(ok=True, file=str(f.relative_to(ROOT)), line=line, outer=outer)
     if f.suffix == ".js" and tag == "p" and len(blocks) > 1:
         return dict(ok=False, reason="This paragraph is built by code, so it can't be split into several. Use single line breaks, or tell Claude.")
-    head = src[:a]
-    if f.suffix == ".js" and "<" in inner and src[a - 1:a] in "\"'`":
+    head, shown = src[:a], inner
+    q = src[a - 1:a] if f.suffix == ".js" else ""
+    if q in ("\"", "'"):
+        # inside a JS string: escape its own quote mark (and backslashes), or the script stops parsing
+        inner = inner.replace("\\", "\\\\").replace(q, "\\" + q)
+    if f.suffix == ".js" and "<" in inner and q in ("\"", "'", "`"):
         head, _ = to_html_call(src, a - 1)
         head += src[a - 1]
     f.write_text(head + inner + src[b:])
-    return dict(ok=True, file=str(f.relative_to(ROOT)), line=line, html=inner)
+    return dict(ok=True, file=str(f.relative_to(ROOT)), line=line, html=shown)
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
