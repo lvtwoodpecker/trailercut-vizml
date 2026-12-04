@@ -47,10 +47,14 @@
         box = document.createElement("div");
         box.className = "ce-box";
         box.innerHTML = `<textarea spellcheck="true"></textarea>
-            <div class="ce-row"><span class="ce-hint">${tpl ? "The {...} parts are filled in by the page: move or delete them, but don't change them. " : ""}Cmd+Enter saves, Esc cancels${/<\w/.test(old) ? ". Keep tags like &lt;b&gt; as they are" : ""}</span>
+            <div class="ce-row"><span class="ce-hint">Enter: new line. Blank line: new paragraph. "- " at the start: bullet. ${tpl ? "The {...} parts are filled in by the page: move or delete them, but don't change them. " : ""}Cmd+Enter saves, Esc cancels${/<\w/.test(old) ? ". Keep tags like &lt;b&gt; as they are" : ""}</span>
             <button type="button" class="ce-cancel">Cancel</button><button type="button" class="ce-save">Save</button></div>`;
         const ta = box.querySelector("textarea");
-        ta.value = tpl ? how.text : old;
+        // show existing formatting the way it's typed: <br> as a line break, list items as "- " lines
+        const plain = h => h.replace(/<br\s*\/?>\s*<br\s*\/?>/gi, "\n\n").replace(/<br\s*\/?>/gi, "\n")
+            .replace(/<\/?ul[^>]*>/gi, "\n").replace(/<li[^>]*>/gi, "- ").replace(/<\/li>/gi, "\n")
+            .replace(/[ \t]*\n[ \t]*/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+        ta.value = plain(tpl ? how.text : old);
         const start = ta.value;
         document.body.appendChild(box);
         const r = el.getBoundingClientRect();
@@ -64,10 +68,13 @@
             const val = ta.value.trim();
             if (val === start.trim()) return close();
             const res = await fetch("/__edit/save", { method: "POST", headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ old, new: val, template: tpl }) }).then(r => r.json()).catch(e => ({ ok: false, reason: String(e) }));
+                body: JSON.stringify({ old, new: val, template: tpl, tag: el.tagName.toLowerCase(), svg }) })
+                .then(r => r.json()).catch(e => ({ ok: false, reason: String(e) }));
             if (!res.ok) return toast(res.reason, true);
-            const shown = tpl ? val.replace(/\{([^{}]*)\}/g, "$1") : val;   // braces only mark the computed parts
-            if (svg) el.textContent = shown; else el.innerHTML = shown;
+            const unbrace = h => h.replace(/\{([^{}]*)\}/g, "$1");   // braces only mark the computed parts
+            if (svg) el.textContent = unbrace(res.html);
+            else if (res.outer) el.outerHTML = res.outer;
+            else el.innerHTML = unbrace(res.html);
             close();
             toast(`Saved to ${res.file}, line ${res.line}`);
         };

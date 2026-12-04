@@ -36,6 +36,38 @@ def pattern(text):
     return re.compile(r"\s+".join(parts)) if parts else None
 
 
+def fmt(text, tag):
+    """The edit box's text as HTML: a line break becomes <br>, a blank line starts a new paragraph, lines
+    starting with "- " become a bullet list. Returns (inner, blocks): inner fits inside the element as it
+    is (paragraphs joined by <br><br>); blocks is the split into separate paragraphs and lists, used when a
+    <p> becomes several elements."""
+    blocks = []
+    for line in text.replace("\r", "").split("\n"):
+        s = line.strip()
+        m = re.match(r"[-*]\s+(.*)", s)
+        if not s:
+            blocks.append(None)
+        elif m:
+            if blocks and blocks[-1] and blocks[-1][0] == "ul":
+                blocks[-1][1].append(m.group(1))
+            else:
+                blocks.append(("ul", [m.group(1)]))
+        elif blocks and blocks[-1] and blocks[-1][0] == "p":
+            blocks[-1][1].append(s)
+        else:
+            blocks.append(("p", [s]))
+    blocks = [b for b in blocks if b]
+    html_of = lambda b: "<br>".join(b[1]) if b[0] == "p" else "<ul>" + "".join(f"<li>{i}</li>" for i in b[1]) + "</ul>"
+    inner = "".join(("<br><br>" if k and b[0] == "p" and blocks[k - 1][0] == "p" else "") + html_of(b) for k, b in enumerate(blocks))
+    return inner, [(b[0], html_of(b)) for b in blocks]
+
+
+def to_html_call(src, at):
+    """If the string ending right before `at` is passed to d3's .text(), switch it to .html() so tags render."""
+    m = re.search(r"\.text\(\s*$", src[:at])
+    return (src[:m.start()] + ".html(" + src[m.end():at], m.start()) if m else (src[:at], None)
+
+
 def templates(src):
     """Top-level template strings in a script: (start, end, literal parts, ${} expressions), start/end
     around the backticks. Tracks ${...} nesting, so a template inside an expression stays part of it."""
@@ -130,7 +162,7 @@ def lookup(old):
     return dict(mode="none", reason="This text is glued together from several pieces by code, so it can't be edited here. Tell Claude the wording you want.")
 
 
-def save_template(old, new):
+def save_template(old, new, tag="", svg=False):
     """Rewrite the template string old came from: each {...} in new goes back to its ${...} code, in order."""
     hits = find_template(old.strip())
     if len(hits) != 1:
@@ -145,16 +177,24 @@ def save_template(old, new):
             return dict(ok=False, reason=f"{{{v}}} isn't one of the computed parts ({', '.join('{' + x + '}' for x in vals)}). Keep them as they are, or delete them.")
         used.add(k)
         keep.append(exprs[k])
-    pieces = re.split(r"\{[^{}]*\}", new.strip())
+    if svg and "\n" in new.strip():
+        return dict(ok=False, reason="Chart labels can't have line breaks or lists.")
+    inner, blocks = fmt(new, tag)
+    if tag == "p" and len(blocks) > 1:
+        return dict(ok=False, reason="This paragraph is built by code, so it can't be split into several. Use single line breaks, or tell Claude.")
+    pieces = re.split(r"\{[^{}]*\}", inner)
     body = pieces[0] + "".join("${" + e + "}" + p for e, p in zip(keep, pieces[1:]))
     src = f.read_text()
-    f.write_text(src[:start] + "`" + body.replace("`", "\\`") + "`" + src[end:])
-    return dict(ok=True, file=str(f.relative_to(ROOT)), line=src[:start].count("\n") + 1)
+    head = src[:start]
+    if "<" in inner and not svg:
+        head, _ = to_html_call(src, start)
+    f.write_text(head + "`" + body.replace("`", "\\`") + "`" + src[end:])
+    return dict(ok=True, file=str(f.relative_to(ROOT)), line=src[:start].count("\n") + 1, html=inner)
 
 
-def save(old, new):
+def save(old, new, tag="", svg=False):
     """Replace old with new where it occurs exactly once across the page sources. Returns a dict for the page."""
-    old, new = old.strip(), new.strip()
+    old, new = old.strip(), new.strip("\n ")
     if not old or old == new:
         return dict(ok=False, reason="nothing changed")
     found = []
@@ -174,8 +214,28 @@ def save(old, new):
         return dict(ok=False, reason=f"This exact text is in {len(spots)} places ({where}), so it's unclear which to change. Edit a longer piece around it, or tell Claude.")
     f, a, b, unescape = found[0]
     src = f.read_text()
-    f.write_text(src[:a] + (html.unescape(new) if unescape else new) + src[b:])
-    return dict(ok=True, file=str(f.relative_to(ROOT)), line=src[:a].count("\n") + 1)
+    line = src[:a].count("\n") + 1
+    if svg:
+        if "\n" in new:
+            return dict(ok=False, reason="Chart labels can't have line breaks or lists.")
+        f.write_text(src[:a] + (html.unescape(new) if unescape else new) + src[b:])
+        return dict(ok=True, file=str(f.relative_to(ROOT)), line=line, html=new)
+    inner, blocks = fmt(new, tag)
+    if f.suffix == ".html" and tag == "p" and len(blocks) > 1:
+        # one <p> becomes several paragraphs and lists: replace the whole element, keeping its attributes
+        mb, ma = re.search(r"<p\b([^>]*)>\s*$", src[:a]), re.match(r"\s*</p>", src[b:])
+        if mb and ma:
+            outer = "".join(f"<p{mb.group(1)}>{h}</p>" if k == "p" else h for k, h in blocks)
+            f.write_text(src[:mb.start()] + outer + src[b + ma.end():])
+            return dict(ok=True, file=str(f.relative_to(ROOT)), line=line, outer=outer)
+    if f.suffix == ".js" and tag == "p" and len(blocks) > 1:
+        return dict(ok=False, reason="This paragraph is built by code, so it can't be split into several. Use single line breaks, or tell Claude.")
+    head = src[:a]
+    if f.suffix == ".js" and "<" in inner and src[a - 1:a] in "\"'`":
+        head, _ = to_html_call(src, a - 1)
+        head += src[a - 1]
+    f.write_text(head + inner + src[b:])
+    return dict(ok=True, file=str(f.relative_to(ROOT)), line=line, html=inner)
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -232,7 +292,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if self.path != "/__edit/save":
             return self._send(404, b"not found", "text/plain")
         fn = save_template if body.get("template") else save
-        res = fn(body.get("old", ""), body.get("new", ""))
+        res = fn(body.get("old", ""), body.get("new", ""), body.get("tag", ""), bool(body.get("svg")))
         if res.get("ok"):
             print(f"saved: {res['file']} line {res['line']}")
         self._send(200, json.dumps(res).encode(), "application/json")
