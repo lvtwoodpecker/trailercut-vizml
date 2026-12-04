@@ -681,6 +681,8 @@ function drawNow(h) {
 
     if (!h) {
         box.html("");
+        shapFor = null;
+        drawShap(null);
         return;
     }
 
@@ -688,26 +690,26 @@ function drawNow(h) {
     const t = h.trailer !== undefined ? h.trailer : null;
     const j = h.film >= 0 ? h.film : null;
 
-    const pos = j !== null
-        ? `${Math.round(100 * f.story_pos[j])}% into the film`
-        : "";
-
     let head;
 
     if (t !== null) {
         const s = D.shots[t];
         const when = fmtT(s[0]) === fmtT(s[1]) ? fmtT(s[0]) : `${fmtT(s[0])} to ${fmtT(s[1])}`;
+        const filmTag = j !== null ? `from film shot ${j + 1}` : "not in the film";
+        const pos = j !== null ? `${Math.round(100 * f.story_pos[j])}% into film` : when;
+
         head = `<b>Trailer shot ${t + 1}</b>
-      <span>${when}</span>
-      ${j !== null ? `<span class="pos">film shot ${j + 1}, ${Math.round(100 * f.story_pos[j])}% in</span>` : ""}`;
+            <span class="tag">${filmTag}</span>
+            <span class="pos">${pos}</span>`;
     } else {
         const users = usersOf(j);
+        const filmTag = users.length ? "in the trailer" : "not in the trailer";
+
         head = `<b>Film shot ${j + 1}</b>
-      <span class="tag">${users.length ? "in the trailer" : "not in the trailer"}</span>
-      ${pos ? `<span class="pos">${pos}</span>` : ""}`;
+            <span class="tag">${filmTag}</span>
+            <span class="pos">${Math.round(100 * f.story_pos[j])}% into film</span>`;
     }
 
-    // Only show the film frame. The trailer is already visible in the player.
     const frames = j !== null
         ? `<figure>${frame("f", j)}</figure>`
         : `<div class="trailer-only" role="img" aria-label="Trailer only, not in the film">
@@ -715,20 +717,16 @@ function drawNow(h) {
             <div class="to-text"><b>Trailer only</b><span>not in the film</span></div>
           </div>`;
 
-    const lockBtn = locked ? `<span class="tag pinned" title="Double-click a shot again or press Esc to unpin">Pinned</span>` : "";
+    const lockBtn = locked
+        ? `<span class="tag pinned" title="Double-click a shot again or press Esc to unpin">Pinned</span>`
+        : "";
+
     box.html(`
-    <div class="head">${head}${lockBtn}</div>
-    <div class="body">
-      <div class="frames">${frames}</div>
-      <div class="why">
-        <div class="why-h">
-          <span>What moved the model's score, vs the average shot</span>
+        <div class="head">${head}${lockBtn}</div>
+        <div class="body">
+            <div class="frames">${frames}</div>
         </div>
-        <p class="reason" id="reason"></p>
-        <svg id="shap"></svg>
-      </div>
-    </div>
-  `);
+    `);
 
     shapFor = j;
     drawShap(j);
@@ -773,72 +771,154 @@ new ResizeObserver(([e]) => {
 }).observe(document.getElementById("now"));
 
 function drawShap(i) {
-    const f = D.film, svg = d3.select("#shap");
-    if (i === null) {
-        d3.select("#now .why").remove();
+    const f = D.film;
+    const panel = document.getElementById("why-panel");
+    const reason = d3.select("#reason");
+    const svg = d3.select("#shap");
+
+    // 1. Empty / unselected state
+    if (i === null || i === undefined) {
+        svg.selectAll("*").remove();
+        svg.attr("height", 0).attr("viewBox", null).style("display", "none");
+        reason.text("Select or play a shot to see what moved the model's score.");
         return;
     }
 
+    // 2. Shot skipped by the model (logos/credits) or missing SHAP export
     if (!f.shap || !f.trailerness || f.trailerness[i] == null) {
         svg.selectAll("*").remove();
         svg.attr("height", 0).attr("viewBox", null).style("display", "none");
-        // no SHAP at all vs one shot the model skips (logos and credits at the film's edges)
-        d3.select("#reason").text(!f.shap ? "No model scores in this export." : "No model score for this shot: logos and credits at the film's start and end are left out.");
+        reason.text(
+            !f.shap
+                ? "No model scores in this export."
+                : "No model score for this shot: logos and credits at the film's start and end are left out."
+        );
         return;
     }
 
-    svg.style("display", null);
-    svg.selectAll("*").remove();   // redraws (expand a group, "more") replace the chart, not stack on it
+    svg.style("display", "block");
+    svg.selectAll("*").remove();
 
-    const w = document.getElementById("now").clientWidth - 30;  // the panel's inner width (padding 14px each side)
-    // a few reasons read better than all of them: top 3 groups, the rest behind "more"
-    let rows = f.shap_groups.map((g, k) => ({ key: g, label: GROUP_LABEL[g], v: f.shap[i][k], group: true }));
+    // Inner width of #why-panel (card horizontal padding ~28px)
+    const w = Math.max(220, (panel?.clientWidth || 320) - 28);
+
+    // Show all groups sorted by magnitude
+    const rows = f.shap_groups.map((g, k) => ({
+        key: g,
+        label: GROUP_LABEL[g],
+        v: f.shap[i][k],
+        group: true
+    }));
     rows.sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
-    const hidden = rows.length - 3;
-    if (!allGroups && hidden > 0) rows = rows.slice(0, 3);
-    const detail = f.detail[i];
+
+    const detail = f.detail?.[i];
     if (expanded && detail) {
         const at = rows.findIndex(r => r.key === expanded);
-        const feats = f.detail_features.map((n, k) => ({ n, val: detail[k][0], v: detail[k][1] }))
-            .filter(d => groupOf(d.n) === expanded).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 6)
-            .map(d => ({ key: d.n, label: `  ${featLabel(d.n)}: ${detailVal(d.n, d.val)}`, v: d.v, group: false }));
-        rows.splice(at + 1, 0, ...feats);
+        if (at !== -1) {
+            const feats = f.detail_features
+                .map((n, k) => ({ n, val: detail[k][0], v: detail[k][1] }))
+                .filter(d => groupOf(d.n) === expanded)
+                .sort((a, b) => Math.abs(b.v) - Math.abs(a.v))
+                .slice(0, 6)
+                .map(d => ({
+                    key: d.n,
+                    label: `  ${featLabel(d.n)}: ${detailVal(d.n, d.val)}`,
+                    v: d.v,
+                    group: false
+                }));
+            rows.splice(at + 1, 0, ...feats);
+        }
     }
-    const rh = 20, H = rows.length * rh + 4;
-    svg.attr("width", w).attr("height", H).attr("viewBox", `0 0 ${w} ${H}`);
-    const m = d3.max(rows, r => Math.abs(r.v)) || 1, x = d3.scaleLinear([-m, m], [Math.min(150, w * 0.42) + 40, w - 40]);
-    svg.append("line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", 0).attr("y2", H).attr("stroke", "var(--axis)");
-    if (rows.length > 1) svg.append("line").attr("x1", 0).attr("x2", w).attr("y1", rh + 1).attr("y2", rh + 1).attr("stroke", "var(--grid)");
-    const g = svg.selectAll("g.shap-row").data(rows).join("g").attr("class", "shap-row")
+
+    const rh = 20;
+    const chartH = rows.length * rh + 4;
+
+    svg
+        .attr("width", w)
+        .attr("height", chartH)
+        .attr("viewBox", `0 0 ${w} ${chartH}`);
+
+    // Reserve label space on the left, then give negative & positive bars balanced travel
+    const labelW = Math.min(130, w * 0.44);
+    const valPad = 36;
+    const m = d3.max(rows, r => Math.abs(r.v)) || 1;
+    const x = d3.scaleLinear([-m, m], [labelW + valPad, w - valPad]);
+
+    // Zero baseline
+    svg.append("line")
+        .attr("x1", x(0))
+        .attr("x2", x(0))
+        .attr("y1", 0)
+        .attr("y2", chartH)
+        .attr("stroke", "var(--axis)");
+
+    // Divider below top driver
+    if (rows.length > 1) {
+        svg.append("line")
+            .attr("x1", 0)
+            .attr("x2", w)
+            .attr("y1", rh + 1)
+            .attr("y2", rh + 1)
+            .attr("stroke", "var(--grid)");
+    }
+
+    // Update plain-English summary for the top overall group
+    const topGroup = rows[0];
+    reason.html(reasonText(i, topGroup.key, topGroup.v));
+
+    const g = svg.selectAll("g.shap-row")
+        .data(rows)
+        .join("g")
+        .attr("class", "shap-row")
         .attr("transform", (_, k) => `translate(0,${k * rh})`)
-        .on("click", (ev, r) => { if (r.group && r.key !== "clip" && detail) { expanded = expanded === r.key ? null : r.key; drawShap(i); } });
-    // only the top reason is reliable across retrained models (76% vs 55% for the top-3 set, shap_stability.json):
-    // it gets the weight, the rest read as secondary
-    const top = rows[0];
-    const g0 = f.shap_groups.map((gk, kk) => ({ gk, v: f.shap[i][kk] })).sort((a, b) => Math.abs(b.v) - Math.abs(a.v))[0];
-    d3.select("#reason").html(reasonText(i, g0.gk, g0.v));   // the chart's top row, in words
-    g.append("text").attr("y", 14).style("font-weight", r => r === top ? 600 : 400)
-        .style("fill", r => r === top ? null : "var(--ink-2)")
-        .text(r => r.group ? `${r.key === expanded ? "▾" : r.key === "clip" || !detail ? " " : "▸"} ${r.label}` : r.label);
-    g.append("path").attr("d", r => bar(x(0), x(r.v), 4, 12))
-        .attr("fill", r => r.v >= 0 ? "var(--pos)" : "var(--neg)").attr("opacity", r => r.group ? 1 : 0.7);
-    // values are log-odds contributions, shown as the percent change they make to the odds (e^v - 1);
-    // picks are rare (about 5% of shots), so that is within a point or two of the change in chance
-    const pct = v => { const d = Math.round(100 * (Math.exp(v) - 1)); return d === 0 ? "0%" : d > 0 ? `+${d}%` : `\u2212${-d}%`; };
-    g.append("text").attr("class", "val").attr("y", 14).attr("x", r => r.v >= 0 ? x(r.v) + 4 : x(r.v) - 4)
-        .attr("text-anchor", r => r.v >= 0 ? "start" : "end").text(r => pct(r.v));
-    if (hidden > 0) {
-        svg.attr("height", H + 18).attr("viewBox", `0 0 ${w} ${H + 18}`);
-        svg.append("text").attr("class", "lbl").attr("y", H + 12).style("cursor", "pointer")
-            .text(allGroups ? "▴ fewer" : `▾ ${hidden} more`).on("click", () => { allGroups = !allGroups; drawShap(i); });
-    }
+        .on("click", (_, r) => {
+            if (r.group && r.key !== "clip" && detail) {
+                expanded = expanded === r.key ? null : r.key;
+                drawShap(i);
+            }
+        });
+
+    // Factor label
+    g.append("text")
+        .attr("y", 14)
+        .style("font-weight", r => (r === topGroup ? 600 : 400))
+        .style("fill", r => (r === topGroup ? null : "var(--ink-2)"))
+        .text(r =>
+            r.group
+                ? `${r.key === expanded ? "▾" : r.key === "clip" || !detail ? " " : "▸"} ${r.label}`
+                : r.label
+        );
+
+    // Diverging bar
+    g.append("path")
+        .attr("d", r => bar(x(0), x(r.v), 4, 12))
+        .attr("fill", r => (r.v >= 0 ? "var(--pos)" : "var(--neg)"))
+        .attr("opacity", r => (r.group ? 1 : 0.7));
+
+    // Percentage odds change label
+    const pct = v => {
+        const d = Math.round(100 * (Math.exp(v) - 1));
+        return d === 0 ? "0%" : d > 0 ? `+${d}%` : `\u2212${-d}%`;
+    };
+
+    g.append("text")
+        .attr("class", "val")
+        .attr("y", 14)
+        .attr("x", r => (r.v >= 0 ? x(r.v) + 4 : x(r.v) - 4))
+        .attr("text-anchor", r => (r.v >= 0 ? "start" : "end"))
+        .text(r => pct(r.v));
 }
-// a horizontal bar from x0 (the baseline, square) to x1 (the data end, rounded 4px)
+
+// Horizontal bar from x0 (baseline, square) to x1 (data end, rounded 4px)
 function bar(x0, x1, y, h) {
-    const d = x1 - x0, w = Math.abs(d), r = Math.min(4, w / 2, h / 2), k = Math.sign(d) || 1;
+    const d = x1 - x0;
+    const w = Math.abs(d);
+    const r = Math.min(4, w / 2, h / 2);
+    const k = Math.sign(d) || 1;
     if (w < 1) return `M${x0},${y}h${k}v${h}h${-k}Z`;
     return `M${x0},${y}H${x1 - k * r}Q${x1},${y} ${x1},${y + r}V${y + h - r}Q${x1},${y + h} ${x1 - k * r},${y + h}H${x0}Z`;
 }
+
 function groupOf(n) {
     if (n.startsWith("c_")) return "content";
     if (n.startsWith("scale_")) return "scale";
@@ -852,47 +932,100 @@ function drawAll() { drawMain(); drawSound(); drawOrder(); drawCompare(); render
 // where this trailer sits among all 1,080: how closely it follows film order (x) and how far into the
 // film it draws from on average (y, as in the order chart above); click a dot to open that trailer
 function drawCompare() {
-    const me = ALL.find(d => d.id === D.id), host = document.getElementById("cmp").parentNode;
+    const me = ALL.find(d => d.id === D.id);
+    const host = document.getElementById("cmp").parentNode;
     const card = document.getElementById("cmp").closest(".card");
     card.style.display = me ? "" : "none";
     if (!me) return;
-    const w = Math.max(280, (innerWidth >= 1000 ? host.clientWidth * 1.6 / 2.6 - 8 : host.clientWidth)), H = 300;
+
+    const isWide = innerWidth >= 1000;
+    const w = Math.max(280, isWide ? Math.floor(host.clientWidth * 2.2 / 3.2 - 20) : host.clientWidth);
+    const H = 300;
     const m = { l: 44, r: 12, t: 24, b: 36 };
-    const svg = d3.select("#cmp").attr("width", w).attr("height", H).attr("viewBox", `0 0 ${w} ${H}`);
+
+    const svg = d3.select("#cmp")
+        .attr("width", w)
+        .attr("height", H)
+        .attr("viewBox", `0 0 ${w} ${H}`);
     svg.selectAll("*").remove();
-    const x = d3.scaleLinear([-1, 1], [m.l, w - m.r]), y = d3.scaleLinear([0, 1], [H - m.b, m.t]);
-    svg.append("line").attr("class", "diag").attr("x1", x(0)).attr("x2", x(0)).attr("y1", m.t).attr("y2", H - m.b);
+
+    const x = d3.scaleLinear([-1, 1], [m.l, w - m.r]);
+    const y = d3.scaleLinear([0, 1], [H - m.b, m.t]);
+
+    svg.append("line")
+        .attr("class", "diag")
+        .attr("x1", x(0)).attr("x2", x(0))
+        .attr("y1", m.t).attr("y2", H - m.b);
+
     svg.append("text").attr("class", "lbl-2").attr("x", x(0) + 4).attr("y", m.t + 10).text("no order");
     svg.append("text").attr("class", "lbl-2").attr("x", w - m.r).attr("y", m.t + 10).attr("text-anchor", "end").text("in film order");
     svg.append("text").attr("class", "lbl-2").attr("x", m.l + 4).attr("y", m.t + 10).text("backwards");
-    svg.append("g").selectAll("circle").data(ALL.filter(d => d.id !== me.id)).join("circle").attr("class", "cdot")
-        .attr("cx", d => x(d.order)).attr("cy", d => y(d.mean_pos)).attr("r", 2.5)
+
+    svg.append("g").selectAll("circle")
+        .data(ALL.filter(d => d.id !== me.id))
+        .join("circle")
+        .attr("class", "cdot")
+        .attr("cx", d => x(d.order))
+        .attr("cy", d => y(d.mean_pos))
+        .attr("r", 2.5)
         .style("cursor", "pointer")
-        .on("pointermove", (ev, d) => showTip(ev, `<div>${esc(d.title)}</div>`)).on("pointerleave", hideTip)
+        .on("pointermove", (ev, d) => showTip(ev, `<div>${esc(d.title)}</div>`))
+        .on("pointerleave", hideTip)
         .on("click", (ev, d) => { hideTip(); load(d.id); });
-    svg.append("circle").attr("class", "cdot me").attr("cx", x(me.order)).attr("cy", y(me.mean_pos)).attr("r", 6);
+
+    svg.append("circle")
+        .attr("class", "cdot me")
+        .attr("cx", x(me.order))
+        .attr("cy", y(me.mean_pos))
+        .attr("r", 6);
+
     axes(svg, x, y, w, H, m, d3.format(".1f"), "follows film order", "");
     svg.append("text").attr("class", "lbl-2").attr("x", 4).attr("y", 10).text("average position in the film");
-    // its numbers, each as a percentile among all trailers
-    const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
-    const pct = (k, v) => `${ord(Math.round(100 * d3.mean(ALL, d => d[k] < v)))} percentile`;
-    // a quiet histogram of all trailers per number, this one marked, the percentile beside it
-    // (follows film order and average position are the scatter's own axes, so they aren't repeated here)
-    const dom = { first: [0, 1], last: [0, 1] };
-    const hist = (k, W2 = 140) => {
-        const H2 = 18, x2 = d3.scaleLinear(dom[k], [0, W2]);
-        const bins = d3.bin().domain(dom[k]).thresholds(28)(ALL.map(d => d[k]));
-        const y2 = d3.scaleLinear([0, d3.max(bins, b => b.length)], [0, H2 - 2]);
-        return `<svg width="${W2}" height="${H2}" aria-hidden="true">` +
-            bins.map(b => `<rect x="${x2(b.x0) + 0.5}" width="${Math.max(0, x2(b.x1) - x2(b.x0) - 1)}" y="${H2 - y2(b.length)}" height="${y2(b.length)}"></rect>`).join("") +
-            `<line x1="${x2(me[k])}" x2="${x2(me[k])}" y1="0" y2="${H2}"></line></svg>`;
-    };
-    // first and last quarter share one row, side by side
-    const ends = ["first", "last"].map(k => `<div><dd><small>${k}</small>${Math.round(100 * me[k])}%</dd>` +
-        `<div class="dist">${hist(k, 96)}<span>${pct(k, me[k])}</span></div></div>`).join("");
-    d3.select("#cmp-stats").html(`<div><dt>Shots from the film's first and last quarter</dt><div class="pair">${ends}</div></div>`);
-}
 
+    const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+
+    const hist = (k, rank) => {
+        const W2 = Math.max(240, document.getElementById("cmp-stats").clientWidth || 300);
+        const H2 = 64, padB = 14, padT = 18;
+        const x2 = d3.scaleLinear([0, 1], [2, W2 - 4]);
+        const bins = d3.bin().domain([0, 1]).thresholds(25)(ALL.map(d => d[k]));
+        const y2 = d3.scaleLinear([0, d3.max(bins, b => b.length) || 1], [0, H2 - padB - padT]);
+        const baseline = H2 - padB;
+        const mx = x2(me[k]);
+        const anchor = mx < 46 ? "start" : mx > W2 - 46 ? "end" : "middle";
+
+        return `<svg width="${W2}" height="${H2}" viewBox="0 0 ${W2} ${H2}" preserveAspectRatio="xMinYMid meet" aria-hidden="true">
+            ${bins.map(b => {
+            const bh = y2(b.length);
+            return `<rect class="bar" x="${x2(b.x0) + 0.5}" width="${Math.max(0, x2(b.x1) - x2(b.x0) - 1)}" y="${baseline - bh}" height="${bh}"></rect>`;
+        }).join("")}
+            <line class="axis-line" x1="${x2(0)}" x2="${x2(1)}" y1="${baseline}" y2="${baseline}"></line>
+            <line class="me-line" x1="${mx}" x2="${mx}" y1="${padT}" y2="${baseline}"></line>
+            <circle class="me-dot" cx="${mx}" cy="${padT}" r="3.5"></circle>
+            <text class="me-lbl" x="${mx}" y="${padT - 7}" text-anchor="${anchor}">${rank} percentile</text>
+            <text class="tick-lbl" x="${x2(0)}" y="${H2 - 2}" text-anchor="start">0%</text>
+            <text class="tick-lbl" x="${x2(0.5)}" y="${H2 - 2}" text-anchor="middle">50%</text>
+            <text class="tick-lbl" x="${x2(1)}" y="${H2 - 2}" text-anchor="end">100% of shots</text>
+        </svg>`;
+    };
+
+    const stats = [
+        ["first", "Film's first quarter"],
+        ["last", "Film's last quarter"]
+    ].map(([k, label]) => {
+        const pctShare = Math.round(100 * me[k]);
+        const rank = ord(Math.round(100 * d3.mean(ALL, d => d[k] < me[k])));
+        return `<div>
+            <div>
+                <dt>${label}</dt>
+                <dd>contains <strong>${pctShare}%</strong> of trailer shots</dd>
+            </div>
+            ${hist(k, rank)}
+        </div>`;
+    }).join("");
+
+    d3.select("#cmp-stats").html(stats);
+}
 
 
 // ---- timeline: trailer on top (the scrubber), film below, links between ----
@@ -978,18 +1111,21 @@ function drawSound() {
 
 function drawMain() {
     const wrap = document.getElementById("main-wrap");
-    const w = Math.max(560, Math.floor(wrap.clientWidth));
+    const w = Math.max(560, Math.floor(wrap.getBoundingClientRect().width));
     const padL = 44, padR = 14;
     const f = D.film;
-    Y = { tcolor: [6, 62], tmatch: [65, 72], tAxis: 76, link: [100, 235], used: [237, 247], barcode: [249, 305] };
+    Y = {
+        tAxis: 20, tcolor: [24, 70], tmatch: [73, 79], link: [82, 194], used: [196, 205], barcode: [207, 252]
+    };
     Y.fAxis = Y.barcode[1] + 4;
     const H = Y.fAxis + 24;
+
     const svg = d3.select("#main")
-        .attr("width", "100%")
+        .attr("width", w)
         .attr("height", H)
-        .attr("viewBox", `0 0 ${w} ${H}`)
-        .attr("preserveAspectRatio", "none");
+        .attr("viewBox", `0 0 ${w} ${H}`);
     svg.selectAll("*").remove();
+
     tx = d3.scaleLinear([0, D.duration], [padL, w - padR]);
     fx = d3.scaleLinear([0, 1], [padL, w - padR]);
     const label = (y, t) => svg.append("text").attr("class", "lbl").attr("x", padL - 8).attr("y", y).attr("text-anchor", "end").text(t);
@@ -1007,10 +1143,10 @@ function drawMain() {
         .attr("y", Y.tmatch[0]).attr("height", Y.tmatch[1] - Y.tmatch[0])
         .attr("fill", s => s[2] ? "var(--matched)" : "none");  // no match is left empty
     svg.append("g").attr("class", "axis").attr("transform", `translate(0,${Y.tAxis})`)
-        .call(d3.axisBottom(tx).ticks(Math.round(W / 110)).tickFormat(fmtT).tickSizeOuter(0));
+        .call(d3.axisTop(tx).ticks(Math.round(w / 110)).tickFormat(fmtT).tickSizeOuter(0));
 
     // links: trailer shot -> where it is in the film
-    const y0 = Y.tAxis + 18, mid = (y0 + Y.link[1]) / 2;
+    const y0 = Y.link[0], mid = (y0 + Y.link[1]) / 2;
     svg.append("g").attr("class", "links").selectAll("path").data(D.shots.map((s, i) => [s, i]).filter(d => d[0][3] >= 0))
         .join("path").attr("class", "link")
         .attr("d", ([s]) => { const a = tx((s[0] + s[1]) / 2), b = fx(f.story_pos[s[3]]); return `M${a},${y0} C${a},${mid} ${b},${mid} ${b},${Y.link[1]}`; });

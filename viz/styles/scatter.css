@@ -12,7 +12,7 @@ body {
     color: var(--ink);
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    /* gap: 10px; */
 }
 
 header {
@@ -27,6 +27,10 @@ main {
     display: flex;
     flex-direction: column;
     gap: 8px;
+}
+
+.page-header {
+    margin: 0;
 }
 
 /* Full-width controls bar */
@@ -305,7 +309,7 @@ svg {
 
 .modality-row {
     display: grid;
-    grid-template-columns: 76px minmax(0, 1fr);
+    grid-template-columns: 120px minmax(0, 1fr);
     align-items: baseline;
     gap: 8px;
     padding: 5px 0;
@@ -370,6 +374,7 @@ svg {
     margin-top: 6px;
     margin-right: 6px;
 }
+
 /* Group profile (clicked style, decade or genre): drops down above the map, kept short (one header line,
    one row of small charts and cards) so the map loses as little height as possible */
 .profile-panel {
@@ -389,30 +394,36 @@ svg {
     gap: 6px 28px;
     margin-bottom: 10px;
 }
+
 /* one stat per block: small label on top, the number, all trailers in grey beside it */
 .pf-stat {
     display: flex;
     flex-direction: column;
     line-height: 1.2;
 }
+
 .pf-stat-label {
     font-size: 12px;
     color: var(--ink-2);
 }
+
 .pf-stat-val {
     display: flex;
     align-items: baseline;
     gap: 6px;
 }
+
 .pf-stat b {
     font-size: 16px;
     color: var(--ink);
     font-variant-numeric: tabular-nums;
 }
+
 .pf-stat-all {
     font-size: 12px;
     color: var(--ink-2);
 }
+
 .pf-who strong {
     font-size: 16px;
     color: var(--ink);
@@ -421,15 +432,20 @@ svg {
 .pf-count {
     color: var(--muted);
 }
+
 .pf-count b {
     color: var(--ink);
 }
+
 /* ---- header layouts behind ?stats=1..3 (trailerScope.js profileHeadHtml) ---- */
-.pf-head-v1, .pf-head-v2, .pf-head-v3 {
+.pf-head-v1,
+.pf-head-v2,
+.pf-head-v3 {
     align-items: center;
     gap: 8px 32px;
     flex-wrap: nowrap;
 }
+
 /* panel title: swatch and name, count under it */
 .pf-titleblock {
     display: flex;
@@ -438,11 +454,13 @@ svg {
     min-width: 0;
     flex: none;
 }
+
 .pf-name-line {
     display: flex;
     align-items: center;
     gap: 8px;
 }
+
 .pf-name-line strong {
     font-size: 17px;
     line-height: 22px;
@@ -450,29 +468,34 @@ svg {
     color: var(--ink);
     white-space: nowrap;
 }
+
 .pf-swatch {
     width: 12px;
     height: 12px;
     border-radius: 3px;
     flex: none;
 }
+
 .pf-sub {
     font-size: 12px;
     color: var(--ink-2);
     padding-left: 20px;
     white-space: nowrap;
 }
+
 .pf-stats {
     display: flex;
     gap: 28px;
     min-width: 0;
 }
+
 .pf-m-label {
     font-size: 12px;
     line-height: 16px;
     color: var(--ink-2);
     white-space: nowrap;
 }
+
 .pf-m-val {
     font-size: 18px;
     line-height: 22px;
@@ -481,6 +504,7 @@ svg {
     font-variant-numeric: tabular-nums;
     min-width: 2.6em;
 }
+
 /* track: grey to 100%, the group's fill, a thin ink line at the average trailer */
 .pf-track {
     position: relative;
@@ -489,6 +513,7 @@ svg {
     border-radius: 2px;
     background: var(--grid);
 }
+
 .pf-fill {
     position: absolute;
     left: 0;
@@ -496,6 +521,7 @@ svg {
     bottom: 0;
     border-radius: 2px;
 }
+
 .pf-avg {
     position: absolute;
     top: -3px;
@@ -505,17 +531,20 @@ svg {
     background: var(--ink-2);
     border-radius: 1px;
 }
+
 /* ?stats=1: number beside the track, "average X" under the line */
 .pf-m {
     display: flex;
     flex-direction: column;
     gap: 2px;
 }
+
 .pf-m-row {
     display: flex;
     align-items: flex-start;
     gap: 10px;
 }
+
 .pf-m-chart {
     position: relative;
     display: block;
@@ -523,18 +552,21 @@ svg {
     padding-top: 7px;
     flex: none;
 }
+
 /* label on the left, the average trailer's value on the right of the same line */
 .pf-m-top {
     display: flex;
     justify-content: space-between;
     gap: 12px;
 }
+
 .pf-m-avg {
     font-size: 12px;
     line-height: 16px;
     color: var(--ink-2);
     white-space: nowrap;
 }
+
 .pf-avg-label {
     position: absolute;
     top: 20px;
@@ -544,13 +576,29 @@ svg {
     white-space: nowrap;
     transform: translateX(-50%);
 }
-.pf-avg-label[data-anchor="start"] { transform: translateX(-1px); }
-.pf-avg-label[data-anchor="end"] { transform: translateX(calc(-100% + 1px)); }
-@media (max-width: 1360px) {
-    .pf-head-v1 { column-gap: 24px; }
-    .pf-head-v1 .pf-stats { gap: 22px; }
-    .pf-m-chart { width: 100px; }
+
+.pf-avg-label[data-anchor="start"] {
+    transform: translateX(-1px);
 }
+
+.pf-avg-label[data-anchor="end"] {
+    transform: translateX(calc(-100% + 1px));
+}
+
+@media (max-width: 1360px) {
+    .pf-head-v1 {
+        column-gap: 24px;
+    }
+
+    .pf-head-v1 .pf-stats {
+        gap: 22px;
+    }
+
+    .pf-m-chart {
+        width: 100px;
+    }
+}
+
 /* ?stats=2: cards */
 .pf-card {
     display: flex;
@@ -562,27 +610,33 @@ svg {
     border-radius: 6px;
     background: var(--page);
 }
+
 .pf-card-row {
     display: flex;
     align-items: baseline;
     gap: 8px;
 }
+
 .pf-card-avg {
     font-size: 12px;
     color: var(--ink-2);
     white-space: nowrap;
 }
+
 .pf-track-thin {
     height: 5px;
     margin-top: 4px;
 }
+
 .pf-track-thin .pf-avg {
     top: -3px;
     bottom: -3px;
 }
+
 .pf-head-v2 .pf-stats {
     gap: 10px;
 }
+
 /* ?stats=3: small table, stat names across, this group's row, then all trailers' row */
 .pf-table {
     display: grid;
@@ -590,39 +644,47 @@ svg {
     column-gap: 28px;
     line-height: 18px;
 }
+
 .pf-table .pf-name-line strong {
     line-height: 20px;
 }
+
 .pf-th {
     font-size: 12px;
     color: var(--ink-2);
     white-space: nowrap;
     text-align: right;
 }
+
 .pf-rh {
     font-size: 12px;
     color: var(--ink-2);
     white-space: nowrap;
     padding-left: 20px;
 }
+
 .pf-td {
     font-size: 16px;
     color: var(--ink);
     text-align: right;
     font-variant-numeric: tabular-nums;
 }
+
 .pf-td-all {
     font-size: 14px;
     color: var(--ink-2);
 }
+
 /* ?bars=1: one chart per set, side by side */
 .pf-barsets {
     display: flex;
     gap: 40px;
 }
+
 .pf-view svg {
     flex: none;
 }
+
 .pf-compare {
     flex: none;
     display: inline-flex;
@@ -631,16 +693,19 @@ svg {
     margin-left: auto;
     align-self: center;
 }
+
 .pf-compare-label {
     font-size: 12px;
     color: var(--muted);
 }
+
 .pf-seg {
     display: inline-flex;
     border: 1px solid var(--border);
     border-radius: 6px;
     overflow: hidden;
 }
+
 .pf-seg button {
     white-space: nowrap;
     padding: 2px 12px;
@@ -652,44 +717,53 @@ svg {
     border-radius: 0;
     cursor: pointer;
 }
-.pf-seg button + button {
+
+.pf-seg button+button {
     border-left: 1px solid var(--border);
 }
+
 .pf-seg button:hover {
     color: var(--ink);
     background: var(--page);
 }
+
 .pf-seg button[aria-selected="true"] {
     background: var(--page);
     color: var(--ink);
     font-weight: 600;
 }
+
 .pf-seg button:focus-visible {
     outline: 2px solid var(--matched);
     outline-offset: -2px;
 }
+
 .pf-tabbody {
     height: 108px;
     display: flex;
     flex-direction: column;
     gap: 4px;
 }
+
 .pf-title {
     font-size: 12px;
     color: var(--ink-2);
 }
+
 .pf-view {
     flex: 1;
     min-height: 0;
     display: flex;
     align-items: flex-start;
 }
+
 /* Other maps: one equal column per map, like the bar columns in the other tabs */
 .pf-chips {
     display: grid;
     gap: 8px;
     width: 100%;
 }
+
 .pf-chip {
     display: flex;
     flex-direction: column;
@@ -699,21 +773,25 @@ svg {
     border: 1px solid var(--border);
     border-radius: 6px;
 }
+
 .pf-chip .pf-top {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     gap: 8px;
 }
+
 .pf-name {
     color: var(--muted);
     font-size: 11px;
 }
+
 .pf-chip b {
     color: var(--ink);
     font-size: 12px;
     font-variant-numeric: tabular-nums;
 }
+
 .pf-label {
     color: var(--ink);
     font-size: 12px;
@@ -723,6 +801,7 @@ svg {
     text-overflow: ellipsis;
     min-width: 0;
 }
+
 .pf-split {
     display: flex;
     gap: 2px;
@@ -731,10 +810,12 @@ svg {
     border-radius: 2px;
     overflow: hidden;
 }
-.pf-split > span:first-child {
+
+.pf-split>span:first-child {
     flex: none;
 }
-.pf-split > span:last-child {
+
+.pf-split>span:last-child {
     flex: 1;
 }
 
@@ -748,17 +829,21 @@ body {
     min-height: 100vh;
     overflow-y: auto;
 }
+
 .workspace {
     grid-template-rows: auto;
 }
+
 .svg-wrapper {
     height: auto;
     min-height: calc(100vh - var(--scope-top, 184px));
 }
+
 #scatterplot {
     flex: 1 1 0;
     min-height: 480px;
 }
+
 .detail-drawer {
     max-height: calc(100vh - var(--scope-top, 184px));
     overflow-y: auto;

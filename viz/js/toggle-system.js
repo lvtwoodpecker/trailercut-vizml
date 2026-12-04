@@ -11,7 +11,7 @@ function applyTheme(theme) {
     try { localStorage.setItem("trailer-theme", theme); } catch (e) { }   // storage can be blocked; the toggle still works
     document.dispatchEvent(new Event("themechange"));   // charts that read colors from CSS variables redraw
     if (themeBtn) {
-        themeBtn.textContent = theme === "dark" ? "☀ Light" : "☾ Dark";
+        themeBtn.textContent = theme === "dark" ? "☀" : "☾";
     }
 }
 

@@ -5,7 +5,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>About: What Makes the Cut</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
 
   <!-- Poppins Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,66 +18,98 @@
 </head>
 
 <body>
+  <nav class="site-nav" aria-label="Primary">
+    <a href="/" class="brand">
+      <svg width="20" height="20" viewBox="0 0 24 26" fill="none" aria-hidden="true">
+        <!-- Reels -->
+        <circle cx="6.5" cy="6.5" r="2.35" fill="var(--muted)" />
+        <circle cx="13.25" cy="5.5" r="3.25" fill="var(--muted)" />
+        <!-- Body & Lens -->
+        <rect x="4" y="10" width="12.5" height="8" rx="1.8" fill="var(--ink)" />
+        <path d="M16.5 12.2L21 10.4V17.6L16.5 15.8V12.2Z" fill="var(--ink)" />
+        <!-- Tripod Legs -->
+        <path d="M10.25 18L6 24.5M10.25 18V24.5M10.25 18L14.5 24.5" stroke="var(--ink)" stroke-width="1.65"
+          stroke-linecap="round" />
+      </svg>
+      <span>What makes the cut?</span>
+    </a>
+
+    <div class="nav-links">
+      <a href="about.html" class="is-active">About</a>
+      <a href="trailerScope.html">TrailerScope</a>
+      <button type="button" id="theme-toggle" class="theme-btn">☾</button>
+    </div>
+  </nav>
+
   <main class="about">
-    <header>
-      <div class="header-left">
-        <h1>About</h1>
-        <p class="lede">What is this project?</p>
-      </div>
-      <nav>
-        <a href="index.html">Findings</a>
-        <a href="trailerScope.html">TrailerScope</a>
-        <a href="about.html" aria-current="page">About</a>
-        <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle dark or light theme">
-          ☾ Dark
-        </button>
-      </nav>
+    <header class="page-header">
+      <h1>About</h1>
+      <p class="lede">What is this project, how the data was built, and where to explore it.</p>
     </header>
 
-    <div class="card intro">
-      <h2>The question</h2>
-      <p>A trailer is about two minutes cut out of a two-hour film. Somebody chose those shots. We ask
-        <b>which shots get chosen, and why</b>: the ending? the explosions? the close-ups? the lines people say?
-        And do trailers come in a few styles, or does it all come down to genre and era?</p>
-      <p>Why care: editors still pick trailer shots by hand. Knowing what tends to make the cut is the first step
-        for tools that suggest shots, and it shows how trailer cutting changed from the 1940s to the 2010s.</p>
+    <div class="about-layout">
+      <div class="about-side">
+        <div class="card intro">
+          <h2>The question</h2>
+          <p>A trailer is about two minutes cut out of a two-hour film. Somebody chose those shots. We ask
+            <b>which shots get chosen, and why</b>: the ending? the explosions? the close-ups? the lines people say?
+            And do trailers come in a few styles, or does it all come down to genre and era?
+          </p>
+          <p>Why care: editors still pick trailer shots by hand. Knowing what tends to make the cut is the first step
+            for tools that suggest shots, and it shows how trailer cutting changed from the 1940s to the 2010s.</p>
+        </div>
+
+        <div class="card">
+          <h2>Words of caution</h2>
+          <p>These visualizations are meant to help you understand the data and the model's behavior, but they should
+            not be
+            taken as definitive proof of anything:</p>
+          <ul class="limits">
+            <li>Not Causal! Explosion shots show up in trailers 53% more often than the average, but that
+              doesn't mean adding an explosion gets a shot into the trailer. Don't overdo it!</li>
+            <li>Matching isn't perfect. About 6 in 100 matched trailer shots point to the wrong film shot.</li>
+            <li>No movies after 2018. Skews popular.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li>
+            <b>Films and trailers.</b> 1,080 films (1939 to 2018) from MovieNet, a research dataset where every
+            film is already cut into shots: 1.57 million film shots in all. The trailers come from YouTube:
+            MovieNet's own link where it still works, otherwise one we found by search and checked against the film.
+          </li>
+          <li>
+            <b>Find every trailer shot in its film.</b> We cut each trailer into shots and compare each one to
+            every shot of the film with an image model (CLIP), keeping the closest. A typical trailer has
+            <b>91%</b> of its shots found in the film; the rest are title cards, text and footage that didn't
+            make the final film. We manually spot checked the matches to further fine-tune the model and remove bad
+            matches.
+          </li>
+          <li>
+            <b>Which film shots made the cut.</b> Now every film shot has a yes or no: did the trailer use it?
+            Only <b>4.6%</b> did. We describe each shot with things you can name: where it sits in the film, how
+            long it lasts, how close the camera is, whether someone is talking, and what's in it (a gun, a kiss,
+            a crowd, night, ...).
+          </li>
+          <li>
+            <b>Can a model pick them?</b> A model learns from those descriptions, then gets tested on 217 films
+            it never saw. For each film it picks as many shots as the trailer used. <b>14.7%</b> of its picks
+            really are trailer shots, against 5.2% for random picks: about <b>2.8 times</b> better. We use the
+            model to see which features matter and how much, not to make trailers.
+          </li>
+          <li>
+            <b>Trailer styles.</b> For each trailer we measure its pacing, sound, dialogue and which parts of the
+            story it shows, then group trailers that are alike. Fast-cut trailers went from 8% of 1950s trailers
+            to 78% of 2010s ones.
+          </li>
+        </ol>
+      </div>
     </div>
 
-    <div class="card">
-      <h2>How it works</h2>
-      <ol class="steps">
-        <li>
-          <b>Films and trailers.</b> 1,080 films (1939 to 2018) from MovieNet, a research dataset where every
-          film is already cut into shots: 1.57 million film shots in all. The trailers come from YouTube:
-          MovieNet's own link where it still works, otherwise one we found by search and checked against the film.
-        </li>
-        <li>
-          <b>Find every trailer shot in its film.</b> We cut each trailer into shots and compare each one to
-          every shot of the film with an image model (CLIP), keeping the closest. A typical trailer has
-          <b>91%</b> of its shots found in the film; the rest are title cards, text and footage that didn't
-          make the final film. We manually spot checked the matches to further fine-tune the model and remove bad matches.
-        </li>
-        <li>
-          <b>Which film shots made the cut.</b> Now every film shot has a yes or no: did the trailer use it?
-          Only <b>4.6%</b> did. We describe each shot with things you can name: where it sits in the film, how
-          long it lasts, how close the camera is, whether someone is talking, and what's in it (a gun, a kiss,
-          a crowd, night, ...).
-        </li>
-        <li>
-          <b>Can a model pick them?</b> A model learns from those descriptions, then gets tested on 217 films
-          it never saw. For each film it picks as many shots as the trailer used. <b>14.7%</b> of its picks
-          really are trailer shots, against 5.2% for random picks: about <b>2.8 times</b> better. We use the
-          model to see which features matter and how much, not to make trailers.
-        </li>
-        <li>
-          <b>Trailer styles.</b> For each trailer we measure its pacing, sound, dialogue and which parts of the
-          story it shows, then group trailers that are alike. Fast-cut trailers went from 8% of 1950s trailers
-          to 78% of 2010s ones.
-        </li>
-      </ol>
-    </div>
-
-    <div class="grid grid-3">
+    <div class="grid grid-3 about-pages">
       <a class="card page-card" href="index.html">
         <h2>Findings</h2>
         <p class="sub">Which kinds of shots make trailers, across all 1,080 films: where in the film, how close,
@@ -92,17 +125,6 @@
         <p class="sub">Every trailer as a dot, close together when they're cut alike. Click a group to see what
           it is and which decades and genres lean into it.</p>
       </a>
-    </div>
-
-    <div class="card">
-      <h2>Words of caution</h2>
-      <p>These visualizations are meant to help you understand the data and the model's behavior, but they should not be taken as definitive proof of anything:</p>
-      <ul class="limits">
-        <li>Not Causal! Explosion shots show up in trailers 53% more often than the average, but that
-          doesn't mean adding an explosion gets a shot into the trailer. Don't overdo it!</li>
-        <li>Matching isn't perfect. About 6 in 100 matched trailer shots point to the wrong film shot.</li>
-        <li>No movies after 2018. Skews popular.</li>
-      </ul>
     </div>
 
     <p class="credits">Cedric Lam and Estee Ng.

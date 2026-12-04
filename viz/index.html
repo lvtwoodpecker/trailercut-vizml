@@ -6,7 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>What Makes the Cut</title>
   <!-- site-config -->
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
 
   <!-- Poppins Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,74 +20,130 @@
 </head>
 
 <body>
+  <nav class="site-nav" aria-label="Primary">
+    <a href="/" class="brand">
+      <svg width="20" height="20" viewBox="0 0 24 26" fill="none" aria-hidden="true">
+        <!-- Reels -->
+        <circle cx="6.5" cy="6.5" r="2.35" fill="var(--muted)" />
+        <circle cx="13.25" cy="5.5" r="3.25" fill="var(--muted)" />
+        <!-- Body & Lens -->
+        <rect x="4" y="10" width="12.5" height="8" rx="1.8" fill="var(--ink)" />
+        <path d="M16.5 12.2L21 10.4V17.6L16.5 15.8V12.2Z" fill="var(--ink)" />
+        <!-- Tripod Legs -->
+        <path d="M10.25 18L6 24.5M10.25 18V24.5M10.25 18L14.5 24.5" stroke="var(--ink)" stroke-width="1.65"
+          stroke-linecap="round" />
+      </svg>
+      <span>What makes the cut?</span>
+    </a>
+
+    <div class="nav-links">
+      <!-- <a href="index.html" class="is-active">Findings</a> -->
+      <a href="about.html">About</a>
+      <a href="trailerScope.html">TrailerScope</a>
+      <button type="button" id="theme-toggle" class="theme-btn">☾</button>
+    </div>
+  </nav>
   <main>
     <header>
-      <div class="header-left">
-        <h1>What makes the cut?</h1>
+      <div class="page-header">
+        <h1>Findings</h1>
         <p class="lede" id="lede"></p>
       </div>
-      <nav>
-        <a href="index.html" aria-current="page">Findings</a>
-        <a href="trailerScope.html">TrailerScope</a>
-        <a href="about.html">About</a>
-        <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle dark or light theme">
-          ☾ Dark
-        </button>
-      </nav>
     </header>
 
     <div class="legend">
-      <span><i style="background:var(--pos)"></i>picked more often than the average shot</span>
-      <span><i style="background:var(--neg)"></i>less often</span>
-      <span><i style="background:var(--muted)"></i>no clear difference from the average shot</span>
-      <span>click a row for examples</span>
+      <div>
+        <span><i style="background:var(--pos)"></i>picked more often than the average shot</span>
+        <span><i style="background:var(--neg)"></i>less often</span>
+        <span><i style="background:var(--muted)"></i>no clear difference from the average shot</span>
+      </div>
+      <div>
+        <span>click a row for examples</span>
+      </div>
     </div>
 
-    <div class="grid">
-      <div class="card">
+    <div class="card hero-card">
+      <svg id="models"></svg>
+      <div class="hero-copy">
         <h2>Can we predict which shots from a film will be in the trailer?</h2>
-        <p class="sub" id="models-sub">For each film the model picks as many shots as the trailer used. How many of its picks really made the trailer, on films it never saw.</p>
-        <svg id="models"></svg>
+        <p class="sub" id="models-sub">For each film the model picks as many shots as the trailer used. How many of its
+          picks really made the trailer, on films it never saw.</p>
         <p class="sub" id="heldout-sub"></p>
       </div>
-
-      <div class="card">
-        <h2>Where in the film do trailers take their shots from?</h2>
-        <p class="sub" id="story-sub"></p>
-        <p class="sub" id="depth-sub"></p>
-        <svg id="story"></svg>
-      </div>
     </div>
 
-    <div class="card" id="ebm-card">
-      <h2>Effect of each feature</h2>
-      <p class="sub" id="ebm-sub"></p>
-      <div id="ebm" class="ebm-grid"></div>
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="card-top">
+          <div class="section-head">
+            <h2>Where in the film do trailers take their shots from?</h2>
+            <p class="sub" id="story-sub"></p>
+            <p class="sub" id="depth-sub"></p>
+          </div>
+          <svg id="story"></svg>
+        </div>
+      </div>
+
+      <div class="card" id="ebm-card">
+        <div class="card-top">
+          <div class="section-head">
+            <h2>Effect of each feature</h2>
+            <p class="sub" id="ebm-sub"></p>
+          </div>
+          <div id="ebm" class="ebm-grid"></div>
+        </div>
+      </div>
     </div>
 
     <div class="grid grid-3">
       <div class="card">
-        <h2>Shot scale</h2>
-        <p class="sub" id="scale-sub"></p><svg id="scale"></svg>
+        <div class="card-top">
+          <div class="section-head">
+            <h2>Shot scale</h2>
+            <p class="sub" id="scale-sub"></p>
+          </div>
+          <svg id="scale"></svg>
+        </div>
       </div>
+
       <div class="card">
-        <h2>Shot length, within its film</h2>
-        <p class="sub" id="length-sub"></p><svg id="length"></svg>
+        <div class="card-top">
+          <div class="section-head">
+            <h2>Shot length, within its film</h2>
+            <p class="sub" id="length-sub"></p>
+          </div>
+          <svg id="length"></svg>
+        </div>
       </div>
+
       <div class="card">
-        <h2>Dialogue</h2>
-        <p class="sub" id="dialogue-sub"></p><svg id="dialogue"></svg>
+        <div class="card-top">
+          <div class="section-head">
+            <h2>Dialogue</h2>
+            <p class="sub" id="dialogue-sub"></p>
+          </div>
+          <svg id="dialogue"></svg>
+        </div>
       </div>
     </div>
 
     <div class="card">
-      <h2>Which components get picked vs. average?</h2>
-      <p class="sub" id="content-sub"></p>
+      <div class="section-head">
+        <h2>Which components get picked vs. average?</h2>
+        <p class="sub" id="content-sub"></p>
+      </div>
       <svg id="content"></svg>
     </div>
     <div class="card" id="decades-sec">
-      <h2>Over the decades</h2>
-      <p class="sub"></p>
+      <div class="section-head">
+        <div>
+          <h2 style="display:inline">Over the decades</h2><a href="trailerScope.html" class="inline-cta">Explore
+            trailer
+            styles in TrailerScope
+            →</a>
+        </div>
+        <p class="sub"></p>
+      </div>
       <div id="decades" class="ebm-grid"></div>
     </div>
   </main>
