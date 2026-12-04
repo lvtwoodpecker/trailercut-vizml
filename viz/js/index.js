@@ -59,20 +59,22 @@ function bar(x0, x1, y, h) {
 function dotPlot(id, rows, labelW = 150) {
     // one meaning for % per chart: if the labels already use % ("longest 20%"), effects read as 1.3x
     const X = rows.some(r => /%/.test(r.level)), val = X ? xm : times, ival = X ? xci : ci;
-    const w = width(id), rh = 26, m = { t: 6, b: 26 }, H = rows.length * rh + m.t + m.b;
+    // components: no value column on the right and only the effect in the hover (the dot says it; extras distracted)
+    const plain = id === "content";
+    const w = width(id), rh = 26, m = { t: 6, b: 26 }, H = rows.length * rh + m.t + m.b, right = plain ? 12 : 50;
     const svg = d3.select("#" + id).attr("width", w).attr("height", H);
     svg.selectAll("*").remove();
-    const x = d3.scaleLog(LIFT, [labelW, w - 50]).clamp(true);
-    const ticks = w - labelW - 50 < 320 ? [0.5, 1, 2] : TICKS;   // narrow plot (3 across): fewer ticks so labels don't collide
+    const x = d3.scaleLog(LIFT, [labelW, w - right]).clamp(true);
+    const ticks = w - labelW - right < 320 ? [0.5, 1, 2] : TICKS;   // narrow plot (3 across): fewer ticks so labels don't collide
     ticks.forEach(t => svg.append("line").attr("class", t === 1 ? "ref" : "gridline").attr("x1", x(t)).attr("x2", x(t)).attr("y1", m.t).attr("y2", H - m.b));
     const g = svg.selectAll("g.row").data(rows).join("g").attr("transform", (_, i) => `translate(0,${m.t + i * rh + rh / 2})`);
     g.append("text").attr("class", "lbl").attr("x", labelW - 10).attr("dy", "0.32em").attr("text-anchor", "end").text(r => r.level);
     g.append("line").attr("class", "ci").attr("x1", r => x(r.lo)).attr("x2", r => x(r.hi));
     g.append("circle").attr("cx", r => x(r.lift)).attr("r", 5.5).attr("fill", r => color(r.lift, r.lo, r.hi)).attr("stroke", "var(--surface)").attr("stroke-width", 2);
-    g.append("text").attr("class", "lbl-2").attr("x", w - 4).attr("text-anchor", "end").attr("dy", "0.32em").text(r => val(r.lift));   // one column in the right gutter, clear of the average line
+    if (!plain) g.append("text").attr("class", "lbl-2").attr("x", w - 4).attr("text-anchor", "end").attr("dy", "0.32em").text(r => val(r.lift));   // one column in the right gutter, clear of the average line
     g.append("rect").attr("class", "hit").attr("x", 0).attr("y", -rh / 2).attr("width", w).attr("height", rh)
         .classed("has-ex", r => r.ex && r.ex.length)
-        .on("mousemove", (ev, r) => showTip(ev, `<b>${esc(r.level)}</b>: picked ${X ? asOften(r.lift) + " as" : often(r.lift) + " than"} the average shot<br>95% interval ${ival(r)}${id === "content" ? "" : `<br>${d3.format(",")(r.n)} shots`}`))   // components: the count is always ~10% of shots, so it only distracts
+        .on("mousemove", (ev, r) => showTip(ev, `<b>${esc(r.level)}</b>: picked ${X ? asOften(r.lift) + " as" : often(r.lift) + " than"} the average shot${plain ? "" : `<br>${d3.format(",")(r.n)} shots`}`))
         .on("mouseleave", hideTip)
         .on("click", (ev, r) => showEx(id, r.level, r.ex));
     svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b + 4})`)
@@ -92,7 +94,10 @@ function sub(id, rows) {
 const cap = s => s[0].toUpperCase() + s.slice(1);
 
 function story(rows) {
-    const w = width("story"), H = 195, m = { l: 46, r: 16, t: 10, b: 38 };
+    // side by side with the feature charts (two columns), the card is as tall as theirs: fill it instead of leaving a gap
+    const grid = document.getElementById("story").closest(".grid-2");
+    const twoCols = grid && getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length > 1;
+    const w = width("story"), H = twoCols ? 330 : 195, m = { l: 46, r: 16, t: 10, b: 38 };
     const svg = d3.select("#story").attr("width", w).attr("height", H);
     svg.selectAll("*").remove();
     const x = d3.scaleLinear([0, 1], [m.l, w - m.r]);
@@ -111,7 +116,7 @@ function story(rows) {
     svg.selectAll("rect.hit").data(rows).join("rect").attr("class", "hit").attr("x", r => x(r.level - 0.025)).attr("width", x(0.05) - x(0))
         .attr("y", m.t).attr("height", H - m.t - m.b)
         .classed("has-ex", r => r.ex && r.ex.length)
-        .on("mousemove", (ev, r) => showTip(ev, `<b>${Math.round(100 * (r.level - 0.025))} to ${Math.round(100 * (r.level + 0.025))}% into the film</b>: picked ${asOften(r.lift)} as the average shot<br>95% interval ${xci(r)}`))
+        .on("mousemove", (ev, r) => showTip(ev, `<b>${Math.round(100 * (r.level - 0.025))} to ${Math.round(100 * (r.level + 0.025))}% into the film</b>: picked ${asOften(r.lift)} as the average shot`))
         .on("mouseleave", hideTip)
         .on("click", (ev, r) => showEx("story", `${Math.round(100 * (r.level - 0.025))} to ${Math.round(100 * (r.level + 0.025))}% into the film`, r.ex));
     svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(10).tickFormat(d3.format(".0%")).tickSizeOuter(0));
@@ -148,7 +153,7 @@ function models(rows, best) {
     const g = svg.selectAll("g.row").data(all).join("g")
         .attr("transform", (_, i) => `translate(0,${m.t + i * rh + rh / 2})`);
     g.append("text").attr("class", "lbl").attr("x", lw - 10).attr("dy", "0.32em").attr("text-anchor", "end").text(r => r.level);
-    g.append("path").attr("d", r => bar(x(0), x(r.v), -7, 20)).attr("fill", "var(--pos)")
+    g.append("path").attr("d", r => bar(x(0), x(r.v), -10, 20)).attr("fill", "var(--pos)")   // 20 px thick, centered on its label
         .attr("opacity", (_, i) => i === 0 ? 0.35 : 1);
     g.append("text").attr("class", "lbl-2").attr("x", r => x(r.v) + 6).attr("dy", "0.32em").text(r => fmt(r.v));
     svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b + 4})`)
@@ -218,6 +223,7 @@ function ebm(curves, lift) {
 
         const xAxis = c.concept
             ? d3.axisBottom(x).tickValues(x.domain()).tickFormat((_, i) => i ? "more" : "less")
+            : c.name === "position in film" ? d3.axisBottom(x).ticks(4).tickFormat(d3.format(".0%"))   // as % like the chart beside it
             : d3.axisBottom(x).ticks(4);
         svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`).call(xAxis.tickSizeOuter(0));
 
@@ -278,7 +284,7 @@ function decades(series) {
         svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(fmt).tickSizeOuter(0));
         svg.selectAll("rect.hit").data(pts).join("rect").attr("class", "hit").attr("x", p => x(p.dec) - x.step() / 2).attr("width", x.step())
             .attr("y", m.t).attr("height", H - m.t - m.b)
-            .on("mousemove", (ev, p) => showTip(ev, `<b>${fmt(p.v)}</b> ${p.dec}s<br>95% interval ${fmt(p.lo)} to ${fmt(p.hi)}<br>${p.n} trailers`))
+            .on("mousemove", (ev, p) => showTip(ev, `<b>${fmt(p.v)}</b> ${p.dec}s<br>${p.n} trailers`))
             .on("mouseleave", hideTip);
     });
     table("decades", [["", r => r.label], ...series[0].pts.map(p => [`${p.dec}s`, r => {
@@ -288,13 +294,13 @@ function decades(series) {
 
 // the public site loads page data from its assets project (window.SITE.data, set by site_code); locally, data/
 d3.json(`${(window.SITE && window.SITE.data) || "data/"}rq1.json`).then(D => {
-    d3.select("#lede").text(`How often each kind of shot makes the trailer, vs the average shot, across ${d3.format(",")(D.n_films)} films.`);
+    d3.select("#lede").text(`How often each kind of shot makes the trailer across ${d3.format(",")(D.n_films)} films.`);
     const draw = () => {
         if (D.heldout && D.heldout.models) models(D.heldout.models);
         else if (D.models) models(D.models, D.best_model);
         if (D.heldout) {
-            d3.select("#models-sub").text(`For each film, the model picks the same number of shots as the real trailer. We then test it on ${D.heldout.test_films} films it never saw to see how many it got right.`);
-            d3.select("#heldout-sub").text(`Adding where in the film on top of everything else helps a little: small, but clear across all ${d3.format(",")(D.n_films)} films.`);
+            d3.select("#models-sub").text(`For each film, the model picks the same number of shots as the real trailer. We then test it on ${D.heldout.test_films} films to see how many it got right.`);
+            d3.select("#heldout-sub").text(``);
         }
         ebm(D.ebm, D.ebm_lift);
         story(D.story);
