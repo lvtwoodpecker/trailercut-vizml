@@ -1,11 +1,14 @@
-# Deploy the code half of the public site on every push that touches it: main goes to production
-# (what-makes-the-cut.pages.dev), any other branch to its own preview (<branch>.what-makes-the-cut.pages.dev).
+# Deploy the code half of the public site. A push to main that touches it goes to production
+# (what-makes-the-cut.pages.dev). Pushes to other branches deploy nothing; a branch preview
+# (<branch>.what-makes-the-cut.pages.dev) only on request: Actions tab -> "deploy site" -> Run workflow ->
+# pick the branch, or `gh workflow run deploy.yml --ref <branch>`.
 # The heavy half (thumbnails, page data) is a separate project, deployed by hand with
 # scripts/deploy_assets.sh; see src/trailercut/site_code.py.
 name: deploy site
 
 on:
   push:
+    branches: [main]
     paths:
       - "viz/**"
       - "src/trailercut/site_code.py"

@@ -15,8 +15,8 @@ Builds on Argaw et al., *Towards Automated Movie Trailer Generation* (CVPR 2024)
 
 The public site plays trailers from YouTube (the videos we matched against) and shows small thumbnail
 sheets. It is served from two Cloudflare Pages projects: the code (pages, scripts, styles), which a GitHub
-Action builds with `trailercut.site_code` and deploys on every push (main to production, other branches to
-`<branch>.what-makes-the-cut.pages.dev`), and the heavy files (thumbnail sheets, page data), built with
+Action builds with `trailercut.site_code` and deploys on every push to main (other branches deploy nothing;
+a `<branch>.what-makes-the-cut.pages.dev` preview only when run by hand from the Actions tab), and the heavy files (thumbnail sheets, page data), built with
 `python -m trailercut.site_build` and deployed by hand with `scripts/deploy_assets.sh` when the pipeline output
 changes. `site/` on its own is also a complete local copy of the site.
 
