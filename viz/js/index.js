@@ -1,10 +1,17 @@
 const root = document.getElementById("snap-root");
 const frames = [...document.querySelectorAll(".app-frame")];
+const navLinks = [...document.querySelectorAll(".nav-links a")];
+const railItems = [...document.querySelectorAll(".rail-item")];
+
 const trailerSection = document.getElementById("sec-view");
 const trailerFrame = document.getElementById("trailer-view-frame");
 const trailerNavLink = document.getElementById("nav-trailer-view");
+
+const sectionRail = document.getElementById("section-rail");
+const railView = document.getElementById("rail-view");
 const edgeUp = document.getElementById("edge-up");
 const edgeDown = document.getElementById("edge-down");
+const btn = document.getElementById("theme-toggle");
 
 const SECTION_META = {
     "top": { label: "Home" },
@@ -17,7 +24,25 @@ const SECTION_META = {
 let activeSectionId = "top";
 let upTimer = null;
 let downTimer = null;
+let railTimer = null;
 
+// --- Right-Edge Section Rail ---
+const flashSectionRail = () => {
+    if (!sectionRail) return;
+    sectionRail.classList.add("is-scrolling");
+    clearTimeout(railTimer);
+    railTimer = setTimeout(() => {
+        if (!sectionRail.matches(":hover")) {
+            sectionRail.classList.remove("is-scrolling");
+        }
+    }, 1000);
+};
+
+sectionRail?.addEventListener("mouseenter", () => clearTimeout(railTimer));
+sectionRail?.addEventListener("mouseleave", () => flashSectionRail());
+root?.addEventListener("scroll", flashSectionRail, { passive: true });
+
+// --- Floating Edge Pills ---
 const getVisibleSections = () =>
     [...document.querySelectorAll(".snap-section")].filter(s => !s.hidden);
 
@@ -59,18 +84,18 @@ const flashEdgePill = (direction) => {
     }
 };
 
-// Keep pills alive while hovered
-edgeUp.addEventListener("mouseenter", () => clearTimeout(upTimer));
-edgeUp.addEventListener("mouseleave", () => flashEdgePill("up"));
-edgeDown.addEventListener("mouseenter", () => clearTimeout(downTimer));
-edgeDown.addEventListener("mouseleave", () => flashEdgePill("down"));
+edgeUp?.addEventListener("mouseenter", () => clearTimeout(upTimer));
+edgeUp?.addEventListener("mouseleave", () => flashEdgePill("up"));
+edgeDown?.addEventListener("mouseenter", () => clearTimeout(downTimer));
+edgeDown?.addEventListener("mouseleave", () => flashEdgePill("down"));
 
-// Detect scroll/wheel direction on main page AND inside embedded iframes
+// --- Scroll/Wheel Direction Watcher (Main Page + Iframes) ---
 const attachScrollDirectionWatcher = (win) => {
     let touchStartY = 0;
     win.addEventListener("wheel", (e) => {
         if (Math.abs(e.deltaY) < 6) return;
         flashEdgePill(e.deltaY < 0 ? "up" : "down");
+        flashSectionRail();
     }, { passive: true });
 
     win.addEventListener("touchstart", (e) => {
@@ -81,25 +106,28 @@ const attachScrollDirectionWatcher = (win) => {
         const dy = touchStartY - e.touches[0].clientY;
         if (Math.abs(dy) < 12) return;
         flashEdgePill(dy < 0 ? "up" : "down");
+        flashSectionRail();
     }, { passive: true });
 };
 
 attachScrollDirectionWatcher(window);
 
-// Unlock and scroll to Trailer View when a film is selected
+// --- Unlock & Scroll to Trailer View ---
 window.openTrailerView = (imdbId) => {
-    if (!imdbId) return;
+    if (!imdbId || !trailerSection || !trailerFrame) return;
     trailerFrame.src = `trailerView.html?id=${encodeURIComponent(imdbId)}&embed=1`;
     trailerSection.hidden = false;
     if (trailerNavLink) trailerNavLink.hidden = false;
+    if (railView) railView.hidden = false;
 
     void trailerSection.offsetHeight;
     requestAnimationFrame(() => {
         trailerSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        flashSectionRail();
     });
 };
 
-// Sync dark/light theme across main page and all embedded pages
+// --- Theme Sync ---
 const syncFramesTheme = (theme) => {
     frames.forEach(f => {
         try {
@@ -108,22 +136,21 @@ const syncFramesTheme = (theme) => {
     });
 };
 
-const btn = document.getElementById("theme-toggle");
 const syncLabel = () => {
     const current = document.documentElement.dataset.theme || "light";
-    btn.textContent = current === "dark" ? "☀" : "☾";
+    if (btn) btn.textContent = current === "dark" ? "☀" : "☾";
     syncFramesTheme(current);
 };
 syncLabel();
 
-btn.addEventListener("click", () => {
+btn?.addEventListener("click", () => {
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
     localStorage.setItem("theme", next);
     syncLabel();
 });
 
-// Configure each embedded iframe on load
+// --- Embedded Iframe Setup ---
 frames.forEach(f => {
     f.addEventListener("load", () => {
         try {
@@ -149,9 +176,7 @@ frames.forEach(f => {
     });
 });
 
-// Smooth scroll on brand / card / nav / floating pill click
-const navLinks = [...document.querySelectorAll(".nav-links a")];
-
+// --- Smooth Anchor Navigation ---
 document.querySelectorAll('a[href^="#"]').forEach(link => {
     link.addEventListener("click", e => {
         const trailerId = link.dataset.trailerId;
@@ -163,19 +188,22 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
         const target = document.querySelector(link.getAttribute("href"));
         if (!target || target.hidden) return;
         e.preventDefault();
-        edgeUp.classList.remove("is-shown");
-        edgeDown.classList.remove("is-shown");
-        target.scrollIntoView({ behavior: "smooth" });
+        edgeUp?.classList.remove("is-shown");
+        edgeDown?.classList.remove("is-shown");
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        flashSectionRail();
     });
 });
 
-// Track active section
+// --- Active Section Observer ---
 const io = new IntersectionObserver(entries => {
     entries.forEach(entry => {
         if (!entry.isIntersecting) return;
         activeSectionId = entry.target.id;
         const id = "#" + activeSectionId;
         navLinks.forEach(a => a.classList.toggle("is-active", a.getAttribute("href") === id));
+        railItems.forEach(a => a.classList.toggle("is-active", a.getAttribute("href") === id));
+        flashSectionRail();
     });
 }, { root, threshold: 0.5 });
 
