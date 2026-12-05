@@ -331,6 +331,14 @@ def trailer_sections(out):
             out[key] = v
 
 
+def put_decades(out, series):
+    """The decade line charts go in `decades`; the shape-of-a-trailer ridgeline (kind "arc", no `pts`) goes in
+    `decades_arc` with its slot, so an older page that draws every `decades` entry as a line chart still works."""
+    arc = next((s for s in series if s.get("kind") == "arc"), None)
+    out["decades"] = [s for s in series if s.get("kind") != "arc"]
+    out["decades_arc"] = dict(arc, at=series.index(arc)) if arc else None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--boot", type=int, default=300)
@@ -342,7 +350,7 @@ def main():
     if a.only_genres or a.only_trailers:   # trailer tables only, no shot table
         out = json.loads(OUT.read_text())
         if a.only_trailers:
-            out["decades"] = decades(np.random.default_rng(0))   # own seed: same intervals with or without --only-trailers
+            put_decades(out, decades(np.random.default_rng(0)))   # own seed: same intervals with or without --only-trailers
         out["genres"] = genres()
         if a.only_trailers:
             trailer_sections(out)
@@ -439,7 +447,7 @@ def main():
     deep = np.array(deep)
     out["depth"] = dict(trailers=len(deep), median_deepest=float(np.median(deep[:, 0])),
                         reach_last_10=float((deep[:, 0] > 0.9).mean()), median_p90=float(np.median(deep[:, 1])))
-    out["decades"] = decades(np.random.default_rng(0))   # own seed: same intervals with or without --only-trailers
+    put_decades(out, decades(np.random.default_rng(0)))   # own seed: same intervals with or without --only-trailers
     out["genres"] = genres()
     trailer_sections(out)
     if (st := stars()) is not None:

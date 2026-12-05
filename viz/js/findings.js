@@ -513,7 +513,10 @@ d3.json(`${(window.SITE && window.SITE.data) || "data/"}rq1.json`).then(D => {
         dotPlot("content", D.content, 120);
         d3.select("#content-sub").text("");
         stars(D.stars);
-        decades(D.decades);
+        // the shape-of-a-trailer ridgeline sits apart in the data (decades_arc) and goes back in at its slot
+        const arc = D.decades_arc, dec = (D.decades || []).slice();
+        if (arc) dec.splice(Math.min(arc.at, dec.length), 0, arc);
+        decades(dec);
         genres(D.genres);
         spoilers(D.spoilers);
     };
