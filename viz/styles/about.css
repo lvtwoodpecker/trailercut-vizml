@@ -1,97 +1,1270 @@
-.about {
+/* About, visual version: intro, the project left to right (five stage buttons that open a detail), then data and caveats.
+   Page cards and credits live in findings.css, shared with the text About. */
+
+/* ---------- page text ---------- */
+.about-page {
     width: 100%;
 }
 
-/* 2-column asymmetric split: concise framing/caveats on left, 5-step pipeline on right */
-.about-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-    gap: 8px;
-    align-items: stretch;
-}
-
-.about-side {
-    display: flex;
-    flex-direction: column;
-}
-
-.about-side>.card:last-child {
-    flex: 1;
-}
-
-.about p,
-.about li {
-    font-size: 14px;
+.about-page p,
+.about-page dd,
+.about-page dt {
+    font-size: 0.875rem;
     line-height: 1.6;
     color: var(--ink);
-    max-width: none;
 }
 
-.about .card p {
+.about-page .card p {
     margin: 8px 0 0;
 }
 
-.steps,
-.limits {
-    margin: 8px 0 0;
-    padding-left: 20px;
+.about-page button:focus-visible,
+.about-page a:focus-visible,
+.about-page .step:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
 }
 
-.steps li,
-.limits li {
-    margin-bottom: 10px;
+/* ---------- intro: one real film across the card, then the question and why it matters ---------- */
+.intro {
+    padding: 26px 30px;
 }
 
-.steps li::marker {
-    color: var(--muted);
-    font-weight: 600;
+/* every shot of one film in its own color, in film order; ticks above mark the shots the trailer used */
+.intro-strip {
+    margin: 0 0 24px;
 }
 
-.about-pages {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+/* no script, or no data for it: no strip */
+html:not(.js) .intro-strip,
+.intro-strip.is-gone {
+    display: none;
 }
 
-.page-card {
-    display: block;
-    color: inherit;
-    text-decoration: none;
-    transition: border-color 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
-}
-
-.page-card h2 {
-    transition: color 0.15s ease;
-}
-
-.page-card:hover {
-    border-color: var(--ink-2);
-    transform: translateY(-1px);
-    background-color: color-mix(in srgb, var(--surface) 85%, var(--ink) 4%);
-}
-
-.page-card:hover h2 {
-    color: var(--muted);
-}
-
-.page-card .sub {
-    margin: 6px 0 0;
-}
-
-.credits {
-    font-size: 12px !important;
-    color: var(--muted) !important;
-    margin: 14px 2px 24px;
-}
-
-.credits a {
+.strip-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 16px;
+    margin-bottom: 8px;
+    font-size: 0.75rem;
+    line-height: 1.5;
     color: var(--ink-2);
 }
 
-@media (max-width: 820px) {
+.strip-head #strip-label {
+    font-weight: 500;
+    color: var(--ink);
+}
 
-    .about-layout,
-    .about-pages {
+.strip-key {
+    white-space: nowrap;
+    color: var(--muted);
+}
+
+.strip-key i {
+    display: inline-block;
+    width: 2px;
+    height: 9px;
+    margin-right: 6px;
+    background: var(--used);
+    vertical-align: -0.5px;
+}
+
+.strip-plot {
+    height: 74px;
+}
+
+.strip-plot svg {
+    width: 100%;
+    height: 100%;
+}
+
+/* until the film's data is in, the strip's room is kept with a plain band where the bars will be */
+.intro-strip:not(.is-drawn) .strip-plot {
+    background: linear-gradient(var(--grid), var(--grid)) no-repeat 0 100% / 100% calc(100% - var(--ticks, 14px));
+}
+
+.intro-strip:not(.is-drawn) .strip-key {
+    visibility: hidden;
+}
+
+.strip-plot .used {
+    fill: var(--used);
+}
+
+.strip-plot .edge {
+    fill: none;
+    stroke: var(--axis);
+}
+
+.strip-ends {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 0.75rem;
+    color: var(--muted);
+}
+
+.intro-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 24px 100px;
+    align-items: center;
+}
+
+.intro #kicker {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--ink-2);
+}
+
+.intro .headline {
+    margin: 20px 0 0;
+    font-size: clamp(1.5rem, 1.15rem + 1.1vw, 2rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+
+.intro .ask {
+    margin: 12px 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+}
+
+.intro-why {
+    margin-right: 12px;
+}
+
+.intro-why h3 {
+    margin-top: 20px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ink-2);
+}
+
+.about-page .intro-why p {
+    margin: 6px 0 0;
+    line-height: 1.65;
+}
+
+.about-page .intro-why p+p {
+    margin-top: 10px;
+}
+
+/* ---------- the project in one picture ---------- */
+.flow {
+    padding: 26px 30px;
+}
+
+.flow-head h2 {
+    margin: 0;
+}
+
+#flow-h-sub {
+    margin-top: 4px;
+    margin-bottom: 28px;
+    font-size: 0.875rem;
+    color: var(--ink-2);
+}
+
+/* the five stages are five frames of one strip of film: each a button that opens its detail below */
+.flow-row {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px 20px;
+    margin: 14px 0 0;
+    padding: 0 0 22px;
+    list-style: none;
+    border-bottom: 1px solid var(--muted);
+    counter-reset: stage;
+}
+
+.flow-row li {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    counter-increment: stage;
+}
+
+/* one leads to the next: an arrowhead in the gap between two stages */
+.flow-row li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: calc(100% + 4px);
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    border: solid var(--ink-2);
+    border-width: 2px 2px 0 0;
+    transform: translateY(-50%) rotate(45deg);
+}
+
+.stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    min-width: 0;
+    padding: 0 14px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--ink) 4%, transparent);
+    color: var(--ink);
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.stage-k {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink-2);
+}
+
+/* its place in the run, 1 to 5 */
+.stage-k::before {
+    content: counter(stage);
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 1.5px solid var(--ink-2);
+    border-radius: 50%;
+    font-size: 0.6875rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+/* the frame's top edge: a band of film with its sprocket holes */
+.stage-rail {
+    order: -1;
+    align-self: stretch;
+    height: 11px;
+    margin: -1px -15px 11px;
+    border-radius: 8px 8px 0 0;
+    background:
+        linear-gradient(90deg, var(--surface) 6px, transparent 0) 7px 50% / 13px 5px repeat-x,
+        color-mix(in srgb, var(--ink) 22%, var(--surface));
+    transition: background-color 0.15s ease;
+}
+
+.stage-num {
+    margin-top: 6px;
+    font-size: clamp(1.25rem, 0.8rem + 0.85vw, 1.7rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.stage-lbl {
+    min-height: 2.8em;
+    margin-top: 4px;
+    font-size: 0.78125rem;
+    line-height: 1.4;
+    color: var(--ink-2);
+}
+
+.stage-viz {
+    display: block;
+    width: 100%;
+    max-width: 240px;
+    margin-top: 10px;
+    aspect-ratio: 200 / 76;
+}
+
+.stage-viz svg {
+    width: 100%;
+    height: auto;
+}
+
+.stage-note {
+    margin-top: 4px;
+    font-size: 0.71875rem;
+    line-height: 1.4;
+    color: var(--ink-2);
+}
+
+/* a drawing that couldn't be made: its slot stays (the stages keep one height), its label goes */
+.stage.no-viz .viz-note {
+    visibility: hidden;
+}
+
+/* a stage answers the pointer like a button: it lifts on hover and sets back down when pressed */
+.stage:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--ink) 34%, transparent);
+    background-color: color-mix(in srgb, var(--ink) 7%, transparent);
+    box-shadow: 0 8px 16px -10px color-mix(in srgb, var(--ink) 55%, transparent);
+}
+
+.stage:hover .stage-rail {
+    background-color: color-mix(in srgb, var(--ink) 34%, var(--surface));
+}
+
+.stage:active {
+    transform: none;
+    box-shadow: none;
+}
+
+.stage-viz .cell {
+    fill: var(--grid);
+}
+
+.stage-viz .yr,
+.fig .yr {
+    fill: var(--ink-2);
+}
+
+.stage-viz .base,
+.fig .base {
+    stroke: var(--axis);
+}
+
+.stage-viz .m {
+    fill: var(--matched);
+}
+
+.stage-viz .u {
+    fill: var(--used);
+}
+
+.stage-viz .bar-m,
+.fig .bar-m {
+    fill: var(--pos);
+}
+
+.stage-viz .bar-r,
+.fig .bar-r {
+    fill: var(--pos);
+    opacity: 0.35;
+}
+
+.stage-viz text {
+    font-size: 0.65625rem;
+    fill: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.stage-viz text.v {
+    fill: var(--ink);
+    font-weight: 600;
+}
+
+.stage-viz .ref {
+    stroke: var(--muted);
+    stroke-dasharray: 3 3;
+}
+
+.stage-viz .spark {
+    fill: none;
+    stroke: var(--pos);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+/* drawn once when scrolled into view (the script adds .anim only when motion is allowed) */
+.flow.anim .stage-rail,
+.flow.anim .stage-viz {
+    clip-path: inset(0 100% 0 0);
+}
+
+.flow.anim .stage-lbl,
+.flow.anim .stage-note {
+    opacity: 0;
+}
+
+.flow.anim.go .stage-rail {
+    clip-path: inset(0);
+    transition: clip-path 0.5s ease calc(var(--i) * 220ms);
+}
+
+.flow.anim.go .stage-viz {
+    clip-path: inset(0);
+    transition: clip-path 0.9s ease calc(var(--i) * 220ms + 150ms);
+}
+
+.flow.anim.go .stage-lbl,
+.flow.anim.go .stage-note {
+    opacity: 1;
+    transition: opacity 0.4s ease calc(var(--i) * 220ms + 150ms);
+}
+
+.flow-row li:nth-child(1) {
+    --i: 0;
+}
+
+.flow-row li:nth-child(2) {
+    --i: 1;
+}
+
+.flow-row li:nth-child(3) {
+    --i: 2;
+}
+
+.flow-row li:nth-child(4) {
+    --i: 3;
+}
+
+.flow-row li:nth-child(5) {
+    --i: 4;
+}
+
+/* ---------- the open stage's detail ---------- */
+/* without the script every panel shows, one under the other, with nothing to draw in them */
+html:not(.js) .step-fig {
+    display: none;
+}
+
+html:not(.js) .step {
+    grid-template-columns: 1fr;
+}
+
+/* with it, the stages are tabs. The open one is the frame in the gate: inked edge and number, a firm
+   outline, and a notch in the line under it that points at its detail; the rest stay plainly pressable */
+.flow.is-live .stage[aria-selected="true"] {
+    border-color: var(--ink);
+    background-color: var(--surface);
+    box-shadow: 0 0 0 1px var(--ink);
+}
+
+.flow.is-live .stage[aria-selected="true"] .stage-rail {
+    background-color: var(--ink);
+}
+
+.flow.is-live .stage[aria-selected="true"] .stage-k {
+    color: var(--ink);
+}
+
+.flow.is-live .stage[aria-selected="true"] .stage-k::before {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--surface);
+}
+
+.flow.is-live .stage[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -31px;
+    width: 14px;
+    height: 14px;
+    border: solid var(--muted);
+    border-width: 1px 0 0 1px;
+    background: var(--surface);
+    transform: translateX(-50%) rotate(45deg);
+}
+
+/* no script, no drawings: their slots and the notes that only describe them go too */
+html:not(.js) .stage-viz,
+html:not(.js) .viz-note {
+    display: none;
+}
+
+.stage-k,
+.stage-num,
+.stage-lbl,
+.stage-note {
+    transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+.step {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 20px 48px;
+    align-items: center;
+    align-content: start;
+    padding-top: 20px;
+    scroll-margin-top: 12px;
+}
+
+.step.no-fig {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.step.no-fig .step-fig {
+    display: none;
+}
+
+.step-text {
+    max-width: 60ch;
+}
+
+.step-text h3 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    text-wrap: balance;
+}
+
+.step-text h3+p,
+.step-text h4+p {
+    margin-top: 10px !important;
+}
+
+.step-text h4 {
+    margin: 22px 0 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.step-text a {
+    color: var(--ink-2);
+    white-space: nowrap;
+}
+
+.step-fig {
+    margin: 0;
+    min-width: 0;
+}
+
+.step-fig .fig {
+    display: grid;
+    justify-items: center;
+}
+
+.step-fig svg {
+    width: 100%;
+    max-width: 780px;
+    height: auto;
+}
+
+.step-fig figcaption {
+    margin-top: 12px;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--muted);
+    text-align: center;
+}
+
+.step-fig figcaption:empty {
+    display: none;
+}
+
+.step-fig figcaption a {
+    color: var(--ink-2);
+}
+
+.fig-note {
+    margin: 0 0 8px !important;
+    font-size: 0.75rem !important;
+    line-height: 1.5;
+    color: var(--ink-2) !important;
+}
+
+.key {
+    white-space: nowrap;
+    margin-right: 12px;
+    color: var(--ink-2);
+}
+
+.sw {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 5px;
+    border-radius: 50%;
+    vertical-align: -0.5px;
+}
+
+/* with the script: only the open step takes room, so the card is as tall as that step (the script eases the
+   change of height); the others lie over it, hidden, at the same width so their figures can be measured.
+   Until the script has taken over (.is-live) the first step is the open one, so the first paint is the same */
+.js .panels {
+    position: relative;
+}
+
+.js .panels.is-sizing {
+    overflow: hidden;
+    transition: height 0.26s ease;
+}
+
+.js .step {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateX(calc(var(--dir, 1) * 14px));
+}
+
+.js .step.is-on,
+.flow:not(.is-live) .step:first-child {
+    position: relative;
+    inset: auto;
+    overflow: visible;
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+}
+
+/* the old step leaves first, then the new one comes in; .is-eased is set after the first step is in place,
+   so nothing fades on load */
+.flow.is-eased .step {
+    transition: opacity 0.12s ease, transform 0.12s ease, visibility 0s linear 0.12s;
+}
+
+.flow.is-eased .step.is-on {
+    transition: opacity 0.2s ease 0.1s, transform 0.2s ease 0.1s, visibility 0s;
+}
+
+/* under the open step: back, and on to the next stage (a ticket stub, torn off at the dashes) */
+html:not(.js) .step-nav {
+    display: none;
+}
+
+.step-nav {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 22px;
+    padding-top: 14px;
+    border-top: 1px solid var(--grid);
+}
+
+.step-count {
+    margin-left: auto;
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.step-btn {
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--ink) 4%, transparent);
+    color: var(--ink);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.step-btn:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--ink) 34%, transparent);
+    background-color: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.step-btn:active {
+    transform: none;
+}
+
+/* nowhere to go that way: the button keeps its place, unseen */
+.step-btn:disabled {
+    visibility: hidden;
+}
+
+.step-next {
+    --stub: var(--ink);
+    position: relative;
+    padding: 9px 44px 9px 18px;
+    border: 0;
+    border-radius: 4px;
+    background:
+        radial-gradient(circle at 0 50%, transparent 5px, var(--stub) 5.5px) 0 0 / 51% 100% no-repeat,
+        radial-gradient(circle at 100% 50%, transparent 5px, var(--stub) 5.5px) 100% 0 / 51% 100% no-repeat;
+    color: var(--surface);
+    text-align: left;
+}
+
+.step-next:hover {
+    --stub: var(--ink-2);
+    background-color: transparent;
+}
+
+/* the tear line, and the arrow on the stub */
+.step-next::before {
+    content: "";
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    right: 34px;
+    border-left: 1px dashed var(--surface);
+    opacity: 0.6;
+}
+
+.step-next::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 17px;
+    width: 7px;
+    height: 7px;
+    border: solid var(--surface);
+    border-width: 2px 2px 0 0;
+    transform: translateY(-50%) rotate(45deg);
+    transition: transform 0.15s ease;
+}
+
+.step-next:hover::after {
+    transform: translate(3px, -50%) rotate(45deg);
+}
+
+/* ---------- figure marks (colors from the site tokens, so the theme switch needs no redraw) ---------- */
+.fig .pub-band {
+    fill: var(--muted);
+    opacity: 0.12;
+}
+
+.fig .tick {
+    stroke: var(--grid);
+}
+
+.fig text {
+    font-family: inherit;
+    font-size: 0.8125rem;
+    fill: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.fig text.name {
+    fill: var(--ink);
+    font-size: 0.875rem;
+}
+
+.fig text.lab {
+    fill: var(--ink-2);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.fig text.big {
+    fill: var(--ink);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.fig .slope {
+    stroke: var(--c2);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+}
+
+.fig .dot {
+    fill: var(--c2);
+    stroke: var(--surface);
+    stroke-width: 2;
+}
+
+.fig .link {
+    stroke: var(--used);
+    stroke-width: 2;
+    fill: none;
+}
+
+.fig .frame-t {
+    fill: var(--used);
+}
+
+.fig .frame-f {
+    fill: var(--axis);
+}
+
+.fig .frame-miss {
+    fill: none;
+    stroke: var(--axis);
+    stroke-dasharray: 3 3;
+}
+
+.fig .fastc,
+.sw.fastc {
+    fill: var(--c2);
+    background: var(--c2);
+}
+
+.fig .slowc,
+.sw.slowc {
+    fill: var(--c1);
+    background: var(--c1);
+}
+
+.fig circle.fastc,
+.fig circle.slowc {
+    fill-opacity: 0.8;
+}
+
+/* the steps' figures keep the room they need from the start, so nothing jumps when they arrive */
+#fig-0 {
+    min-height: 250px;
+    align-content: center;
+}
+
+#fig-1 {
+    min-height: 456px;
+    align-content: center;
+}
+
+#fig-2 {
+    min-height: 312px;
+    align-content: center;
+}
+
+.pairs {
+    display: grid;
+    grid-template-columns: auto minmax(24px, 90px) auto;
+    align-items: center;
+    row-gap: 10px;
+    width: fit-content;
+    max-width: 100%;
+}
+
+.pairs .col-h {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.pairs .shot {
+    margin: 0;
+}
+
+.box {
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--grid);
+}
+
+/* a frame whose sheet is still loading: its box at full size, breathing; the picture fades in */
+.box.is-waiting {
+    animation: frame-wait 1.6s ease-in-out infinite;
+}
+
+@keyframes frame-wait {
+    50% {
+        opacity: 0.55;
+    }
+}
+
+.pairs .box {
+    height: 116px;
+}
+
+.sprite {
+    height: 100%;
+    background-repeat: no-repeat;
+    transition: opacity 0.3s ease;
+}
+
+.box.is-waiting .sprite {
+    opacity: 0;
+}
+
+.pairs .t {
+    display: block;
+    margin-top: 3px;
+    font-size: 0.6875rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.pairs .wire {
+    position: relative;
+    align-self: start;
+    height: 116px;
+    transition: opacity 0.3s ease;
+}
+
+/* the link is drawn once both of its frames are there */
+.pairs.is-waiting .wire {
+    opacity: 0;
+}
+
+.pairs .wire::before {
+    content: "";
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    top: 50%;
+    height: 2px;
+    background: var(--used);
+}
+
+.pairs .wire::after {
+    content: "";
+    position: absolute;
+    right: 3px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--used);
+    transform: translateY(-3px);
+}
+
+/* step 3: one real shot and what it is broken down to */
+.oneshot {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 16px 28px;
+    width: 100%;
+}
+
+.oneshot .box {
+    width: 100%;
+}
+
+/* no frame to show: the list stands alone */
+.oneshot.no-frame {
+    grid-template-columns: minmax(0, 22rem);
+    justify-content: center;
+}
+
+.oneshot dl {
+    margin: 0;
+}
+
+.oneshot dl>div {
+    padding: 8px 0;
+    border-top: 1px solid var(--grid);
+}
+
+.oneshot dl>div:first-child {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.oneshot dt {
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--muted);
+}
+
+.oneshot dd {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.oneshot .answer dd::before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
+    border-radius: 2px;
+    background: var(--used);
+}
+
+.fig .slope.pos {
+    stroke: var(--pos);
+}
+
+.fig .dot.pos {
+    fill: var(--pos);
+}
+
+.fig .up {
+    fill: var(--pos);
+}
+
+.fig .dn {
+    fill: var(--neg);
+}
+
+/* step 5: the TrailerScope pacing map next to the fast-cut share by decade */
+#step-4 {
+    display: grid;
+    grid-template-columns: minmax(300px, 38%) minmax(0, 1fr);
+    align-items: center;
+    gap: 28px 40px;
+    width: 100%;
+}
+
+#step-4 .step-text {
+    max-width: none;
+    width: 100%;
+}
+
+#step-4 .step-fig {
+    grid-column: 2;
+    width: 100%;
+    margin: 0;
+}
+
+/* 2x2 grid where every cell stretches to equal row height */
+.learnfig {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 28px 14px;
+    width: 100%;
+}
+
+.learnfig svg {
+    width: 100%;
+    max-width: 350px;
+    height: auto;
+    max-height: none;
+    display: block;
+    margin: 0;
+    overflow: visible;   /* the longest bar's label runs a few px past the drawing's edge */
+}
+
+#fig-4a,
+#fig-4,
+#fig-4>.stylefig {
+    display: contents;
+}
+
+/* Each chart box: flush-left and vertically centered inside its cell */
+.fig-col,
+#fig-4 .stylefig>div {
+    min-width: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    text-align: left;
+    gap: 6px;
+    margin: 0;
+}
+
+.learnfig .fig-note {
+    margin: 0;
+}
+
+/* the map is a link: it fills its cell like the bare drawings beside it, so the four come out one size */
+.learnfig a {
+    display: block;
+    width: 100%;
+}
+
+/* the two-point stand-in for the style figures is one drawing: it takes the whole row */
+#fig-4>svg {
+    grid-column: 1 / -1;
+    max-width: 620px;
+    justify-self: center;
+}
+
+/* ---------- data and caveats ---------- */
+/* the data card is the shorter text: it gets a reading-width column, which brings it to about the height of
+   the list of cautions beside it */
+.pair {
+    display: grid;
+    grid-template-columns: minmax(0, 26.5rem) minmax(0, 1fr);
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.pair .card {
+    margin: 0;
+    padding: 16px 22px 20px;
+}
+
+.limits {
+    margin: 12px 0 0;
+}
+
+.limits>div {
+    padding: 10px 0;
+    border-top: 1px solid var(--grid);
+}
+
+.limits>div:last-child {
+    padding-bottom: 0;
+}
+
+.limits dt {
+    font-weight: 600;
+}
+
+.limits dd {
+    margin: 0;
+    color: var(--ink-2);
+}
+
+/* ---------- screen sizes ---------- */
+/* stages three to a row */
+@media (max-width: 1100px) {
+    .flow-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        row-gap: 22px;
+    }
+
+    .flow-row li:nth-child(3)::after,
+    .flow.is-live .stage[aria-selected="true"]::after {
+        display: none;
+    }
+
+    .pairs .box,
+    .pairs .wire {
+        height: 96px;
+    }
+
+    /* narrower, the cautions wrap more: the data card takes a share of the row instead of a set width */
+    .pair {
+        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    }
+
+    #fig-1 {
+        min-height: 386px;
+    }
+}
+
+/* step 5: the text goes above the charts */
+@media (max-width: 960px) {
+    #step-4 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #step-4 .step-fig {
+        grid-column: 1;
+    }
+}
+
+/* tablets: one column */
+@media (max-width: 900px) {
+    .intro-cols {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .intro-why {
+        max-width: 72ch;
+    }
+
+    .pair,
+    .about-pages,
+    .step {
         grid-template-columns: 1fr;
+    }
+
+    /* stacked: text on top, the figure under it */
+    .step {
+        align-items: start;
+    }
+
+    .step-fig {
+        max-width: 620px;
+        width: 100%;
+        justify-self: center;
+    }
+}
+
+/* phones: stages two to a row, tighter cards, smaller frames */
+@media (max-width: 640px) {
+    .strip-plot {
+        --ticks: 12px;
+        height: 56px;
+    }
+
+    .learnfig {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .flow-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 16px;
+    }
+
+    .flow-row li:nth-child(3)::after {
+        display: block;
+    }
+
+    .flow-row li:nth-child(even)::after {
+        display: none;
+    }
+
+    .flow-row li:not(:last-child)::after {
+        left: calc(100% + 3px);
+    }
+
+    .stage {
+        padding: 0 10px 10px;
+    }
+
+    .stage-rail {
+        margin: -1px -11px 9px;
+    }
+
+    .stage-num {
+        font-size: 1.1875rem;
+    }
+
+    .oneshot,
+    .stylefig {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .intro,
+    .flow,
+    .pair .card {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .pairs .box,
+    .pairs .wire {
+        height: 60px;
+    }
+
+    #fig-0 {
+        min-height: 190px;
+    }
+
+    #fig-1 {
+        min-height: 276px;
+    }
+
+    .pairs {
+        grid-template-columns: auto minmax(14px, 32px) auto;
+    }
+
+    /* two stages a row: the minis are drawn at about 0.6x, so their labels start larger */
+    .stage-viz text {
+        font-size: 0.9375rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .js .step,
+    .flow.is-eased .step,
+    .flow.is-eased .step.is-on,
+    .stage,
+    .stage:hover,
+    .step-btn,
+    .step-btn:hover,
+    .page-card {
+        transition: none;
+        transform: none;
+    }
+
+    .js .panels.is-sizing,
+    .sprite,
+    .pairs .wire {
+        transition: none;
+    }
+
+    .box.is-waiting {
+        animation: none;
+    }
+
+    .page-card:hover {
+        transform: none;
     }
 }

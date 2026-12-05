@@ -8,7 +8,8 @@ source file it came from (an HTML page or a script in viz/js/) and the page upda
 Saving finds the old wording in viz/*.html and viz/js/*.js (whitespace and line breaks may differ) and it has to
 be found exactly once. Text that code builds from a template (`across ${...} films`) is matched against the
 scripts' template strings instead: the box shows the computed bits in {braces}, the words around them can
-change, and on save each {...} goes back to its ${...} code. Wording used in two places, or text glued
+change, and on save each {...} goes back to its ${...} code. Wording shared by two pages is changed on the
+page you are editing only. Wording used twice on one page or in the scripts, or text glued
 together from several pieces, is refused with the reason.
 
 Local only (127.0.0.1); nothing here is deployed. Needs a built site/ (python -m trailercut.site_build).
@@ -193,8 +194,9 @@ def save_template(old, new, tag="", svg=False):
     return dict(ok=True, file=str(f.relative_to(ROOT)), line=src[:start].count("\n") + 1, html=inner)
 
 
-def save(old, new, tag="", svg=False):
-    """Replace old with new where it occurs exactly once across the page sources. Returns a dict for the page."""
+def save(old, new, tag="", svg=False, page="", nth=None, dry=False):
+    """Replace old with new where it occurs exactly once across the page sources (or, when two pages share the
+    wording, once in the HTML of the page being edited). Returns a dict for the page."""
     old, new = old.strip(), new.strip("\n ")
     if not old or old == new:
         return dict(ok=False, reason="nothing changed")
@@ -208,6 +210,25 @@ def save(old, new, tag="", svg=False):
         if found:
             break
     spots = {(f, a) for f, a, _, _ in found}
+    if len(spots) > 1 and page:
+        # the same wording in several places: prefer the HTML of the page being edited (two pages can
+        # share paragraphs), then matches that are a whole element's text ("About" the heading, not the word inside
+        # a sentence), then the one the page points at (its k-th of n same-worded elements, in page order)
+        name = Path(page).name or "index.html"
+        own = [x for x in found if x[0] == VIZ / (name if name.endswith(".html") else name + ".html")]
+        src = own[0][0].read_text() if own else ""
+        whole = [x for x in own if src[:x[1]].rstrip().endswith(">") and src[x[2]:].lstrip().startswith("</")]
+        pick = None
+        for group in (own, whole):
+            starts = sorted({x[1] for x in group})
+            if len(starts) == 1:
+                pick = starts[0]
+            elif isinstance(nth, list) and len(nth) == 2 and nth[1] == len(starts) and 0 <= nth[0] < nth[1]:
+                pick = starts[nth[0]]
+            if pick is not None:
+                found = [x for x in group if x[1] == pick][:1]
+                spots = {(found[0][0], pick)}
+                break
     if not spots:
         return dict(ok=False, reason="This text isn't in any page or script as is: code builds it (often from numbers). Tell Claude the wording you want.")
     if len(spots) > 1:
@@ -216,6 +237,8 @@ def save(old, new, tag="", svg=False):
     f, a, b, unescape = found[0]
     src = f.read_text()
     line = src[:a].count("\n") + 1
+    if dry:   # a check only: says where the change would go
+        return dict(ok=True, dry=True, file=str(f.relative_to(ROOT)), line=line)
     if svg:
         if "\n" in new:
             return dict(ok=False, reason="Chart labels can't have line breaks or lists.")
@@ -296,9 +319,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._send(200, json.dumps(lookup(body.get("old", ""))).encode(), "application/json")
         if self.path != "/__edit/save":
             return self._send(404, b"not found", "text/plain")
-        fn = save_template if body.get("template") else save
-        res = fn(body.get("old", ""), body.get("new", ""), body.get("tag", ""), bool(body.get("svg")))
-        if res.get("ok"):
+        args = (body.get("old", ""), body.get("new", ""), body.get("tag", ""), bool(body.get("svg")))
+        res = save_template(*args) if body.get("template") else \
+            save(*args, page=str(body.get("page", "")), nth=body.get("nth"), dry=bool(body.get("dry")))
+        if res.get("ok") and not res.get("dry"):
             print(f"saved: {res['file']} line {res['line']}")
         self._send(200, json.dumps(res).encode(), "application/json")
 

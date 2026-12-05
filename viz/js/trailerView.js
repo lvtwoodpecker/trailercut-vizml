@@ -269,7 +269,12 @@ async function load(id) {
         const cleanTitle = D.title.replace(/\s*\(\d{4}\)$/, "");
         const genresText = (D.genres || []).slice(0, 2).join(", ");
         d3.select("#title").text(cleanTitle);
-        d3.select("#sub-title").text([D.year, genresText].filter(Boolean).join(" · "));
+        // year and genres split by a small diamond (genres themselves stay comma-separated)
+        const sub = d3.select("#sub-title").text("");
+        [D.year, genresText].filter(Boolean).forEach((t, i) => {
+            if (i) sub.append("span").attr("class", "meta-sep").attr("aria-hidden", "true").text("◆");
+            sub.append("span").text(t);
+        });
 
         const n = d3.format(","), b = v => `<b>${n(v)}</b>`;
 
@@ -339,6 +344,7 @@ function duration() {
 // 4:3 frame), and a fixed 16:9 box added more around them. D.player (player_box.py) has the video's shape and
 // the picture's box inside it as fractions; the player box takes the picture's own shape and the YouTube frame
 // is sized to the video's shape and shifted so the baked-in bars fall outside the box (clipped).
+const PLAYER_MAX_H = 220;   // kept short so the charts below stay close
 function fitPlayer() {
     const p = D && D.player, frame = vid.querySelector("iframe, video");
     if (!p || !frame) return;
@@ -346,10 +352,10 @@ function fitPlayer() {
 
     const card = vid.parentElement;
     const cs = getComputedStyle(card);
-    const titleH = card.querySelector("b")?.offsetHeight || 0;
-    const controlsH = card.querySelector(".controls")?.offsetHeight || 0;
     const maxW = card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    const maxH = card.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - titleH - controlsH - 14;
+    // the box is as tall as the picture at the card's width, 220px at most: no black band above or below it
+    // at any width (the card's own height used to set this, which left a tall band once the cards grew)
+    const maxH = Math.min(PLAYER_MAX_H, maxW / shape);
 
     if (maxW <= 0 || maxH <= 0) return;
 
@@ -1008,9 +1014,11 @@ function wirePicks(root, G, onHover) {
 // frame and its tick both ways
 let comboSel = null;   // the selected stretch [from, to] as fractions of the film, null = none; kept across redraws
 let comboUsed = false; // the drag hint shows until the first selection
-// frame width and columns per group: the biggest frame (96px down) whose rows fit in ~480px; rows shared by all groups
+// frame width and columns per group: the biggest frame (96px down) whose rows fit in ~480px; rows shared by all groups.
+// A card too narrow for three groups side by side stacks them instead, each a full-width grid sized in the CSS
 function comboLayout(W, ns, sep) {
     const gap = 4;
+    if (W < 560) return { stacked: true };
     for (const tw of [96, 88, 80, 72, 64, 56, 48]) {
         const C = Math.floor((W - 2 * sep + gap) / (tw + gap)), rowH = Math.round(tw * 9 / 16) + gap;
         for (let R = 1; R <= 400; R++) {
@@ -1024,9 +1032,10 @@ function comboLayout(W, ns, sep) {
 function drawCombined() {
     const box = document.getElementById("combo");
     const G = pickGroups();
+    box.closest(".card").hidden = !G.k;
     if (!G.k) { box.innerHTML = ""; return; }
     const sp = i => D.film.story_pos[i];
-    const W = Math.max(560, Math.floor(box.getBoundingClientRect().width));
+    const W = Math.floor(box.getBoundingClientRect().width);
     const gut = 92, bc = { t: [16, 40], m: [44, 68] }, H = 72;
     const x = d3.scaleLinear([0, 1], [gut, W - 2]);
 
@@ -1045,11 +1054,11 @@ function drawCombined() {
     const L = comboLayout(W, groups.map(g => g[2].length), 41);
     const group = ([g, label, ids, desc], q) => `<div class="cgroup" data-g="${g}"><div class="chead"><i class="csw csw-${g}"></i><span>${label}</span>` +
         `<b></b><small></small>${desc ? `<em class="cdesc">${desc}</em>` : ""}</div>` +
-        (ids.length ? `<div class="cgrid" style="grid-template-columns:repeat(${L.cols[q]}, ${L.tw}px);gap:${L.gap}px">${ids.map(i => pThumb(i, g)).join("")}</div>`
+        (ids.length ? `<div class="cgrid"${L.stacked ? "" : ` style="grid-template-columns:repeat(${L.cols[q]}, ${L.tw}px);gap:${L.gap}px"`}>${ids.map(i => pThumb(i, g)).join("")}</div>`
             : `<div class="cnone">none</div>`) + `</div>`;
     box.innerHTML = `<div class="cbar"><span class="cnote">Each group in film order</span><span class="chint">drag across the timeline to pick a stretch of the film</span>` +
         `<span class="crange"></span><button type="button" class="cclear">clear</button></div>${svg}` +
-        `<div class="cgroups">${groups.map(group).join("")}</div>`;
+        `<div class="cgroups${L.stacked ? " stacked" : ""}">${groups.map(group).join("")}</div>`;
 
     const hot = (i, on) => box.querySelectorAll(`.ctk[data-i="${i}"]`).forEach(t => t.classList.toggle("hot", on));
     wirePicks(box, G, hot);
@@ -1103,7 +1112,7 @@ function drawCombined() {
     svgEl.addEventListener("pointerleave", off);
 }
 addEventListener("keydown", ev => {
-    if (ev.key === "Escape" && comboSel && !document.getElementById("tab-combo").classList.contains("is-hidden")) { comboSel = null; hideTip(); drawCombined(); }
+    if (ev.key === "Escape" && comboSel) { comboSel = null; hideTip(); drawCombined(); }
 });
 
 function drawAll() { drawMain(); drawSound(); drawOrder(); drawCompare(); drawCombined(); render(); }

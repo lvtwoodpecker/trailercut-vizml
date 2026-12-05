@@ -1,14 +1,9 @@
-/* ==========================================================================
-   1. Base, Viewport Layout & Embed Mode
-   ========================================================================== */
+/* Trailer View: one trailer's player, the shot it's on, why the model scored it, the chart tabs, then the
+   trailer's shots next to the model's picks */
 
+/* ---------- page layout (the page itself scrolls; spacing per width is under screen sizes) ---------- */
 body {
-    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    margin: 0;
-    padding: 16px 20px;
-    background: var(--page);
-    color: var(--ink);
-    font-size: 14px;
+    font-size: 0.875rem;
     line-height: 1.45;
 }
 
@@ -17,67 +12,31 @@ header {
 }
 
 .page-header {
-    display: flex;
     justify-content: space-between;
     margin-bottom: 0;
 }
 
 main {
-    width: 100%;
     padding: 0 12px 20px;
 }
 
-@media (min-width: 1000px) {
-
-    html,
-    body {
-        height: 100%;
-        overflow: hidden;
-    }
-
-    body {
-        display: flex;
-        flex-direction: column;
-        padding: 12px 20px;
-    }
-
-    main {
-        flex: 1;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
-        padding: 0 12px;
-    }
-
-    main>header,
-    main>.card:last-of-type {
-        flex-shrink: 0;
-    }
-
-    main>.card:last-of-type {
-        margin-bottom: 0;
-    }
-}
-
+/* embedded in the home page, which has its own nav */
 html[data-embed="1"] .site-nav {
     display: none !important;
 }
 
-/* ==========================================================================
-   2. Controls, Inputs & Shared Card Primitives
-   ========================================================================== */
-
+/* ---------- form controls and cards ---------- */
 input {
     color: var(--ink);
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 6px;
     padding: 5px 10px;
-    font-size: 13px;
+    font-size: 0.8125rem;
 }
 
 button {
-    font-size: 13px;
+    font-size: 0.8125rem;
     color: var(--ink);
     background: var(--surface);
     border: 1px solid var(--border);
@@ -94,28 +53,24 @@ summary:focus-visible {
 }
 
 .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
     padding: 10px 16px;
     min-width: 0;
-    margin-bottom: 8px;
     position: relative;
     overflow: hidden;
 }
 
+/* a card's heading reads like the top row's (.player b, #now .head, .why-head) */
 .card h2 {
-    font-size: 15px;
-    font-weight: 600;
-    margin: 0 0 6px;
-    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    min-height: 22px;
+    margin-bottom: 6px;
+    font-size: 0.875rem;
+    font-weight: 700;
 }
 
-/* ==========================================================================
-   3. Header Meta & Film Search Dropdown
-   ========================================================================== */
-
-/* Keep consistent vertical height even when model scores are absent locally */
+/* ---------- header: model numbers and the film search ---------- */
+/* keeps its height even when model scores are missing locally */
 .meta-stats {
     min-height: 18px;
     margin-top: 2px;
@@ -160,7 +115,7 @@ summary:focus-visible {
 
 .search-item {
     padding: 8px 12px;
-    font-size: 13px;
+    font-size: 0.8125rem;
     color: var(--ink-2);
     cursor: pointer;
     white-space: nowrap;
@@ -174,17 +129,12 @@ summary:focus-visible {
     color: var(--ink);
 }
 
-/* ==========================================================================
-   4. Top 3-Column Stage & Height-Responsive Media Boxes
-   ========================================================================== */
-
+/* ---------- top row: player, current shot, model reasons ---------- */
 .stage {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(0, 1fr);
     gap: 8px;
     width: 100%;
-    flex: 1 1 0;
-    min-height: 0;
     margin-bottom: 8px;
     align-items: stretch;
 }
@@ -202,18 +152,16 @@ summary:focus-visible {
     align-items: center;
     min-height: 22px;
     margin: 0 0 6px;
-    font-size: 14px;
+    font-size: 0.875rem;
     flex-shrink: 0;
 }
 
 .player #vid,
+#now figure,
 #now .empty,
 .trailer-only {
-    width: 100%;
-    max-width: none;
-    height: 100%;
-    flex: 1 1 0;
-    min-height: 120px;
+    flex: none;
+    height: var(--media-h, 220px);
     border-radius: 4px;
     margin: 0;
     border: 0;
@@ -222,6 +170,8 @@ summary:focus-visible {
 
 .player #vid {
     position: relative;
+    width: 100%;
+    margin: 0 auto;
     overflow: hidden;
     display: block;
 }
@@ -251,10 +201,12 @@ summary:focus-visible {
     flex-shrink: 0;
 }
 
+/* CC off */
 .controls button[aria-pressed="false"]:not(#mute) {
     opacity: 0.45;
 }
 
+/* sound button: a speaker with two waves; muted, the waves shrink away and a cross draws in */
 #mute {
     display: inline-flex;
     align-items: center;
@@ -300,15 +252,9 @@ summary:focus-visible {
     stroke-dashoffset: 0;
 }
 
-/* ==========================================================================
-   5. Matched Film Shot Panel (#now) & Unified Sprite/Image Framing
-   ========================================================================== */
-
+/* ---------- current shot panel (#now) ---------- */
+/* the bottom padding matches the player's controls, so both media boxes line up */
 #now {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    /* Match .player's bottom controls height so both media boxes align horizontally */
     padding-bottom: 50px;
 }
 
@@ -318,16 +264,13 @@ summary:focus-visible {
     font-variant-numeric: tabular-nums;
 }
 
-#now .head b {
-    font-size: 14px;
-}
-
 #now .head .pos {
     margin-left: auto;
-    font-size: 12px;
+    font-size: 0.75rem;
     color: var(--muted);
 }
 
+/* "Pinned": a double-clicked shot stays in the panel */
 #now .pinned {
     margin-left: 10px;
     background: var(--ink);
@@ -341,7 +284,7 @@ summary:focus-visible {
 }
 
 #now .tag {
-    font-size: 12px;
+    font-size: 0.75rem;
     padding: 0 6px;
     border-radius: 8px;
     border: 1px solid var(--border);
@@ -351,8 +294,6 @@ summary:focus-visible {
 
 #now .body,
 #now .frames {
-    flex: 1 1 0;
-    min-height: 0;
     display: flex;
     flex-direction: column;
 }
@@ -371,16 +312,19 @@ summary:focus-visible {
 
 #now figure {
     position: relative;
-    flex: 1 1 0;
-    min-height: 0;
     margin: 0;
     width: 100%;
-    background: #000;
-    border-radius: 4px;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+/* a missing frame fills the frame box */
+#now .empty {
+    height: 100%;
+    border-radius: 4px;
+    background: #000;
 }
 
 #now img {
@@ -394,58 +338,44 @@ summary:focus-visible {
     display: block;
 }
 
-/* Sprite-box still needs 16:9 so background-position percentages align */
+/* the frame from the thumbnail sheet fits the frame box, centered (like object-fit: contain); the
+   sprite keeps its own aspect-ratio, so the sheet's background-position percentages still line up */
 #now .sprite-box {
+    width: 100%;
     height: 100%;
-    width: auto;
-    max-width: 100%;
-    max-height: 100%;
     background: #000;
     border-radius: 4px;
     overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
 }
 
+/* no fixed width or height here: either one breaks the sprite's own shape and stretches the picture */
 #now .sprite {
-    height: 100%;
-    width: auto;
-    max-width: 100%;
     max-height: 100%;
+    margin: 0 auto;
+    position: relative;
+    top: 50%;
+    translate: 0 -50%;
     background-repeat: no-repeat;
-    display: block;
 }
 
-#now figcaption {
-    flex-shrink: 0;
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 4px;
-    font-variant-numeric: tabular-nums;
-}
-
-/* ==========================================================================
-   6. Model Score Explanation Panel (#why-panel & SHAP Bars)
-   ========================================================================== */
-
+/* ---------- model reasons panel (#why-panel) ---------- */
 #why-panel .why-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     min-height: 22px;
     margin: 0 0 6px;
-    font-size: 14px;
+    font-size: 0.875rem;
 }
 
 #why-panel .why-head span {
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 400;
     color: var(--muted);
 }
 
 #why-panel #reason {
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.45;
     color: var(--ink);
     margin: 0 0 10px;
@@ -457,32 +387,13 @@ summary:focus-visible {
     overflow: visible;
 }
 
-.why-h {
-    font-size: 12px;
-    color: var(--ink-2);
-    margin: 0 0 4px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-    justify-content: space-between;
-}
-
-.reason {
-    margin: 0 0 6px;
-    font-size: 13px;
-}
-
-.reason b {
-    font-weight: 600;
-}
-
 .shap-row {
     cursor: pointer;
 }
 
 .shap-row text {
     fill: var(--ink);
-    font-size: 12px;
+    font-size: 0.75rem;
 }
 
 .shap-row .val {
@@ -490,10 +401,7 @@ summary:focus-visible {
     font-variant-numeric: tabular-nums;
 }
 
-/* ==========================================================================
-   7. Bottom Visualization Tabs, Legend & D3 Charts
-   ========================================================================== */
-
+/* ---------- chart tabs and legend ---------- */
 .tab-bar {
     display: flex;
     flex-wrap: wrap;
@@ -526,13 +434,9 @@ summary:focus-visible {
 }
 
 .legend {
-    display: flex;
-    flex-wrap: wrap;
     align-items: center;
     gap: 8px 18px;
     width: 100%;
-    font-size: 12px;
-    color: var(--ink-2);
     margin: 0 0 10px;
     padding: 0 0 10px;
     border-bottom: 1px solid var(--border);
@@ -546,9 +450,6 @@ summary:focus-visible {
 }
 
 .legend i {
-    display: inline-block;
-    width: 10px;
-    height: 10px;
     border-radius: 2px;
     flex-shrink: 0;
 }
@@ -568,6 +469,8 @@ summary:focus-visible {
     padding: 0;
 }
 
+/* ---------- charts ---------- */
+/* double-clicking a chart pins a shot; don't select the chart's text */
 #snd,
 #order,
 #main {
@@ -593,22 +496,12 @@ svg text,
     font-variant-numeric: tabular-nums;
 }
 
-.axis text {
+.lbl {
     fill: var(--muted);
-    font-size: 11px;
+    font-size: 0.6875rem;
 }
 
-.axis path,
-.axis line {
-    stroke: var(--axis);
-}
-
-.lbl,
-.lbl-2 {
-    fill: var(--muted);
-    font-size: 11px;
-}
-
+/* trailer-to-film links in the alignment map */
 .link {
     stroke: var(--matched);
     stroke-opacity: 0.5;
@@ -671,17 +564,7 @@ svg text,
     stroke-dasharray: 4 4;
 }
 
-.grid2 {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 8px;
-    margin-top: 8px;
-}
-
-/* ==========================================================================
-   8. "Compared with All Trailers" Scatter & Distribution Stats
-   ========================================================================== */
-
+/* ---------- "Compared with All Trailers" tab: scatter and the stat cards ---------- */
 .cdot {
     fill: var(--muted);
 }
@@ -698,16 +581,7 @@ svg text,
     gap: 40px;
 }
 
-@media (min-width: 1000px) {
-    .cmp {
-        grid-template-columns: minmax(0, 2.2fr) minmax(260px, 1fr);
-        gap: 32px;
-        align-items: stretch;
-    }
-}
-
-#cmp-stats,
-.cmp-stats {
+#cmp-stats {
     margin: 0;
     height: 300px;
     display: grid;
@@ -715,8 +589,7 @@ svg text,
     gap: 16px;
 }
 
-#cmp-stats>div,
-.cmp-stats>div {
+#cmp-stats>div {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -724,197 +597,146 @@ svg text,
     border-radius: 10px;
 }
 
-#cmp-stats dt,
-.cmp-stats dt {
-    font-size: 12px;
+#cmp-stats dt {
+    font-size: 0.75rem;
     font-weight: 600;
-    color: var(--ink, #2a262e);
+    color: var(--ink);
     margin-bottom: 2px;
 }
 
-#cmp-stats dd,
-.cmp-stats dd {
+#cmp-stats dd {
     margin: 0 0 6px;
-    font-size: 12px;
-    color: var(--muted, #6e6875);
+    font-size: 0.75rem;
+    color: var(--muted);
     font-variant-numeric: tabular-nums;
 }
 
-#cmp-stats dd strong,
-.cmp-stats dd strong {
-    color: var(--matched, #2b7bb9);
+#cmp-stats dd strong {
+    color: var(--matched);
     font-weight: 600;
 }
 
-#cmp-stats svg,
-.cmp-stats svg {
-    display: block;
+#cmp-stats svg {
     width: 100%;
     height: 64px !important;
-    overflow: visible;
 }
 
-#cmp-stats .bar,
-.cmp-stats .bar {
-    fill: var(--axis, #b8b2be);
+#cmp-stats .bar {
+    fill: var(--axis);
     opacity: 0.55;
 }
 
-#cmp-stats .me-line,
-.cmp-stats .me-line {
-    stroke: var(--matched, #2b7bb9);
+#cmp-stats .me-line {
+    stroke: var(--matched);
     stroke-width: 2;
 }
 
-#cmp-stats .me-dot,
-.cmp-stats .me-dot {
-    fill: var(--matched, #2b7bb9);
-    stroke: var(--bg, #f4f2ee);
+/* the ring is a fixed light color (it named a --bg variable that doesn't exist) */
+#cmp-stats .me-dot {
+    fill: var(--matched);
+    stroke: #f4f2ee;
     stroke-width: 1.5;
 }
 
-#cmp-stats .me-lbl,
-.cmp-stats .me-lbl {
-    font-family: "Poppins", sans-serif;
-    font-size: 10px;
+#cmp-stats .me-lbl {
+    font-size: 0.625rem;
     font-weight: 600;
-    fill: var(--matched, #2b7bb9);
-    font-variant-numeric: tabular-nums;
+    fill: var(--matched);
 }
 
-#cmp-stats .axis-line,
-.cmp-stats .axis-line {
-    stroke: var(--axis, #b8b2be);
+#cmp-stats .axis-line {
+    stroke: var(--axis);
     stroke-width: 1;
 }
 
-#cmp-stats .tick-lbl,
-.cmp-stats .tick-lbl {
-    font-family: "Poppins", sans-serif;
-    font-size: 10px;
-    fill: var(--muted, #6e6875);
+#cmp-stats .tick-lbl {
+    font-size: 0.625rem;
+    fill: var(--muted);
+}
+
+/* ---------- "Trailer vs Model Picks" card ---------- */
+/* a timeline with a row of ticks per side (drag across it to keep a stretch of the film) over three groups of
+   film frames. Neutral chrome, the color is in the marks: trailer = --used, model = --c-model, in both = ink */
+#combo {
+    /* the model's color here: the site's blue, next to the trailer's orange */
+    --c-model: var(--pos);
+}
+
+/* the line over the timeline: a note, the drag hint, then the picked range and "clear" once there is one */
+.cbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+    min-height: 20px;
+    margin: 0 0 4px;
+    font-size: 0.75rem;
+    color: var(--muted);
+}
+
+.cbar .cnote {
+    margin-right: auto;
+}
+
+.cbar .crange,
+.cbar .cclear,
+.cbar.used .chint {
+    display: none;
+}
+
+.cbar.on .crange,
+.cbar.on .cclear {
+    display: inline;
+}
+
+.cbar .crange {
+    color: var(--ink);
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
 
-/* ==========================================================================
-   9. Hover Tooltip & Loading Overlay
-   ========================================================================== */
-
-#tip {
-    position: fixed;
-    pointer-events: none;
-    background: var(--surface);
-    color: var(--ink);
+.cclear {
+    font: inherit;
+    color: var(--ink-2);
+    background: none;
     border: 1px solid var(--border);
     border-radius: 6px;
-    padding: 6px 8px;
-    font-size: 12px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-    display: none;
-    max-width: 380px;
-    z-index: 10;
+    padding: 0 8px;
+    cursor: pointer;
 }
 
-#tip .pair {
-    display: flex;
-    gap: 4px;
-    margin-bottom: 4px;
+.cclear:hover {
+    color: var(--ink);
 }
 
-#tip img {
-    width: 180px;
-    border-radius: 4px;
-    display: block;
-}
-
-#tip .sprite-box {
-    width: 180px;
-    height: auto;
-    aspect-ratio: 16 / 9;
-}
-
-.film-loader {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-    height: 36px;
-    margin-bottom: 12px;
-}
-
-.film-frame {
+/* a side's swatch, the same square as the Shot Alignment legend: on its timeline row (an svg rect, so
+   fill) and on its group's header (background) */
+.csw {
+    display: inline-block;
     width: 10px;
     height: 10px;
-    border-radius: 50%;
-    background: var(--matched);
-    animation: dotBounce 0.9s ease-in-out infinite;
+    border-radius: 2px;
+    flex-shrink: 0;
+    align-self: center;
 }
 
-.film-frame:nth-child(2) {
-    animation-delay: 0.12s;
+.csw-t {
+    background: var(--used);
+    fill: var(--used);
 }
 
-.film-frame:nth-child(3) {
-    animation-delay: 0.24s;
+.csw-m {
+    background: var(--c-model);
+    fill: var(--c-model);
 }
 
-.film-frame:nth-child(4) {
-    background: var(--matched);
-    animation-delay: 0.36s;
-}
-
-@keyframes dotBounce {
-
-    0%,
-    80%,
-    100% {
-        transform: translateY(0);
-        opacity: 0.4;
-    }
-
-    40% {
-        transform: translateY(-9px);
-        opacity: 1;
-    }
-}
-
-#loading-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    background: rgba(13, 13, 13, 0.82);
-    backdrop-filter: blur(4px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    color: var(--ink);
-    text-align: center;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.25s ease;
-}
-
-#loading-overlay.visible {
-    opacity: 1;
-    pointer-events: auto;
-}
-
-.loading-note {
-    color: var(--muted);
-    font-size: 12px;
-    margin-top: 12px;
-}
-
-#retry-loading {
-    margin-top: 20px;
-    padding: 9px 20px;
+.csw-b {
     background: var(--ink);
-    color: var(--page);
-    border: none;
-    border-radius: 6px;
-    font-weight: 600;
-    cursor: pointer;
+}
+
+/* timeline: a faint line every tenth of the film, then one tick per shot */
+.c-tenth {
+    stroke: var(--grid);
 }
 
 .ctk {
@@ -924,6 +746,15 @@ svg text,
 
 .ctk-t {
     stroke: var(--used);
+}
+
+.ctk-m {
+    stroke: var(--c-model);
+}
+
+.ctk-b {
+    stroke: var(--ink);
+    stroke-width: 2.5;
 }
 
 .ctk.hot {
@@ -962,13 +793,32 @@ svg text,
     align-self: stretch;
 }
 
+/* a card too narrow for that (drawCombined adds .stacked under 560 px): one group under the other, each
+   grid as wide as the card */
+.cgroups.stacked {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.cgroups.stacked .cgroup+.cgroup {
+    margin: 12px 0 0;
+    padding: 12px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+}
+
+.cgroups.stacked .cgrid {
+    grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
+    gap: 4px;
+}
+
 .chead {
     display: flex;
     align-items: baseline;
     gap: 6px;
     min-height: 22px;
     margin: 0 0 6px;
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 600;
     color: var(--ink);
     white-space: nowrap;
@@ -976,32 +826,248 @@ svg text,
 
 .chead b {
     font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.chead small {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--muted);
+}
+
+.chead .cdesc {
+    margin-left: 4px;
+    font-size: 0.75rem;
+    font-weight: 400;
+    font-style: normal;
+    color: var(--muted);
+}
+
+.cgrid {
+    display: grid;
+}
+
+.cnone {
+    font-size: 0.75rem;
+    color: var(--muted);
+}
+
+/* a film frame; the dashed outline (.near) marks the other side's nearest shot while one is hovered */
+.pthumb {
+    border-radius: 3px;
+    outline: 2px dashed transparent;
+    outline-offset: 1px;
+    transition: opacity 0.15s, filter 0.15s;
+}
+
+/* every frame sits in a 16:9 box. On the public site it is a cell of the film's thumbnail sheet, which keeps
+   its own shape at the box's height, centered: a wider film is cropped at the sides, a 4:3 one gets side bars */
+.pthumb .sprite-box,
+.pthumb img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 3px;
+}
+
+.pthumb .sprite-box {
+    position: relative;
+    overflow: hidden;
+    background: var(--grid);
+}
+
+.pthumb .sprite {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    height: 100%;
+    transform: translateX(-50%);
+}
+
+/* a shot the trailer used plays on click */
+.pthumb.playable {
     cursor: pointer;
 }
 
-/* ==========================================================================
-   10. Responsive Breakpoints & Reduced Motion
-   ========================================================================== */
+.pthumb.near {
+    outline-color: var(--muted);
+}
 
+/* outside the picked stretch */
+.pthumb.out {
+    opacity: 0.18;
+    filter: grayscale(1);
+}
+
+/* its tick is hovered on the timeline */
+.pthumb.lit {
+    outline: 2px solid var(--ink);
+    opacity: 1;
+    filter: none;
+}
+
+/* ---------- hover tip ---------- */
+#tip {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    max-width: 380px;
+}
+
+#tip .pair {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 4px;
+}
+
+#tip img {
+    width: 180px;
+    border-radius: 4px;
+    display: block;
+}
+
+/* a frame from the thumbnail sheet keeps the film's own shape (a fixed 16:9 box left a blank band under a wide one) */
+#tip .sprite-box {
+    width: 180px;
+}
+
+/* ---------- loading overlay ---------- */
+#loading-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(13, 13, 13, 0.82);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: var(--ink);
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+#loading-overlay.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* four bouncing dots */
+.film-loader {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    height: 36px;
+    margin-bottom: 12px;
+}
+
+.film-frame {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--matched);
+    animation: dotBounce 0.9s ease-in-out infinite;
+}
+
+.film-frame:nth-child(2) {
+    animation-delay: 0.12s;
+}
+
+.film-frame:nth-child(3) {
+    animation-delay: 0.24s;
+}
+
+.film-frame:nth-child(4) {
+    animation-delay: 0.36s;
+}
+
+@keyframes dotBounce {
+
+    0%,
+    80%,
+    100% {
+        transform: translateY(0);
+        opacity: 0.4;
+    }
+
+    40% {
+        transform: translateY(-9px);
+        opacity: 1;
+    }
+}
+
+.loading-note {
+    color: var(--muted);
+    font-size: 0.75rem;
+    margin-top: 12px;
+}
+
+#retry-loading {
+    margin-top: 20px;
+    padding: 9px 20px;
+    background: var(--ink);
+    color: var(--page);
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* ---------- screen sizes ---------- */
+/* wide: the top row is three columns; tighter page padding */
+@media (min-width: 1000px) {
+
+    body {
+        padding: 12px 20px;
+    }
+
+    main {
+        padding: 0 12px;
+    }
+
+    main>.card:last-of-type {
+        margin-bottom: 0;
+    }
+
+    .cmp {
+        grid-template-columns: minmax(0, 2.2fr) minmax(260px, 1fr);
+        gap: 32px;
+        align-items: stretch;
+    }
+}
+
+/* narrower: the top row stacks, so the shot panel has no player controls to line up with */
 @media (max-width: 999px) {
     .stage {
         grid-template-columns: minmax(0, 1fr);
     }
 
     #now {
-        height: fit-content;
+        padding-bottom: 10px;
+    }
+}
+
+/* phones */
+@media (max-width: 640px) {
+
+    /* the header stacks here, and a 240 px flex-basis turned into 240 px of height under the search box */
+    .search-wrap {
+        flex: 0 0 auto;
+        width: 100%;
     }
 
-    #vid,
-    #now .empty,
-    .trailer-only {
-        height: 240px;
-        flex: none;
+    /* tabs two to a row instead of one */
+    .tab-btn {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
     }
 
-    #now figure {
-        height: 240px;
-        flex: none;
+    /* the alignment map is short at this width; no blank band under it */
+    .tab-pane {
+        min-height: 0;
     }
 }
 
@@ -1009,17 +1075,8 @@ svg text,
 
     #mute .spk-w1,
     #mute .spk-w2,
-    #mute .spk-x,
-    .trailer-only .static {
+    #mute .spk-x {
         transition: none;
         animation: none;
     }
-}
-
-svg text,
-.axis text,
-.lbl,
-.lbl-2 {
-    font-family: "Poppins", sans-serif;
-    font-variant-numeric: tabular-nums;
 }

@@ -473,35 +473,20 @@ percentile"); the first and last quarter share one row. Percentiles, not "more t
 and "average position in the film", not "draws from", after a read-through found both hard to parse.
 
 
-### About page (`viz/about.html`, `styles/about.css`)
+### About page (`viz/about.html`, `styles/about.css`, `js/about.js`)
 
-**Two columns of cards, with the two models named** (2026-12-04). Left: "The project" and "The data,
-and who else works on this". Right: "How it works" (five numbered steps) and "Words of caution". Below:
-three cards that link to the pages.
-- "The project" opens with a plain introduction (what the site is, who made it, the course), then the
-  question, then one paragraph on the two-model setup: the first model finds every trailer shot in its
-  film, which gives the answer key; the second guesses which shots the trailer will use, and we open it
-  up to see what it learned. Visitors, and we ourselves, could not say in one sentence what the project
-  does, and the matching model and the predicting model blurred into "the model".
-- Steps 2 and 4 are titled "Model 1, matching" and "Model 2, prediction" for the same reason, and step 5
-  (trailer styles) opens "No prediction here", so TrailerScope isn't read as a third model. No nicknames
-  for the models; the other pages and the code keep "alignment" and "model".
-- Step 4 gives the held-out test (217 films, 14.5% vs 5.1% random) and says the Findings curves come
-  from a simpler twin we can read directly (the EBM), about one point of accuracy behind.
-- "The data, and who else works on this" gives MovieNet (2020, 1,100 films, three still frames per
-  shot) and the field: Smeaton 2006, IBM Watson's Morgan trailer in 2016, and newer systems whose best
-  exact-match scores are 16% to 24% on their own films, so our 15% has a reference. Checked against the
-  MovieNet paper and `related_work.md`.
-- "For copyright reasons the download holds three small still frames per shot" is our inference. The
-  MovieNet paper does not give copyright as the reason it ships keyframes instead of video; the
-  sentence is kept on purpose as the likely explanation.
-- Step 1 says MovieNet's own trailer link is used "when it still works and is a proper trailer (about
-  4 in 10)": 468 of the 1,082 rows in `trailer_status.csv` have `source` = `movienet`, the rest are
-  search picks.
-- "Words of caution" has four items: not causal, matching isn't perfect, the model misses most picks
-  (85 of 100 are wrong even though it beats random by a wide margin), no films after 2018.
+**The visual About page won** (2026-12-04). The text-only two-column page (`about.html`, `about.css`) was
+deleted: the visual one says the same things with real figures from the data, and two copies of the same
+paragraphs kept drifting apart. Its rules that still hold: the two models are named ("Model 1,
+matching", "Model 2, prediction") and "What it learned" opens its styles part with "No prediction
+here", so TrailerScope isn't read as a third model; "The data" card names MovieNet and what it is mostly
+used for, with one linked example each (ShotCoL for scene boundaries, MovieNet-PS for finding
+characters); "presumably for copyright reasons" is our inference, since the MovieNet paper doesn't say
+why it ships keyframes instead of video. The paragraph on earlier trailer automation (Smeaton 2006, IBM
+Watson's Morgan trailer, the 16% to 24% scores) was cut to keep the card short; the comparison lives on
+the Findings model chart and in `related_work.md`.
 
-**Trial, undecided: `viz/about2.html`** (`styles/about2.css`, `js/about2.js`). A more visual version
+**How it was built** (it started as the trial `about2.html` and took the name `about.html` once chosen; `/about2` redirects). A more visual version
 with the same facts: a six-stage flow and a stepper with a diagram per step. It is not in
 `site_code.PAGES`, so it is not deployed; one of the two pages will stay (`TODO.md`).
 

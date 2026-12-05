@@ -1,15 +1,19 @@
+/* Home page: a full-screen hero with three page cards, then each page embedded full screen (scroll-snap) */
+
+/* ---------- page frame: the snap container scrolls, not the page ---------- */
 html,
 body {
-    margin: 0;
-    padding: 0;
     height: 100%;
     overflow: hidden;
     background: var(--page);
-    color: var(--ink);
-    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+    padding: 0;
     -webkit-font-smoothing: antialiased;
 }
 
+/* ---------- soft color glow behind the hero ---------- */
 .ambient-bg {
     position: fixed;
     inset: 0;
@@ -43,7 +47,7 @@ body {
     animation-delay: -7s;
 }
 
-/* Fixed adaptation of your existing .site-nav */
+/* ---------- nav: the shared .site-nav, fixed and frosted ---------- */
 .home-nav {
     position: fixed;
     top: 0;
@@ -71,7 +75,7 @@ body {
     gap: 5px;
     padding: 6px 15px;
     border-radius: 999px;
-    font-size: 12.5px;
+    font-size: 0.78125rem;
     font-weight: 600;
     color: var(--ink);
     text-decoration: none;
@@ -114,7 +118,7 @@ body {
     border-color: color-mix(in srgb, var(--matched) 50%, var(--border));
 }
 
-/* Full-screen vertical scroll-snap container */
+/* ---------- full-screen sections that snap ---------- */
 .snap-container {
     position: relative;
     z-index: 1;
@@ -125,13 +129,13 @@ body {
     overscroll-behavior-y: contain;
 }
 
+/* padding-top clears the fixed nav */
 .snap-section {
     height: 100dvh;
     min-height: 100dvh;
     scroll-snap-align: start;
     scroll-snap-stop: always;
     padding-top: 53px;
-    /* clears fixed .home-nav */
 }
 
 .snap-section[hidden] {
@@ -159,7 +163,7 @@ body {
 }
 
 .home-title h1 {
-    font-size: clamp(28px, 3.8vw, 42px);
+    font-size: clamp(1.75rem, 3.8vw, 2.625rem);
     font-weight: 700;
     letter-spacing: -0.025em;
     line-height: 1.15;
@@ -168,7 +172,7 @@ body {
 }
 
 .home-title p {
-    font-size: 15px;
+    font-size: 0.9375rem;
     color: var(--ink-2);
     margin: 0;
 }
@@ -209,11 +213,9 @@ body {
     box-shadow:
         0 1px 2px rgba(0, 0, 0, 0.04),
         0 14px 34px -12px rgba(0, 0, 0, 0.10);
-
     opacity: 0;
     animation: appleReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     animation-delay: calc(0.12s + var(--i) * 0.09s);
-
     transition:
         transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
         background-color 0.28s ease,
@@ -285,7 +287,7 @@ body {
 
 .card-top h2 {
     margin: 0;
-    font-size: 17.5px;
+    font-size: 1.09375rem;
     font-weight: 700;
     letter-spacing: -0.015em;
     line-height: 1.25;
@@ -296,7 +298,7 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 500;
     color: var(--muted);
     white-space: nowrap;
@@ -306,7 +308,7 @@ body {
 
 .arrow {
     display: inline-block;
-    font-size: 13px;
+    font-size: 0.8125rem;
     transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -320,7 +322,7 @@ body {
 
 .sub {
     margin: 0;
-    font-size: 13.75px;
+    font-size: 0.859375rem;
     line-height: 1.6;
     color: var(--ink-2);
 }

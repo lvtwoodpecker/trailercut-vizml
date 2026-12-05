@@ -1069,7 +1069,11 @@ function refreshDrawerFromSelection() {
     d3.select("#detail-clusters").style("display", null);
 
     d3.select("#detail-title").text(item.title.replace(/\s*\(\d{4}\)$/, ""));
-    d3.select("#detail-meta").text(`${item.year} · ${genreText(item)}`);
+    // year and genres split by a small diamond
+    const meta = d3.select("#detail-meta").text("");
+    meta.append("span").text(item.year);
+    meta.append("span").attr("class", "meta-sep").attr("aria-hidden", "true").text("◆");
+    meta.append("span").text(genreText(item));
 
     const rowsData = detailModalities.map(m => {
         const cluster = getClusterValue(item, m.key, currentSpace);

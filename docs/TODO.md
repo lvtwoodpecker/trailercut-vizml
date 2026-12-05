@@ -5,7 +5,7 @@ current block lives in `plan.md`.
 
 ## Now
 
-- [ ] HPC: `av_judge` craft full run (running); `plot_judge` pilot, then `paras` and `points`; then `av_judge --mode spoiler`
+- [ ] HPC: `av_judge --mode spoiler` (craft, `plot_judge` paras and points are done and copied down; the judge runs saw the old videos of the 16 trailers swapped on 2026-12-04: leave those 16 out of judge analyses, or copy the new files up and rerun them with `JUDGE_IDS`)
 - [ ] Pin the 0.515 cutoff before any future `align` rerun: with both labelers' files, `run_all.sh align` re-picks 0.46
 
 - [ ] Match classifier: instead of the single 0.515 cutoff, decide matched / not matched with a small model trained on the hand labels (logistic regression on match score, margin between the best and second-best film shot, shot length, blankness, ...), cross-validated grouped by trailer. Aimed at the main error, right film but wrong shot, which the cutoff can't separate
@@ -25,7 +25,6 @@ current block lives in `plan.md`.
 - [ ] Scene-level metric from MovieNet scene boundaries (318 films)
 
 - [ ] Findings: decide where the "Does star power matter?" card sits, and whether to flip "anyone on screen" (0.71x) into "no one on screen" so the row reads as what gets picked more
-- [ ] About: choose between `about.html` (deployed) and the trial `about2.html` (not in `site_code.PAGES`); delete the loser with its CSS and JS
 - [ ] Review `ideas_whimsy.md` (small delights for the site; 1 to 3 are cheap and 1 is also a bug fix) and pick which to build before the demo
 - [ ] Eye check of the new films' trailers: they have been checked by alignment only (`limitations.md`)
 

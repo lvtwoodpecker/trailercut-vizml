@@ -125,3 +125,5 @@ Honestly, 1 and 2 are the only ones I'd bet the demo on. 3 is the one to try if 
 25. Liu, Zhang. Is Your Video Language Model a Reliable Judge? arXiv 2025. https://arxiv.org/abs/2503.05977 (abstract only)
 26. Waheed, Wu, Alharthi, Kim, Raj. VideoJudge: Bootstrapping Enables Scalable Supervision of MLLM-as-a-Judge for Video Understanding. arXiv 2025. https://arxiv.org/abs/2509.21451 (abstract only)
 27. Bai et al. Qwen2.5-VL Technical Report. arXiv 2025. https://arxiv.org/abs/2502.13923 (abstract only)
+28. Chen et al. Shot Contrastive Self-Supervised Learning for Scene Boundary Detection (ShotCoL). CVPR 2021. https://arxiv.org/abs/2104.13537 (abstract only). Scene boundaries on MovieNet; the About page links it as the example use.
+29. Qin et al. MovieNet-PS: A Large-Scale Person Search Dataset in the Wild. ICASSP 2023. https://arxiv.org/abs/2112.02500 (abstract only). Finding a given person across MovieNet frames; the About page links it for recognizing characters.

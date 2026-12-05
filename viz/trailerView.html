@@ -38,7 +38,7 @@
 
     <div class="nav-links">
       <a href="about.html">About</a>
-      <a href="index.html">Findings</a>
+      <a href="findings.html">Findings</a>
       <a href="trailerScope.html">TrailerScope</a>
       <button type="button" id="theme-toggle" class="theme-btn">☾</button>
     </div>
@@ -100,7 +100,6 @@
           <button type="button" class="tab-btn active" data-tab="tab-align">Shot Alignment</button>
           <button type="button" class="tab-btn" data-tab="tab-snd">Sound & Dialogue</button>
           <button type="button" class="tab-btn" data-tab="tab-order">Trailer vs Film Order</button>
-          <button type="button" class="tab-btn" data-tab="tab-combo">Trailer vs Model Picks</button>
           <button type="button" class="tab-btn" data-tab="tab-cmp">Compared with All Trailers</button>
         </div>
         <div class="legend tab-legend" id="align-legend" data-for="tab-align"
@@ -137,9 +136,6 @@
         <svg id="order"></svg>
       </div>
 
-      <!-- Trailer vs Model Picks: the trailer's shots next to the model's picks -->
-      <div id="tab-combo" class="tab-pane is-hidden"><div id="combo"></div></div>
-
       <!-- Tab 4: Compared with All Trailers -->
       <div id="tab-cmp" class="tab-pane is-hidden">
         <div class="cmp">
@@ -148,6 +144,12 @@
           <dl class="cmp-stats" id="cmp-stats"></dl>
         </div>
       </div>
+    </section>
+
+    <!-- Trailer vs Model Picks: the trailer's shots next to the model's picks, always shown under the tabs -->
+    <section class="card" id="picks" aria-labelledby="picks-title">
+      <h2 id="picks-title">Trailer vs Model Picks</h2>
+      <div id="combo"></div>
     </section>
   </main>
 

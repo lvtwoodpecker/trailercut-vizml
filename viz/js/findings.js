@@ -49,6 +49,14 @@ function showEx(id, label, ex) {
     p.innerHTML = ex && ex.length ? `<b>${esc(label)}</b> in trailers: ${exLinks(ex)}` : "";
 }
 
+// widest of these labels as drawn in a chart (class lbl), so narrow cards can size the label column to fit
+function labelsW(texts, cls = "lbl") {
+    const probe = d3.select("body").append("svg").attr("width", 0).attr("height", 0).style("position", "absolute");
+    const wMax = d3.max(texts, t => probe.append("text").attr("class", cls).text(t).node().getComputedTextLength()) || 0;
+    probe.remove();
+    return Math.ceil(wMax);
+}
+
 // a horizontal bar from x0 (the baseline, square) to x1 (the data end, rounded 4px)
 function bar(x0, x1, y, h) {
     const w = x1 - x0, r = Math.min(4, Math.abs(w) / 2, h / 2);
@@ -56,30 +64,33 @@ function bar(x0, x1, y, h) {
     return `M${x0},${y}H${x1 - r}Q${x1},${y} ${x1},${y + r}V${y + h - r}Q${x1},${y + h} ${x1 - r},${y + h}H${x0}Z`;
 }
 
-function dotPlot(id, rows, labelW = 150) {
+// o (optional) is for a chart that isn't "vs the average shot" (star power): its own value format, tick
+// labels, dot color, hover and table columns, and no examples on click
+function dotPlot(id, rows, labelW = 150, o = {}) {
     // one meaning for % per chart: if the labels already use % ("longest 20%"), effects read as 1.3x
-    const X = rows.some(r => /%/.test(r.level)), val = X ? xm : times, ival = X ? xci : ci;
+    const X = rows.some(r => /%/.test(r.level)), val = o.val || (X ? xm : times), ival = X ? xci : ci;
     // components: no value column on the right and only the effect in the hover (the dot says it; extras distracted)
     const plain = id === "content";
     const w = width(id), rh = 26, m = { t: 6, b: 26 }, H = rows.length * rh + m.t + m.b, right = plain ? 12 : 50;
+    if (w - labelW - right < 200) labelW = Math.min(labelW, labelsW(rows.map(r => r.level)) + 14);   // narrow card: label column only as wide as its labels
     const svg = d3.select("#" + id).attr("width", w).attr("height", H);
     svg.selectAll("*").remove();
     const x = d3.scaleLog(LIFT, [labelW, w - right]).clamp(true);
-    const ticks = w - labelW - right < 320 ? [0.5, 1, 2] : TICKS;   // narrow plot (3 across): fewer ticks so labels don't collide
+    const ticks = w - labelW - right < 90 ? [1] : w - labelW - right < 320 ? [0.5, 1, 2] : TICKS;   // narrow plot (3 across): fewer ticks so labels don't collide
     ticks.forEach(t => svg.append("line").attr("class", t === 1 ? "ref" : "gridline").attr("x1", x(t)).attr("x2", x(t)).attr("y1", m.t).attr("y2", H - m.b));
     const g = svg.selectAll("g.row").data(rows).join("g").attr("transform", (_, i) => `translate(0,${m.t + i * rh + rh / 2})`);
     g.append("text").attr("class", "lbl").attr("x", labelW - 10).attr("dy", "0.32em").attr("text-anchor", "end").text(r => r.level);
-    g.append("line").attr("class", "ci").attr("x1", r => x(r.lo)).attr("x2", r => x(r.hi));
-    g.append("circle").attr("cx", r => x(r.lift)).attr("r", 5.5).attr("fill", r => color(r.lift, r.lo, r.hi)).attr("stroke", "var(--surface)").attr("stroke-width", 2);
+    g.filter(r => r.lo != null).append("line").attr("class", "ci").attr("x1", r => x(r.lo)).attr("x2", r => x(r.hi));
+    g.append("circle").attr("cx", r => x(r.lift)).attr("r", 5.5).attr("fill", r => o.color ? o.color(r) : color(r.lift, r.lo, r.hi)).attr("stroke", "var(--surface)").attr("stroke-width", 2);
     if (!plain) g.append("text").attr("class", "lbl-2").attr("x", w - 4).attr("text-anchor", "end").attr("dy", "0.32em").text(r => val(r.lift));   // one column in the right gutter, clear of the average line
-    g.append("rect").attr("class", "hit").attr("x", 0).attr("y", -rh / 2).attr("width", w).attr("height", rh)
+    const hit = g.append("rect").attr("class", "hit").attr("x", 0).attr("y", -rh / 2).attr("width", w).attr("height", rh)
         .classed("has-ex", r => r.ex && r.ex.length)
-        .on("mousemove", (ev, r) => showTip(ev, `<b>${esc(r.level)}</b>: picked ${X ? asOften(r.lift) + " as" : often(r.lift) + " than"} the average shot${plain ? "" : `<br>${d3.format(",")(r.n)} shots`}`))
-        .on("mouseleave", hideTip)
-        .on("click", (ev, r) => showEx(id, r.level, r.ex));
+        .on("mousemove", (ev, r) => showTip(ev, o.tip ? o.tip(r) : `<b>${esc(r.level)}</b>: picked ${X ? asOften(r.lift) + " as" : often(r.lift) + " than"} the average shot${plain ? "" : `<br>${d3.format(",")(r.n)} shots`}`))
+        .on("mouseleave", hideTip);
+    if (!o.cols) hit.on("click", (ev, r) => showEx(id, r.level, r.ex));
     svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b + 4})`)
-        .call(d3.axisBottom(x).tickValues(ticks).tickFormat(X ? xtick : tick).tickSizeOuter(0));
-    table(id, [["", r => r.level], ["picked vs average", r => val(r.lift)], ["95% interval", ival], ["shots", nfmt], exCol], rows);
+        .call(d3.axisBottom(x).tickValues(ticks).tickFormat(o.tick || (X ? xtick : tick)).tickSizeOuter(0));
+    table(id, o.cols || [["", r => r.level], ["picked vs average", r => val(r.lift)], ["95% interval", ival], ["shots", nfmt], exCol], rows);
 }
 
 // quote only clear effects: the strongest above 1x and the strongest below
@@ -122,6 +133,7 @@ function story(rows) {
     svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(10).tickFormat(d3.format(".0%")).tickSizeOuter(0));
     svg.append("text").attr("class", "lbl-2").attr("x", w - m.r).attr("y", H - 3).attr("text-anchor", "end").text("position in the film");
     svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues(storyTicks).tickFormat(xtick).tickSizeOuter(0));
+    if (w < 560) svg.select("g.axis").selectAll(".tick").filter((_, i) => i % 2).remove();   // phone width: every other x label (0%, 20%, ...) so they don't run together
     svg.append("text").attr("class", "lbl-2").attr("x", m.l + 6).attr("y", m.t).attr("text-anchor", "start").text("(log scale)");
     const first = rows[0], late = rows.reduce((a, b) => b.lift < a.lift ? b : a);
     table("story", [["position in film", r => `${Math.round(100 * (r.level - 0.025))} to ${Math.round(100 * (r.level + 0.025))}%`],
@@ -154,7 +166,7 @@ function models(rows, best) {
             .on("mouseleave", hideTip);
         pub.append("line").attr("class", "pub-tick")
             .attr("x1", x(PUB)).attr("x2", x(PUB)).attr("y1", m.t - 4).attr("y2", H - m.b);
-        pub.append("rect").attr("fill", "transparent")   // wider hover target than the 1 px line
+        pub.append("rect").attr("fill", "transparent")   // wider hover target than the 1.5 px line
             .attr("x", x(PUB) - 6).attr("width", 12).attr("y", m.t - 18).attr("height", H - m.b - m.t + 18);
         const lab = pub.append("text").attr("class", "lbl-2").attr("y", m.t - 9).attr("text-anchor", "middle")
             .attr("x", x(PUB)).text("other models (more data, bigger models): about 20%");
@@ -239,7 +251,7 @@ function ebm(curves, lift) {
 
         const xAxis = c.concept
             ? d3.axisBottom(x).tickValues(x.domain()).tickFormat((_, i) => i ? "more" : "less")
-            : c.name === "position in film" ? d3.axisBottom(x).ticks(4).tickFormat(d3.format(".0%"))   // as % like the chart beside it
+            : c.name === "position in film" ? (w < 220 ? d3.axisBottom(x).tickValues([0.25, 0.5, 0.75]) : d3.axisBottom(x).ticks(4)).tickFormat(d3.format(".0%"))   // as % like the chart beside it
             : d3.axisBottom(x).ticks(4);
         svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`).call(xAxis.tickSizeOuter(0));
 
@@ -368,30 +380,21 @@ function genres(series) {
 }
 
 // star power (a negative result): how much more or less often shots with an actor on screen are picked than
-// shots without. Same stem-and-dot language as genres(): blue above, red below, grey when about the same.
+// shots without. Drawn like its neighbours (dotPlot, the dot at with vs without); grey when about the same.
+const STAR_LABEL = { "lead actor on screen": "lead actor", "a top-3 billed actor on screen": "top-3 billed actor", "anyone on screen": "any actor" };
 function stars(S) {
     if (!S || !S.rows || !S.rows.length) { d3.select("#stars-sec").style("display", "none"); return; }
-    const rows = S.rows, pct = d3.format(".2%"), xf = v => `${d3.format(".2f")(v)}x`, films = `${d3.format(",")(S.films)} films with actor tags`;
-    const side = v => v > 1.02 ? "var(--pos)" : v < 0.98 ? "var(--neg)" : "var(--muted)";
-    const w = Math.min(width("stars"), 620), rh = 26, m = { l: 190, r: 44, t: 6, b: 22 }, H = rows.length * rh + m.t + m.b;
-    const svg = d3.select("#stars").attr("width", w).attr("height", H);
-    svg.selectAll("*").remove();
-    const far = Math.max(1.5, d3.max(rows, r => Math.max(r.ratio, 1 / r.ratio)) * 1.05);
-    const x = d3.scaleLog([1 / far, far], [m.l + 40, w - m.r]);   // 40: room for a value left of its dot
-    svg.append("line").attr("class", "ref").attr("x1", x(1)).attr("x2", x(1)).attr("y1", m.t).attr("y2", H - m.b);
-    svg.append("text").attr("class", "lbl-2").attr("x", x(1)).attr("y", H - m.b + 14).attr("text-anchor", "middle").text("same as shots without");
-    const g = svg.selectAll("g.row").data(rows).join("g").attr("class", "row").attr("transform", (_, i) => `translate(0,${m.t + i * rh + rh / 2})`);
-    g.append("text").attr("class", "lbl").attr("x", m.l - 10).attr("dy", "0.32em").attr("text-anchor", "end").text(r => r.level);
-    g.append("line").attr("x1", x(1)).attr("x2", r => x(r.ratio)).attr("stroke", r => side(r.ratio)).attr("stroke-width", 2);
-    g.append("circle").attr("cx", r => x(r.ratio)).attr("r", 5.5).attr("fill", r => side(r.ratio)).attr("stroke", "var(--surface)").attr("stroke-width", 2);
-    g.append("text").attr("class", "lbl-2").attr("dy", "0.32em")
-        .attr("x", r => r.ratio >= 1 ? x(r.ratio) + 10 : x(r.ratio) - 10).attr("text-anchor", r => r.ratio >= 1 ? "start" : "end")
-        .text(r => xf(r.ratio));
-    g.append("rect").attr("class", "hit").attr("x", 0).attr("y", -rh / 2).attr("width", w).attr("height", rh)
-        .on("mousemove", (ev, r) => showTip(ev, `<b>${esc(r.level)}</b>: picked ${pct(r.rate_with)} of the time vs ${pct(r.rate_without)} without<br>${films}`))
-        .on("mouseleave", hideTip);
-    d3.select("#stars-note").text(films);
-    table("stars", [["", r => r.level], ["picked with", r => pct(r.rate_with)], ["picked without", r => pct(r.rate_without)], ["with vs without", r => xf(r.ratio)]], rows);
+    const rows = S.rows.map(r => ({ ...r, level: STAR_LABEL[r.level] || r.level, lift: r.ratio }));
+    const pct = d3.format(".2%"), films = `${d3.format(",")(S.films)} films with actor tags`;
+    const side = r => r.lift > 1.02 ? "var(--pos)" : r.lift < 0.98 ? "var(--neg)" : "var(--muted)";
+    dotPlot("stars", rows, 150, {
+        val: xm, color: side, tick: t => t === 1 ? "same" : xm(t),
+        tip: r => `<b>${esc(r.level)}</b> on screen: picked ${pct(r.rate_with)} of the time vs ${pct(r.rate_without)} without<br>${films}`,
+        cols: [["", r => r.level], ["picked with", r => pct(r.rate_with)], ["picked without", r => pct(r.rate_without)], ["with vs without", r => xm(r.lift)]],
+    });
+    d3.select("#stars-sec details.tbl").append("p").attr("class", "note").text("Telling the model who is on screen didn't improve its picks.");
+    const lead = rows[0];
+    d3.select("#stars-sub").text(`Not really. ${cap(lead.level)}: ${asOften(lead.lift)}. ${films}.`);
 }
 
 // the public site loads page data from its assets project (window.SITE.data, set by site_code); locally, data/

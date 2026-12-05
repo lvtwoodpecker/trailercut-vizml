@@ -20,11 +20,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 VIZ = ROOT / "viz"
 ASSETS = "https://what-makes-the-cut-assets.pages.dev/"
-PAGES = ["index.html", "findings.html", "trailerScope.html", "about.html", "about2.html", "trailerView.html"]
+PAGES = ["index.html", "findings.html", "trailerScope.html", "about.html", "trailerView.html"]
 MARK = "<!-- site-config -->"
 # the Trailer View used to be the home page: send its old links (/?id=...) on
 HOP = '<script>if (new URLSearchParams(location.search).get("id")) location.replace("/trailerView.html" + location.search);</script>'
-REDIRECTS = "/rq1.html / 301\n/rq1 / 301\n/rq2/overview.html /trailerScope.html 301\n/rq2/overview /trailerScope 301\n"
+REDIRECTS = "/about2.html /about.html 301\n/about2 /about 301\n/rq1.html / 301\n/rq1 / 301\n/rq2/overview.html /trailerScope.html 301\n/rq2/overview /trailerScope 301\n"
 
 
 def config(assets):

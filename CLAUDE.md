@@ -6,7 +6,7 @@ Keep the stylesheets modular. Don't fix something by adding a new block at the e
 
 - **One home per rule.** Shared things live in `base.css`, once: theme variables, `body`, cards, nav,
   buttons, legends, the tooltip, tables, axis and label text. A page file (`index.css`,
-  `findings.css`, `trailer-detail.css`, `scatter.css`, `about.css`, `about2.css`) holds only what is
+  `findings.css`, `trailer-detail.css`, `scatter.css`, `about.css`) holds only what is
   specific to that page. A self-contained feature gets its own file with every selector under one
   class (like `hero-fx.css`).
 - **Search before you add.** If the selector already exists, edit that rule. Never add a second rule

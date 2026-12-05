@@ -115,7 +115,8 @@ const snapToSection = (target) => {
     edgeUp?.classList.remove("is-shown");
     edgeDown?.classList.remove("is-shown");
 
-    root.scrollTo({ top: target.offsetTop, behavior: "smooth" });
+    // no behavior here: the container's CSS decides (smooth, or instant under prefers-reduced-motion)
+    root.scrollTo({ top: target.offsetTop });
     flashSectionRail();
 
     snapLockTimer = setTimeout(() => {
