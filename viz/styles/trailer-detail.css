@@ -1,5 +1,5 @@
-/* Trailer View: one trailer's player, the shot it's on, why the model scored it, the chart tabs, then the
-   trailer's shots next to the model's picks */
+/* Trailer View: one trailer's player next to the film shot it's on, the chart tabs, then the trailer's shots
+   next to the model's picks */
 
 /* ---------- page layout (the page itself scrolls; narrow screens get more padding, under screen sizes) ---------- */
 body {
@@ -65,7 +65,7 @@ summary:focus-visible {
     overflow: hidden;
 }
 
-/* a card's heading reads like the top row's (.player b, #now .head, .why-head) */
+/* a card's heading reads like the top row's (.head) */
 .card h2 {
     display: flex;
     align-items: center;
@@ -135,10 +135,11 @@ summary:focus-visible {
     color: var(--ink);
 }
 
-/* ---------- top row: player, current shot, model reasons ---------- */
+/* ---------- top row: the player and the matched film shot, side by side, kept short ---------- */
+/* fitPlayer sizes the player box to the picture and sets --media-h (and --media-w) for both panels */
 .stage {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 8px;
     width: 100%;
     margin-bottom: 8px;
@@ -152,14 +153,23 @@ summary:focus-visible {
     margin-bottom: 0;
 }
 
-.player b,
-#now .head {
+/* each panel's head: what it shows on the left, details after it, tags pushed right */
+.stage .head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    gap: 4px 8px;
     min-height: 22px;
     margin: 0 0 6px;
     font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
     flex-shrink: 0;
+}
+
+.stage .head .pos {
+    margin-left: auto;
+    font-size: 0.75rem;
+    color: var(--muted);
 }
 
 .player #vid,
@@ -167,11 +177,10 @@ summary:focus-visible {
 #now .empty,
 .trailer-only {
     flex: none;
-    height: var(--media-h, 220px);
+    height: var(--media-h, 170px);
     border-radius: 4px;
     margin: 0;
     border: 0;
-    background: #000;
 }
 
 .player #vid {
@@ -180,6 +189,7 @@ summary:focus-visible {
     margin: 0 auto;
     overflow: hidden;
     display: block;
+    background: #000;
 }
 
 .player #vid video,
@@ -264,29 +274,26 @@ summary:focus-visible {
     padding-bottom: 50px;
 }
 
-#now .head {
-    flex-wrap: wrap;
-    gap: 8px;
-    font-variant-numeric: tabular-nums;
+/* ", 61% into the film" right after the shot number */
+#now .head .sub {
+    font-weight: 400;
+    color: var(--ink-2);
 }
 
-#now .head .pos {
+/* the first tag goes to the right end */
+#now .head .tag {
     margin-left: auto;
-    font-size: 0.75rem;
-    color: var(--muted);
+}
+
+#now .head .tag+.tag {
+    margin-left: 0;
 }
 
 /* "Pinned": a double-clicked shot stays in the panel */
 #now .pinned {
-    margin-left: 10px;
     background: var(--ink);
     border-color: var(--ink);
     color: var(--surface);
-}
-
-#now .head .tag+.pinned,
-#now .head span:not(.pos)+.pinned {
-    margin-left: auto;
 }
 
 #now .tag {
@@ -296,24 +303,6 @@ summary:focus-visible {
     border: 1px solid var(--border);
     color: var(--ink-2);
     white-space: nowrap;
-}
-
-#now .body,
-#now .frames {
-    display: flex;
-    flex-direction: column;
-}
-
-#now .body {
-    gap: 8px;
-}
-
-#now .frames {
-    gap: 6px;
-}
-
-#now svg {
-    max-width: 100%;
 }
 
 #now figure {
@@ -328,6 +317,21 @@ summary:focus-visible {
 /* a missing frame fills the frame box */
 #now .empty {
     height: 100%;
+    background: #000;
+}
+
+/* a trailer shot with no match: an empty box the trailer picture's size, like "no match" in the legend */
+.trailer-only {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: min(100%, var(--media-w, 100%));
+    margin: 0 auto;
+    padding: 0 1rem;
+    border: 1px dashed var(--axis);
+    font-size: 0.8125rem;
+    color: var(--muted);
+    text-align: center;
 }
 
 #now img {
@@ -342,11 +346,11 @@ summary:focus-visible {
 }
 
 /* the frame from the thumbnail sheet fits the frame box, centered (like object-fit: contain); the
-   sprite keeps its own aspect-ratio, so the sheet's background-position percentages still line up */
+   sprite keeps its own aspect-ratio, so the sheet's background-position percentages still line up. No
+   background: the box is as tall as the picture, so the sides stay the card's own color */
 #now .sprite-box {
     width: 100%;
     height: 100%;
-    background: #000;
     border-radius: 4px;
     overflow: hidden;
 }
@@ -359,49 +363,6 @@ summary:focus-visible {
     top: 50%;
     translate: 0 -50%;
     background-repeat: no-repeat;
-}
-
-/* ---------- model reasons panel (#why-panel) ---------- */
-#why-panel .why-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 22px;
-    margin: 0 0 6px;
-    font-size: 0.875rem;
-}
-
-#why-panel .why-head span {
-    font-size: 0.75rem;
-    font-weight: 400;
-    color: var(--muted);
-}
-
-#why-panel #reason {
-    font-size: 0.8125rem;
-    line-height: 1.45;
-    color: var(--ink);
-    margin: 0 0 10px;
-}
-
-#why-panel #shap {
-    width: 100%;
-    max-width: 100%;
-    overflow: visible;
-}
-
-.shap-row {
-    cursor: pointer;
-}
-
-.shap-row text {
-    fill: var(--ink);
-    font-size: 0.75rem;
-}
-
-.shap-row .val {
-    fill: var(--ink-2);
-    font-variant-numeric: tabular-nums;
 }
 
 /* ---------- chart tabs and legend ---------- */
@@ -438,11 +399,7 @@ summary:focus-visible {
 
 .legend {
     align-items: center;
-    gap: 8px 18px;
-    width: 100%;
-    margin: 0 0 10px;
-    padding: 0 0 10px;
-    border-bottom: 1px solid var(--border);
+    gap: 4px 16px;
 }
 
 .legend span {
@@ -457,10 +414,10 @@ summary:focus-visible {
     flex-shrink: 0;
 }
 
+/* as tall as its chart (each chart is drawn at the card's width) */
 .tab-pane {
     width: 100%;
-    height: 300px;
-    margin-top: 18px;
+    margin-top: 14px;
 }
 
 .tab-pane.is-hidden {
@@ -478,12 +435,13 @@ summary:focus-visible {
 #order,
 #main {
     width: 100%;
-    height: 280px;
+    height: auto;
     user-select: none;
 }
 
+/* a finger on the map scrubs sideways and still scrolls the page */
 #main {
-    touch-action: none;
+    touch-action: pan-y;
 }
 
 svg {
@@ -560,6 +518,132 @@ svg text,
 .diag {
     stroke: var(--axis);
     stroke-dasharray: 4 4;
+}
+
+.gridline {
+    stroke: var(--grid);
+}
+
+/* ---------- "Sound & Dialogue" tab: lanes over the trailer's time, the key under them ---------- */
+.snd-group {
+    fill: var(--ink-2);
+    font-size: 0.6875rem;
+    font-weight: 600;
+}
+
+/* a run's word inside its lane (job, music mood, picture mood) */
+.snd-cell {
+    fill: var(--ink);
+    font-size: 0.625rem;
+    pointer-events: none;
+}
+
+.snd-cell.on-dark {
+    fill: var(--surface);
+}
+
+.snd-cell.faint {
+    fill: var(--muted);
+}
+
+/* the music goes against the picture (dashed: a bit off) */
+.clash {
+    fill: none;
+    stroke: var(--neg);
+    stroke-width: 1.5;
+    pointer-events: none;
+}
+
+.clash.some {
+    stroke-dasharray: 3 2;
+}
+
+.feel-bg {
+    fill: var(--grid);
+    opacity: 0.4;
+}
+
+.snd-key {
+    margin-top: 10px;
+}
+
+.snd-key .legend {
+    margin: 0 0 4px;
+}
+
+.snd-key .legend b {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.snd-key [hidden] {
+    display: none;
+}
+
+.k-music,
+.k-feel {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--ink-2) 10%, transparent), var(--ink-2));
+}
+
+.legend .k-music,
+.legend .k-feel,
+.legend .k-spoil {
+    width: 18px;
+}
+
+.k-pos {
+    background: var(--pos);
+}
+
+.k-neg {
+    background: var(--neg);
+}
+
+.k-neutral {
+    background: var(--muted);
+}
+
+/* the mood colors as the lanes draw them (45% over the card) */
+.k-mood-tense {
+    background: color-mix(in srgb, var(--c3) 45%, transparent);
+}
+
+.k-mood-dark {
+    background: color-mix(in srgb, var(--c11) 45%, transparent);
+}
+
+.k-mood-epic {
+    background: color-mix(in srgb, var(--c1) 45%, transparent);
+}
+
+.k-mood-sad {
+    background: color-mix(in srgb, var(--c8) 45%, transparent);
+}
+
+.k-mood-happy {
+    background: color-mix(in srgb, var(--c4) 45%, transparent);
+}
+
+.k-mood-romantic {
+    background: color-mix(in srgb, var(--c6) 45%, transparent);
+}
+
+.k-mood-playful {
+    background: color-mix(in srgb, var(--c9) 45%, transparent);
+}
+
+.legend .k-clash {
+    border: 1.5px solid var(--neg);
+}
+
+.k-spoil {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--neg) 18%, transparent), var(--neg));
+}
+
+.snd-note {
+    margin: 2px 0 0;
+    font-size: 0.75rem;
+    color: var(--muted);
 }
 
 /* ---------- "Compared with All Trailers" tab: scatter and the stat cards ---------- */
@@ -911,7 +995,12 @@ svg text,
 /* ---------- hover tip ---------- */
 #tip {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-    max-width: 380px;
+    max-width: min(380px, calc(100vw - 16px));
+}
+
+/* where a tooltip's number comes from */
+#tip .tip-src {
+    color: var(--muted);
 }
 
 #tip .pair {
@@ -1017,8 +1106,7 @@ svg text,
 }
 
 /* ---------- screen sizes ---------- */
-/* under 1000 px: the top row stacks (so the shot panel has no player controls to line up with), the stat
-   cards go under the scatter, and the page gets more padding */
+/* under 1000 px: the stat cards go under the scatter, and the page gets more padding */
 @media (max-width: 999px) {
     body {
         padding: 16px 20px;
@@ -1030,14 +1118,6 @@ svg text,
 
     main>.card:last-of-type {
         margin-bottom: 8px;
-    }
-
-    .stage {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    #now {
-        padding-bottom: 10px;
     }
 
     .cmp {
@@ -1056,16 +1136,21 @@ svg text,
         width: 100%;
     }
 
+    /* the top row stacks (so the shot panel has no player controls to line up with) */
+    .stage {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #now {
+        padding-bottom: 10px;
+    }
+
     /* tabs two to a row instead of one */
     .tab-btn {
         padding-left: 0.5rem;
         padding-right: 0.5rem;
     }
 
-    /* the alignment map is short at this width; no blank band under it */
-    .tab-pane {
-        min-height: 0;
-    }
 }
 
 /* dark system setting, no theme picked yet */

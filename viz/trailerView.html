@@ -63,7 +63,7 @@
 
     <div class="stage">
       <section class="card player">
-        <b>Trailer</b>
+        <div class="head"><b>Trailer</b><span class="pos" id="shot-no"></span></div>
         <div id="vid"></div>
         <div class="controls">
           <button id="prev" aria-label="Previous shot">⏮</button>
@@ -81,63 +81,72 @@
             </svg></button>
         </div>
       </section>
-      <section class="card shot-card" id="now" aria-live="polite">
-        <!-- film shot preview + caption rendered here -->
-      </section>
-      <section class="card" id="why-panel" aria-live="polite">
-        <div class="why-head">
-          <b>What moved the model's score</b>
-          <span>vs average shot</span>
-        </div>
-        <p id="reason"></p>
-        <svg id="shap"></svg>
+      <section class="card" id="now" aria-live="polite">
+        <!-- the film shot the trailer shot was matched to, rendered here -->
       </section>
     </div>
 
     <section class="card">
       <div class="tab-bar" style="justify-content: space-between;">
-        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-          <button type="button" class="tab-btn active" data-tab="tab-align">Shot Alignment</button>
-          <button type="button" class="tab-btn" data-tab="tab-snd">Sound & Dialogue</button>
-          <button type="button" class="tab-btn" data-tab="tab-order">Trailer vs Film Order</button>
-          <button type="button" class="tab-btn" data-tab="tab-cmp">Compared with All Trailers</button>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px;" role="tablist" aria-label="Charts">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-align" data-tab="tab-align">Shot Alignment</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-snd" data-tab="tab-snd">Sound & Dialogue</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-order" data-tab="tab-order">Trailer vs Film Order</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-cmp" data-tab="tab-cmp">Compared with All Trailers</button>
         </div>
-        <div class="legend tab-legend" id="align-legend" data-for="tab-align"
-          style="width: auto; margin: 0; padding: 0; border: none;">
+        <div class="legend tab-legend" id="align-legend" data-for="tab-align">
           <span><i style="background:var(--matched)"></i>matched</span>
           <span><i style="border:1px solid var(--muted)"></i>no match</span>
           <span><i style="background:var(--used)"></i>used in trailer</span>
         </div>
-        <div class="legend tab-legend" id="snd-legend" data-for="tab-snd"
-          style="width: auto; margin: 0; padding: 0; border: none; display: none;">
-          <span><i style="background:var(--pos)"></i>upbeat line</span>
-          <span><i style="background:var(--neg)"></i>negative line</span>
-          <span><i style="background:var(--muted)"></i>neutral line</span>
-          <span><i
-              style="background:linear-gradient(90deg, color-mix(in srgb, var(--ink-2) 10%, transparent), var(--ink-2))"></i>music
-            (darker = surer)</span>
-        </div>
       </div>
 
       <!-- Tab 1: Alignment Ribbon -->
-      <div id="tab-align" class="tab-pane">
+      <div id="tab-align" class="tab-pane" role="tabpanel">
         <div id="main-wrap"><svg id="main" role="img"
             aria-label="Trailer shots linked to where they come from in the film"></svg></div>
       </div>
 
       <!-- Tab 2: Sound & Dialogue -->
-      <div id="tab-snd" class="tab-pane is-hidden">
+      <div id="tab-snd" class="tab-pane is-hidden" role="tabpanel">
         <div id="snd-wrap"><svg id="snd" role="img"
-            aria-label="Music mood, loudness and the tone of each spoken line over the trailer"></svg></div>
+            aria-label="Over the trailer's time: music, loudness and each spoken line, then a video model's read of each piece"></svg></div>
+        <div class="snd-key">
+          <p class="legend">
+            <b>Measured</b>
+            <span><i class="k-music"></i>music playing, solid = surer</span>
+            <span><i class="k-pos"></i>positive line</span>
+            <span><i class="k-neg"></i>negative line</span>
+            <span><i class="k-neutral"></i>neutral line</span>
+          </p>
+          <p class="legend" id="judge-key">
+            <b>Judged by a video model</b>
+            <span><i class="k-mood-tense"></i>tense</span>
+            <span><i class="k-mood-dark"></i>dark</span>
+            <span><i class="k-mood-epic"></i>epic</span>
+            <span><i class="k-mood-sad"></i>sad</span>
+            <span><i class="k-mood-happy"></i>happy</span>
+            <span><i class="k-mood-romantic"></i>romantic</span>
+            <span><i class="k-mood-playful"></i>playful</span>
+            <span><i class="k-clash"></i>music against the picture</span>
+            <span><i class="k-feel"></i>feeling, solid = stronger</span>
+            <span id="key-spoil"><i class="k-spoil"></i>gives away, solid = closer to the ending</span>
+          </p>
+          <p class="snd-note">Music: a sound tagger's guess every 10 s. Loudness: relative to this trailer. Lines: the
+            trailer's speech, scored by its words.</p>
+          <p class="snd-note" id="judge-note">The video model (Qwen2.5-Omni) watched and heard each 10 s piece for its
+            job and moods, and each 30 s piece for feelings<span id="note-spoil"> and spoilers</span>.<span
+              id="judge-sum"></span></p>
+        </div>
       </div>
 
       <!-- Tab 3: Trailer Order vs Film Order -->
-      <div id="tab-order" class="tab-pane is-hidden">
+      <div id="tab-order" class="tab-pane is-hidden" role="tabpanel">
         <svg id="order"></svg>
       </div>
 
       <!-- Tab 4: Compared with All Trailers -->
-      <div id="tab-cmp" class="tab-pane is-hidden">
+      <div id="tab-cmp" class="tab-pane is-hidden" role="tabpanel">
         <div class="cmp">
           <svg id="cmp" role="img"
             aria-label="Every trailer by how closely it follows film order and how far into the film it draws from"></svg>

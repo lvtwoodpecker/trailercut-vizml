@@ -119,6 +119,12 @@ const snapToSection = (target) => {
     root.scrollTo({ top: target.offsetTop });
     flashSectionRail();
 
+    // keys follow the screen: focus goes into the page now shown (or back to the home page), so the next
+    // key scrolls that page and not the one that just left
+    const frame = target.querySelector("iframe");
+    if (frame) frame.contentWindow?.focus();
+    else if (document.activeElement?.tagName === "IFRAME") document.activeElement.blur();
+
     snapLockTimer = setTimeout(() => {
         isSnapping = false;
     }, 700);
@@ -151,20 +157,52 @@ const getScrollableEl = (doc) => {
     }) || doc.scrollingElement || doc.documentElement;
 };
 
-// --- Unified Wheel & Touch Controller (Non-blocking, checks actual scroll movement) ---
-// --- Unified Wheel & Touch Controller ---
-const attachSnapController = (win, doc = win.document, isIframe = false) => {
+// An element inside an embedded page that scrolls on its own and can still move that way (a key goes to it first)
+const innerScroller = (el, doc, dir) => {
+    for (let n = el; n && n !== doc.body && n !== doc.documentElement; n = n.parentElement) {
+        const oy = doc.defaultView.getComputedStyle(n).overflowY;
+        if (!/(auto|scroll)/.test(oy) || n.scrollHeight - n.clientHeight < 2) continue;
+        if (dir > 0 ? n.scrollTop + n.clientHeight < n.scrollHeight - 1 : n.scrollTop > 1) return n;
+    }
+    return null;
+};
+
+// keys that move the page, and which way
+const KEY_DIR = { PageDown: 1, ArrowDown: 1, " ": 1, End: 1, PageUp: -1, ArrowUp: -1, Home: -1 };
+
+// One gesture moves one section. Once a wheel gesture has moved a section, the rest of it (momentum, a long
+// spin) is swallowed until the wheel pauses, in whichever page it lands in, so it can't scroll on or skip.
+let swallowUntilPause = false;
+let lastAnyWheel = 0;
+
+// --- Unified Wheel, Touch & Key Controller ---
+const attachSnapController = (win, doc = win.document, isIframe = false, nativeTouch = false) => {
     let touchStartY = 0;
+    let touchStartScrollY = 0;
     let lastWheelEventTime = 0;
     let gestureBlockedUntilPause = false;
     let boundaryAccum = 0;
 
     win.addEventListener("wheel", (e) => {
+        if (e.ctrlKey) return; // pinch zoom
+        const now = Date.now();
+        const quietFor = now - lastAnyWheel;
+        lastAnyWheel = now;
+
+        // The home page itself has nothing to scroll but the sections, so it takes every wheel event. It has to
+        // cancel the first one of a gesture: Chrome won't let the rest be cancelled if the first went through.
+        if (!isIframe) e.preventDefault();
+
+        if (isSnapping || (swallowUntilPause && quietFor < 220)) {
+            if (isIframe && e.cancelable) e.preventDefault();
+            return;
+        }
+        swallowUntilPause = false;
+
         // Ignore tiny noise (especially finger-lift rebound on trackpads when scrolling up)
         const threshold = e.deltaY < 0 ? 18 : 6;
         if (Math.abs(e.deltaY) < threshold) return;
 
-        const now = Date.now();
         const isNewGesture = (now - lastWheelEventTime) > 220;
         lastWheelEventTime = now;
 
@@ -175,11 +213,6 @@ const attachSnapController = (win, doc = win.document, isIframe = false) => {
 
         const dir = e.deltaY > 0 ? "down" : "up";
         flashSectionRail();
-
-        if (isSnapping) {
-            if (!isIframe) e.preventDefault();
-            return;
-        }
 
         // Inside an iframe: sample whether the iframe actually scrolls natively
         if (isIframe) {
@@ -195,8 +228,9 @@ const attachSnapController = (win, doc = win.document, isIframe = false) => {
                 }
 
                 // Iframe is pinned at top (scrollY === 0) or bottom edge:
-                // Step 1: First arrival at edge -> show pill, absorb inertia, wait for pause
-                if (gestureBlockedUntilPause || edgeArmedDir !== dir) {
+                // Step 1: the gesture that scrolled the page to its edge stops there -> show pill, absorb inertia
+                // (a gesture that starts at the edge goes straight to step 2: one gesture, one section)
+                if (gestureBlockedUntilPause) {
                     edgeArmedDir = dir;
                     gestureBlockedUntilPause = true;
                     boundaryAccum = 0;
@@ -213,34 +247,59 @@ const attachSnapController = (win, doc = win.document, isIframe = false) => {
 
                 gestureBlockedUntilPause = true;
                 boundaryAccum = 0;
+                swallowUntilPause = true;
                 stepSection(dir === "down" ? 1 : -1);
             }, 40);
             return;
         }
 
-        // Parent window (Home screen)
-        if (gestureBlockedUntilPause || edgeArmedDir !== dir) {
-            edgeArmedDir = dir;
-            gestureBlockedUntilPause = true;
-            boundaryAccum = 0;
-            flashEdgePill(dir);
-            return;
-        }
+        // Parent window (Home screen): no edge to reach first, a deliberate push moves one section
+        if (gestureBlockedUntilPause) return;
 
         boundaryAccum += Math.abs(e.deltaY);
-        if (boundaryAccum < 65) {
-            flashEdgePill(dir);
-            return;
-        }
+        if (boundaryAccum < 40) return;
 
-        e.preventDefault();
         gestureBlockedUntilPause = true;
         boundaryAccum = 0;
+        swallowUntilPause = true;
         stepSection(dir === "down" ? 1 : -1);
     }, { passive: false });
 
+    // Keyboard. On the home page every scroll key moves a section (Home and End go to the first and last).
+    // Inside an embedded page the keys scroll that page as usual, and only once it is at its end (or top)
+    // does the next key move on, the same as the wheel. Keys meant for a control are left alone.
+    win.addEventListener("keydown", (e) => {
+        let dir = KEY_DIR[e.key];
+        if (!dir || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+        if (e.key === " " && e.shiftKey) dir = -1;
+        const t = e.target instanceof win.Element ? e.target : null;
+        if (t?.closest("input, textarea, select, [contenteditable], [role=slider], [role=listbox], [role=radiogroup], [role=menu], iframe, video")) return;
+        if (e.key === " " && t?.closest("a, button, summary, [role=button]")) return;
+
+        if (!isIframe) {
+            e.preventDefault();
+            const visible = getVisibleSections();
+            if (e.key === "Home" || e.key === "End") {
+                if (!isSnapping) snapToSection(e.key === "Home" ? visible[0] : visible[visible.length - 1]);
+            } else {
+                stepSection(dir);
+            }
+            return;
+        }
+
+        if (t && innerScroller(t, doc, dir)) return;
+        const se = doc.scrollingElement || doc.documentElement;
+        const atEdge = dir > 0 ? win.scrollY + win.innerHeight >= se.scrollHeight - 2 : win.scrollY <= 1;
+        if (!atEdge) return;
+        e.preventDefault();
+        stepSection(dir);
+    });
+
+    if (nativeTouch) return;
+
     win.addEventListener("touchstart", (e) => {
         touchStartY = e.touches[0].clientY;
+        touchStartScrollY = win.scrollY;
     }, { passive: true });
 
     win.addEventListener("touchend", (e) => {
@@ -248,13 +307,15 @@ const attachSnapController = (win, doc = win.document, isIframe = false) => {
         if (Math.abs(dy) < 55) return;
 
         const beforeY = win.scrollY;
+        // in an embedded page: a swipe that scrolled the page to its edge stops there; one that started there moves on
+        const scrolledToEdge = isIframe && Math.abs(beforeY - touchStartScrollY) > 1;
         setTimeout(() => {
             if (isIframe && Math.abs(win.scrollY - beforeY) > 1) {
                 disarmEdge();
                 return;
             }
             const dir = dy > 0 ? "down" : "up";
-            if (edgeArmedDir !== dir) {
+            if (scrolledToEdge || (!isIframe && edgeArmedDir !== dir)) {
                 edgeArmedDir = dir;
                 flashEdgePill(dir);
                 return;
@@ -306,10 +367,14 @@ btn?.addEventListener("click", () => {
 });
 
 // --- Embedded Iframe Setup ---
+const touchScreen = window.matchMedia("(pointer: coarse)").matches;
+
 const setupIframe = (f) => {
     try {
         const doc = f.contentDocument;
-        if (!doc || !doc.body || doc.body.dataset.snapWired) return;
+        // skip the blank document a frame starts with: Chrome keeps its window for the real page, so wiring it
+        // too would give that page a second controller
+        if (!doc || !doc.body || doc.URL === "about:blank" || doc.body.dataset.snapWired) return;
         doc.body.dataset.snapWired = "1";
 
         doc.documentElement.dataset.theme = document.documentElement.dataset.theme || "light";
@@ -324,11 +389,14 @@ const setupIframe = (f) => {
             doc.documentElement.style.overflowY = "auto";
             doc.documentElement.style.overscrollBehaviorY = "contain";
             doc.body.style.paddingBottom = "64px";
-        } else {
+        } else if (!touchScreen) {
             doc.documentElement.style.overscrollBehaviorY = "contain";
         }
 
-        if (f.contentWindow) attachSnapController(f.contentWindow, doc, true);
+        // On a touch screen the Trailer View lets a swipe that starts at its top run on into the home page,
+        // which snaps it to TrailerScope. That also covers swipes that start on the YouTube player, a page of
+        // its own whose touches never reach our handlers, so its controller leaves touch alone.
+        if (f.contentWindow) attachSnapController(f.contentWindow, doc, true, isTrailerView && touchScreen);
 
         doc.addEventListener("click", (e) => {
             const anchor = e.target.closest('a[href*="trailerView.html"]');
@@ -367,29 +435,6 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
             return;
         }
         const target = document.querySelector(href);
-        if (!target || target.hidden) return;
-        e.preventDefault();
-        snapToSection(target);
-    });
-});
-
-frames.forEach(f => {
-    f.addEventListener("load", () => setupIframe(f));
-    if (f.contentDocument?.readyState === "complete") {
-        setupIframe(f);
-    }
-});
-
-// --- Smooth Anchor Navigation ---
-document.querySelectorAll('a[href^="#"]').forEach(link => {
-    link.addEventListener("click", e => {
-        const trailerId = link.dataset.trailerId;
-        if (trailerId) {
-            e.preventDefault();
-            window.openTrailerView(trailerId);
-            return;
-        }
-        const target = document.querySelector(link.getAttribute("href"));
         if (!target || target.hidden) return;
         e.preventDefault();
         snapToSection(target);

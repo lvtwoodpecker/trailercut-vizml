@@ -25,12 +25,13 @@ const xtick = t => t === 1 ? "average" : xm(t);
 const xci = r => r.lo != null ? `${xm(r.lo)} to ${xm(r.hi)}` : "";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-// every chart gets a table twin under it (collapsed): the same numbers without hovering
-function table(id, cols, rows) {
+// every chart gets a table twin under it (collapsed): the same numbers without hovering. A card with two
+// tables names them ("Table: shape of a trailer"); each name replaces only its own table on a redraw.
+function table(id, cols, rows, name = "") {
     const card = d3.select(document.getElementById(id).closest(".card"));
-    card.select("details.tbl").remove();
-    const d = card.append("details").attr("class", "tbl");
-    d.append("summary").text("Table");
+    card.selectAll("details.tbl").filter(function () { return (this.dataset.name || "") === name; }).remove();
+    const d = card.append("details").attr("class", "tbl").attr("data-name", name || null);
+    d.append("summary").text(name ? `Table: ${name}` : "Table");
     const t = d.append("div").attr("class", "tbl-wrap").append("table");
     t.append("thead").append("tr").selectAll("th").data(cols).join("th").text(c => c[0]);
     t.append("tbody").selectAll("tr").data(rows).join("tr").selectAll("td").data(r => cols.map(c => [c[1](r), c[2]])).join("td")
@@ -57,11 +58,11 @@ function labelsW(texts, cls = "lbl") {
     return Math.ceil(wMax);
 }
 
-// a horizontal bar from x0 (the baseline, square) to x1 (the data end, rounded 4px)
+// a horizontal bar from x0 (the baseline, square) to x1 (the data end, rounded 4px); x1 left of x0 draws leftward
 function bar(x0, x1, y, h) {
-    const w = x1 - x0, r = Math.min(4, Math.abs(w) / 2, h / 2);
+    const w = x1 - x0, r = Math.min(4, Math.abs(w) / 2, h / 2), sr = w < 0 ? -r : r;
     if (Math.abs(w) < 1) return `M${x0},${y}h1v${h}h-1Z`;
-    return `M${x0},${y}H${x1 - r}Q${x1},${y} ${x1},${y + r}V${y + h - r}Q${x1},${y + h} ${x1 - r},${y + h}H${x0}Z`;
+    return `M${x0},${y}H${x1 - sr}Q${x1},${y} ${x1},${y + r}V${y + h - r}Q${x1},${y + h} ${x1 - sr},${y + h}H${x0}Z`;
 }
 
 // o (optional) is for a chart that isn't "vs the average shot" (star power): its own value format, tick
@@ -283,14 +284,15 @@ const DECADE_EXPLAIN = {
     cuts: "How many times a minute the trailer cuts to a new shot.",
     fast: "Share of trailers that feature quick cuts.",
     ending: "How much of a typical trailer comes from the last quarter of the movie.",
-    found: "How much our model matched trailer shots to the film. Most of the misses came from title cards, logos, or alternate takes.",
+    shape: "Share of 10 s pieces a video model judged as conflict, from the trailer's start to its end. One row per decade.",
     music: "How much of the trailer has music playing.",
     dark: "Share of trailers with scary or angry music (judged by our model)",
     boom: "Share of trailers with at least one big \"BWOMP\" or \"swoosh\" you hear in all trailers these days.",
     orchestra: "Share of trailers where we hear a classic orchestra at some point (strings, brass, etc.)",
 };
 
-// one small chart per series, decades on x; a share reads as %, a count as a plain number
+// one small chart per series, decades on x; a share reads as %, a count as a plain number. The shape of a trailer
+// (kind "arc") is a ridgeline instead, one row per decade.
 function decades(series) {
     const box = d3.select("#decades").html("");
     if (!series || !series.length) { d3.select("#decades-sec").style("display", "none"); return; }
@@ -298,6 +300,7 @@ function decades(series) {
         const cell = box.append("div");
         cell.append("h3").text(sr.label);
         if (DECADE_EXPLAIN[sr.key]) cell.append("p").attr("class", "explain").text(DECADE_EXPLAIN[sr.key]);
+        if (sr.kind === "arc") { ridges(cell, sr.rows, { step: 18, labelW: 38 }); return; }
         const w = cell.node().clientWidth || 240, H = 150, m = { l: 38, r: 10, t: 8, b: 22 };
         const svg = cell.append("svg").attr("width", w).attr("height", H);
         const pts = sr.pts, fmt = sr.unit === "%" ? d3.format(".0%") : d3.format(".0f");
@@ -315,68 +318,163 @@ function decades(series) {
             .on("mousemove", (ev, p) => showTip(ev, `<b>${fmt(p.v)}</b> ${p.dec}s<br>${p.n} trailers`))
             .on("mouseleave", hideTip);
     });
-    table("decades", [["", r => r.label], ...series[0].pts.map(p => [`${p.dec}s`, r => {
+    const lines = series.filter(sr => sr.pts);
+    table("decades", [["", r => r.label], ...lines[0].pts.map(p => [`${p.dec}s`, r => {
         const q = r.pts.find(z => z.dec === p.dec); return q ? (r.unit === "%" ? d3.format(".0%") : d3.format(".0f"))(q.v) : "";
-    }])], series);
+    }])], lines);
+    const arc = series.find(sr => sr.kind === "arc");
+    if (arc) arcTable("decades", arc.rows, "shape of a trailer, by decade");
 }
 
-const GENRE_EXPLAIN = {
-    cuts: "How many times a minute the trailer cuts to a new shot.",
-    ending: "How much of a typical trailer comes from the last quarter of the movie.",
-    kiss: "How often a film's kiss shots make its trailer, vs the average shot.",
-    laugh: "How often a film's laughing shots make its trailer, vs the average shot.",
-    music: "How much of the trailer has music playing.",
-    dark: "Share of trailers with scary or angry music.",
-    boom: "Share of trailers with at least one big boom or whoosh.",
-    words: "How many words are spoken per minute of trailer.",
-};
+// ---- the shape of a trailer (video model's craft judgments, one per 10 s piece) ----
+const pc = d3.format(".0%");
+const binName = p => `${Math.round(100 * (p.x - 0.05))} to ${Math.round(100 * (p.x + 0.05))}% in`;
+const conflict = p => p.role.conflict || 0;
+const cards = p => p.role.cards || 0;
+const tenseDark = p => (p.picture.tense || 0) + (p.picture.dark || 0);
+// a ridgeline: one row per group, the area is the share of pieces judged conflict along the trailer (same height
+// scale in every chart), the peak written on the right; hovering a row gives that point's full breakdown
+const ARC_AMP = 26;   // px for 25%
+function ridges(cell, rows, o) {
+    const step = o.step, max = Math.max(0.25, d3.max(rows, r => d3.max(r.pts, conflict)));
+    const m = { l: o.labelW, r: 34, t: Math.max(12, ARC_AMP * max / 0.25 - step + 12), b: 22 };
+    const w = cell.node().clientWidth || 240, H = m.t + rows.length * step + m.b;
+    const svg = cell.append("svg").attr("width", w).attr("height", H).attr("class", "ridges");
+    const x = d3.scaleLinear([0, 1], [m.l, w - m.r]), h = d3.scaleLinear([0, 0.25], [0, ARC_AMP]);
+    const base = i => m.t + (i + 1) * step;
+    svg.append("text").attr("class", "lbl-2").attr("x", w - 2).attr("y", m.t - 6).attr("text-anchor", "end").text("peak");
+    rows.forEach((r, i) => {
+        const g = svg.append("g").attr("class", "ridge");
+        g.append("line").attr("class", "gridline").attr("x1", m.l).attr("x2", w - m.r).attr("y1", base(i)).attr("y2", base(i));
+        g.append("path").attr("class", "ridge-area")
+            .attr("d", d3.area().x(p => x(p.x)).y0(base(i)).y1(p => base(i) - h(conflict(p))).curve(d3.curveMonotoneX)(r.pts));
+        g.append("path").attr("class", "ridge-line")
+            .attr("d", d3.line().x(p => x(p.x)).y(p => base(i) - h(conflict(p))).curve(d3.curveMonotoneX)(r.pts));
+        g.append("text").attr("class", "lbl-2").attr("x", m.l - 6).attr("y", base(i)).attr("dy", "-0.2em").attr("text-anchor", "end").text(r.name);
+        g.append("text").attr("class", "lbl-2").attr("x", w - 2).attr("y", base(i)).attr("dy", "-0.2em").attr("text-anchor", "end").text(pc(d3.max(r.pts, conflict)));
+    });
+    svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`)
+        .call(d3.axisBottom(x).tickValues([0, 0.5, 1]).tickFormat(t => t === 0 ? "start" : t === 1 ? "end" : "middle").tickSizeOuter(0));
+    const dot = svg.append("circle").attr("r", 3.5).attr("fill", "var(--pos)").attr("stroke", "var(--surface)").attr("stroke-width", 1.5).style("display", "none");
+    svg.selectAll("rect.hit").data(rows).join("rect").attr("class", "hit").attr("x", m.l).attr("width", w - m.l - m.r)
+        .attr("y", (_, i) => base(i) - step).attr("height", step)
+        .on("mousemove", (ev, r) => {
+            const i = rows.indexOf(r), k = Math.max(0, Math.min(r.pts.length - 1, Math.floor(x.invert(d3.pointer(ev)[0]) * r.pts.length))), p = r.pts[k];
+            dot.style("display", null).attr("cx", x(p.x)).attr("cy", base(i) - h(conflict(p)));
+            showTip(ev, `<b>${esc(r.name)}, ${binName(p)}</b><br>conflict ${pc(conflict(p))}, setup ${pc(p.role.setup || 0)}, title and cards ${pc(cards(p))}`
+                + `<br>music: tense ${pc(p.music.tense || 0)}, epic ${pc(p.music.epic || 0)}<br>picture: tense or dark ${pc(tenseDark(p))}`
+                + `<br>${d3.format(",")(p.n)} pieces from ${d3.format(",")(r.n)} trailers`);
+        })
+        .on("mouseleave", () => { dot.style("display", "none"); hideTip(); });
+}
+// its table: one row per point of the trailer, conflict for each group; the first group also gets its other judgments
+function arcTable(id, rows, name) {
+    const first = rows[0], more = rows.length > 1 && first.name === "all trailers";
+    table(id, [["point in trailer", k => binName(first.pts[k])],
+    ...rows.map(r => [`conflict: ${r.name}`, k => pc(conflict(r.pts[k]))]),
+    ...(more ? [["all: title and cards", k => pc(cards(first.pts[k]))], ["all: epic music", k => pc(first.pts[k].music.epic || 0)],
+    ["all: tense or dark picture", k => pc(tenseDark(first.pts[k]))]] : [])], first.pts.map((_, k) => k), name);
+}
 
-// one small chart per series, genres sorted by value: a stem from all trailers (or, for picks, the average shot)
-// to each genre's dot, blue above, red below; the axis spans the genres so small gaps stay visible.
-// Hovering a genre lights it up in every chart.
-function genres(series) {
+// ---- across genres: three genres against all trailers, one chart each, plus the shape of a trailer by genre ----
+// Each bar is how many percentage points more (right) or fewer (left) of the genre's trailers have a trait than
+// all trailers, with its 95% interval; grey when the interval crosses zero. Same measures, order and scale in
+// every chart, so a row compares across them; hovering a row lights it up in all three.
+const GENRE_EXPLAIN = {
+    Horror: "Darker and quieter: more intense, more action, more dark music, less talk.",
+    Action: "Faster and louder: more fast cuts, more booms and whooshes, more dark music.",
+    Comedy: "The opposite: lighter, more talk, less action, fewer shots from late in the film.",
+    shape: "Share of 10 s pieces a video model judged as conflict, from the trailer's start to its end. One row per genre.",
+};
+const signed = v => { const n = Math.round(100 * v); return `${n > 0 ? "+" : n < 0 ? "\u2212" : ""}${Math.abs(n)}`; };
+function genres(G) {
     const box = d3.select("#genres").html("");
-    if (!series || !series.length) { d3.select("#genres-sec").style("display", "none"); return; }
-    const fmtOf = u => u === "%" ? d3.format(".0%") : u === "lift" ? (v => `${d3.format(".2f")(v)}x`) : d3.format(".0f");
-    const side = (v, all) => v > all * 1.02 ? "var(--pos)" : v < all * 0.98 ? "var(--neg)" : "var(--muted)";
-    const light = g => box.selectAll(".grow").attr("opacity", d => !g || d.genre === g ? 1 : 0.25);
-    series.forEach(sr => {
+    if (!G || !G.groups || !G.groups.length) { d3.select("#genres-sec").style("display", "none"); return; }
+    const M = G.measures, byKey = Object.fromEntries(M.map(mm => [mm.key, mm]));
+    const D = Math.ceil(10 * d3.max(G.groups, g => d3.max(g.vals, v => Math.max(Math.abs(v.lo), Math.abs(v.hi))))) / 10;
+    const side = v => v.lo > 0 ? "var(--pos)" : v.hi < 0 ? "var(--neg)" : "var(--muted)";
+    const light = k => box.selectAll(".frow").attr("opacity", v => !k || v.key === k ? 1 : 0.3);
+    const labelW = Math.min(150, labelsW(M.map(mm => mm.label), "lbl-2") + 10);
+    G.groups.forEach(gr => {
         const cell = box.append("div");
-        cell.append("h3").text(sr.label);
-        if (GENRE_EXPLAIN[sr.key]) cell.append("p").attr("class", "explain").text(GENRE_EXPLAIN[sr.key]);
-        const pts = sr.pts, fmt = fmtOf(sr.unit), rh = 15, m = { l: 70, r: 36, t: 4, b: 20 };
-        const w = cell.node().clientWidth || 240, H = pts.length * rh + m.t + m.b;
+        cell.append("h3").text(`${gr.genre} trailers`);
+        if (GENRE_EXPLAIN[gr.genre]) cell.append("p").attr("class", "explain").text(GENRE_EXPLAIN[gr.genre]);
+        const rh = 16, m = { l: labelW, r: 30, t: 4, b: 22 };
+        const w = cell.node().clientWidth || 240, H = M.length * rh + m.t + m.b;
         const svg = cell.append("svg").attr("width", w).attr("height", H);
-        const ext = d3.extent([...pts.map(p => p.v), sr.all]), pad = (ext[1] - ext[0]) * 0.08;
-        const x = d3.scaleLinear([ext[0] - pad, ext[1] + pad], [m.l + 36, w - m.r]);   // 36: room for a value left of its dot
-        const y = d3.scaleBand(pts.map(p => p.genre), [m.t, H - m.b]).padding(0.25);
-        const cy = p => y(p.genre) + y.bandwidth() / 2;
-        svg.append("line").attr("class", "ref").attr("x1", x(sr.all)).attr("x2", x(sr.all)).attr("y1", m.t - 2).attr("y2", H - m.b);
-        svg.append("text").attr("class", "lbl-2").attr("x", x(sr.all)).attr("y", H - m.b + 13).attr("text-anchor", "middle")
-            .text(sr.unit === "lift" ? "average" : `all ${fmt(sr.all)}`);
-        const row = svg.selectAll("g.grow").data(pts).join("g").attr("class", "grow");
-        row.append("text").attr("class", "lbl-2").attr("x", m.l - 8).attr("y", p => cy(p) + 4).attr("text-anchor", "end").text(p => p.genre);
-        row.append("line").attr("x1", x(sr.all)).attr("x2", p => x(p.v)).attr("y1", cy).attr("y2", cy)
-            .attr("stroke", p => side(p.v, sr.all)).attr("stroke-width", 2);
-        row.append("circle").attr("cx", p => x(p.v)).attr("cy", cy).attr("r", 4).attr("fill", p => side(p.v, sr.all))
-            .attr("stroke", "var(--surface)").attr("stroke-width", 1.5);
-        // value on the outer side of the dot, away from the stem
-        row.append("text").attr("class", "lbl-2").attr("y", p => cy(p) + 4)
-            .attr("x", p => p.v >= sr.all ? x(p.v) + 7 : x(p.v) - 7).attr("text-anchor", p => p.v >= sr.all ? "start" : "end")
-            .text(p => fmt(p.v));
-        svg.selectAll("rect.hit").data(pts).join("rect").attr("class", "hit").attr("x", 0).attr("width", w)
-            .attr("y", p => y(p.genre) - y.step() * y.paddingInner() / 2).attr("height", y.step())
-            .on("mousemove", (ev, p) => {
-                light(p.genre);
-                showTip(ev, sr.unit === "lift" ? `<b>${p.genre}</b>: picked ${fmt(p.v)} as often as the average shot<br>${p.n} films`
-                    : `<b>${p.genre}</b>: ${fmt(p.v)}<br>${p.n} trailers`);
+        const x = d3.scaleLinear([-D, D], [m.l, w - m.r]);
+        const tstep = w - m.l - m.r < 150 ? 0.4 : 0.2, ticks = [-0.4, -0.2, 0, 0.2, 0.4].filter(t => Math.abs(t) <= D && Math.abs(t / tstep - Math.round(t / tstep)) < 1e-9);
+        ticks.forEach(t => svg.append("line").attr("class", t === 0 ? "ref" : "gridline").attr("x1", x(t)).attr("x2", x(t)).attr("y1", m.t).attr("y2", H - m.b));
+        const y = d3.scaleBand(M.map(mm => mm.key), [m.t, H - m.b]).padding(0.3);
+        const row = svg.selectAll("g.frow").data(gr.vals).join("g").attr("class", "frow");
+        row.append("text").attr("class", "lbl-2").attr("x", m.l - 6).attr("y", v => y(v.key) + y.bandwidth() / 2).attr("dy", "0.32em")
+            .attr("text-anchor", "end").text(v => byKey[v.key].label);
+        row.append("path").attr("fill", side).attr("d", v => bar(x(0), x(v.d), y(v.key), y.bandwidth()));
+        row.append("line").attr("class", "fci").attr("x1", v => x(v.lo)).attr("x2", v => x(v.hi))
+            .attr("y1", v => y(v.key) + y.bandwidth() / 2).attr("y2", v => y(v.key) + y.bandwidth() / 2);
+        row.append("text").attr("class", "lbl-2").attr("x", w - 2).attr("y", v => y(v.key) + y.bandwidth() / 2).attr("dy", "0.32em")
+            .attr("text-anchor", "end").text(v => signed(v.d));
+        svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`)
+            .call(d3.axisBottom(x).tickValues(ticks).tickFormat(t => t === 0 ? "all" : signed(t)).tickSizeOuter(0));
+        svg.selectAll("rect.hit").data(gr.vals).join("rect").attr("class", "hit").attr("x", 0).attr("width", w)
+            .attr("y", v => y(v.key) - y.step() * y.paddingInner() / 2).attr("height", y.step())
+            .on("mousemove", (ev, v) => {
+                light(v.key);
+                showTip(ev, `<b>${esc(gr.genre)}: ${esc(byKey[v.key].label)}</b><br>${pc(v.v)} of its trailers vs ${pc(byKey[v.key].all)} of all trailers`
+                    + ` (${signed(v.d)} points)<br>95% interval ${signed(v.lo)} to ${signed(v.hi)} points<br>${d3.format(",")(gr.n)} trailers`);
             })
             .on("mouseleave", () => { light(null); hideTip(); });
     });
-    const names = series[0].pts.map(p => p.genre).sort();
-    table("genres", [["", r => r.label], ...names.map(g => [g, r => {
-        const q = r.pts.find(z => z.genre === g); return q ? fmtOf(r.unit)(q.v) : "";
-    }])], series);
+    if (G.shape) {
+        const cell = box.append("div");
+        cell.append("h3").text("the shape of a trailer");
+        cell.append("p").attr("class", "explain").text(GENRE_EXPLAIN.shape);
+        ridges(cell, G.shape, { step: 26, labelW: Math.min(90, labelsW(G.shape.map(r => r.name), "lbl-2") + 10) });
+    }
+    table("genres", [["", r => r.label], ["all trailers", r => pc(r.all)],
+    ...G.groups.map(gr => [gr.genre, r => { const v = gr.vals.find(z => z.key === r.key); return v ? `${pc(v.v)} (${signed(v.d)})` : ""; }])], M);
+    if (G.shape) arcTable("genres", G.shape, "shape of a trailer, by genre");
+}
+
+// how much of the story trailers give away (video model, 30 s pieces against the film's plot points); hidden until
+// the cluster run's judgments are exported. Three bar charts from zero, each bar with its 95% interval.
+function spoilers(S) {
+    const sec = document.getElementById("spoil-sec");
+    if (!sec) return;
+    if (!S || !S.levels) { sec.hidden = true; return; }
+    sec.hidden = false;
+    const box = d3.select("#spoil").html("");
+    d3.select("#spoil-sub").text(`A video model watched each 30 s piece of ${d3.format(",")(S.trailers)} trailers next to the film's plot points. `
+        + `A trailer shows ${pc(S.shown.v)} of its film's plot points, and ${pc(S.ending.v)} of trailers show at least one ending point.`);
+    const charts = [
+        ["plot points shown, by story stage", S.levels.map(r => ({ ...r, name: r.label })), "of these plot points shown", "trailers"],
+        ["show an ending point, by decade", S.decades.map(r => ({ ...r, name: r.label })), "of trailers show an ending point", "trailers"],
+        ["show an ending point, by genre", S.genres.map(r => ({ ...r, name: r.label })), "of trailers show an ending point", "trailers"],
+    ].filter(c => c[1].length);
+    const max = Math.min(1, Math.ceil(10 * d3.max(charts, c => d3.max(c[1], r => r.hi))) / 10);
+    charts.forEach(([title, rows, says, unit]) => {
+        const cell = box.append("div");
+        cell.append("h3").text(title);
+        const labelW = Math.min(130, labelsW(rows.map(r => r.name), "lbl-2") + 10), rh = 18, m = { l: labelW, r: 34, t: 4, b: 22 };
+        const w = cell.node().clientWidth || 240, H = rows.length * rh + m.t + m.b;
+        const svg = cell.append("svg").attr("width", w).attr("height", H);
+        const x = d3.scaleLinear([0, max], [m.l, w - m.r]), y = d3.scaleBand(rows.map(r => r.name), [m.t, H - m.b]).padding(0.3);
+        x.ticks(w - m.l - m.r < 150 ? 2 : 4).forEach(t => svg.append("line").attr("class", "gridline").attr("x1", x(t)).attr("x2", x(t)).attr("y1", m.t).attr("y2", H - m.b));
+        const row = svg.selectAll("g").data(rows).join("g");
+        row.append("text").attr("class", "lbl-2").attr("x", m.l - 6).attr("y", r => y(r.name) + y.bandwidth() / 2).attr("dy", "0.32em").attr("text-anchor", "end").text(r => r.name);
+        row.append("path").attr("fill", "var(--pos)").attr("d", r => bar(x(0), x(r.v), y(r.name), y.bandwidth()));
+        row.append("line").attr("class", "fci").attr("x1", r => x(r.lo)).attr("x2", r => x(r.hi))
+            .attr("y1", r => y(r.name) + y.bandwidth() / 2).attr("y2", r => y(r.name) + y.bandwidth() / 2);
+        row.append("text").attr("class", "lbl-2").attr("x", w - 2).attr("y", r => y(r.name) + y.bandwidth() / 2).attr("dy", "0.32em").attr("text-anchor", "end").text(r => pc(r.v));
+        svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`)
+            .call(d3.axisBottom(x).ticks(w - m.l - m.r < 150 ? 2 : 4).tickFormat(pc).tickSizeOuter(0));
+        svg.selectAll("rect.hit").data(rows).join("rect").attr("class", "hit").attr("x", 0).attr("width", w)
+            .attr("y", r => y(r.name) - y.step() * y.paddingInner() / 2).attr("height", y.step())
+            .on("mousemove", (ev, r) => showTip(ev, `<b>${esc(r.name)}</b>: ${pc(r.v)} ${says}<br>95% interval ${pc(r.lo)} to ${pc(r.hi)}<br>${d3.format(",")(r.n)} ${unit}`))
+            .on("mouseleave", hideTip);
+    });
+    table("spoil", [["", r => r.name], ["share", r => pc(r.v)], ["95% interval", r => `${pc(r.lo)} to ${pc(r.hi)}`], ["trailers", r => d3.format(",")(r.n)]],
+        charts.flatMap(([title, rows]) => rows.map(r => ({ ...r, name: `${title.replace(/^.*, by /, "by ")}: ${r.name}` }))));
 }
 
 // star power (a negative result): how much more or less often shots with an actor on screen are picked than
@@ -417,6 +515,7 @@ d3.json(`${(window.SITE && window.SITE.data) || "data/"}rq1.json`).then(D => {
         stars(D.stars);
         decades(D.decades);
         genres(D.genres);
+        spoilers(D.spoilers);
     };
     draw();
     let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(draw, 150); });

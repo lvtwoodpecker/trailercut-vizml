@@ -189,7 +189,7 @@ body {
     flex-direction: column;
     text-decoration: none;
     color: inherit;
-    padding: 20px 20px 24px;
+    padding: 20px 20px 18px;
     border-radius: 18px;
     background: color-mix(in srgb, var(--surface) 72%, transparent);
     backdrop-filter: blur(24px) saturate(135%);
@@ -262,16 +262,8 @@ body {
     transform: translateY(1.5px);
 }
 
-.card-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 10px;
-}
-
-.card-top h2 {
-    margin: 0;
+.page-card h2 {
+    margin: 0 0 8px;
     font-size: 1.09375rem;
     font-weight: 700;
     letter-spacing: -0.015em;
@@ -279,21 +271,36 @@ body {
     color: var(--ink);
 }
 
+.sub {
+    margin: 0 0 18px;
+    font-size: 0.859375rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+}
+
+/* the card's foot: "Jump to" and a drawn arrow, pinned to the bottom so the four line up */
 .jump-badge {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
     font-size: 0.75rem;
-    font-weight: 500;
+    font-weight: 600;
+    letter-spacing: 0.01em;
     color: var(--muted);
-    white-space: nowrap;
-    padding-top: 2px;
     transition: color 0.2s ease;
 }
 
 .arrow {
-    display: inline-block;
-    font-size: 0.8125rem;
+    width: 0.8125rem;
+    height: 0.8125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
     transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -302,14 +309,7 @@ body {
 }
 
 .page-card:hover .arrow {
-    transform: translateY(2.5px);
-}
-
-.sub {
-    margin: 0;
-    font-size: 0.859375rem;
-    line-height: 1.6;
-    color: var(--ink-2);
+    transform: translateY(2px);
 }
 
 /* ---------- screens 2 to 5: each page embedded full screen ---------- */
@@ -450,11 +450,72 @@ body {
     }
 }
 
-/* phones: one card a row */
+/* phones: one card a row, without the preview drawings, so the hero fits one screen
+   (and if a very short screen still can't hold it, the hero scrolls inside itself instead of spilling over) */
 @media (max-width: 600px) {
+    .hero-section {
+        place-items: start center;
+        overflow-y: auto;
+    }
+
+    .home-center {
+        margin-block: auto;
+    }
+
+    .home-title {
+        margin-bottom: 20px;
+    }
+
     .home-cards {
         grid-template-columns: 1fr;
         max-width: 440px;
+        gap: 10px;
+    }
+
+    .page-card {
+        padding: 14px 16px 12px;
+        border-radius: 14px;
+    }
+
+    .card-preview {
+        display: none;
+    }
+
+    .page-card h2 {
+        margin-bottom: 4px;
+        font-size: 1rem;
+    }
+
+    .sub {
+        margin-bottom: 10px;
+        font-size: 0.8125rem;
+        line-height: 1.5;
+    }
+
+    .jump-badge {
+        padding-top: 8px;
+    }
+}
+
+/* short phones: the cards drop their "Jump to" foot (the whole card is the link) */
+@media (max-width: 600px) and (max-height: 740px) {
+    .page-card {
+        padding-bottom: 14px;
+    }
+
+    .sub {
+        margin-bottom: 0;
+    }
+
+    .jump-badge {
+        display: none;
+    }
+}
+
+/* the nav wraps to two rows here (base.css), so every screen starts below its taller bar */
+@media (max-width: 560px) {
+    .snap-section {
+        padding-top: 84px;
     }
 }
 
