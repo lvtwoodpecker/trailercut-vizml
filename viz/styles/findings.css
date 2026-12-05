@@ -1,4 +1,4 @@
-/* Findings page. The two About pages load it too, for its card text, grids, chart marks and page cards. */
+/* Findings page. The About page loads it too, for its card text and chart marks. */
 
 /* ---------- page and card text ---------- */
 header {
@@ -307,50 +307,6 @@ details.tbl .note {
 .tbl-wrap th:first-child,
 .tbl-wrap td:first-child {
     text-align: left;
-}
-
-/* ---------- About pages: links to the other pages, and credits ---------- */
-.about-pages {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-}
-
-.page-card {
-    display: block;
-    color: inherit;
-    text-decoration: none;
-    transition: border-color 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
-}
-
-.page-card h2 {
-    transition: color 0.15s ease;
-}
-
-.page-card:hover {
-    border-color: var(--ink-2);
-    transform: translateY(-1px);
-    background-color: color-mix(in srgb, var(--surface) 85%, var(--ink) 4%);
-}
-
-.page-card:hover h2 {
-    color: var(--muted);
-}
-
-.page-card .sub {
-    margin: 6px 0 0;
-}
-
-.credits {
-    font-size: 0.75rem !important;
-    color: var(--muted) !important;
-    margin: 14px 2px 24px;
-}
-
-/* links in the About pages' text and credits: ink, not browser blue */
-.credits a,
-.about-page .card p a {
-    color: var(--ink-2);
 }
 
 /* ---------- screen sizes ---------- */

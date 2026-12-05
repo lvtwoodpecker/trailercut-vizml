@@ -1,5 +1,5 @@
-/* About, visual version: intro, the project left to right (five stage buttons that open a detail), then data and caveats.
-   Page cards and credits live in findings.css, shared with the text About. */
+/* About page: intro, the project left to right (five stage buttons that open a detail), data and caveats, credits.
+   It also loads findings.css, for its card text and chart marks. */
 
 /* ---------- page text ---------- */
 .about-page {
@@ -227,6 +227,7 @@ html:not(.js) .intro-strip,
     font-size: 0.75rem;
     font-weight: 600;
     color: var(--ink-2);
+    transition: color 0.15s ease, opacity 0.15s ease;
 }
 
 /* its place in the run, 1 to 5 */
@@ -266,6 +267,7 @@ html:not(.js) .intro-strip,
     letter-spacing: -0.025em;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+    transition: color 0.15s ease, opacity 0.15s ease;
 }
 
 .stage-lbl {
@@ -274,6 +276,7 @@ html:not(.js) .intro-strip,
     font-size: 0.78125rem;
     line-height: 1.4;
     color: var(--ink-2);
+    transition: color 0.15s ease, opacity 0.15s ease;
 }
 
 .stage-viz {
@@ -294,11 +297,18 @@ html:not(.js) .intro-strip,
     font-size: 0.71875rem;
     line-height: 1.4;
     color: var(--ink-2);
+    transition: color 0.15s ease, opacity 0.15s ease;
 }
 
 /* a drawing that couldn't be made: its slot stays (the stages keep one height), its label goes */
 .stage.no-viz .viz-note {
     visibility: hidden;
+}
+
+/* no script, no drawings: their slots and the notes that only describe them go too */
+html:not(.js) .stage-viz,
+html:not(.js) .viz-note {
+    display: none;
 }
 
 /* a stage answers the pointer like a button: it lifts on hover and sets back down when pressed */
@@ -467,19 +477,6 @@ html:not(.js) .step {
     transform: translateX(-50%) rotate(45deg);
 }
 
-/* no script, no drawings: their slots and the notes that only describe them go too */
-html:not(.js) .stage-viz,
-html:not(.js) .viz-note {
-    display: none;
-}
-
-.stage-k,
-.stage-num,
-.stage-lbl,
-.stage-note {
-    transition: color 0.15s ease, opacity 0.15s ease;
-}
-
 .step {
     display: grid;
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
@@ -512,9 +509,9 @@ html:not(.js) .viz-note {
     text-wrap: balance;
 }
 
-.step-text h3+p,
-.step-text h4+p {
-    margin-top: 10px !important;
+.about-page .step-text h3+p,
+.about-page .step-text h4+p {
+    margin-top: 10px;
 }
 
 .step-text h4 {
@@ -561,26 +558,11 @@ html:not(.js) .viz-note {
     color: var(--ink-2);
 }
 
-.fig-note {
-    margin: 0 0 8px !important;
-    font-size: 0.75rem !important;
-    line-height: 1.5;
-    color: var(--ink-2) !important;
-}
-
-.key {
-    white-space: nowrap;
-    margin-right: 12px;
+/* a figure's small title (the card's own paragraph rule would make it body text) */
+.about-page .card .fig-note {
+    margin: 0 0 8px;
+    font-size: 0.75rem;
     color: var(--ink-2);
-}
-
-.sw {
-    display: inline-block;
-    width: 9px;
-    height: 9px;
-    margin-right: 5px;
-    border-radius: 50%;
-    vertical-align: -0.5px;
 }
 
 /* with the script: only the open step takes room, so the card is as tall as that step (the script eases the
@@ -768,6 +750,22 @@ html:not(.js) .step-nav {
     stroke-width: 2;
 }
 
+.fig .slope.pos {
+    stroke: var(--pos);
+}
+
+.fig .dot.pos {
+    fill: var(--pos);
+}
+
+.fig .up {
+    fill: var(--pos);
+}
+
+.fig .dn {
+    fill: var(--neg);
+}
+
 .fig .link {
     stroke: var(--used);
     stroke-width: 2;
@@ -788,14 +786,12 @@ html:not(.js) .step-nav {
     stroke-dasharray: 3 3;
 }
 
-.fig .fastc,
-.sw.fastc {
+.fig .fastc {
     fill: var(--c2);
     background: var(--c2);
 }
 
-.fig .slowc,
-.sw.slowc {
+.fig .slowc {
     fill: var(--c1);
     background: var(--c1);
 }
@@ -969,22 +965,6 @@ html:not(.js) .step-nav {
     background: var(--used);
 }
 
-.fig .slope.pos {
-    stroke: var(--pos);
-}
-
-.fig .dot.pos {
-    fill: var(--pos);
-}
-
-.fig .up {
-    fill: var(--pos);
-}
-
-.fig .dn {
-    fill: var(--neg);
-}
-
 /* step 5: the TrailerScope pacing map next to the fast-cut share by decade */
 #step-4 {
     display: grid;
@@ -1044,10 +1024,6 @@ html:not(.js) .step-nav {
     margin: 0;
 }
 
-.learnfig .fig-note {
-    margin: 0;
-}
-
 /* the map is a link: it fills its cell like the bare drawings beside it, so the four come out one size */
 .learnfig a {
     display: block;
@@ -1095,6 +1071,19 @@ html:not(.js) .step-nav {
 
 .limits dd {
     margin: 0;
+    color: var(--ink-2);
+}
+
+/* ---------- credits ---------- */
+.about-page .credits {
+    margin: 14px 2px 24px;
+    font-size: 0.75rem;
+    color: var(--muted);
+}
+
+/* links in the cards' text and the credits: ink, not browser blue */
+.credits a,
+.about-page .card p a {
     color: var(--ink-2);
 }
 
@@ -1147,14 +1136,13 @@ html:not(.js) .step-nav {
         max-width: 72ch;
     }
 
-    .pair,
-    .about-pages,
-    .step {
+    .pair {
         grid-template-columns: 1fr;
     }
 
     /* stacked: text on top, the figure under it */
     .step {
+        grid-template-columns: 1fr;
         align-items: start;
     }
 
@@ -1248,8 +1236,7 @@ html:not(.js) .step-nav {
     .stage,
     .stage:hover,
     .step-btn,
-    .step-btn:hover,
-    .page-card {
+    .step-btn:hover {
         transition: none;
         transform: none;
     }
@@ -1262,9 +1249,5 @@ html:not(.js) .step-nav {
 
     .box.is-waiting {
         animation: none;
-    }
-
-    .page-card:hover {
-        transform: none;
     }
 }

@@ -24,8 +24,47 @@
         <header>
             <div class="page-header">
                 <h1>TrailerScope</h1>
-                <p class="lede">Map out all the trailers by features!</p>
+                <p class="lede">Each dot is one trailer. Similar trailers sit close together, and the colors split them into styles. Click a dot to see that trailer, or a name in the legend to see the whole group.</p>
             </div>
+            <details class="scope-inputs">
+                <summary>What goes in</summary>
+                <div class="inputs-body">
+                    <p class="inputs-lead">MovieNet gives us three still frames per film shot and the film's subtitles.
+                        For each trailer we have the video and its audio. From those, every trailer becomes 56 numbers in
+                        five groups. Each view sorts the trailers by one group (All uses all five); a dot's place comes from these numbers
+                        only, never from genre or year.</p>
+                    <dl class="inputs-grid">
+                        <div>
+                            <dt>Pacing <span>10</span></dt>
+                            <dd>Number of shots and length, cuts per minute, typical shot length and how much it varies,
+                                the cut rate in each quarter, and whether shots get shorter toward the end.</dd>
+                        </div>
+                        <div>
+                            <dt>Sound <span>9</span></dt>
+                            <dd>How loud overall and in each quarter, the gap between loud and quiet, time spent quiet,
+                                hits and beats per minute, and how bright the sound is.</dd>
+                        </div>
+                        <div>
+                            <dt>Story <span>8</span></dt>
+                            <dd>How much of the trailer we found in the film, which part of the film it comes from
+                                (average, middle, latest, spread), the share from the first and last quarter, and whether
+                                it keeps the film's order.</dd>
+                        </div>
+                        <div>
+                            <dt>Visuals <span>21</span></dt>
+                            <dd>How wide the shots are, and how much they look like 20 scenes an image model checks for:
+                                explosions, guns, fights, chases, running, kisses, crying, screams, laughs, crowds, night,
+                                sunny outdoors, creatures, space, water, city, interiors, title cards, logos and blood.</dd>
+                        </div>
+                        <div>
+                            <dt>Dialogue <span>8</span></dt>
+                            <dd>Time with someone talking and words per minute (the Dialogue view uses just these two),
+                                how many spoken lines we found in the subtitles and how often they play over their own
+                                scene, subtitle words per shot, and the mood of those lines.</dd>
+                        </div>
+                    </dl>
+                </div>
+            </details>
         </header>
 
         <div id="controls">
@@ -57,7 +96,6 @@
                 <select id="color-by-select" autocomplete="off">
                     <option value="cluster">Style</option>
                     <option value="decade">Decade</option>
-                    <option value="genre">Genre</option>
                 </select>
             </div>
 
@@ -86,6 +124,22 @@
                         style="display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
                         <div>
                             <div id="legend-items" class="legend-items" style="margin: 0;"></div>
+                            <p id="view-note" class="view-note">
+                                <span data-view="all"><b>All</b> uses every feature at once, so two dots close together
+                                    are two trailers cut alike in pace, sound, story, look and talk.</span>
+                                <span data-view="pacing" hidden><b>Pacing</b>: cuts per minute, shot lengths, and whether
+                                    the cutting speeds up toward the end.</span>
+                                <span data-view="audio" hidden><b>Sound</b>: how loud, how often it drops to quiet, how
+                                    wide the swings are, and how many hits and beats.</span>
+                                <span data-view="story" hidden><b>Story</b>: how much of the trailer comes from the film,
+                                    from which part, and in what order.</span>
+                                <span data-view="visual" hidden><b>Visuals</b>: what is on screen (guns, chases, kisses,
+                                    crowds, night) and how wide the shots are.</span>
+                                <span data-view="talk" hidden><b>Dialogue</b>: how much of the trailer has someone
+                                    talking, and how many words a minute.</span>
+                                <span id="view-note-fixed" hidden>Only the colors change: the dots keep their places from the All
+                                    map. Set Map → Remap to place them by these features alone.</span>
+                            </p>
                             <div id="legend-hint" style="font-size: 0.75rem; color: var(--muted); margin-top: 4px;">
                                 Click a group to see its profile. Cmd/Ctrl+click to pin multiple trailers.
                             </div>
@@ -94,6 +148,11 @@
                     <div id="cluster-profile" class="profile-panel" style="display: none;"></div>
                 </div>
                 <svg id="scatterplot"></svg>
+                <div class="map-zoom">
+                    <span class="zoom-hint zoom-hint-mouse">Pinch or Ctrl+scroll to zoom, drag to pan</span>
+                    <span class="zoom-hint zoom-hint-touch">Pinch to zoom</span>
+                    <button id="zoom-reset" type="button" hidden>Reset zoom</button>
+                </div>
                 <div id="tooltip" class="tooltip"></div>
             </div>
 

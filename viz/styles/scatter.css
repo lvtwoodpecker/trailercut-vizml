@@ -33,6 +33,66 @@ main {
     gap: 8px;
 }
 
+/* ---------- what goes in (closed by default, under the lede) ---------- */
+.scope-inputs {
+    margin-top: 6px;
+    font-size: 0.8125rem;
+    color: var(--ink-2);
+}
+
+.scope-inputs summary {
+    width: fit-content;
+    cursor: pointer;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.scope-inputs summary:hover,
+.scope-inputs[open] summary {
+    color: var(--ink);
+}
+
+.inputs-body {
+    margin-top: 8px;
+    padding: 10px 14px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.inputs-lead {
+    margin: 0 0 10px;
+    max-width: 62rem;
+    line-height: 1.5;
+}
+
+.inputs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 10px 20px;
+    margin: 0;
+}
+
+.inputs-grid dt {
+    font-weight: 600;
+    color: var(--ink);
+}
+
+/* how many numbers the group adds */
+.inputs-grid dt span {
+    margin-left: 4px;
+    font-weight: 400;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.inputs-grid dd {
+    margin: 2px 0 0;
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
 /* ---------- controls bar ---------- */
 #controls {
     display: flex;
@@ -147,6 +207,20 @@ input:focus {
     flex-shrink: 0;
 }
 
+/* one line under the legend: what the current view's features are */
+.view-note {
+    margin: 6px 0 0;
+    max-width: 60rem;
+    font-size: 0.75rem;
+    line-height: 1.45;
+    color: var(--ink-2);
+}
+
+.view-note b {
+    font-weight: 600;
+    color: var(--ink);
+}
+
 /* ---------- map ---------- */
 .svg-wrapper {
     grid-column: 1;
@@ -182,6 +256,51 @@ svg {
 
 .axis text {
     font-family: inherit;
+}
+
+/* UMAP axes: thin, in the axis color, tick marks only; labels muted */
+.umap-axes path,
+.umap-axes line {
+    stroke: var(--axis);
+    stroke-width: 1px;
+}
+
+.umap-label {
+    fill: var(--muted);
+    font-size: 0.6875rem;
+}
+
+/* zoom hint and Reset zoom: a thin row under the map, right aligned, so it never covers the axes */
+.map-zoom {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    min-height: 1.75rem;
+    padding: 0 12px 6px;
+}
+
+.zoom-hint {
+    font-size: 0.6875rem;
+    color: var(--muted);
+}
+
+.zoom-hint-touch {
+    display: none;
+}
+
+#zoom-reset {
+    padding: 2px 10px;
+    font-size: 0.75rem;
+    cursor: pointer;
+}
+
+#zoom-reset[hidden] {
+    display: none;
+}
+
+#zoom-reset:hover {
+    background: var(--page);
 }
 
 .dot {
@@ -312,7 +431,7 @@ svg {
     opacity: 0.9;
 }
 
-/* ---------- group profile (clicked style, decade or genre) ---------- */
+/* ---------- group profile (clicked style or decade) ---------- */
 /* drops down above the map, kept short (one header line, one row of small charts and cards) so the map
    loses as little height as possible */
 .profile-panel {
@@ -778,5 +897,16 @@ svg {
         height: auto;
         min-height: 0;
         aspect-ratio: 800 / 540;
+    }
+}
+
+/* touch screens: no Ctrl key, no mouse drag */
+@media (hover: none) {
+    .zoom-hint-mouse {
+        display: none;
+    }
+
+    .zoom-hint-touch {
+        display: inline;
     }
 }

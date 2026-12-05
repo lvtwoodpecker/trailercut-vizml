@@ -57,17 +57,11 @@ let currentTransform = d3.zoomIdentity;
 let currentColorBy = "cluster";
 // Genre: every IMDb genre a film has (not primary_genre, which is just the alphabetically first one, so
 // Thriller, Romance and Sci-Fi were never anyone's). A film has several genres, so a dot can't wear one
-// genre color: Color "Genre" lists every genre in the legend like Decade does; click one and its films
-// turn blue (the rest dim), with the same profile as a style or a decade. Until then dots are neutral.
+// genres: the Genre filter and the genre bars in a group's profile (dots are never colored by genre)
 const N_GENRES = 11;   // menus and bars show the 11 genres with the most films (11th is Horror, 110)
 let GENRES = [];   // [genre, n films], most films first, top N_GENRES
 const genreList = d => d.genreList || [];
 const genreText = d => genreList(d).join(", ");
-const genreMode = () => currentColorBy === "genre";
-const genreNeutral = () => d3.interpolateRgb(cssVar("--surface"), cssVar("--muted"))(0.55);
-const inActiveGenre = d => activeLegendKey !== null && genreList(d).includes(activeLegendKey);
-// each genre its own color (--c1 to --c11, in GENRES order); the clicked genre's dots light up in it
-const genreColor = g => { const i = GENRES.findIndex(([k]) => k === g); return cssVar(`--c${(i < 0 ? 0 : i % 11) + 1}`); };
 // Decade is ordered, so one hue from light to dark (newer = more contrast in both themes), not 9 hues
 let DECADES = [];
 const decadeColorScale = k => {
@@ -100,7 +94,6 @@ function getDecadeLabel(d) {
 }
 
 function getColorCategory(d) {
-    if (genreMode()) return { key: null, label: "" };
     if (currentColorBy === "decade") {
         const dec = getDecadeLabel(d);
         return { key: dec, label: dec };
@@ -114,23 +107,63 @@ function getColorCategory(d) {
 
 function getDotColor(d) {
     const { key } = getColorCategory(d);
-    if (genreMode()) return inActiveGenre(d) ? genreColor(activeLegendKey) : genreNeutral();
     if (currentColorBy === "decade") return decadeColorScale(key);
     return colorScale(key);
 }
 
-// Attach zoom directly to the full SVG so pan/zoom works everywhere without blocking dot clicks
+// Zoom only on a pinch, so the map never traps a page scroll (the home page embeds this page full screen).
+// A trackpad pinch arrives as a wheel event with ctrlKey (Chrome, Firefox, Edge); Ctrl or Cmd + mouse wheel
+// does the same. Plain wheel and one-finger swipes scroll the page (touch-action pan-y); two fingers pinch.
+// Mouse drag still pans.
+const SVG_W = width + margin.left + margin.right, SVG_H = height + margin.top + margin.bottom;
+const isZoomWheel = e => e.ctrlKey || e.metaKey;
 const zoomBehavior = d3.zoom()
     .scaleExtent([1, 12])
-    .extent([[0, 0], [width + margin.left + margin.right, height + margin.top + margin.bottom]])
-    .on("start", () => svg.style("cursor", "grabbing"))
+    .extent([[0, 0], [SVG_W, SVG_H]])
+    .translateExtent([[0, 0], [SVG_W, SVG_H]])   // can't pan the map out of its frame
+    .filter(event => {
+        if (event.type === "wheel") return isZoomWheel(event);
+        if (event.type.startsWith("touch")) return event.touches.length >= 2;
+        return !event.ctrlKey && !event.button;   // Ctrl/Cmd+click pins trailers, so it doesn't start a pan
+    })
+    // pinch deltas are small and many, a mouse notch is ~100: cap a notch at about 1.4x
+    .wheelDelta(e => -Math.max(-50, Math.min(50, e.deltaY * (e.deltaMode === 1 ? 20 : 1))) * 0.01)
+    .on("start", event => { if (event.sourceEvent?.type === "mousedown") svg.style("cursor", "grabbing"); })
     .on("zoom", (event) => {
         currentTransform = event.transform;
         applySemanticZoom();
     })
     .on("end", () => svg.style("cursor", "grab"));
 
-svg.call(zoomBehavior);
+svg.call(zoomBehavior)
+    .style("touch-action", "pan-y")
+    // at the zoom limit d3 lets the wheel through: keep a pinch from zooming the whole page or, embedded,
+    // from reading as a scroll to the next section
+    .on("wheel.pinchguard", event => {
+        if (!isZoomWheel(event)) return;
+        event.preventDefault();
+        event.stopPropagation();
+    }, { passive: false });
+
+// Safari on a Mac sends a trackpad pinch as gesture events, not ctrl+wheel. Use them only there: on touch
+// screens d3 already handles the two fingers.
+(function safariPinch() {
+    const node = svg.node();
+    let k0 = 1, touching = false;
+    node.addEventListener("touchstart", () => { touching = true; }, { passive: true });
+    node.addEventListener("touchend", e => { touching = e.touches.length > 0; }, { passive: true });
+    node.addEventListener("gesturestart", e => { e.preventDefault(); k0 = currentTransform.k; });
+    node.addEventListener("gesturechange", e => {
+        e.preventDefault();
+        if (touching) return;
+        const [px, py] = d3.pointer(e, node);
+        svg.call(zoomBehavior.scaleTo, k0 * e.scale, [px, py]);
+    });
+    node.addEventListener("gestureend", e => e.preventDefault());
+})();
+
+// small "Reset zoom" button on the map, shown only while zoomed or panned
+d3.select("#zoom-reset").on("click", () => svg.transition().duration(400).call(zoomBehavior.transform, d3.zoomIdentity));
 
 function zoomToTrailerNeighborhood(d, targetScale = 2.4) {
     if (!d) return;
@@ -265,7 +298,6 @@ const colorScale = d3.scaleOrdinal();
 const modalityDocs = {
     all: {
         title: "All",
-        desc: "Combines all features across modalities to capture overall trailer archetypes.",
         labels: {
             base: { 0: "Light-hearted", 1: "Intense" },
             res: { 0: "Intense", 1: "Light-hearted" }
@@ -273,7 +305,6 @@ const modalityDocs = {
     },
     pacing: {
         title: "Pacing",
-        desc: "Captures editing tempo from shot cut rate, shot counts, and pacing across segments.",
         labels: {
             base: { 0: "Slow-cut", 1: "Fast-cut" },
             res: { 0: "Fast-cut", 1: "Slow-cut" }
@@ -281,7 +312,6 @@ const modalityDocs = {
     },
     audio: {
         title: "Sound",
-        desc: "Captures overall loudness (RMS), quiet fraction, and dynamic range swings across the trailer audio track.",
         labels: {
             base: { 0: "Dynamic / Quiet-to-Loud", 1: "Loud / Steady Mix" },
             res: { 0: "Loud / Steady Mix", 1: "Dynamic / Quiet-to-Loud" }
@@ -289,7 +319,6 @@ const modalityDocs = {
     },
     story: {
         title: "Story",
-        desc: "Reflects where matched story moments fall across the film's narrative arc (early setup vs. later/final act).",
         labels: {
             base: { 0: "Early-Act / Setup-Leaning", 1: "Late-Act / Climax-Leaning" },
             res: { 0: "Late-Act / Climax-Leaning", 1: "Early-Act / Setup-Leaning" }
@@ -297,7 +326,6 @@ const modalityDocs = {
     },
     visual: {
         title: "Visuals",
-        desc: "Captures visual concept activations across action, tension, and setting cues.",
         labels: {
             base: { 0: "Low-Action / Grounded Cues", 1: "Action & Intensity Cues" },
             res: { 0: "Low-Action / Grounded Cues", 1: "Action & Intensity Cues" }
@@ -305,7 +333,6 @@ const modalityDocs = {
     },
     talk: {
         title: "Dialogue density",
-        desc: "How much the trailer talks, from its own audio: share of the trailer with someone talking, and words per minute.",
         labels: {
             base: { 0: "Quiet", 1: "Talky" },
             res: { 0: "Talky", 1: "Quiet" }
@@ -455,11 +482,42 @@ function getY(d, modality = currentModality, space = currentSpace) {
     return space === "res" ? d.umap_y_res : d.umap_y_base;
 }
 
+// The zoom transform lives in the whole SVG's coordinates (margins included, where the pointer is measured);
+// the dots live in the plot area, shifted by the margins. Rescale in SVG coordinates and shift back, so the
+// spot under the fingers or cursor stays put while zooming.
 function getZoomedScales() {
-    return {
-        zx: currentTransform.rescaleX(baseXScale),
-        zy: currentTransform.rescaleY(baseYScale)
+    const shift = (scale, off, size, rescale) => {
+        const z = rescale(scale.copy().range(scale.range().map(r => r + off)));
+        return d3.scaleLinear().domain(z.domain()).range(size);
     };
+    return {
+        zx: shift(baseXScale, margin.left, [0, width], s => currentTransform.rescaleX(s)),
+        zy: shift(baseYScale, margin.top, [height, 0], s => currentTransform.rescaleY(s))
+    };
+}
+
+// UMAP axes along the left and bottom of the plot: thin, in the grid color, tick marks without numbers
+// (UMAP units mean nothing); they follow zoom and pan, so they always frame what is on screen
+const axesGroup = plotArea.insert("g", ":first-child").attr("class", "umap-axes").attr("aria-hidden", "true");
+const xAxisG = axesGroup.append("g").attr("transform", `translate(0,${height})`);
+const yAxisG = axesGroup.append("g");
+axesGroup.append("text").attr("class", "umap-label").attr("x", width).attr("y", height + 20)
+    .attr("text-anchor", "end").text("UMAP 1");
+axesGroup.append("text").attr("class", "umap-label").attr("transform", "translate(-12,0) rotate(-90)")
+    .attr("text-anchor", "end").text("UMAP 2");
+
+// dots and trails stay inside the axes when zoomed in
+svg.append("defs").append("clipPath").attr("id", "plot-clip")
+    .append("rect").attr("x", 0).attr("y", 0).attr("width", width).attr("height", height);
+trailsGroup.attr("clip-path", "url(#plot-clip)");
+dotsGroup.attr("clip-path", "url(#plot-clip)");
+
+function drawAxes() {
+    const { zx, zy } = getZoomedScales();
+    xAxisG.call(d3.axisBottom(zx).ticks(10).tickSize(4).tickSizeOuter(0).tickFormat(""));
+    yAxisG.call(d3.axisLeft(zy).ticks(7).tickSize(4).tickSizeOuter(0).tickFormat(""));
+    const zoomed = currentTransform.k !== 1 || currentTransform.x !== 0 || currentTransform.y !== 0;
+    d3.select("#zoom-reset").property("hidden", !zoomed);
 }
 
 // Edge-aware title labels + movement trails for selected trailers
@@ -537,6 +595,7 @@ function applySemanticZoom() {
         .attr("cx", d => zx(getX(d)))
         .attr("cy", d => zy(getY(d)));
 
+    drawAxes();
     prevCoords.clear();
     updateSelectedOverlay(false);
 }
@@ -582,78 +641,7 @@ function renderPlot(animate = true) {
     baseYScale = d3.scaleLinear().domain([yExtent[0] - ySpan * 0.10, yExtent[1] + ySpan * 0.02]).range([height, 0]);
 
     const { zx, zy } = getZoomedScales();
-    // --- Minimalist UMAP Corner Axes ---
-    const plotLayer = d3.select(dotsGroup.node().parentNode);
-    let umapAxes = plotLayer.select("g.umap-axes");
-
-    if (umapAxes.empty()) {
-        umapAxes = plotLayer.append("g")
-            .attr("class", "umap-axes")
-            .style("pointer-events", "none");
-
-        // Arrowhead marker definition
-        const svgRoot = d3.select(dotsGroup.node().ownerSVGElement);
-        if (svgRoot.select("#umap-arrow").empty()) {
-            const defs = svgRoot.select("defs").empty() ? svgRoot.append("defs") : svgRoot.select("defs");
-            defs.append("marker")
-                .attr("id", "umap-arrow")
-                .attr("viewBox", "0 0 10 10")
-                .attr("refX", 7)
-                .attr("refY", 5)
-                .attr("markerWidth", 5)
-                .attr("markerHeight", 5)
-                .attr("orient", "auto-start-reverse")
-                .append("path")
-                .attr("d", "M 1 1 L 9 5 L 1 9 z")
-                .attr("fill", "var(--muted, #888)");
-        }
-
-        // X axis line + label
-        umapAxes.append("line").attr("class", "umap-x-line");
-        umapAxes.append("text")
-            .attr("class", "umap-x-label")
-            .text("UMAP 1");
-
-        // Y axis line + label
-        umapAxes.append("line").attr("class", "umap-y-line");
-        umapAxes.append("text")
-            .attr("class", "umap-y-label")
-            .text("UMAP 2");
-    }
-
-    const pad = 16;
-    const len = 56;
-    const ox = pad;
-    const oy = height - pad;
-
-    umapAxes.selectAll("line")
-        .attr("stroke", "var(--muted, #888)")
-        .attr("stroke-width", 1.25)
-        .attr("stroke-opacity", 0.65)
-        .attr("marker-end", "url(#umap-arrow)");
-
-    umapAxes.selectAll("text")
-        .attr("fill", "var(--muted, #888)")
-        .attr("font-size", "10.5px")
-        .attr("font-weight", 600)
-        .attr("letter-spacing", "0.04em");
-
-    umapAxes.select(".umap-x-line")
-        .attr("x1", ox).attr("y1", oy)
-        .attr("x2", ox + len).attr("y2", oy);
-
-    umapAxes.select(".umap-x-label")
-        .attr("x", ox + len + 7)
-        .attr("y", oy + 3.5);
-
-    umapAxes.select(".umap-y-line")
-        .attr("x1", ox).attr("y1", oy)
-        .attr("x2", ox).attr("y2", oy - len);
-
-    umapAxes.select(".umap-y-label")
-        .attr("x", ox)
-        .attr("y", oy - len - 7)
-        .attr("text-anchor", "start");
+    drawAxes();
 
     const svgWrapperNode = d3.select(".svg-wrapper").node();
     const t = d3.transition().duration(animate ? 500 : 0).ease(d3.easeCubicInOut);
@@ -718,8 +706,7 @@ function filterPasses(d) {
     const searchTerm = d3.select("#search-input").property("value").trim().toLowerCase();
     const matchesGenre = currentGenre === "all" || genreList(d).includes(currentGenre);
     const matchesSearch = !searchTerm || (d.title && d.title.toLowerCase().includes(searchTerm));
-    // a film has several genres, so in genre mode "in the clicked group" means tagged with it
-    const matchesLegend = activeLegendKey === null || (genreMode() ? inActiveGenre(d) : getLegendKey(d) === activeLegendKey);
+    const matchesLegend = activeLegendKey === null || getLegendKey(d) === activeLegendKey;
     return matchesGenre && matchesSearch && matchesLegend;
 }
 
@@ -767,7 +754,6 @@ function syncClusterProfile() {
 function updateSelectionHighlight() {
     const hasSel = selectedIds.size > 0;
     svg.classed("has-selection", hasSel);
-    if (genreMode()) dotsGroup.selectAll("circle.dot").filter(inActiveGenre).raise();
     dotsGroup.selectAll("circle.dot")
         .classed("selected", d => selectedIds.has(d.imdb_id))
         .filter(d => selectedIds.has(d.imdb_id))
@@ -833,7 +819,10 @@ function resetSelection() {
 
 function updateLegendAndDocs() {
     const doc = modalityDocs[currentModality] || modalityDocs.all;
-    d3.select("#info-tooltip-trigger").attr("title", doc.desc);
+    // the one-line note under the legend for this view (its text lives in the HTML), plus "dots stay on the
+    // All map" while Map is Fixed and the view isn't All
+    d3.selectAll("#view-note [data-view]").property("hidden", function () { return this.dataset.view !== currentModality; });
+    d3.select("#view-note-fixed").property("hidden", currentMapMode !== "fixed" || currentModality === "all");
 
     let entries = [];
     let getItemColor = d => colorScale(d.key);
@@ -850,10 +839,6 @@ function updateLegendAndDocs() {
             label
         }));
         getItemColor = d => colorScale(d.key);
-    } else if (genreMode()) {
-        d3.select("#legend-title").text("Genres");
-        entries = GENRES.map(([g, n]) => ({ key: g, label: `${g} (${n})` }));
-        getItemColor = d => genreColor(d.key);
     } else if (currentColorBy === "decade") {
         d3.select("#legend-title").text("Colored by Decade");
         entries = DECADES.map(dec => ({ key: dec, label: dec }));
@@ -888,10 +873,6 @@ function updateLegendAndDocs() {
                 resetSelection();
             }
             updateLegendAndDocs();
-            if (genreMode()) {   // dot colors depend on the clicked genre
-                dotsGroup.selectAll("circle.dot").attr("fill", getDotColor);
-                updateSelectionHighlight();
-            }
             applyFilters();
             syncClusterProfile();
         });
@@ -1380,6 +1361,7 @@ const decadeGroups = () => d3.groups(globalData, getDecadeLabel).filter(([k, g])
 // every genre a film is tagged with (a film counts for each of its genres), most films first
 const genreGroups = () => GENRES.map(([g]) => [g, globalData.filter(d => genreList(d).includes(g))]);
 
+
 function renderClusterProfile(target) {
     const container = d3.select("#cluster-profile");
     if (!target || target.key == null) {
@@ -1402,11 +1384,6 @@ function renderClusterProfile(target) {
         inGroup = d => getClusterValue(d, currentModality, currentSpace) === clusterId ? 1 : 0;
         heading = getClusterLabel(currentModality, clusterId, currentSpace);
         phrase = "in this style";
-    } else if (target.mode === "genre") {
-        inGroup = d => genreList(d).includes(target.key) ? 1 : 0;
-        heading = target.key;
-        phrase = `tagged ${target.key}`;
-        bars = { genres: false };
     } else if (target.mode === "decade") {
         inGroup = d => getDecadeLabel(d) === target.key ? 1 : 0;
         heading = target.key;
@@ -1419,7 +1396,7 @@ function renderClusterProfile(target) {
     }
     members = globalData.filter(inGroup);
     const pct = globalData.length ? Math.round((members.length / globalData.length) * 100) : 0;
-    const color = target.mode === "cluster" ? colorScale(+target.key) : target.mode === "genre" ? genreColor(target.key) : decadeColorScale(target.key);
+    const color = target.mode === "cluster" ? colorScale(+target.key) : decadeColorScale(target.key);
     const g = { target, members, heading, inGroup, phrase, bars, pct, color, includeCurrent: target.mode !== "cluster" };
     profileTabs(container, g);
 }

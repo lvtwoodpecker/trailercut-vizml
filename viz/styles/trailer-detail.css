@@ -1,8 +1,9 @@
 /* Trailer View: one trailer's player, the shot it's on, why the model scored it, the chart tabs, then the
    trailer's shots next to the model's picks */
 
-/* ---------- page layout (the page itself scrolls; spacing per width is under screen sizes) ---------- */
+/* ---------- page layout (the page itself scrolls; narrow screens get more padding, under screen sizes) ---------- */
 body {
+    padding: 12px 20px;
     font-size: 0.875rem;
     line-height: 1.45;
 }
@@ -17,12 +18,17 @@ header {
 }
 
 main {
-    padding: 0 12px 20px;
+    padding: 0 12px;
+}
+
+/* the last card sits on the page's bottom padding */
+main>.card:last-of-type {
+    margin-bottom: 0;
 }
 
 /* embedded in the home page, which has its own nav */
 html[data-embed="1"] .site-nav {
-    display: none !important;
+    display: none;
 }
 
 /* ---------- form controls and cards ---------- */
@@ -312,7 +318,6 @@ summary:focus-visible {
 
 #now figure {
     position: relative;
-    margin: 0;
     width: 100%;
     overflow: hidden;
     display: flex;
@@ -323,8 +328,6 @@ summary:focus-visible {
 /* a missing frame fills the frame box */
 #now .empty {
     height: 100%;
-    border-radius: 4px;
-    background: #000;
 }
 
 #now img {
@@ -509,12 +512,7 @@ svg text,
     fill: none;
 }
 
-@media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .link:not(.hi) {
-        stroke-opacity: 0.35;
-    }
-}
-
+/* fainter on a dark page (the system setting, when no theme was picked, is under screen sizes) */
 :root[data-theme="dark"] .link:not(.hi) {
     stroke-opacity: 0.35;
 }
@@ -575,10 +573,12 @@ svg text,
     stroke-width: 2;
 }
 
+/* the scatter, the stat cards beside it */
 .cmp {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 40px;
+    grid-template-columns: minmax(0, 2.2fr) minmax(260px, 1fr);
+    gap: 32px;
+    align-items: stretch;
 }
 
 #cmp-stats {
@@ -618,7 +618,7 @@ svg text,
 
 #cmp-stats svg {
     width: 100%;
-    height: 64px !important;
+    height: 64px;
 }
 
 #cmp-stats .bar {
@@ -1017,36 +1017,33 @@ svg text,
 }
 
 /* ---------- screen sizes ---------- */
-/* wide: the top row is three columns; tighter page padding */
-@media (min-width: 1000px) {
-
+/* under 1000 px: the top row stacks (so the shot panel has no player controls to line up with), the stat
+   cards go under the scatter, and the page gets more padding */
+@media (max-width: 999px) {
     body {
-        padding: 12px 20px;
+        padding: 16px 20px;
     }
 
     main {
-        padding: 0 12px;
+        padding: 0 12px 20px;
     }
 
     main>.card:last-of-type {
-        margin-bottom: 0;
+        margin-bottom: 8px;
     }
 
-    .cmp {
-        grid-template-columns: minmax(0, 2.2fr) minmax(260px, 1fr);
-        gap: 32px;
-        align-items: stretch;
-    }
-}
-
-/* narrower: the top row stacks, so the shot panel has no player controls to line up with */
-@media (max-width: 999px) {
     .stage {
         grid-template-columns: minmax(0, 1fr);
     }
 
     #now {
         padding-bottom: 10px;
+    }
+
+    .cmp {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 40px;
+        align-items: normal;
     }
 }
 
@@ -1068,6 +1065,13 @@ svg text,
     /* the alignment map is short at this width; no blank band under it */
     .tab-pane {
         min-height: 0;
+    }
+}
+
+/* dark system setting, no theme picked yet */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .link:not(.hi) {
+        stroke-opacity: 0.35;
     }
 }
 
