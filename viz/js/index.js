@@ -22,9 +22,27 @@ const SECTION_META = {
 };
 
 let activeSectionId = "top";
+let isSnapping = false;
+let snapLockTimer = null;
+let edgeArmedDir = null; // "up" | "down" | null
+
 let upTimer = null;
 let downTimer = null;
 let railTimer = null;
+
+const getVisibleSections = () =>
+    [...document.querySelectorAll(".snap-section")].filter(s => !s.hidden);
+
+const setActiveUI = (id) => {
+    activeSectionId = id;
+    const hash = "#" + id;
+    navLinks.forEach(a => a.classList.toggle("is-active", a.getAttribute("href") === hash));
+    railItems.forEach(a => a.classList.toggle("is-active", a.getAttribute("href") === hash));
+};
+
+const disarmEdge = () => {
+    edgeArmedDir = null;
+};
 
 // --- Right-Edge Section Rail ---
 const flashSectionRail = () => {
@@ -43,9 +61,6 @@ sectionRail?.addEventListener("mouseleave", () => flashSectionRail());
 root?.addEventListener("scroll", flashSectionRail, { passive: true });
 
 // --- Floating Edge Pills ---
-const getVisibleSections = () =>
-    [...document.querySelectorAll(".snap-section")].filter(s => !s.hidden);
-
 const flashEdgePill = (direction) => {
     const visible = getVisibleSections();
     const idx = visible.findIndex(s => s.id === activeSectionId);
@@ -62,7 +77,7 @@ const flashEdgePill = (direction) => {
         upTimer = setTimeout(() => {
             edgeUp.classList.remove("is-shown");
             setTimeout(() => { if (!edgeUp.classList.contains("is-shown")) edgeUp.hidden = true; }, 260);
-        }, 1600);
+        }, 1800);
     } else if (direction === "down") {
         const next = visible[idx + 1];
         if (next) {
@@ -80,7 +95,7 @@ const flashEdgePill = (direction) => {
         downTimer = setTimeout(() => {
             edgeDown.classList.remove("is-shown");
             setTimeout(() => { if (!edgeDown.classList.contains("is-shown")) edgeDown.hidden = true; }, 260);
-        }, 1600);
+        }, 1800);
     }
 };
 
@@ -89,42 +104,181 @@ edgeUp?.addEventListener("mouseleave", () => flashEdgePill("up"));
 edgeDown?.addEventListener("mouseenter", () => clearTimeout(downTimer));
 edgeDown?.addEventListener("mouseleave", () => flashEdgePill("down"));
 
-// --- Scroll/Wheel Direction Watcher (Main Page + Iframes) ---
-const attachScrollDirectionWatcher = (win) => {
+// --- Snap Navigation ---
+const snapToSection = (target) => {
+    if (!target || target.hidden || !root) return;
+    isSnapping = true;
+    disarmEdge();
+    clearTimeout(snapLockTimer);
+
+    setActiveUI(target.id);
+    edgeUp?.classList.remove("is-shown");
+    edgeDown?.classList.remove("is-shown");
+
+    root.scrollTo({ top: target.offsetTop, behavior: "smooth" });
+    flashSectionRail();
+
+    snapLockTimer = setTimeout(() => {
+        isSnapping = false;
+    }, 700);
+};
+
+const stepSection = (direction) => {
+    if (isSnapping) return;
+    const visible = getVisibleSections();
+    const idx = visible.findIndex(s => s.id === activeSectionId);
+    if (idx === -1) return;
+
+    const nextIdx = Math.max(0, Math.min(visible.length - 1, idx + direction));
+    if (nextIdx === idx) return;
+    snapToSection(visible[nextIdx]);
+};
+
+// --- Iframe Scroll Boundary Detection ---
+const getScrollableEl = (doc) => {
+    const candidates = [
+        doc.scrollingElement,
+        doc.documentElement,
+        doc.body,
+        ...doc.querySelectorAll("main, .page, .wrap, .content, [data-scroll]")
+    ].filter(Boolean);
+
+    return candidates.find(el => {
+        const style = doc.defaultView?.getComputedStyle(el);
+        const canOverflow = !style || /(auto|scroll)/.test(style.overflowY);
+        return canOverflow && el.scrollHeight - el.clientHeight > 4;
+    }) || doc.scrollingElement || doc.documentElement;
+};
+
+// --- Unified Wheel & Touch Controller (Non-blocking, checks actual scroll movement) ---
+// --- Unified Wheel & Touch Controller ---
+const attachSnapController = (win, doc = win.document, isIframe = false) => {
     let touchStartY = 0;
+    let lastWheelEventTime = 0;
+    let gestureBlockedUntilPause = false;
+    let boundaryAccum = 0;
+
     win.addEventListener("wheel", (e) => {
-        if (Math.abs(e.deltaY) < 6) return;
-        flashEdgePill(e.deltaY < 0 ? "up" : "down");
+        // Ignore tiny noise (especially finger-lift rebound on trackpads when scrolling up)
+        const threshold = e.deltaY < 0 ? 18 : 6;
+        if (Math.abs(e.deltaY) < threshold) return;
+
+        const now = Date.now();
+        const isNewGesture = (now - lastWheelEventTime) > 220;
+        lastWheelEventTime = now;
+
+        if (isNewGesture) {
+            gestureBlockedUntilPause = false;
+            boundaryAccum = 0;
+        }
+
+        const dir = e.deltaY > 0 ? "down" : "up";
         flashSectionRail();
-    }, { passive: true });
+
+        if (isSnapping) {
+            if (!isIframe) e.preventDefault();
+            return;
+        }
+
+        // Inside an iframe: sample whether the iframe actually scrolls natively
+        if (isIframe) {
+            const beforeY = win.scrollY;
+            setTimeout(() => {
+                const moved = Math.abs(win.scrollY - beforeY) > 1;
+                if (moved) {
+                    // Actively scrolling inside the iframe -> keep boundary disarmed
+                    disarmEdge();
+                    gestureBlockedUntilPause = true;
+                    boundaryAccum = 0;
+                    return;
+                }
+
+                // Iframe is pinned at top (scrollY === 0) or bottom edge:
+                // Step 1: First arrival at edge -> show pill, absorb inertia, wait for pause
+                if (gestureBlockedUntilPause || edgeArmedDir !== dir) {
+                    edgeArmedDir = dir;
+                    gestureBlockedUntilPause = true;
+                    boundaryAccum = 0;
+                    flashEdgePill(dir);
+                    return;
+                }
+
+                // Step 2: Fresh gesture after pausing at edge -> require deliberate push
+                boundaryAccum += Math.abs(e.deltaY);
+                if (boundaryAccum < 65) {
+                    flashEdgePill(dir);
+                    return;
+                }
+
+                gestureBlockedUntilPause = true;
+                boundaryAccum = 0;
+                stepSection(dir === "down" ? 1 : -1);
+            }, 40);
+            return;
+        }
+
+        // Parent window (Home screen)
+        if (gestureBlockedUntilPause || edgeArmedDir !== dir) {
+            edgeArmedDir = dir;
+            gestureBlockedUntilPause = true;
+            boundaryAccum = 0;
+            flashEdgePill(dir);
+            return;
+        }
+
+        boundaryAccum += Math.abs(e.deltaY);
+        if (boundaryAccum < 65) {
+            flashEdgePill(dir);
+            return;
+        }
+
+        e.preventDefault();
+        gestureBlockedUntilPause = true;
+        boundaryAccum = 0;
+        stepSection(dir === "down" ? 1 : -1);
+    }, { passive: false });
 
     win.addEventListener("touchstart", (e) => {
         touchStartY = e.touches[0].clientY;
     }, { passive: true });
 
-    win.addEventListener("touchmove", (e) => {
-        const dy = touchStartY - e.touches[0].clientY;
-        if (Math.abs(dy) < 12) return;
-        flashEdgePill(dy < 0 ? "up" : "down");
-        flashSectionRail();
+    win.addEventListener("touchend", (e) => {
+        const dy = touchStartY - e.changedTouches[0].clientY;
+        if (Math.abs(dy) < 55) return;
+
+        const beforeY = win.scrollY;
+        setTimeout(() => {
+            if (isIframe && Math.abs(win.scrollY - beforeY) > 1) {
+                disarmEdge();
+                return;
+            }
+            const dir = dy > 0 ? "down" : "up";
+            if (edgeArmedDir !== dir) {
+                edgeArmedDir = dir;
+                flashEdgePill(dir);
+                return;
+            }
+            stepSection(dir === "down" ? 1 : -1);
+        }, 60);
     }, { passive: true });
 };
 
-attachScrollDirectionWatcher(window);
+attachSnapController(window, document, false);
 
-// --- Unlock & Scroll to Trailer View ---
+// --- Load Film & Scroll to Trailer View ---
 window.openTrailerView = (imdbId) => {
     if (!imdbId || !trailerSection || !trailerFrame) return;
-    trailerFrame.src = `trailerView.html?id=${encodeURIComponent(imdbId)}&embed=1`;
+
+    const nextSrc = `trailerView.html?id=${encodeURIComponent(imdbId)}&embed=1`;
+    if (trailerFrame.getAttribute("src") !== nextSrc) {
+        trailerFrame.src = nextSrc;
+    }
+
     trailerSection.hidden = false;
     if (trailerNavLink) trailerNavLink.hidden = false;
     if (railView) railView.hidden = false;
 
-    void trailerSection.offsetHeight;
-    requestAnimationFrame(() => {
-        trailerSection.scrollIntoView({ behavior: "smooth", block: "start" });
-        flashSectionRail();
-    });
+    snapToSection(trailerSection);
 };
 
 // --- Theme Sync ---
@@ -151,29 +305,78 @@ btn?.addEventListener("click", () => {
 });
 
 // --- Embedded Iframe Setup ---
+const setupIframe = (f) => {
+    try {
+        const doc = f.contentDocument;
+        if (!doc || !doc.body || doc.body.dataset.snapWired) return;
+        doc.body.dataset.snapWired = "1";
+
+        doc.documentElement.dataset.theme = document.documentElement.dataset.theme || "light";
+
+        const nav = doc.querySelector(".site-nav");
+        if (nav) nav.style.display = "none";
+
+        // Keep trailerView.html in its native full-viewport layout;
+        // only add bottom breathing room to scrollable pages (About, Findings)
+        const isTrailerView = f.id === "trailer-view-frame";
+        if (!isTrailerView) {
+            doc.documentElement.style.overflowY = "auto";
+            doc.documentElement.style.overscrollBehaviorY = "contain";
+            doc.body.style.paddingBottom = "64px";
+        } else {
+            doc.documentElement.style.overscrollBehaviorY = "contain";
+        }
+
+        if (f.contentWindow) attachSnapController(f.contentWindow, doc, true);
+
+        doc.addEventListener("click", (e) => {
+            const anchor = e.target.closest('a[href*="trailerView.html"]');
+            if (!anchor) return;
+            const url = new URL(anchor.href, window.location.origin);
+            const id = url.searchParams.get("id");
+            if (id) {
+                e.preventDefault();
+                window.openTrailerView(id);
+            }
+        });
+    } catch (_) { }
+};
+
 frames.forEach(f => {
-    f.addEventListener("load", () => {
-        try {
-            const doc = f.contentDocument;
-            if (!doc) return;
-            doc.documentElement.dataset.theme = document.documentElement.dataset.theme || "light";
-            const nav = doc.querySelector(".site-nav");
-            if (nav) nav.style.display = "none";
+    f.addEventListener("load", () => setupIframe(f));
+    if (f.contentDocument?.readyState === "complete") {
+        setupIframe(f);
+    }
+});
 
-            if (f.contentWindow) attachScrollDirectionWatcher(f.contentWindow);
-
-            doc.addEventListener("click", (e) => {
-                const anchor = e.target.closest('a[href*="trailerView.html"]');
-                if (!anchor) return;
-                const url = new URL(anchor.href, window.location.origin);
-                const id = url.searchParams.get("id");
-                if (id) {
-                    e.preventDefault();
-                    window.openTrailerView(id);
-                }
-            });
-        } catch (_) { }
+// --- Smooth Anchor Navigation ---
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener("click", e => {
+        const trailerId = link.dataset.trailerId;
+        if (trailerId) {
+            e.preventDefault();
+            window.openTrailerView(trailerId);
+            return;
+        }
+        const href = link.getAttribute("href");
+        // If navbar "Explore a trailer" (#sec-view) is clicked and iframe has no film loaded yet, load default
+        if (href === "#sec-view" && trailerFrame && !trailerFrame.getAttribute("src")) {
+            e.preventDefault();
+            window.openTrailerView("tt0032138");
+            return;
+        }
+        const target = document.querySelector(href);
+        if (!target || target.hidden) return;
+        e.preventDefault();
+        snapToSection(target);
     });
+});
+
+frames.forEach(f => {
+    f.addEventListener("load", () => setupIframe(f));
+    if (f.contentDocument?.readyState === "complete") {
+        setupIframe(f);
+    }
 });
 
 // --- Smooth Anchor Navigation ---
@@ -188,21 +391,16 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
         const target = document.querySelector(link.getAttribute("href"));
         if (!target || target.hidden) return;
         e.preventDefault();
-        edgeUp?.classList.remove("is-shown");
-        edgeDown?.classList.remove("is-shown");
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
-        flashSectionRail();
+        snapToSection(target);
     });
 });
 
 // --- Active Section Observer ---
 const io = new IntersectionObserver(entries => {
+    if (isSnapping) return;
     entries.forEach(entry => {
         if (!entry.isIntersecting) return;
-        activeSectionId = entry.target.id;
-        const id = "#" + activeSectionId;
-        navLinks.forEach(a => a.classList.toggle("is-active", a.getAttribute("href") === id));
-        railItems.forEach(a => a.classList.toggle("is-active", a.getAttribute("href") === id));
+        setActiveUI(entry.target.id);
         flashSectionRail();
     });
 }, { root, threshold: 0.5 });

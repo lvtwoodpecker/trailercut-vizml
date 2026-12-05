@@ -857,9 +857,10 @@
 /* step 5: the TrailerScope pacing map next to the fast-cut share by decade */
 #step-4 {
     display: grid;
-    grid-template-columns: minmax(320px, 38%) minmax(0, 1fr);
-    align-items: start;
-    gap: 28px 36px;
+    grid-template-columns: minmax(300px, 38%) minmax(0, 1fr);
+    align-items: center;
+    gap: 28px 40px;
+    width: 100%;
 }
 
 #step-4 .step-text {
@@ -871,23 +872,24 @@
     grid-column: 2;
     width: 100%;
     margin: 0;
-    min-width: 0;
 }
 
-/* Let the 2 columns fill the right side evenly without pushing apart */
+/* 2x2 grid where every cell stretches to equal row height */
 .learnfig {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: 10px 16px;
+    align-items: stretch;
+    gap: 28px 14px;
     width: 100%;
 }
 
 .learnfig svg {
     width: 100%;
-    max-width: none;
+    max-width: 350px;
     height: auto;
+    max-height: none;
     display: block;
+    margin: 0;
 }
 
 #fig-4a,
@@ -896,33 +898,22 @@
     display: contents;
 }
 
-/* Remove extra bottom padding/margin inside each chart cell */
+/* Each chart box: flush-left and vertically centered inside its cell */
 .fig-col,
 #fig-4 .stylefig>div {
     min-width: 0;
     width: 100%;
     display: flex;
     flex-direction: column;
-    align-items: stretch;
-    gap: 4px;
+    align-items: flex-start;
+    justify-content: center;
+    text-align: left;
+    gap: 6px;
     margin: 0;
-}
-
-/* Remove the vertical centering margin on bottom charts so Row 2 sits flush under Row 1 */
-#fig-4 .stylefig>div>a,
-#fig-4 .stylefig>div>svg {
-    margin-block: 0;
 }
 
 .learnfig .fig-note {
     margin: 0;
-}
-
-.learnfig svg {
-    width: 100%;
-    max-width: 300px;
-    height: auto;
-    display: block;
 }
 
 @media (max-width: 960px) {

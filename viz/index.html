@@ -45,7 +45,7 @@
             <a href="#sec-about">About</a>
             <a href="#sec-findings">Findings</a>
             <a href="#sec-scope">TrailerScope</a>
-            <!-- <a href="#sec-view" id="nav-trailer-view" hidden>Trailer View</a> -->
+            <a href="#sec-view" id="nav-trailer-view">Explore a trailer</a>
             <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle theme">☾</button>
         </div>
     </nav>
@@ -67,7 +67,7 @@
             <span class="rail-label">TrailerScope</span>
             <span class="rail-bar"></span>
         </a>
-        <a class="rail-item" href="#sec-view" id="rail-view" data-label="Trailer View" hidden>
+        <a class="rail-item" href="#sec-view" id="rail-view" data-label="Trailer View">
             <span class="rail-label">Trailer View</span>
             <span class="rail-bar"></span>
         </a>
@@ -87,39 +87,165 @@
                 </header>
 
                 <div class="home-cards">
-                    <a class="page-card" href="#sec-findings" style="--i: 0">
+                    <!-- Card 1: About -->
+                    <a class="page-card" href="#sec-about" style="--i: 0">
+                        <div class="card-preview" aria-hidden="true">
+                            <svg viewBox="0 0 240 64" fill="none">
+                                <!-- Dataset & pipeline stages -->
+                                <rect x="12" y="18" width="52" height="28" rx="6" fill="var(--ink)" opacity="0.1"
+                                    stroke="var(--ink)" stroke-opacity="0.35" stroke-width="1" />
+                                <text x="38" y="30" text-anchor="middle" font-size="7.5" font-weight="600"
+                                    fill="var(--ink)">1,080</text>
+                                <text x="38" y="40" text-anchor="middle" font-size="6.5" fill="var(--ink)"
+                                    opacity="0.6">Films</text>
+
+                                <path d="M68 32 H90" stroke="var(--ink)" stroke-opacity="0.4" stroke-width="1.2"
+                                    stroke-dasharray="2 2" />
+                                <path d="M87 29 L91 32 L87 35" stroke="var(--ink)" stroke-opacity="0.5"
+                                    stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+
+                                <rect x="94" y="18" width="52" height="28" rx="6" fill="var(--ink)" opacity="0.1"
+                                    stroke="var(--ink)" stroke-opacity="0.35" stroke-width="1" />
+                                <text x="120" y="30" text-anchor="middle" font-size="7.5" font-weight="600"
+                                    fill="var(--ink)">Shot</text>
+                                <text x="120" y="40" text-anchor="middle" font-size="6.5" fill="var(--ink)"
+                                    opacity="0.6">Matching</text>
+
+                                <path d="M150 32 H172" stroke="var(--ink)" stroke-opacity="0.4" stroke-width="1.2"
+                                    stroke-dasharray="2 2" />
+                                <path d="M169 29 L173 32 L169 35" stroke="var(--ink)" stroke-opacity="0.5"
+                                    stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+
+                                <rect x="176" y="18" width="52" height="28" rx="6" fill="var(--ink)" opacity="0.85" />
+                                <text x="202" y="30" text-anchor="middle" font-size="7.5" font-weight="600"
+                                    fill="var(--page)">Cut</text>
+                                <text x="202" y="40" text-anchor="middle" font-size="6.5" fill="var(--page)"
+                                    opacity="0.8">Model</text>
+                            </svg>
+                        </div>
+
+                        <div class="card-top">
+                            <h2>About</h2>
+                            <span class="jump-badge">Jump to <span class="arrow" aria-hidden="true">↓</span></span>
+                        </div>
+                        <p class="sub">How we aligned 1,080 feature films to their trailers shot by shot—the dataset,
+                            pipeline, and modeling setup.</p>
+                    </a>
+
+                    <!-- Card 2: Findings -->
+                    <a class="page-card" href="#sec-findings" style="--i: 1">
+                        <div class="card-preview" aria-hidden="true">
+                            <svg viewBox="0 0 240 64" fill="none">
+                                <g class="preview-bars">
+                                    <text x="8" y="15" font-size="7" fill="currentColor" opacity="0.45">Act I</text>
+                                    <rect x="44" y="8" width="142" height="8" rx="4" fill="var(--ink)" opacity="0.82" />
+                                    <rect x="190" y="8" width="24" height="8" rx="4" fill="var(--muted)"
+                                        opacity="0.22" />
+
+                                    <text x="8" y="30" font-size="7" fill="currentColor" opacity="0.45">Act II</text>
+                                    <rect x="44" y="23" width="96" height="8" rx="4" fill="var(--ink)" opacity="0.55" />
+                                    <rect x="144" y="23" width="70" height="8" rx="4" fill="var(--muted)"
+                                        opacity="0.22" />
+
+                                    <text x="8" y="45" font-size="7" fill="currentColor" opacity="0.45">Climax</text>
+                                    <rect x="44" y="38" width="164" height="8" rx="4" fill="var(--ink)"
+                                        opacity="0.92" />
+
+                                    <text x="8" y="60" font-size="7" fill="currentColor" opacity="0.45">Credits</text>
+                                    <rect x="44" y="53" width="28" height="8" rx="4" fill="var(--ink)" opacity="0.3" />
+                                    <rect x="76" y="53" width="138" height="8" rx="4" fill="var(--muted)"
+                                        opacity="0.22" />
+                                </g>
+                            </svg>
+                        </div>
+
                         <div class="card-top">
                             <h2>Findings</h2>
                             <span class="jump-badge">Jump to <span class="arrow" aria-hidden="true">↓</span></span>
                         </div>
-                        <p class="sub">Which kinds of shots make trailers, across all 1,080 films: where in the film,
-                            how close,
-                            how long, what's on screen. Click a row to see examples.</p>
+                        <p class="sub">Which kinds of shots make trailers across all 1,080 films: where in the story,
+                            how close, how long, and what's on screen.</p>
                     </a>
 
-                    <a class="page-card" href="#sec-scope" style="--i: 1">
+                    <!-- Card 3: TrailerScope -->
+                    <a class="page-card" href="#sec-scope" style="--i: 2">
+                        <div class="card-preview" aria-hidden="true">
+                            <svg viewBox="0 0 240 64" fill="none">
+                                <g class="preview-dots">
+                                    <circle cx="34" cy="24" r="3.2" fill="#3b82b6" opacity="0.85" />
+                                    <circle cx="48" cy="18" r="3.2" fill="#3b82b6" opacity="0.75" />
+                                    <circle cx="44" cy="34" r="3.2" fill="#3b82b6" opacity="0.9" />
+                                    <circle cx="60" cy="28" r="3.2" fill="#3b82b6" opacity="0.8" />
+                                    <circle cx="56" cy="44" r="3.2" fill="#3b82b6" opacity="0.7" />
+                                    <circle cx="72" cy="20" r="3.2" fill="#3b82b6" opacity="0.85" />
+                                    <circle cx="76" cy="36" r="3.2" fill="#3b82b6" opacity="0.65" />
+                                    <circle cx="68" cy="49" r="3.2" fill="#3b82b6" opacity="0.8" />
+                                    <circle cx="88" cy="27" r="3.2" fill="#3b82b6" opacity="0.75" />
+                                    <circle cx="94" cy="42" r="3.2" fill="#3b82b6" opacity="0.55" />
+
+                                    <circle cx="112" cy="31" r="3.2" fill="#3b82b6" opacity="0.65" />
+                                    <circle cx="122" cy="23" r="3.2" fill="#c94a4a" opacity="0.65" />
+                                    <circle cx="118" cy="44" r="3.2" fill="#c94a4a" opacity="0.7" />
+
+                                    <circle cx="138" cy="28" r="3.2" fill="#c94a4a" opacity="0.85" />
+                                    <circle cx="146" cy="16" r="3.2" fill="#c94a4a" opacity="0.75" />
+                                    <circle cx="152" cy="38" r="3.2" fill="#c94a4a" opacity="0.9" />
+                                    <circle cx="164" cy="24" r="3.2" fill="#c94a4a" opacity="0.8" />
+                                    <circle cx="168" cy="47" r="3.2" fill="#c94a4a" opacity="0.85" />
+                                    <circle cx="179" cy="31" r="3.2" fill="#c94a4a" opacity="0.9" />
+                                    <circle cx="186" cy="18" r="3.2" fill="#c94a4a" opacity="0.7" />
+                                    <circle cx="194" cy="41" r="3.2" fill="#c94a4a" opacity="0.85" />
+                                    <circle cx="204" cy="26" r="3.2" fill="#c94a4a" opacity="0.75" />
+                                </g>
+                            </svg>
+                        </div>
+
                         <div class="card-top">
                             <h2>TrailerScope</h2>
                             <span class="jump-badge">Jump to <span class="arrow" aria-hidden="true">↓</span></span>
                         </div>
-                        <p class="sub">Every trailer as a dot, close together when they're cut alike. Click a group to
-                            see what
-                            it is and which decades and genres lean into it.</p>
+                        <p class="sub">Every trailer as a dot, clustered when cut alike. Click a group to see what
+                            defines it and which genres and decades lean in.</p>
                     </a>
 
-                    <a class="page-card" href="#sec-view" data-trailer-id="tt0032138" style="--i: 2">
-                        <div class="card-top">
-                            <h2>Explore a trailer: The Wizard of Oz</h2>
-                            <span class="jump-badge">Jump to <span class="arrow" aria-hidden="true">↓</span></span>
+                    <!-- Card 4: Case Study -->
+                    <a class="page-card" href="#sec-view" data-trailer-id="tt0032138" style="--i: 3">
+                        <div class="card-preview" aria-hidden="true">
+                            <svg viewBox="0 0 240 64" fill="none">
+                                <text x="8" y="13" font-size="6.5" fill="currentColor" opacity="0.45">FILM</text>
+                                <rect x="36" y="7" width="194" height="7" rx="3.5" fill="var(--muted)" opacity="0.2" />
+                                <rect x="46" y="7" width="8" height="7" rx="2" fill="var(--ink)" />
+                                <rect x="82" y="7" width="10" height="7" rx="2" fill="var(--ink)" />
+                                <rect x="134" y="7" width="9" height="7" rx="2" fill="var(--ink)" />
+                                <rect x="176" y="7" width="12" height="7" rx="2" fill="var(--ink)" />
+                                <rect x="208" y="7" width="8" height="7" rx="2" fill="var(--ink)" />
+
+                                <g class="preview-links" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2 2"
+                                    opacity="0.38">
+                                    <path d="M50 14 C50 32, 72 32, 72 48" />
+                                    <path d="M87 14 C87 32, 92 32, 92 48" />
+                                    <path d="M138 14 C138 32, 114 32, 114 48" />
+                                    <path d="M182 14 C182 32, 138 32, 138 48" />
+                                    <path d="M212 14 C212 32, 160 32, 160 48" />
+                                </g>
+
+                                <text x="8" y="55" font-size="6.5" fill="currentColor" opacity="0.45">CUT</text>
+                                <rect x="64" y="49" width="106" height="7" rx="3.5" fill="var(--muted)" opacity="0.2" />
+                                <rect x="66" y="49" width="14" height="7" rx="2" fill="var(--ink)" opacity="0.85" />
+                                <rect x="84" y="49" width="18" height="7" rx="2" fill="var(--ink)" opacity="0.65" />
+                                <rect x="106" y="49" width="18" height="7" rx="2" fill="var(--ink)" opacity="0.9" />
+                                <rect x="128" y="49" width="20" height="7" rx="2" fill="var(--ink)" opacity="0.7" />
+                                <rect x="152" y="49" width="16" height="7" rx="2" fill="var(--ink)" opacity="0.85" />
+                            </svg>
                         </div>
-                        <p class="sub">See one trailer next to its film: every trailer shot linked to the film shot it
-                            came from,
-                            the model's picks, and why it scored each shot the way it did.</p>
-                    </a>
-                </div>
 
-                <div class="scroll-wrap">
-                    <a class="scroll-cue" href="#sec-about">Learn more about the project ↓</a>
+                        <div class="card-top">
+                            <h2>Explore a trailer</h2>
+                            <span class="jump-badge">Case study <span class="arrow" aria-hidden="true">↓</span></span>
+                        </div>
+                        <p class="sub">See one trailer beside its film: every trailer shot linked to its source shot,
+                            the model's picks, and why it scored each shot.</p>
+                    </a>
                 </div>
             </div>
         </section>
@@ -139,9 +265,10 @@
             <iframe class="app-frame" src="trailerScope.html?embed=1" title="TrailerScope"></iframe>
         </section>
 
-        <!-- Screen 5 (Unlocks when Wizard of Oz card or a film in Findings/TrailerScope is clicked) -->
-        <section class="snap-section app-section" id="sec-view" hidden>
-            <iframe class="app-frame" id="trailer-view-frame" title="Trailer View"></iframe>
+        <!-- Screen 5 (Wizard of Oz card or a film in Findings/TrailerScope is clicked) -->
+        <section class="snap-section app-section" id="sec-view">
+            <iframe class="app-frame" id="trailer-view-frame" src="trailerView.html?id=tt0032138&embed=1"
+                title="Trailer View"></iframe>
         </section>
     </main>
 
