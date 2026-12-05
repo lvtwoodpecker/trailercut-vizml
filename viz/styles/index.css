@@ -61,7 +61,7 @@ body {
     display: none;
 }
 
-/* Temporary floating frosted pills (no horizontal bars) */
+/* Temporary floating frosted pills */
 .edge-pill {
     position: fixed;
     left: 50%;
@@ -120,13 +120,16 @@ body {
     z-index: 1;
     height: 100dvh;
     overflow-y: auto;
-    scroll-snap-type: y proximity;
+    scroll-snap-type: y mandatory;
     scroll-behavior: smooth;
+    overscroll-behavior-y: contain;
 }
 
 .snap-section {
     height: 100dvh;
+    min-height: 100dvh;
     scroll-snap-align: start;
+    scroll-snap-stop: always;
     padding-top: 53px;
     /* clears fixed .home-nav */
 }
@@ -135,7 +138,7 @@ body {
     display: none;
 }
 
-/* Screen 1: 3-card overview */
+/* Screen 1: 4-card overview */
 .hero-section {
     display: grid;
     place-items: center;
@@ -145,7 +148,7 @@ body {
 
 .home-center {
     width: 100%;
-    max-width: 1120px;
+    max-width: 1260px;
 }
 
 .home-title {
@@ -172,24 +175,32 @@ body {
 
 .home-cards {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1080px) {
     .home-cards {
-        grid-template-columns: 1fr;
-        max-width: 520px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        max-width: 720px;
         margin: 0 auto;
     }
 }
 
+@media (max-width: 600px) {
+    .home-cards {
+        grid-template-columns: 1fr;
+        max-width: 440px;
+    }
+}
+
+/* Restored Hero Card Styles */
 .page-card {
     display: flex;
     flex-direction: column;
     text-decoration: none;
     color: inherit;
-    padding: 26px 28px;
+    padding: 20px 20px 24px;
     border-radius: 18px;
     background: color-mix(in srgb, var(--surface) 72%, transparent);
     backdrop-filter: blur(24px) saturate(135%);
@@ -217,6 +228,51 @@ body {
     box-shadow:
         0 4px 12px rgba(0, 0, 0, 0.05),
         0 22px 42px -14px rgba(0, 0, 0, 0.16);
+}
+
+/* Miniature SVG preview window inside each hero card */
+.card-preview {
+    width: 100%;
+    height: 76px;
+    margin-bottom: 16px;
+    padding: 8px 10px;
+    border-radius: 11px;
+    background: color-mix(in srgb, var(--ink) 3.5%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: background-color 0.24s ease, border-color 0.24s ease;
+}
+
+.card-preview svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.page-card:hover .card-preview {
+    background: color-mix(in srgb, var(--ink) 5.5%, transparent);
+    border-color: color-mix(in srgb, var(--matched) 30%, var(--border));
+}
+
+.page-card .preview-bars rect,
+.page-card .preview-dots circle,
+.page-card .preview-links {
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
+}
+
+.page-card:hover .preview-links {
+    opacity: 0.72;
+}
+
+.page-card:hover .preview-dots circle:nth-child(odd) {
+    transform: translateY(-1.5px);
+}
+
+.page-card:hover .preview-dots circle:nth-child(even) {
+    transform: translateY(1.5px);
 }
 
 .card-top {
@@ -269,86 +325,23 @@ body {
     color: var(--ink-2);
 }
 
-/* Hero bottom About cue */
-.scroll-wrap {
-    margin-top: 28px;
-    text-align: center;
-    opacity: 0;
-    animation: appleReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards;
-}
-
-.scroll-cue {
-    display: inline-block;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--muted);
-    text-decoration: none;
-    padding: 5px 14px;
-    border-radius: 999px;
-    transition: color 0.15s ease, transform 0.2s ease;
-}
-
-.scroll-cue[href="#sec-about"] {
-    font-size: 1rem;
-}
-
-.scroll-cue:hover {
-    color: var(--ink);
-    transform: translateY(2px);
-}
-
-/* Full embedded interactive pages (edge-to-edge, no extra bars) */
+/* Full embedded interactive pages */
 .app-section {
+    display: flex;
+    flex-direction: column;
     background: var(--page);
 }
 
 .app-frame {
     display: block;
     width: 100%;
-    height: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
     border: 0;
     background: var(--page);
 }
 
-@keyframes appleReveal {
-    0% {
-        opacity: 0;
-        transform: translateY(20px) scale(0.975);
-        filter: blur(6px);
-    }
-
-    100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-        filter: blur(0);
-    }
-}
-
-@keyframes orbFloat {
-    0% {
-        transform: translate(0, 0) scale(1);
-    }
-
-    100% {
-        transform: translate(28px, -22px) scale(1.06);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .snap-container {
-        scroll-behavior: auto;
-    }
-
-    .home-title,
-    .page-card,
-    .scroll-wrap,
-    .ambient-bg .orb {
-        animation: none;
-        opacity: 1;
-        filter: none;
-    }
-}
-
+/* Right-edge scroll-activated section rail */
 .section-rail {
     position: fixed;
     right: 16px;
@@ -386,7 +379,6 @@ body {
     display: none;
 }
 
-/* Horizontal tick bars */
 .rail-bar {
     display: block;
     width: 14px;
@@ -405,24 +397,19 @@ body {
 .rail-item.is-active .rail-bar {
     width: 28px;
     height: 2.5px;
-    background: var(--ink2, #777);
+    background: var(--ink-2, #555);
     opacity: 1;
 }
 
-/* Section labels */
 .rail-label {
     font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.01em;
-    color: var(--ink2, #777);
+    color: var(--ink-2, #555);
     white-space: nowrap;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s ease;
-}
-
-.rail-item.is-active .rail-label {
-    opacity: 1;
 }
 
 .rail-item.is-active .rail-label,
@@ -437,5 +424,43 @@ body {
 
     .rail-label {
         display: none;
+    }
+}
+
+@keyframes appleReveal {
+    0% {
+        opacity: 0;
+        transform: translateY(20px) scale(0.975);
+        filter: blur(6px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+@keyframes orbFloat {
+    0% {
+        transform: translate(0, 0) scale(1);
+    }
+
+    100% {
+        transform: translate(28px, -22px) scale(1.06);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .snap-container {
+        scroll-behavior: auto;
+    }
+
+    .home-title,
+    .page-card,
+    .ambient-bg .orb {
+        animation: none;
+        opacity: 1;
+        filter: none;
     }
 }

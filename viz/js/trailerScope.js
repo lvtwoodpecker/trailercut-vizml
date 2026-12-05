@@ -582,6 +582,79 @@ function renderPlot(animate = true) {
     baseYScale = d3.scaleLinear().domain([yExtent[0] - ySpan * 0.10, yExtent[1] + ySpan * 0.02]).range([height, 0]);
 
     const { zx, zy } = getZoomedScales();
+    // --- Minimalist UMAP Corner Axes ---
+    const plotLayer = d3.select(dotsGroup.node().parentNode);
+    let umapAxes = plotLayer.select("g.umap-axes");
+
+    if (umapAxes.empty()) {
+        umapAxes = plotLayer.append("g")
+            .attr("class", "umap-axes")
+            .style("pointer-events", "none");
+
+        // Arrowhead marker definition
+        const svgRoot = d3.select(dotsGroup.node().ownerSVGElement);
+        if (svgRoot.select("#umap-arrow").empty()) {
+            const defs = svgRoot.select("defs").empty() ? svgRoot.append("defs") : svgRoot.select("defs");
+            defs.append("marker")
+                .attr("id", "umap-arrow")
+                .attr("viewBox", "0 0 10 10")
+                .attr("refX", 7)
+                .attr("refY", 5)
+                .attr("markerWidth", 5)
+                .attr("markerHeight", 5)
+                .attr("orient", "auto-start-reverse")
+                .append("path")
+                .attr("d", "M 1 1 L 9 5 L 1 9 z")
+                .attr("fill", "var(--muted, #888)");
+        }
+
+        // X axis line + label
+        umapAxes.append("line").attr("class", "umap-x-line");
+        umapAxes.append("text")
+            .attr("class", "umap-x-label")
+            .text("UMAP 1");
+
+        // Y axis line + label
+        umapAxes.append("line").attr("class", "umap-y-line");
+        umapAxes.append("text")
+            .attr("class", "umap-y-label")
+            .text("UMAP 2");
+    }
+
+    const pad = 16;
+    const len = 56;
+    const ox = pad;
+    const oy = height - pad;
+
+    umapAxes.selectAll("line")
+        .attr("stroke", "var(--muted, #888)")
+        .attr("stroke-width", 1.25)
+        .attr("stroke-opacity", 0.65)
+        .attr("marker-end", "url(#umap-arrow)");
+
+    umapAxes.selectAll("text")
+        .attr("fill", "var(--muted, #888)")
+        .attr("font-size", "10.5px")
+        .attr("font-weight", 600)
+        .attr("letter-spacing", "0.04em");
+
+    umapAxes.select(".umap-x-line")
+        .attr("x1", ox).attr("y1", oy)
+        .attr("x2", ox + len).attr("y2", oy);
+
+    umapAxes.select(".umap-x-label")
+        .attr("x", ox + len + 7)
+        .attr("y", oy + 3.5);
+
+    umapAxes.select(".umap-y-line")
+        .attr("x1", ox).attr("y1", oy)
+        .attr("x2", ox).attr("y2", oy - len);
+
+    umapAxes.select(".umap-y-label")
+        .attr("x", ox)
+        .attr("y", oy - len - 7)
+        .attr("text-anchor", "start");
+
     const svgWrapperNode = d3.select(".svg-wrapper").node();
     const t = d3.transition().duration(animate ? 500 : 0).ease(d3.easeCubicInOut);
 

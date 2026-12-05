@@ -339,21 +339,47 @@ function duration() {
 // 4:3 frame), and a fixed 16:9 box added more around them. D.player (player_box.py) has the video's shape and
 // the picture's box inside it as fractions; the player box takes the picture's own shape and the YouTube frame
 // is sized to the video's shape and shifted so the baked-in bars fall outside the box (clipped).
-const PLAYER_MAX_H = 220;   // kept short so the alignment map below is the main view
 function fitPlayer() {
     const p = D && D.player, frame = vid.querySelector("iframe, video");
     if (!p || !frame) return;
     const [x0, y0, x1, y1] = p.box, cw = x1 - x0, ch = y1 - y0, shape = p.aspect * cw / ch;
-    const card = vid.parentElement, cs = getComputedStyle(card);
-    const room = card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);   // inside the padding, or it spills
-    const h = Math.min(PLAYER_MAX_H, room / shape), w = h * shape;
-    Object.assign(vid.style, { width: `${w}px`, height: `${h}px`, aspectRatio: "auto" });
-    // the shot frame beside it takes the same height so the two panels line up
-    document.querySelector(".stage")?.style.setProperty("--media-h", `${Math.round(h)}px`);
+
+    const card = vid.parentElement;
+    const cs = getComputedStyle(card);
+    const titleH = card.querySelector("b")?.offsetHeight || 0;
+    const controlsH = card.querySelector(".controls")?.offsetHeight || 0;
+    const maxW = card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const maxH = card.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - titleH - controlsH - 14;
+
+    if (maxW <= 0 || maxH <= 0) return;
+
+    const h = Math.min(maxH, maxW / shape);
+    const w = h * shape;
+
+    // Keep #vid full-width & full-height so its black background forms the side bars
+    Object.assign(vid.style, {
+        width: "100%",
+        height: `${maxH}px`,
+        aspectRatio: "auto",
+        margin: "0"
+    });
+
+    document.querySelector(".stage")?.style.setProperty("--media-h", `${Math.round(maxH)}px`);
+
+    // Center the cropped video frame horizontally & vertically inside the black #vid box
+    const offsetX = (maxW - w) / 2;
+    const offsetY = (maxH - h) / 2;
     const fw = w / cw, fh = h / ch;
-    frame.style.setProperty("inset", "auto");   // first: inset would reset left and top
-    for (const [k, v] of Object.entries({ width: fw, height: fh, left: -x0 * fw, top: -y0 * fh }))
+
+    frame.style.setProperty("inset", "auto");
+    for (const [k, v] of Object.entries({
+        width: fw,
+        height: fh,
+        left: offsetX - x0 * fw,
+        top: offsetY - y0 * fh
+    })) {
         frame.style.setProperty(k, `${v}px`, "important");
+    }
 }
 
 // A trailer whose page data has `video` plays that file in a <video> element; it already has the API the page
