@@ -262,6 +262,11 @@ body {
     transform: translateY(1.5px);
 }
 
+/* About: the film strip runs toward the funnel all the time (a seamless loop) */
+.page-card .preview-film {
+    animation: filmRun 2.4s linear infinite;
+}
+
 .page-card h2 {
     margin: 0 0 8px;
     font-size: 1.09375rem;
@@ -429,6 +434,17 @@ body {
     }
 }
 
+/* one repeat of the About film strip (3 frames), so the loop has no seam */
+@keyframes filmRun {
+    0% {
+        transform: translateX(0);
+    }
+
+    100% {
+        transform: translateX(42px);
+    }
+}
+
 /* ---------- screen sizes ---------- */
 /* cards two by two */
 @media (max-width: 1080px) {
@@ -530,5 +546,9 @@ body {
         animation: none;
         opacity: 1;
         filter: none;
+    }
+
+    .page-card .preview-film {
+        animation: none;
     }
 }

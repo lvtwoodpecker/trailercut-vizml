@@ -177,6 +177,8 @@ def sound(imdb_id, cut):
     return dict(win=WIN, music=[r(x[0], 2) for x in w], mood=mood)
 
 
+# the spoiler judge failed its validity checks (docs/results.md, 2026-12-05): no spoil lane, no plot point text
+SPOILER_JUDGE_ON = False
 PLOT_POINTS = {}   # imdb_id -> [[point text, level 0 to 3], ...] in story order (plot_points.csv), filled in main
 
 
@@ -203,7 +205,7 @@ def judge(imdb_id):
     if c := pieces("av"):
         out["feel"] = dict(win=c[0], names=EMOTIONS, pieces=[[t0] + ([[a[e] for e in EMOTIONS]] if a else []) for t0, a in c[1]])
     pts = PLOT_POINTS.get(imdb_id)
-    if pts and (c := pieces("spoiler")):
+    if SPOILER_JUDGE_ON and pts and (c := pieces("spoiler")):
         out["spoil"] = dict(win=c[0], points=pts,
                             pieces=[[t0] + ([[k for k in a["shows"] if 1 <= k <= len(pts)], a["level"]] if a else []) for t0, a in c[1]])
     return out or None
@@ -232,7 +234,7 @@ def main():
     global MOOD_CUT
     MOOD_CUT = mood_cutoffs()
     pp = FEATURES / "plot_points.csv"
-    if pp.exists():   # the film's plot points, for what the spoiler run says each trailer piece gives away
+    if SPOILER_JUDGE_ON and pp.exists():   # the film's plot points, for what the spoiler run says each trailer piece gives away
         for i, g in pd.read_csv(pp).sort_values(["imdb_id", "point"]).groupby("imdb_id"):
             PLOT_POINTS[i] = [[t, int(lv)] for t, lv in zip(g.text, g.level)]
     curves = {}  # computed here (cached per trailer), so the views don't depend on the RQ2 feature step

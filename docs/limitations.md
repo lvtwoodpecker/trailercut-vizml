@@ -148,8 +148,12 @@ What the current data and methods can't tell us, so we don't overclaim in the re
   2026-12-03, on the earlier labels). The styles don't reduce to them (27% of comedies are Intense), but a style is partly a
   genre and era signal. The residualized clustering in `cluster.py` only takes out the alphabetically
   first genre and decade, so it is not a full genre control.
-- **Genre gaps are partly era gaps.** The landing page's genre charts compare raw genre values, and
+- **Genre gaps are partly era gaps.** The Findings page's genre charts compare raw genre values, and
   genres differ in decade mix (Action and Sci-Fi skew newer). Booms or whooshes loses about half its
   genre effect once decade is taken out; dark music and words per minute barely move.
 - **Spoilers.** Final-act share is a proxy for spoilers, not a measure: a final-act shot can be harmless
-  and an early shot can reveal a twist.
+  and an early shot can reveal a twist. The plot-paragraph levels (`spoiler_paras`, 297 films) are the measure we use. A
+  video model asked which plot points each trailer piece shows (`av_judge --mode spoiler`) failed its
+  checks against the matched footage (it claims endings with no late footage, and points for title
+  cards), so it is not used (`results.md` 2026-12-05). Neither says whether a reveal hurts the viewer;
+  the literature can't settle that either (`related_work.md` section 6).

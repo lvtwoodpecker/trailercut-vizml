@@ -5,13 +5,17 @@ current block lives in `plan.md`.
 
 ## Now
 
-- [ ] HPC: `av_judge --mode spoiler` (craft, `plot_judge` paras and points are done and copied down; the judge runs saw the old videos of the 16 trailers swapped on 2026-12-04: leave those 16 out of judge analyses, or copy the new files up and rerun them with `JUDGE_IDS`)
+- [ ] Spoiler redo (design.md, Model judges; the first video judge failed its checks, results.md 2026-12-05): measure how much story a trailer reveals, severity L0 to L3 and exposure E0 to E3 per plot point, spoiler = L2+ and E2+, E1 reported as "teased"
+  - [ ] Human gold set: 60 to 100 stratified (trailer, point) pairs, both teammates label with the 5-question rubric; target kappa 0.6+ (quadratic-weighted for severity, Cohen's for exposure)
+  - [ ] Controls with pass bars: decoy points from another film (<5% yes), pieces with no film footage (<10%), mismatched film and trailer pairs (<5%)
+  - [ ] 100-trailer pilot of the candidate setups: timeline grounding from subtitles, Qwen3.6-35B-A3B in vLLM with transcript and matched keyframes, optional Qwen3-Omni-30B-A3B, Gemini on the YouTube links; pick one, then the full run
+  - [ ] If it passes, turn `SPOILER_JUDGE_ON` back on in `rq1_export` and `viewer_export` (or wire the new output in its place)
 - [ ] Pin the 0.515 cutoff before any future `align` rerun: with both labelers' files, `run_all.sh align` re-picks 0.46
 
 - [ ] Match classifier: instead of the single 0.515 cutoff, decide matched / not matched with a small model trained on the hand labels (logistic regression on match score, margin between the best and second-best film shot, shot length, blankness, ...), cross-validated grouped by trailer. Aimed at the main error, right film but wrong shot, which the cutoff can't separate
 
 **Clustering and Overview**
-- [ ] Estee to confirm TrailerScope's changes (her page): Kept/Removed control dropped, genre from IMDb genres (11 biggest in the menus and bars), the style profile, the renamed styles (Intense / Light-hearted, Fast-cut / Slow-cut), one Dialogue density map (Talky / Quiet) instead of Dialogue and Speech, Color: Genre (legend of 11 genres, click to light one up), one profile for styles, decades and genres with per-map cards with split bars
+- [ ] Estee to confirm TrailerScope's changes (her page): Kept/Removed control dropped, genre from IMDb genres (11 biggest in the menus and bars), the style profile, the renamed styles (Intense / Light-hearted, Fast-cut / Slow-cut), one Dialogue density map (Talky / Quiet) instead of Dialogue and Speech, Color: Genre (legend of 11 genres, click to light one up), one profile for styles, decades and genres with per-map cards with split bars; Map options renamed "Same map (recolor)" / "New map (remap)", "How to read the map" popover, tighter view notes
 - [ ] Genre check (style from genre tags and decade, AUC; results.md 2026-12-03) is in-session only: commit it as a script with a JSON output so the numbers have a source, and rerun it on the current All labels (it ran before the talk rerun; 95.7% of trailers kept their group)
 - [ ] Genre measure scan (about 100 trailer measures ranked by Kruskal-Wallis effect size across genres) and its decade adjustment are in-session only: save them as a script with a JSON output, like the genre check
 - [ ] `cluster.py` still uses `primary_genre` (alphabetical first) for genre NMI, residualizing, profiles and plots: switch to all genre flags, or drop the residual run
@@ -21,9 +25,10 @@ current block lives in `plan.md`.
 
 **Features we could add** (results.md 2026-12-04)
 - [ ] Quotability from subtitle text (film audio isn't in MovieNet; dialogue is covered by subtitles)
-- [ ] Spoiler awareness from `plot_paras` once the HPC spoiler judge run is in
+- [ ] Spoiler awareness as a model feature, once the spoiler redo passes its checks (the shot-based `plot_paras` levels cover 297 films only)
 - [ ] Scene-level metric from MovieNet scene boundaries (318 films)
 
+- [ ] Trailer View: pick one of the 4 drafts for the "Judged by a video model" lane on the hidden `proto-judge.html`, build it into `trailerView.js`, then delete the prototype page, its JS and CSS and its `site_code.PAGES` entry
 - [ ] Findings: decide where the "Does star power matter?" card sits, and whether to flip "anyone on screen" (0.71x) into "no one on screen" so the row reads as what gets picked more
 - [ ] Review `ideas_whimsy.md` (small delights for the site; 1 to 3 are cheap and 1 is also a bug fix) and pick which to build before the demo
 - [ ] Eye check of the new films' trailers: they have been checked by alignment only (`limitations.md`)
@@ -64,6 +69,7 @@ current block lives in `plan.md`.
 
 ## Done
 
+- 2026-12-05: spoiler judge run checked against matched footage and kept off the site (`SPOILER_JUDGE_ON = False`; parser reads tuple lists, unparsed 3,046 to 258 of 4,060 pieces; results.md); craft and av rerun for the 16 swapped trailers (`CRAFT_STALE` empty); Findings: decades back to 8 line charts with "trailer shots found in the film", Across genres as a 15-genre heatmap plus the shape of a trailer and conflict in the middle by genre, model chart headline from 5-fold CV with the locked test as a note and a reference line at about 18% (`rq1_export --only-models`); Trailer View fits one screen on desktop, picks nudge, Model Picks brush lets phones scroll; home wheel controller rewrite, film strip funnel on the About card, hero intro at 1.25x; About page rewrite; TrailerScope map labels and "How to read the map"; hidden `proto-judge.html`
 - 2026-12-04: 16 foreign-market or multi-trailer uploads swapped for clean studio trailers and the pipeline rerun (locked test 14.5%, 2.83x); stars experiment: no gain, not added to the model; tolerance rules checked against random (all in results.md 2026-12-04); Trailer View "Trailer vs Model Picks" tab, Findings "Across genres" and "Does star power matter?" cards (`viz_design.md`)
 - 2026-12-03: Trailer View player fits the picture: `player_box` (video shape from ffprobe, picture box from the thumbnail sheet; 1,080 trailers, 497 with bars baked in) and `site_build` puts it in the page data as `player`, so baked-in bars are clipped instead of boxed again; sound button is a speaker (muted: waves go, a cross draws in) with its own on/off state; header shot-count sentence dropped
 - 2026-12-03: `dlg_words_per_shot` is NaN without usable subtitles (293 trailers; was 0, which pushed them toward Quiet); talk map from the trailer's audio only (`speech_share`, `words_per_min`): Talky 668 / Quiet 412, silhouette 0.484, stability 0.98; All: Intense 611 / Light-hearted 469 (95.7% unchanged). TrailerScope: Color: Genre is one option (legend of 11 genres, click one to turn its films blue), one profile for style, decade and genre clicks, "Where these trailers land" as one one card per map in a fixed-order row (thin split bar, tick = all trailers, leaning style vs all), share bars' y axis closer for small shares

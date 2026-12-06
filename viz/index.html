@@ -92,36 +92,30 @@
                     <a class="page-card" href="#sec-about" style="--i: 0">
                         <div class="card-preview" aria-hidden="true">
                             <svg viewBox="0 0 240 64" fill="none">
-                                <!-- Dataset & pipeline stages -->
-                                <rect x="12" y="18" width="52" height="28" rx="6" fill="var(--ink)" opacity="0.1"
-                                    stroke="var(--ink)" stroke-opacity="0.35" stroke-width="1" />
-                                <text x="38" y="30" text-anchor="middle" font-size="7.5" font-weight="600"
-                                    fill="var(--ink)">1,080</text>
-                                <text x="38" y="40" text-anchor="middle" font-size="6.5" fill="var(--ink)"
-                                    opacity="0.6">Films</text>
+                                <!-- a film strip runs into a funnel and comes out as a short trailer of the orange shots -->
+                                <clipPath id="about-film-clip">
+                                    <rect x="10" y="14" width="142" height="36" rx="3" />
+                                </clipPath>
+                                <rect x="10" y="14" width="142" height="36" rx="3" fill="var(--ink)" fill-opacity="0.06" />
+                                <g clip-path="url(#about-film-clip)">
+                                    <!-- dashed lines draw the holes and frames; one repeat is 42 wide, so the hover loop is seamless -->
+                                    <g class="preview-film">
+                                        <path d="M-29.25 18.1 H160 M-29.25 45.9 H160" stroke="var(--ink)" stroke-opacity="0.26"
+                                            stroke-width="2.6" stroke-dasharray="3.5 3.5" />
+                                        <path d="M-30 32 H160" stroke="var(--ink)" stroke-opacity="0.16" stroke-width="20"
+                                            stroke-dasharray="12 16 12 2" />
+                                        <path d="M-16 32 H160" stroke="var(--used)" stroke-width="20" stroke-dasharray="12 30" />
+                                    </g>
+                                </g>
+                                <rect x="10" y="14" width="142" height="36" rx="3" stroke="var(--ink)" stroke-opacity="0.3"
+                                    stroke-width="1" />
 
-                                <path d="M68 32 H90" stroke="var(--ink)" stroke-opacity="0.4" stroke-width="1.2"
-                                    stroke-dasharray="2 2" />
-                                <path d="M87 29 L91 32 L87 35" stroke="var(--ink)" stroke-opacity="0.5"
-                                    stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+                                <path d="M152 14 L182 23 V41 L152 50 Z" fill="var(--ink)" fill-opacity="0.05" />
+                                <path d="M152 14 L182 23 M152 50 L182 41" stroke="var(--ink)" stroke-opacity="0.35"
+                                    stroke-width="1" stroke-dasharray="2 2" />
 
-                                <rect x="94" y="18" width="52" height="28" rx="6" fill="var(--ink)" opacity="0.1"
-                                    stroke="var(--ink)" stroke-opacity="0.35" stroke-width="1" />
-                                <text x="120" y="30" text-anchor="middle" font-size="7.5" font-weight="600"
-                                    fill="var(--ink)">Shot</text>
-                                <text x="120" y="40" text-anchor="middle" font-size="6.5" fill="var(--ink)"
-                                    opacity="0.6">Matching</text>
-
-                                <path d="M150 32 H172" stroke="var(--ink)" stroke-opacity="0.4" stroke-width="1.2"
-                                    stroke-dasharray="2 2" />
-                                <path d="M169 29 L173 32 L169 35" stroke="var(--ink)" stroke-opacity="0.5"
-                                    stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
-
-                                <rect x="176" y="18" width="52" height="28" rx="6" fill="var(--ink)" opacity="0.85" />
-                                <text x="202" y="30" text-anchor="middle" font-size="7.5" font-weight="600"
-                                    fill="var(--page)">Cut</text>
-                                <text x="202" y="40" text-anchor="middle" font-size="6.5" fill="var(--page)"
-                                    opacity="0.8">Model</text>
+                                <rect x="182" y="23" width="48" height="18" rx="2.5" fill="var(--ink)" opacity="0.85" />
+                                <path d="M185 32 H227" stroke="var(--used)" stroke-width="10" stroke-dasharray="12 3" />
                             </svg>
                         </div>
 

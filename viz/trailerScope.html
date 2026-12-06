@@ -24,14 +24,15 @@
         <header>
             <div class="page-header">
                 <h1>TrailerScope</h1>
-                <p class="lede">Each dot is one trailer. Similar trailers sit close together, and the colors split them into styles. Click a dot to see that trailer, or a name in the legend to see the whole group.</p>
+                <p class="lede">Each dot is one trailer. Similar trailers sit close together, and the colors split them into two styles. Click a dot to see that trailer, or a name in the legend to see its group.</p>
             </div>
             <details class="scope-inputs">
                 <summary>What goes in</summary>
                 <div class="inputs-body">
                     <p class="inputs-lead">MovieNet gives us three still frames per film shot and the film's subtitles.
                         For each trailer we have the video and its audio. From those, every trailer becomes 56 numbers in
-                        five groups. Each view sorts the trailers by one group (All uses all five); a dot's place comes from these numbers
+                        five groups, each rescaled to the same spread so no single number dominates. Each view uses one
+                        group (All uses all five, Dialogue just two). A dot's place and color come from these numbers
                         only, never from genre or year.</p>
                     <dl class="inputs-grid">
                         <div>
@@ -73,8 +74,8 @@
                     Map
                 </label>
                 <select id="map-mode-select" autocomplete="off">
-                    <option value="fixed">Fixed (Recolor Only)</option>
-                    <option value="remap">Remap by Feature</option>
+                    <option value="fixed">Same map (recolor)</option>
+                    <option value="remap">New map (remap)</option>
                 </select>
             </div>
             <div class="control-group">
@@ -89,6 +90,25 @@
                     <option value="visual">Visuals</option>
                     <option value="talk">Dialogue density</option>
                 </select>
+            </div>
+            <div class="control-group">
+                <label>&nbsp;</label>
+                <button id="map-help-btn" type="button" popovertarget="map-help">How to read the map</button>
+            </div>
+            <div id="map-help" popover>
+                <h2>How to read the map</h2>
+                <p><b>Place.</b> UMAP squeezes each trailer's numbers (56 for All) down to 2 while keeping
+                    neighbors together. Close dots are similar trailers. The axes have no units, and long distances
+                    and the cloud's shape mean little; only who sits next to whom counts.</p>
+                <p><b>Colors.</b> k-means (split into k groups around k centers) runs on the chosen numbers, not
+                    on this picture, with k = 2 in every view. The split is weak. Silhouette (how clean a split is, 0
+                    to 1) is 0.10 for All, 0.22 to 0.29 for the single sets and 0.48 for Dialogue, and a density check
+                    (HDBSCAN) finds no real clumps outside Dialogue. So the two styles are the two ends of a spectrum,
+                    and dots near the border are close calls.</p>
+                <p><b>Same map or new map.</b> Same map keeps every dot where All puts it and only recolors, so
+                    you see where, say, fast-cut trailers fall in the overall picture. New map runs UMAP again on just
+                    the chosen features. A trailer moves because its pacing neighbors aren't its sound neighbors:
+                    Cmd/Ctrl+click a few dots, then change Features to follow them.</p>
             </div>
 
             <div class="control-group">
@@ -125,20 +145,23 @@
                         <div>
                             <div id="legend-items" class="legend-items" style="margin: 0;"></div>
                             <p id="view-note" class="view-note">
-                                <span data-view="all"><b>All</b> uses every feature at once, so two dots close together
-                                    are two trailers cut alike in pace, sound, story, look and talk.</span>
-                                <span data-view="pacing" hidden><b>Pacing</b>: cuts per minute, shot lengths, and whether
-                                    the cutting speeds up toward the end.</span>
-                                <span data-view="audio" hidden><b>Sound</b>: how loud, how often it drops to quiet, how
-                                    wide the swings are, and how many hits and beats.</span>
-                                <span data-view="story" hidden><b>Story</b>: how much of the trailer comes from the film,
-                                    from which part, and in what order.</span>
-                                <span data-view="visual" hidden><b>Visuals</b>: what is on screen (guns, chases, kisses,
-                                    crowds, night) and how wide the shots are.</span>
-                                <span data-view="talk" hidden><b>Dialogue</b>: how much of the trailer has someone
-                                    talking, and how many words a minute.</span>
-                                <span id="view-note-fixed" hidden>Only the colors change: the dots keep their places from the All
-                                    map. Set Map → Remap to place them by these features alone.</span>
+                                <span data-view="all"><b>All</b> (56 numbers) uses every feature at once, so close dots
+                                    are trailers alike overall, not on every count.</span>
+                                <span data-view="pacing" hidden><b>Pacing</b> (10 numbers): cuts per minute, shot lengths,
+                                    and whether the cutting speeds up toward the end.</span>
+                                <span data-view="audio" hidden><b>Sound</b> (9 numbers): how loud, how often it drops to
+                                    quiet, how wide the swings are, and how many hits and beats.</span>
+                                <span data-view="story" hidden><b>Story</b> (8 numbers): how much of the trailer comes from
+                                    the film, from which part, and in what order.</span>
+                                <span data-view="visual" hidden><b>Visuals</b> (21 numbers): what is on screen (guns,
+                                    chases, kisses, crowds, night) and how wide the shots are.</span>
+                                <span data-view="talk" hidden><b>Dialogue</b> is just 2 numbers: how much of the trailer
+                                    has someone talking, and words per minute. So its new map is close to plotting those
+                                    two directly (the far-off specks barely talk), and it's the one view where the two
+                                    groups really split (silhouette 0.48).</span>
+                                <span id="view-note-fixed" hidden>Same map: dots stay where All puts them, only the
+                                    colors come from these features. Set Map → New map to place them by these features
+                                    alone.</span>
                             </p>
                             <div id="legend-hint" style="font-size: 0.75rem; color: var(--muted); margin-top: 4px;">
                                 Click a group to see its profile. Cmd/Ctrl+click to pin multiple trailers.

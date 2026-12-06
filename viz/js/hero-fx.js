@@ -590,13 +590,16 @@
         layer.classList.remove("is-playing");
     }
 
+    // the whole drop plays SPEED times faster than the physics clock (same paths, just quicker)
+    var SPEED = 1.25, MS = 1000 / SPEED;
+
     function play() {
         stop();
         if (reduceMotion.matches || !items.length) return;
         var run = playing = ++runs;
         layer.classList.add("is-playing");
         items.forEach(function (it) {
-            var p = it.p, opts = { delay: p.t0 * 1000, duration: (p.t1 - p.t0) * 1000, fill: "backwards", easing: "linear" };
+            var p = it.p, opts = { delay: p.t0 * MS, duration: (p.t1 - p.t0) * MS, fill: "backwards", easing: "linear" };
             anims.push(it.el.animate(keyframes(it), opts));
             if (it.arm && it.clap) {
                 // open on the way down, snaps shut on the second touch, one small rebound
@@ -607,7 +610,7 @@
                     { offset: at(p.snap), transform: "rotate(0deg)", easing: "ease-out" },
                     { offset: at(p.snap + 0.07), transform: "rotate(-5deg)", easing: "ease-in" },
                     { offset: 1, transform: "rotate(0deg)" }
-                ], { duration: end * 1000, fill: "backwards" }));
+                ], { duration: end * MS, fill: "backwards" }));
             }
         });
         Promise.all(anims.map(function (a) { return a.finished; })).then(function () {

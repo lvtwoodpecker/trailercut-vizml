@@ -24,6 +24,7 @@ const SECTION_META = {
 let activeSectionId = "top";
 let isSnapping = false;
 let snapLockTimer = null;
+let snapTarget = 0;
 let edgeArmedDir = null; // "up" | "down" | null
 
 let upTimer = null;
@@ -116,6 +117,7 @@ const snapToSection = (target) => {
     edgeDown?.classList.remove("is-shown");
 
     // no behavior here: the container's CSS decides (smooth, or instant under prefers-reduced-motion)
+    snapTarget = Math.min(target.offsetTop, root.scrollHeight - root.clientHeight);
     root.scrollTo({ top: target.offsetTop });
     flashSectionRail();
 
@@ -125,10 +127,19 @@ const snapToSection = (target) => {
     if (frame) frame.contentWindow?.focus();
     else if (document.activeElement?.tagName === "IFRAME") document.activeElement.blur();
 
-    snapLockTimer = setTimeout(() => {
-        isSnapping = false;
-    }, 700);
+    // the lock lasts until the page arrives (see the scroll listener below), 900 ms at most
+    snapLockTimer = setTimeout(endSnap, 900);
+    if (Math.abs(root.scrollTop - snapTarget) < 2) endSnap();
 };
+
+const endSnap = () => {
+    isSnapping = false;
+    clearTimeout(snapLockTimer);
+};
+
+root?.addEventListener("scroll", () => {
+    if (isSnapping && Math.abs(root.scrollTop - snapTarget) < 2) endSnap();
+}, { passive: true });
 
 const stepSection = (direction) => {
     if (isSnapping) return;
@@ -170,100 +181,86 @@ const innerScroller = (el, doc, dir) => {
 // keys that move the page, and which way
 const KEY_DIR = { PageDown: 1, ArrowDown: 1, " ": 1, End: 1, PageUp: -1, ArrowUp: -1, Home: -1 };
 
-// One gesture moves one section. Once a wheel gesture has moved a section, the rest of it (momentum, a long
-// spin) is swallowed until the wheel pauses, in whichever page it lands in, so it can't scroll on or skip.
-let swallowUntilPause = false;
-let lastAnyWheel = 0;
+// --- Wheel gestures ---
+// A wheel has no "fingers down / fingers up", so a gesture is read off its events, on one clock for the home
+// page and every embedded page (the momentum of a gesture runs on into whichever page it lands in). A new gesture
+// starts after a pause, when the push swells again inside the last one's momentum (a second flick), or when the
+// wheel turns round for real (not the small bounce some trackpads send as the fingers lift).
+const GESTURE_GAP = 140;   // ms without an event
+const STEP_PUSH = 40;      // px of push at a page's edge (or on the home screen) that moves one section
+const EDGE_STOP = 0.2;     // a gesture that scrolled more than this share of a page stops at its edge
+const newGesture = (t, dir, abs) => ({ t, dir, peak: abs, low: abs, back: 0, backN: 0, push: 0, inner: 0, done: false });
+let G = newGesture(-1e9, 0, 0);
+
+const readGesture = (e, win) => {
+    const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? win.innerHeight : 1;
+    const abs = Math.abs(e.deltaY * unit), dir = Math.sign(e.deltaY);
+    const t = win.performance.timeOrigin + e.timeStamp;
+    const gap = t - G.t;
+    G.t = t;
+    if (!dir) return null;
+    if (gap > GESTURE_GAP) {
+        G = newGesture(t, dir, abs);
+    } else if (dir !== G.dir) {
+        G.back += abs; G.backN += 1;
+        if (G.back < 24 && G.backN < 3) return null;   // a bounce
+        G = newGesture(t, dir, abs);
+    } else if (G.low < G.peak * 0.5 && abs > G.low * 2.5 + 8) {
+        G = newGesture(t, dir, abs);                    // a new flick inside the old one's momentum
+    } else {
+        G.back = 0; G.backN = 0;
+        if (abs >= G.peak) { G.peak = abs; G.low = abs; } else G.low = Math.min(G.low, abs);
+    }
+    return { dir, abs };
+};
+
+// The one wheel rule for the home page and the pages in it. A page scrolls as usual. At its edge a gesture moves
+// one section, and the rest of that gesture (its momentum) is swallowed so it can't scroll on or skip a section.
+// A gesture that scrolled a good stretch of the page stops at the edge instead, so a flick through a page doesn't
+// fly on into the next; the next gesture moves on, with no pause needed. One that started at the edge, or only had
+// a few px left to go (a page barely taller than the screen), moves on at once.
+const onWheel = (e, win, doc, isIframe) => {
+    if (e.ctrlKey) return; // pinch zoom
+    const cancel = () => { if (e.cancelable) e.preventDefault(); };
+    // The home page has nothing of its own to scroll but the sections, so it takes every wheel event. It has to
+    // cancel the first one of a gesture: Chrome won't let the rest be cancelled if the first went through.
+    if (!isIframe) cancel();
+
+    const g = readGesture(e, win);
+    if (!g) { if (G.done) cancel(); return; }
+    flashSectionRail();
+    if (isSnapping || G.done) { cancel(); return; }
+
+    if (isIframe) {
+        const t = e.target instanceof win.Element ? e.target : null;
+        const se = doc.scrollingElement || doc.documentElement;
+        const pageCan = g.dir > 0 ? se.scrollTop + se.clientHeight < se.scrollHeight - 1 : se.scrollTop > 1;
+        if (pageCan || (t && innerScroller(t, doc, g.dir))) {
+            G.inner += g.abs;
+            disarmEdge();
+            return;
+        }
+        cancel();
+        if (G.inner > se.clientHeight * EDGE_STOP) {
+            G.done = true;
+            edgeArmedDir = g.dir > 0 ? "down" : "up";
+            flashEdgePill(edgeArmedDir);
+            return;
+        }
+    }
+
+    G.push += g.abs;
+    if (G.push < STEP_PUSH) return;
+    G.done = true;
+    stepSection(g.dir);
+};
 
 // --- Unified Wheel, Touch & Key Controller ---
 const attachSnapController = (win, doc = win.document, isIframe = false, nativeTouch = false) => {
     let touchStartY = 0;
     let touchStartScrollY = 0;
-    let lastWheelEventTime = 0;
-    let gestureBlockedUntilPause = false;
-    let boundaryAccum = 0;
 
-    win.addEventListener("wheel", (e) => {
-        if (e.ctrlKey) return; // pinch zoom
-        const now = Date.now();
-        const quietFor = now - lastAnyWheel;
-        lastAnyWheel = now;
-
-        // The home page itself has nothing to scroll but the sections, so it takes every wheel event. It has to
-        // cancel the first one of a gesture: Chrome won't let the rest be cancelled if the first went through.
-        if (!isIframe) e.preventDefault();
-
-        if (isSnapping || (swallowUntilPause && quietFor < 220)) {
-            if (isIframe && e.cancelable) e.preventDefault();
-            return;
-        }
-        swallowUntilPause = false;
-
-        // Ignore tiny noise (especially finger-lift rebound on trackpads when scrolling up)
-        const threshold = e.deltaY < 0 ? 18 : 6;
-        if (Math.abs(e.deltaY) < threshold) return;
-
-        const isNewGesture = (now - lastWheelEventTime) > 220;
-        lastWheelEventTime = now;
-
-        if (isNewGesture) {
-            gestureBlockedUntilPause = false;
-            boundaryAccum = 0;
-        }
-
-        const dir = e.deltaY > 0 ? "down" : "up";
-        flashSectionRail();
-
-        // Inside an iframe: sample whether the iframe actually scrolls natively
-        if (isIframe) {
-            const beforeY = win.scrollY;
-            setTimeout(() => {
-                const moved = Math.abs(win.scrollY - beforeY) > 1;
-                if (moved) {
-                    // Actively scrolling inside the iframe -> keep boundary disarmed
-                    disarmEdge();
-                    gestureBlockedUntilPause = true;
-                    boundaryAccum = 0;
-                    return;
-                }
-
-                // Iframe is pinned at top (scrollY === 0) or bottom edge:
-                // Step 1: the gesture that scrolled the page to its edge stops there -> show pill, absorb inertia
-                // (a gesture that starts at the edge goes straight to step 2: one gesture, one section)
-                if (gestureBlockedUntilPause) {
-                    edgeArmedDir = dir;
-                    gestureBlockedUntilPause = true;
-                    boundaryAccum = 0;
-                    flashEdgePill(dir);
-                    return;
-                }
-
-                // Step 2: Fresh gesture after pausing at edge -> require deliberate push
-                boundaryAccum += Math.abs(e.deltaY);
-                if (boundaryAccum < 65) {
-                    flashEdgePill(dir);
-                    return;
-                }
-
-                gestureBlockedUntilPause = true;
-                boundaryAccum = 0;
-                swallowUntilPause = true;
-                stepSection(dir === "down" ? 1 : -1);
-            }, 40);
-            return;
-        }
-
-        // Parent window (Home screen): no edge to reach first, a deliberate push moves one section
-        if (gestureBlockedUntilPause) return;
-
-        boundaryAccum += Math.abs(e.deltaY);
-        if (boundaryAccum < 40) return;
-
-        gestureBlockedUntilPause = true;
-        boundaryAccum = 0;
-        swallowUntilPause = true;
-        stepSection(dir === "down" ? 1 : -1);
-    }, { passive: false });
+    win.addEventListener("wheel", (e) => onWheel(e, win, doc, isIframe), { passive: false });
 
     // Keyboard. On the home page every scroll key moves a section (Home and End go to the first and last).
     // Inside an embedded page the keys scroll that page as usual, and only once it is at its end (or top)
@@ -289,7 +286,9 @@ const attachSnapController = (win, doc = win.document, isIframe = false, nativeT
 
         if (t && innerScroller(t, doc, dir)) return;
         const se = doc.scrollingElement || doc.documentElement;
-        const atEdge = dir > 0 ? win.scrollY + win.innerHeight >= se.scrollHeight - 2 : win.scrollY <= 1;
+        // a page key with only a sliver of page left that way moves on, like the wheel
+        const rest = dir > 0 ? se.scrollHeight - se.clientHeight - se.scrollTop : se.scrollTop;
+        const atEdge = rest <= 2 || (e.key !== "ArrowDown" && e.key !== "ArrowUp" && rest < se.clientHeight * EDGE_STOP);
         if (!atEdge) return;
         e.preventDefault();
         stepSection(dir);
@@ -307,8 +306,9 @@ const attachSnapController = (win, doc = win.document, isIframe = false, nativeT
         if (Math.abs(dy) < 55) return;
 
         const beforeY = win.scrollY;
-        // in an embedded page: a swipe that scrolled the page to its edge stops there; one that started there moves on
-        const scrolledToEdge = isIframe && Math.abs(beforeY - touchStartScrollY) > 1;
+        // in an embedded page: a swipe that scrolled a good stretch of the page to its edge stops there; one that
+        // started there, or had only a few px left (the same rule as the wheel), moves on
+        const scrolledToEdge = isIframe && Math.abs(beforeY - touchStartScrollY) > win.innerHeight * EDGE_STOP;
         setTimeout(() => {
             if (isIframe && Math.abs(win.scrollY - beforeY) > 1) {
                 disarmEdge();

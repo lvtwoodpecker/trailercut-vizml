@@ -142,58 +142,73 @@ function story(rows) {
     d3.select("#story-sub").html(`Shots from the start of the film make the trailer ${asOften(first.lift)} as average! A lot of trailers use the final shot, but generally later shots are not used as often.`);
 }
 
-// share of the model's picks that really made the trailer (it picks as many shots as the trailer used);
-// random is the first bar, so the gap reads directly. Older data without "prec" falls back to the lift.
-function models(rows, best) {
+// share of the model's picks that really made the trailer (it picks as many shots as the trailer used), one row
+// per set of model inputs; random is the first bar, so the gap reads directly. Older data without "prec" falls
+// back to the lift. Hovering a row says what that model sees.
+const MODEL_ROWS = {
+    random: ["random picks", "No model: picks shots at random, as many as the trailer used. The floor."],
+    position_only: ["where in the film", "Only where the shot sits in the film: its position (0 to 100%), its act, and where it lines up with the plot synopsis."],
+    length_only: ["shot length", "Only how long the shot lasts, in seconds."],
+    clip_only: ["look of the shot", "Only what the shot looks like: a CLIP image embedding (ViT-B/32) of its three keyframes, cut to 64 PCA components. No hand-made features."],
+    readable: ["tagged features", "Features a person can read: where in the film, shot length, how much the picture changes, shot size (close-up to wide), what's on screen (CLIP zero-shot tags like gun, kiss, night), and dialogue (words, pace, tone)."],
+    full: ["everything", "Tagged features plus the look of the shot."],
+};
+// published exact-match results (full video, other films, mostly CMTD): TGT reimplemented by SSMP 11.5 and 16.0,
+// by MMSC 7.9 and 7.1 (length capped); MMSC 13.9 and 19.9; SSMP 16.2 and 23.7; BEAT 19.3 and 23.3.
+// The line is the median of the four models' midpoints (TGT 14, MMSC 17, SSMP 20, BEAT 21), about 18%:
+// a reference, not a head-to-head (docs/related_work.md).
+const PUB = 0.18;
+const PUB_TIP = "Other published models, same exact-match score, about 18% in the middle:<br>TGT 7 to 16%, MMSC 14 to 20%, SSMP 16 to 24%, BEAT 19 to 23% (2024 to 2026)."
+    + "<br>They see full video and audio with bigger models, on different films (mostly CMTD), so it's a reference, not a head-to-head.";
+function models(rows, cv, nFilms) {
     const hasPrec = rows.every(r => r.prec != null);
-    const all = rows.map(r => ({ level: label(r.name), v: hasPrec ? r.prec : r.lift, lift: r.lift }));
-    if (best && !hasPrec) all.push({ level: `tuned (${best.name})`, v: best.lift, lift: best.lift });
-    const fmt = hasPrec ? d3.format(".0%") : timesN;
+    const all = rows.map(r => ({ key: r.name, level: (MODEL_ROWS[r.name] || [r.name])[0], v: hasPrec ? r.prec : r.lift, lift: r.lift }));
+    const fmt = hasPrec ? d3.format(".1%") : timesN;
     const el = document.getElementById("models");
     const w = Math.max(320, Math.floor(el.getBoundingClientRect().width) || width("models"));
-    const rh = 30, lw = 130, rPad = 56, m = { t: hasPrec ? 24 : 6, b: 42 }, H = all.length * rh + m.t + m.b;
-    const svg = d3.select(el)
-        .attr("viewBox", `0 0 ${w} ${H}`)
-        .attr("width", null)
-        .attr("height", null);
+    const narrow = w < 560, rh = 30, lw = narrow ? 118 : 140, rPad = narrow ? 44 : 56, m = { t: 30, b: 42 }, H = all.length * rh + m.t + m.b;
+    const svg = d3.select(el).attr("viewBox", `0 0 ${w} ${H}`).attr("width", null).attr("height", null);
     svg.selectAll("*").remove();
-    // precision: reach 25% so the published reference line fits
-    const x = d3.scaleLinear([0, Math.max(d3.max(all, r => r.v) * 1.15, hasPrec ? 0.25 : 0)], [lw, w - rPad]).nice();
-    // published exact-match results on other datasets (SSMP, BEAT, MMSC: 16 to 24%), shown as one line at their middle, 20%: a reference, not one of our bars
+    // precision ends at 20%: room for the 18% reference line, every bar still starts at zero
+    const x = d3.scaleLinear([0, hasPrec ? Math.max(0.2, d3.max(all, r => r.v) * 1.1) : d3.max(all, r => r.v) * 1.15], [lw, w - rPad]).nice();
+    x.ticks(4).forEach(t => svg.append("line").attr("class", "gridline")
+        .attr("x1", x(t)).attr("x2", x(t)).attr("y1", m.t).attr("y2", H - m.b));
+    // y axis: the rows are sets of model inputs
+    svg.append("text").attr("class", "lbl-2 axis-title").attr("x", lw - 10).attr("y", m.t - 12).attr("text-anchor", "end").text("model inputs");
+    svg.append("line").attr("class", "domain-y").attr("x1", lw).attr("x2", lw).attr("y1", m.t).attr("y2", H - m.b + 4);
     if (hasPrec) {
-        const PUB = 0.20;
-        const pub = svg.append("g").attr("class", "pub")
-            .on("mousemove", ev => showTip(ev, "Other published models get 16 to 24% exact match, about 20% in the middle (SSMP, BEAT, MMSC, 2025 to 2026).<br>They use more comprehensive data (full video, not three stills per shot) and bigger models, on different films, so it's a reference, not a head-to-head."))
-            .on("mouseleave", hideTip);
-        pub.append("line").attr("class", "pub-tick")
-            .attr("x1", x(PUB)).attr("x2", x(PUB)).attr("y1", m.t - 4).attr("y2", H - m.b);
+        const pub = svg.append("g").attr("class", "pub").on("mousemove", ev => showTip(ev, PUB_TIP)).on("mouseleave", hideTip);
+        pub.append("line").attr("class", "pub-tick").attr("x1", x(PUB)).attr("x2", x(PUB)).attr("y1", m.t - 4).attr("y2", H - m.b);
         pub.append("rect").attr("fill", "transparent")   // wider hover target than the 1.5 px line
-            .attr("x", x(PUB) - 6).attr("width", 12).attr("y", m.t - 18).attr("height", H - m.b - m.t + 18);
-        const lab = pub.append("text").attr("class", "lbl-2").attr("y", m.t - 9).attr("text-anchor", "middle")
-            .attr("x", x(PUB)).text("other models (more data, bigger models): about 20%");
+            .attr("x", x(PUB) - 6).attr("width", 12).attr("y", m.t - 22).attr("height", H - m.b - m.t + 22);
+        const lab = pub.append("text").attr("class", "lbl-2").attr("y", m.t - 12).attr("text-anchor", "middle")
+            .attr("x", x(PUB)).text(narrow ? "published: 18%" : "other published models: about 18%");
         const tw = lab.node().getComputedTextLength();
         lab.attr("x", Math.min(x(PUB), w - 2 - tw / 2));
     }
-    x.ticks(4).forEach(t => svg.append("line")
-        .attr("class", "gridline")
-        .attr("x1", x(t)).attr("x2", x(t))
-        .attr("y1", m.t).attr("y2", H - m.b));
-
-    const g = svg.selectAll("g.row").data(all).join("g")
+    const rnd = all.find(r => r.key === "random");
+    const g = svg.selectAll("g.row").data(all).join("g").attr("class", "row")
         .attr("transform", (_, i) => `translate(0,${m.t + i * rh + rh / 2})`);
     g.append("text").attr("class", "lbl").attr("x", lw - 10).attr("dy", "0.32em").attr("text-anchor", "end").text(r => r.level);
     g.append("path").attr("d", r => bar(x(0), x(r.v), -10, 20)).attr("fill", "var(--pos)")   // 20 px thick, centered on its label
-        .attr("opacity", (_, i) => i === 0 ? 0.35 : 1);
+        .attr("opacity", r => r.key === "random" ? 0.35 : 1);
     g.append("text").attr("class", "lbl-2").attr("x", r => x(r.v) + 6).attr("dy", "0.32em").text(r => fmt(r.v));
+    g.append("rect").attr("class", "hit").attr("x", 0).attr("width", w).attr("y", -rh / 2).attr("height", rh)
+        .on("mousemove", (ev, r) => {
+            g.attr("opacity", z => z === r ? 1 : 0.45);
+            const score = hasPrec ? `${fmt(r.v)} of its picks made the trailer` : `${timesN(r.lift)} random`;
+            const vsRnd = hasPrec && rnd && r !== rnd ? `, ${d3.format(".1f")(r.v / rnd.v)}x random` : "";
+            showTip(ev, `<b>${esc(r.level)}</b><br>${(MODEL_ROWS[r.key] || ["", ""])[1]}<br>${score}${vsRnd}`);
+        })
+        .on("mouseleave", () => { g.attr("opacity", 1); hideTip(); });
     svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b + 4})`)
         .call(d3.axisBottom(x).ticks(4).tickFormat(hasPrec ? d3.format(".0%") : d3.format("d")).tickSizeOuter(0));
     svg.append("text").attr("class", "lbl-2").attr("x", w - rPad).attr("y", H - 2).attr("text-anchor", "end")
         .text(hasPrec ? "share of picks that made the trailer" : "times as many hits as random picks");
+    // table view
+    table("models", [["model inputs", r => r.level], ["what it sees", r => (MODEL_ROWS[r.key] || ["", ""])[1]],
+    [hasPrec ? "picks that made the trailer" : "vs random", r => fmt(r.v)]], all);
 }
-const label = n => ({
-    random: "random", position_only: "where in the film", length_only: "shot length",
-    clip_only: "look of the shot", readable: "tagged features", full: "everything"
-}[n] || n);
 
 // glass-box model (EBM): odds of making the trailer as one feature changes, others held fixed
 function ebm(curves, lift) {
@@ -284,15 +299,14 @@ const DECADE_EXPLAIN = {
     cuts: "How many times a minute the trailer cuts to a new shot.",
     fast: "Share of trailers that feature quick cuts.",
     ending: "How much of a typical trailer comes from the last quarter of the movie.",
-    shape: "Share of 10 s pieces a video model judged as conflict, from the trailer's start to its end. One row per decade.",
+    found: "How much our model matched trailer shots to the film. Most of the misses came from title cards, logos, or alternate takes.",
     music: "How much of the trailer has music playing.",
     dark: "Share of trailers with scary or angry music (judged by our model)",
     boom: "Share of trailers with at least one big \"BWOMP\" or \"swoosh\" you hear in all trailers these days.",
     orchestra: "Share of trailers where we hear a classic orchestra at some point (strings, brass, etc.)",
 };
 
-// one small chart per series, decades on x; a share reads as %, a count as a plain number. The shape of a trailer
-// (kind "arc") is a ridgeline instead, one row per decade.
+// one small chart per series, decades on x; a share reads as %, a count as a plain number
 function decades(series) {
     const box = d3.select("#decades").html("");
     if (!series || !series.length) { d3.select("#decades-sec").style("display", "none"); return; }
@@ -300,7 +314,6 @@ function decades(series) {
         const cell = box.append("div");
         cell.append("h3").text(sr.label);
         if (DECADE_EXPLAIN[sr.key]) cell.append("p").attr("class", "explain").text(DECADE_EXPLAIN[sr.key]);
-        if (sr.kind === "arc") { ridges(cell, sr.rows, { step: 18, labelW: 38 }); return; }
         const w = cell.node().clientWidth || 240, H = 150, m = { l: 38, r: 10, t: 8, b: 22 };
         const svg = cell.append("svg").attr("width", w).attr("height", H);
         const pts = sr.pts, fmt = sr.unit === "%" ? d3.format(".0%") : d3.format(".0f");
@@ -318,122 +331,143 @@ function decades(series) {
             .on("mousemove", (ev, p) => showTip(ev, `<b>${fmt(p.v)}</b> ${p.dec}s<br>${p.n} trailers`))
             .on("mouseleave", hideTip);
     });
-    const lines = series.filter(sr => sr.pts);
-    table("decades", [["", r => r.label], ...lines[0].pts.map(p => [`${p.dec}s`, r => {
+    table("decades", [["", r => r.label], ...series[0].pts.map(p => [`${p.dec}s`, r => {
         const q = r.pts.find(z => z.dec === p.dec); return q ? (r.unit === "%" ? d3.format(".0%") : d3.format(".0f"))(q.v) : "";
-    }])], lines);
-    const arc = series.find(sr => sr.kind === "arc");
-    if (arc) arcTable("decades", arc.rows, "shape of a trailer, by decade");
+    }])], series);
 }
 
-// ---- the shape of a trailer (video model's craft judgments, one per 10 s piece) ----
+// ---- across genres: every genre with enough trailers against all trailers (a heatmap), then the shape of a trailer
+// (what each tenth is doing, from the video model's 10 s judgments) and how much of its middle is conflict, by genre.
+// One table for the section: a row per genre, with the shape's numbers in a note under it.
 const pc = d3.format(".0%");
+const signed = v => { const n = Math.round(100 * v); return `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n)}`; };
 const binName = p => `${Math.round(100 * (p.x - 0.05))} to ${Math.round(100 * (p.x + 0.05))}% in`;
-const conflict = p => p.role.conflict || 0;
-const cards = p => p.role.cards || 0;
-const tenseDark = p => (p.picture.tense || 0) + (p.picture.dark || 0);
-// a ridgeline: one row per group, the area is the share of pieces judged conflict along the trailer (same height
-// scale in every chart), the peak written on the right; hovering a row gives that point's full breakdown
-const ARC_AMP = 26;   // px for 25%
-function ridges(cell, rows, o) {
-    const step = o.step, max = Math.max(0.25, d3.max(rows, r => d3.max(r.pts, conflict)));
-    const m = { l: o.labelW, r: 34, t: Math.max(12, ARC_AMP * max / 0.25 - step + 12), b: 22 };
-    const w = cell.node().clientWidth || 240, H = m.t + rows.length * step + m.b;
-    const svg = cell.append("svg").attr("width", w).attr("height", H).attr("class", "ridges");
-    const x = d3.scaleLinear([0, 1], [m.l, w - m.r]), h = d3.scaleLinear([0, 0.25], [0, ARC_AMP]);
-    const base = i => m.t + (i + 1) * step;
-    svg.append("text").attr("class", "lbl-2").attr("x", w - 2).attr("y", m.t - 6).attr("text-anchor", "end").text("peak");
-    rows.forEach((r, i) => {
-        const g = svg.append("g").attr("class", "ridge");
-        g.append("line").attr("class", "gridline").attr("x1", m.l).attr("x2", w - m.r).attr("y1", base(i)).attr("y2", base(i));
-        g.append("path").attr("class", "ridge-area")
-            .attr("d", d3.area().x(p => x(p.x)).y0(base(i)).y1(p => base(i) - h(conflict(p))).curve(d3.curveMonotoneX)(r.pts));
-        g.append("path").attr("class", "ridge-line")
-            .attr("d", d3.line().x(p => x(p.x)).y(p => base(i) - h(conflict(p))).curve(d3.curveMonotoneX)(r.pts));
-        g.append("text").attr("class", "lbl-2").attr("x", m.l - 6).attr("y", base(i)).attr("dy", "-0.2em").attr("text-anchor", "end").text(r.name);
-        g.append("text").attr("class", "lbl-2").attr("x", w - 2).attr("y", base(i)).attr("dy", "-0.2em").attr("text-anchor", "end").text(pc(d3.max(r.pts, conflict)));
-    });
-    svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`)
-        .call(d3.axisBottom(x).tickValues([0, 0.5, 1]).tickFormat(t => t === 0 ? "start" : t === 1 ? "end" : "middle").tickSizeOuter(0));
-    const dot = svg.append("circle").attr("r", 3.5).attr("fill", "var(--pos)").attr("stroke", "var(--surface)").attr("stroke-width", 1.5).style("display", "none");
-    svg.selectAll("rect.hit").data(rows).join("rect").attr("class", "hit").attr("x", m.l).attr("width", w - m.l - m.r)
-        .attr("y", (_, i) => base(i) - step).attr("height", step)
-        .on("mousemove", (ev, r) => {
-            const i = rows.indexOf(r), k = Math.max(0, Math.min(r.pts.length - 1, Math.floor(x.invert(d3.pointer(ev)[0]) * r.pts.length))), p = r.pts[k];
-            dot.style("display", null).attr("cx", x(p.x)).attr("cy", base(i) - h(conflict(p)));
-            showTip(ev, `<b>${esc(r.name)}, ${binName(p)}</b><br>conflict ${pc(conflict(p))}, setup ${pc(p.role.setup || 0)}, title and cards ${pc(cards(p))}`
-                + `<br>music: tense ${pc(p.music.tense || 0)}, epic ${pc(p.music.epic || 0)}<br>picture: tense or dark ${pc(tenseDark(p))}`
-                + `<br>${d3.format(",")(p.n)} pieces from ${d3.format(",")(r.n)} trailers`);
-        })
-        .on("mouseleave", () => { dot.style("display", "none"); hideTip(); });
-}
-// its table: one row per point of the trailer, conflict for each group; the first group also gets its other judgments
-function arcTable(id, rows, name) {
-    const first = rows[0], more = rows.length > 1 && first.name === "all trailers";
-    table(id, [["point in trailer", k => binName(first.pts[k])],
-    ...rows.map(r => [`conflict: ${r.name}`, k => pc(conflict(r.pts[k]))]),
-    ...(more ? [["all: title and cards", k => pc(cards(first.pts[k]))], ["all: epic music", k => pc(first.pts[k].music.epic || 0)],
-    ["all: tense or dark picture", k => pc(tenseDark(first.pts[k]))]] : [])], first.pts.map((_, k) => k), name);
-}
+// the heatmap's neutral midpoint (and "could be chance"), and the share of the stack that is plain setup
+const NEUTRAL = "color-mix(in oklab, var(--muted) 16%, var(--surface))";
+const ROLES = [   // top to bottom in the stack and in its legend; conflict sits on the baseline, title cards hang from the top
+    { key: "cards", name: "title cards", fill: "var(--c5)" },
+    { key: "setup", name: "setup", fill: "color-mix(in oklab, var(--muted) 40%, var(--surface))" },
+    { key: "montage", name: "montage", fill: "var(--c4)" },
+    { key: "conflict", name: "conflict", fill: "var(--c3)" },
+];
+const clear = v => v.lo > 0 || v.hi < 0;
 
-// ---- across genres: three genres against all trailers, one chart each, plus the shape of a trailer by genre ----
-// Each bar is how many percentage points more (right) or fewer (left) of the genre's trailers have a trait than
-// all trailers, with its 95% interval; grey when the interval crosses zero. Same measures, order and scale in
-// every chart, so a row compares across them; hovering a row lights it up in all three.
-const GENRE_EXPLAIN = {
-    Horror: "Darker and quieter: more intense, more action, more dark music, less talk.",
-    Action: "Faster and louder: more fast cuts, more booms and whooshes, more dark music.",
-    Comedy: "The opposite: lighter, more talk, less action, fewer shots from late in the film.",
-    shape: "Share of 10 s pieces a video model judged as conflict, from the trailer's start to its end. One row per genre.",
-};
-const signed = v => { const n = Math.round(100 * v); return `${n > 0 ? "+" : n < 0 ? "\u2212" : ""}${Math.abs(n)}`; };
 function genres(G) {
     const box = d3.select("#genres").html("");
     if (!G || !G.groups || !G.groups.length) { d3.select("#genres-sec").style("display", "none"); return; }
-    const M = G.measures, byKey = Object.fromEntries(M.map(mm => [mm.key, mm]));
-    const D = Math.ceil(10 * d3.max(G.groups, g => d3.max(g.vals, v => Math.max(Math.abs(v.lo), Math.abs(v.hi))))) / 10;
-    const side = v => v.lo > 0 ? "var(--pos)" : v.hi < 0 ? "var(--neg)" : "var(--muted)";
-    const light = k => box.selectAll(".frow").attr("opacity", v => !k || v.key === k ? 1 : 0.3);
-    const labelW = Math.min(150, labelsW(M.map(mm => mm.label), "lbl-2") + 10);
-    G.groups.forEach(gr => {
-        const cell = box.append("div");
-        cell.append("h3").text(`${gr.genre} trailers`);
-        if (GENRE_EXPLAIN[gr.genre]) cell.append("p").attr("class", "explain").text(GENRE_EXPLAIN[gr.genre]);
-        const rh = 16, m = { l: labelW, r: 30, t: 4, b: 22 };
-        const w = cell.node().clientWidth || 240, H = M.length * rh + m.t + m.b;
-        const svg = cell.append("svg").attr("width", w).attr("height", H);
-        const x = d3.scaleLinear([-D, D], [m.l, w - m.r]);
-        const tstep = w - m.l - m.r < 150 ? 0.4 : 0.2, ticks = [-0.4, -0.2, 0, 0.2, 0.4].filter(t => Math.abs(t) <= D && Math.abs(t / tstep - Math.round(t / tstep)) < 1e-9);
-        ticks.forEach(t => svg.append("line").attr("class", t === 0 ? "ref" : "gridline").attr("x1", x(t)).attr("x2", x(t)).attr("y1", m.t).attr("y2", H - m.b));
-        const y = d3.scaleBand(M.map(mm => mm.key), [m.t, H - m.b]).padding(0.3);
-        const row = svg.selectAll("g.frow").data(gr.vals).join("g").attr("class", "frow");
-        row.append("text").attr("class", "lbl-2").attr("x", m.l - 6).attr("y", v => y(v.key) + y.bandwidth() / 2).attr("dy", "0.32em")
-            .attr("text-anchor", "end").text(v => byKey[v.key].label);
-        row.append("path").attr("fill", side).attr("d", v => bar(x(0), x(v.d), y(v.key), y.bandwidth()));
-        row.append("line").attr("class", "fci").attr("x1", v => x(v.lo)).attr("x2", v => x(v.hi))
-            .attr("y1", v => y(v.key) + y.bandwidth() / 2).attr("y2", v => y(v.key) + y.bandwidth() / 2);
-        row.append("text").attr("class", "lbl-2").attr("x", w - 2).attr("y", v => y(v.key) + y.bandwidth() / 2).attr("dy", "0.32em")
-            .attr("text-anchor", "end").text(v => signed(v.d));
-        svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`)
-            .call(d3.axisBottom(x).tickValues(ticks).tickFormat(t => t === 0 ? "all" : signed(t)).tickSizeOuter(0));
-        svg.selectAll("rect.hit").data(gr.vals).join("rect").attr("class", "hit").attr("x", 0).attr("width", w)
-            .attr("y", v => y(v.key) - y.step() * y.paddingInner() / 2).attr("height", y.step())
-            .on("mousemove", (ev, v) => {
-                light(v.key);
-                showTip(ev, `<b>${esc(gr.genre)}: ${esc(byKey[v.key].label)}</b><br>${pc(v.v)} of its trailers vs ${pc(byKey[v.key].all)} of all trailers`
-                    + ` (${signed(v.d)} points)<br>95% interval ${signed(v.lo)} to ${signed(v.hi)} points<br>${d3.format(",")(gr.n)} trailers`);
-            })
-            .on("mouseleave", () => { light(null); hideTip(); });
+    d3.select("#genres-sub").text(`Every genre with ${G.min_n || 50} or more trailers. A film counts in each of its genres.`);
+    heatmap(box.append("div").attr("class", "hm-cell"), G);
+    const S = G.shape && G.shape.pts ? G.shape : null;   // older data had a list of ridgeline rows here
+    if (S) { shapeStack(box.append("div"), S); middleBars(box.append("div"), S); }
+    const byGenre = Object.fromEntries(G.groups.map(g => [g.genre, g]));
+    const mid = S ? Object.fromEntries(S.middle.map(r => [r.genre, r])) : {};
+    const rows = [{ genre: "all trailers", n: G.trailers, base: true }, ...G.groups];
+    table("genres", [["", r => r.genre], ["trailers", r => d3.format(",")(r.n)],
+    ...G.measures.map(m => [m.label, r => {
+        if (r.base) return pc(m.all);
+        const v = byGenre[r.genre].vals.find(z => z.key === m.key); return v ? `${pc(v.v)} (${signed(v.d)})` : "";
+    }]),
+    ...(S ? [["conflict in the middle", r => r.base ? pc(S.middle_all.v) : mid[r.genre] ? pc(mid[r.genre].v) : ""]] : [])], rows);
+    if (S) d3.select("#genres-sec details.tbl").append("p").attr("class", "note").text("Each tenth of a trailer, start to end. "
+        + ROLES.map(r => `${cap(r.name)}: ${S.pts.map(p => Math.round(100 * (p.role[r.key] || 0))).join(", ")}%.`).join(" "));
+}
+
+// genres down, traits across; a cell is how many points more (blue) or fewer (red) of the genre's trailers have the
+// trait than all trailers, darker for bigger; a cell whose 95% interval crosses zero is neutral gray with a faded value
+function heatmap(cell, G) {
+    const M = G.measures, rows = G.groups, byKey = Object.fromEntries(M.map(m => [m.key, m]));
+    cell.append("h3").text("more or fewer than all trailers, in points");
+    cell.append("p").attr("class", "explain").text("Blue: more of a genre's trailers have it. Red: fewer. Gray: could be chance.");
+    const w = cell.node().clientWidth || 600, labelW = labelsW(rows.map(g => g.genre), "lbl-2") + 10;
+    // column names on one or two lines; when a line still doesn't fit its column, they stand upright
+    const cw = (w - labelW) / M.length;
+    const wrap = t => { const ws = t.split(" "); if (ws.length < 2 || labelsW([t], "lbl-2") < cw - 14) return [t]; const k = Math.ceil(ws.length / 2); return [ws.slice(0, k).join(" "), ws.slice(k).join(" ")]; };
+    const upright = labelsW(M.flatMap(m => wrap(m.label)), "lbl-2") > cw - 6;
+    const head = upright ? labelsW(M.map(m => m.label), "lbl-2") + 8 : 34, rh = w > 500 ? 30 : 26, H = head + rows.length * rh;
+    const svg = cell.append("svg").attr("width", w).attr("height", H).attr("class", "hm");
+    const x = d3.scaleBand(M.map(m => m.key), [labelW, w]), y = d3.scaleBand(rows.map(g => g.genre), [head, H]);
+    const D = Math.max(0.1, d3.max(rows, g => d3.max(g.vals.filter(clear), v => Math.abs(v.d))) || 0);
+    const strength = v => Math.min(1, Math.abs(v.d) / D);
+    const fill = v => clear(v) ? `color-mix(in oklab, ${v.d > 0 ? "var(--pos)" : "var(--neg)"} ${Math.round(18 + 72 * strength(v))}%, ${NEUTRAL})` : NEUTRAL;
+    M.forEach(m => {
+        const t = svg.append("text").attr("class", "lbl-2");
+        if (upright) t.attr("transform", `translate(${x(m.key) + x.bandwidth() / 2},${head - 6}) rotate(-90)`).attr("dy", "0.32em").text(m.label);
+        else t.attr("text-anchor", "middle").selectAll("tspan").data(wrap(m.label)).join("tspan")
+            .attr("x", x(m.key) + x.bandwidth() / 2).attr("y", (_, i, a) => head - 8 - (a.length - 1 - i) * 13).text(d => d);
     });
-    if (G.shape) {
-        const cell = box.append("div");
-        cell.append("h3").text("the shape of a trailer");
-        cell.append("p").attr("class", "explain").text(GENRE_EXPLAIN.shape);
-        ridges(cell, G.shape, { step: 26, labelW: Math.min(90, labelsW(G.shape.map(r => r.name), "lbl-2") + 10) });
-    }
-    table("genres", [["", r => r.label], ["all trailers", r => pc(r.all)],
-    ...G.groups.map(gr => [gr.genre, r => { const v = gr.vals.find(z => z.key === r.key); return v ? `${pc(v.v)} (${signed(v.d)})` : ""; }])], M);
-    if (G.shape) arcTable("genres", G.shape, "shape of a trailer, by genre");
+    const row = svg.selectAll("g.hm-row").data(rows).join("g").attr("class", "hm-row").attr("transform", g => `translate(0,${y(g.genre)})`);
+    row.append("text").attr("class", "lbl-2").attr("x", labelW - 8).attr("y", rh / 2).attr("dy", "0.32em").attr("text-anchor", "end").text(g => g.genre);
+    const c = row.selectAll("g.hm-c").data(g => g.vals.map(v => ({ ...v, g }))).join("g").attr("class", "hm-c")
+        .attr("transform", v => `translate(${x(v.key)},0)`);
+    c.append("rect").attr("x", 1).attr("y", 1).attr("width", x.bandwidth() - 2).attr("height", rh - 2).attr("rx", 3).style("fill", fill);
+    c.append("text").attr("x", x.bandwidth() / 2).attr("y", rh / 2).attr("dy", "0.32em").attr("text-anchor", "middle")
+        .attr("class", v => !clear(v) ? "hm-v faint" : strength(v) > 0.55 ? "hm-v strong" : "hm-v").text(v => signed(v.d));
+    c.on("mousemove", function (ev, v) {
+        svg.selectAll("g.hm-c").classed("on", false); d3.select(this).classed("on", true);
+        showTip(ev, `<b>${esc(v.g.genre)}: ${esc(byKey[v.key].label)}</b><br>${pc(v.v)} of its trailers vs ${pc(byKey[v.key].all)} of all trailers`
+            + ` (${signed(v.d)} points)<br>95% interval ${signed(v.lo)} to ${signed(v.hi)} points${clear(v) ? "" : ", could be chance"}<br>${d3.format(",")(v.g.n)} trailers`);
+    }).on("mouseleave", function () { d3.select(this).classed("on", false); hideTip(); });
+}
+
+// what each tenth of a trailer is doing: one bar per tenth, start to end, split into the video model's jobs (100%)
+function shapeStack(cell, S) {
+    cell.append("h3").text("what each part of a trailer is doing");
+    const end = S.pts[S.pts.length - 1], peak = d3.max(S.pts, p => p.role.conflict || 0);
+    cell.append("p").attr("class", "explain").text(`A video model watched every 10 seconds of ${d3.format(",")(S.trailers)} trailers and said what that piece is doing. `
+        + `Title cards fill ${pc(end.role.cards || 0)} of the last tenth, conflict peaks at ${pc(peak)} in the middle. Genres share this shape, except for how much conflict fills the middle.`);
+    const lg = cell.append("div").attr("class", "legend");
+    ROLES.forEach(r => { const it = lg.append("span"); it.append("i").style("background", r.fill); it.append("span").text(r.name); });
+    const w = cell.node().clientWidth || 300, H = 170, m = { l: 34, r: 4, t: 4, b: 22 };
+    const svg = cell.append("svg").attr("width", w).attr("height", H);
+    const x = d3.scaleBand(S.pts.map(p => p.x), [m.l, w - m.r]).paddingInner(0.12), y = d3.scaleLinear([0, 1], [H - m.b, m.t]);
+    const order = ROLES.slice().reverse();   // bottom to top
+    const col = svg.selectAll("g.col").data(S.pts).join("g").attr("class", "col").attr("transform", p => `translate(${x(p.x)},0)`);
+    col.each(function (p) {
+        let acc = 0;
+        order.forEach(r => {
+            const v = p.role[r.key] || 0, y0 = y(acc), y1 = y(acc + v); acc += v;
+            if (y0 - y1 > 0.5) d3.select(this).append("rect").attr("class", "seg").attr("y", y1).attr("height", y0 - y1).attr("width", x.bandwidth()).style("fill", r.fill);
+        });
+    });
+    svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues([0, 0.5, 1]).tickFormat(pc).tickSizeOuter(0));
+    svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`)
+        .call(d3.axisBottom(x).tickValues([S.pts[0].x, end.x]).tickFormat(t => t === end.x ? "end" : "start").tickSizeOuter(0));
+    col.append("rect").attr("class", "hit").attr("y", m.t).attr("height", H - m.t - m.b).attr("width", x.bandwidth())
+        .on("mousemove", (ev, p) => {
+            col.attr("opacity", q => q === p ? 1 : 0.45);
+            showTip(ev, `<b>${binName(p)}</b><br>` + ROLES.map(r => `${r.name} ${pc(p.role[r.key] || 0)}`).join("<br>") + `<br>${d3.format(",")(p.n)} pieces`);
+        })
+        .on("mouseleave", () => { col.attr("opacity", 1); hideTip(); });
+}
+
+// conflict in the middle of the trailer (20 to 80% in), by genre: bars from zero with their 95% interval, all trailers as a line
+function middleBars(cell, S) {
+    const rows = S.middle, all = S.middle_all, top = rows[0], low = rows[rows.length - 1];
+    cell.append("h3").text("conflict in the middle, by genre");
+    cell.append("p").attr("class", "explain").text(`Share of the middle of the trailer (${pc(S.mid[0])} to ${pc(S.mid[1])} in) judged conflict. `
+        + `${top.genre}: ${pc(top.v)}, ${low.genre}: ${pc(low.v)}.`);
+    const labelW = labelsW(rows.map(r => r.genre), "lbl-2") + 10, rh = 18, m = { l: labelW, r: 34, t: 14, b: 22 };
+    const w = cell.node().clientWidth || 300, H = rows.length * rh + m.t + m.b;
+    const svg = cell.append("svg").attr("width", w).attr("height", H);
+    const x = d3.scaleLinear([0, Math.ceil(20 * d3.max(rows, r => r.hi)) / 20], [m.l, w - m.r]), y = d3.scaleBand(rows.map(r => r.genre), [m.t, H - m.b]).padding(0.3);
+    const ticks = x.ticks(w - m.l - m.r < 160 ? 2 : 4);
+    ticks.forEach(t => svg.append("line").attr("class", "gridline").attr("x1", x(t)).attr("x2", x(t)).attr("y1", m.t).attr("y2", H - m.b));
+    const row = svg.selectAll("g.mrow").data(rows).join("g").attr("class", "mrow");
+    row.append("text").attr("class", "lbl-2").attr("x", m.l - 6).attr("y", r => y(r.genre) + y.bandwidth() / 2).attr("dy", "0.32em").attr("text-anchor", "end").text(r => r.genre);
+    row.append("path").style("fill", "var(--c3)").attr("d", r => bar(x(0), x(r.v), y(r.genre), y.bandwidth()));
+    row.append("line").attr("class", "fci").attr("x1", r => x(r.lo)).attr("x2", r => x(r.hi))
+        .attr("y1", r => y(r.genre) + y.bandwidth() / 2).attr("y2", r => y(r.genre) + y.bandwidth() / 2);
+    row.append("text").attr("class", "lbl-2").attr("x", w - 2).attr("y", r => y(r.genre) + y.bandwidth() / 2).attr("dy", "0.32em").attr("text-anchor", "end").text(r => pc(r.v));
+    svg.append("line").attr("class", "ref").attr("x1", x(all.v)).attr("x2", x(all.v)).attr("y1", m.t - 4).attr("y2", H - m.b);
+    svg.append("text").attr("class", "lbl-2").attr("x", x(all.v)).attr("y", m.t - 6).attr("text-anchor", "middle").text("all");
+    svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(ticks).tickFormat(pc).tickSizeOuter(0));
+    svg.selectAll("rect.hit").data(rows).join("rect").attr("class", "hit").attr("x", 0).attr("width", w)
+        .attr("y", r => y(r.genre) - y.step() * y.paddingInner() / 2).attr("height", y.step())
+        .on("mousemove", (ev, r) => {
+            row.attr("opacity", q => q === r ? 1 : 0.45);
+            showTip(ev, `<b>${esc(r.genre)}</b>: ${pc(r.v)} of the middle is conflict vs ${pc(all.v)} for all trailers<br>95% interval ${pc(r.lo)} to ${pc(r.hi)}<br>${d3.format(",")(r.n)} trailers`);
+        })
+        .on("mouseleave", () => { row.attr("opacity", 1); hideTip(); });
 }
 
 // how much of the story trailers give away (video model, 30 s pieces against the film's plot points); hidden until
@@ -499,11 +533,14 @@ function stars(S) {
 d3.json(`${(window.SITE && window.SITE.data) || "data/"}rq1.json`).then(D => {
     d3.select("#lede").text(`How often each kind of shot makes the trailer across ${d3.format(",")(D.n_films)} films.`);
     const draw = () => {
-        if (D.heldout && D.heldout.models) models(D.heldout.models);
-        else if (D.models) models(D.models, D.best_model);
-        if (D.heldout) {
-            d3.select("#models-sub").text(`For each film, the model picks the same number of shots as the real trailer. We then test it on ${D.heldout.test_films} films to see how many it got right.`);
-            d3.select("#heldout-sub").text(``);
+        // the headline is cross-validation over every film; the locked test (films never used while building it) is in the note
+        const cv = D.models && D.models.every(r => r.prec != null) ? D.models : (D.heldout && D.heldout.models) || D.models;
+        if (cv) models(cv, D.models_cv, D.n_films);
+        if (cv === D.models && D.models_cv) {
+            d3.select("#models-sub").text(`For each film, a LightGBM model picks as many shots as the real trailer used, and we count how many really made it. `
+                + `Each film is scored by a model that never saw it (${D.models_cv.folds}-fold cross-validation over ${d3.format(",")(D.n_films)} films, grouped by film).`);
+            const full = D.heldout && D.heldout.models && D.heldout.models.find(r => r.name === "full");
+            d3.select("#heldout-sub").text(full ? `On ${D.heldout.test_films} films we locked away before building anything: ${d3.format(".1%")(full.prec)}.` : "");
         }
         ebm(D.ebm, D.ebm_lift);
         story(D.story);
@@ -513,10 +550,7 @@ d3.json(`${(window.SITE && window.SITE.data) || "data/"}rq1.json`).then(D => {
         dotPlot("content", D.content, 120);
         d3.select("#content-sub").text("");
         stars(D.stars);
-        // the shape-of-a-trailer ridgeline sits apart in the data (decades_arc) and goes back in at its slot
-        const arc = D.decades_arc, dec = (D.decades || []).slice();
-        if (arc) dec.splice(Math.min(arc.at, dec.length), 0, arc);
-        decades(dec);
+        decades(D.decades);
         genres(D.genres);
         spoilers(D.spoilers);
     };

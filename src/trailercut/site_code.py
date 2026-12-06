@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 VIZ = ROOT / "viz"
 ASSETS = "https://what-makes-the-cut-assets.pages.dev/"
-PAGES = ["index.html", "findings.html", "trailerScope.html", "about.html", "trailerView.html"]
+PAGES = ["index.html", "findings.html", "trailerScope.html", "about.html", "trailerView.html", "proto-judge.html"]
 MARK = "<!-- site-config -->"
 # the Trailer View used to be the home page: send its old links (/?id=...) on
 HOP = '<script>if (new URLSearchParams(location.search).get("id")) location.replace("/trailerView.html" + location.search);</script>'

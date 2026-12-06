@@ -1,6 +1,7 @@
 # Viz design system
 
-The rules the D3 pages (landing page `viz/index.html`, `viz/trailerScope.html`, `viz/trailerView.html`;
+The rules the D3 pages (home `viz/index.html`, `viz/findings.html`, `viz/trailerScope.html`,
+`viz/trailerView.html`, `viz/about.html`;
 their scripts in `viz/js/`, styles in `viz/styles/`) and the static figures (`figures/*.png`)
 follow, the lessons that led to them, and each page's own design decisions (at the end). Method and
 pipeline decisions stay in [design.md](design.md).
@@ -59,7 +60,7 @@ neighbors, not all pairs, so the clickable legend would be how you tell those ap
   genre; a style's profile still has its genre bars. Lost: a per-genre profile opened from the legend,
   which we didn't need. (Before 2026-12-03: one Color entry per genre, then the 3 biggest primary genres
   plus a grey "Other", until primary genre turned out to be alphabetical.)
-**Plain words in the controls.** "Map" (Fixed / Remap by feature), "Features" (All, Pacing, Sound,
+**Plain words in the controls.** "Map" (Same map (recolor) / New map (remap)), "Features" (All, Pacing, Sound,
 Story, Visuals, Dialogue density), "Color: Style / Decade", "Styles"
 in the detail panel (was "Archetype Split"), sentence-case labels. The old copy ("Modality Space", "Residualized (Bias Purged)",
 "Archetype Cluster") stopped readers who don't know the method. The lede states the finding instead
@@ -70,11 +71,20 @@ one: "Map out all the trailers by features!" The legend hint is just "Click a gr
 Cmd/Ctrl+click to pin trailers." in every color mode (the "they stay marked when you switch features"
 part read as jargon).
 
-**Fixed map or remap by feature.** Fixed keeps the All layout and only recolors the dots by the
-chosen feature group's styles; Remap moves the dots to that group's own map and draws dashed trails
-for selected trailers so they can be followed. `TODO(why):` reason for making Fixed the default.
-Reset goes back to Fixed, how the page opens (it used to switch to Remap while the dots stayed in the
-fixed layout). On load the page sets all four menus from its own state, and the menus have
+**Same map or new map** (labels since 2026-12-05; were "Fixed (Recolor Only)" / "Remap by Feature"). Same
+map keeps the All layout and only recolors the dots by the chosen feature group's styles; New map moves the
+dots to that group's own map and draws dashed trails for selected trailers so they can be followed. Both
+stay: the audience is technical, and the pair shows two different things (where, say, fast-cut trailers sit
+in the overall picture vs who the pacing neighbors are). `TODO(why):` reason for making Same map the default.
+Reset goes back to Same map, how the page opens (it used to switch to New map while the dots stayed in the
+fixed layout).
+
+**"How to read the map" popover** (2026-12-05), a button next to the menus. Three short parts: place (UMAP
+keeps neighbors, the axes have no units, only who sits next to whom counts), colors (k-means with k = 2 on
+the features, not on the picture; silhouette 0.10 for All, 0.22 to 0.29 for single groups, 0.48 for
+Dialogue, and HDBSCAN finds no real clumps outside Dialogue, so the two styles are ends of a spectrum), and
+same vs new map. The view notes under the map now give each group's number of features (All 56, Dialogue
+2) and say the Dialogue map is close to plotting its two features directly. On load the page sets all four menus from its own state, and the menus have
 `autocomplete="off"`: browsers restored old menu choices on reload or Back, so the menu and the dots
 disagreed (2026-12-03).
 
@@ -181,3 +191,82 @@ carries. Styles, genre and hover do the explaining.
 `/viz/...` paths, which only exist when serving the repo root; on the public site the pages sit at the
 root. Links are now relative (`trailerView.html`, `trailerScope.html`), and the home page's old-link
 redirect (`/?id=...`) goes to `/trailerView.html` by absolute path so it can't loop.
+
+## Findings page (`viz/findings.html`, `js/findings.js`)
+
+**Model chart: cross-validation is the headline** (2026-12-05). Bars are `rq1.json` `models[].prec`, the
+share of picks that made the trailer, 5-fold cross-validation over all 1,080 films with folds grouped by
+film (`models_cv`). It uses every film and is the number in the comparison with published work
+(`related_work.md` section 4: 15.0%). The locked test (217 films never used while building the model,
+14.5%) is a note under the chart, not the bars. The y axis is titled "model inputs" and rows are plain
+words (random picks, where in the film, shot length, look of the shot, tagged features, everything); the
+hover on a row says what that model sees and its score vs random.
+
+**Reference line at about 18%.** The median of the midpoints of the four published exact-match ranges: TGT
+14 (as reimplemented with exact matching), MMSC 17, SSMP 20, BEAT 21. It replaced the line at about 20%
+(the middle of 16 to 24%, from SSMP, BEAT and MMSC); the new one also counts TGT under exact matching. The
+axis ends at 20% and every bar starts at zero, so 15% vs 18% isn't stretched. The hover says these are other
+films, full video and audio, and bigger models, so a reference, not a head-to-head. The About page's mini
+chart matches: model 15.0% vs random 5.4%, dashed line at 18%.
+
+**Decades are line charts only** (2026-12-05). 8 small line charts with intervals, "trailer shots found in
+the film" back in its slot. The 2026-12-04 version swapped that chart for a ridgeline of the shape of a
+trailer per decade (`decades_arc`); the shape moved to Across genres as one chart.
+
+**Across genres: a heatmap, then the shape of a trailer** (2026-12-05; data decisions in `design.md`).
+- Genre by trait heatmap, every genre with 50+ trailers (15) as rows and the 8 trait shares as columns.
+  Each cell is the genre's difference from all trailers in points, written in the cell; blue = more,
+  red = fewer, deeper with size; gray when the 95% interval crosses zero ("could be chance"). Replaced
+  three genres (Horror, Action, Comedy) each against all trailers, so every genre with enough trailers
+  gets a row.
+- "What each part of a trailer is doing": 100% stacked bars, one per tenth of the trailer, conflict on the
+  baseline and title cards hanging from the top, from the video model's piece roles.
+- "Conflict in the middle, by genre": one bar per genre with its interval and a line at all trailers. The
+  one way genres differ in that shape, so one number per genre instead of 15 small stacks.
+- One data table per card (`details.tbl`), with the shape's numbers as a note under it. A `genres.shape`
+  in the old list format is skipped, so a stale `rq1.json` just drops the two shape charts.
+
+## Trailer View (`viz/trailerView.html`, `js/trailerView.js`)
+
+**Fits one screen on desktop** (2026-12-05). `layout()` sizes the player from the window (36% of its
+height, at least 160 px) and sets `--pane-h` so the tab panes end at the bottom of the window (at least 300
+px). Player controls sit in the card's head. It reruns on resize and
+when the header changes size.
+
+**Picks nudge.** While the page fits one screen and the Model Picks card is below it, a small pill points
+down to it (bounces once, click scrolls there).
+
+**Model Picks brush on phones.** d3's brush cancels every touchmove, so a vertical swipe on the chart
+couldn't scroll the page. The brush now ignores touch (`touch-action: pan-y`): vertical swipes scroll,
+sideways drags select.
+
+## Home (`viz/index.html`, `js/index.js`)
+
+**One wheel, touch and key controller** (2026-12-05) for the home page and the pages embedded in it. A wheel
+has no "fingers down", so a gesture is read off the events: a new one starts after 140 ms without an event,
+when the push swells again inside the last one's momentum (a second flick), or on a real change of
+direction. A page scrolls as usual; at its edge a gesture moves one section and only that gesture's
+momentum is swallowed, so it can't skip a section. A gesture that scrolled more than 20% of the page stops
+at the edge instead, so a flick through a page doesn't fly on into the next; the next gesture moves on. The
+same 20% rule covers touch and page keys. The section lock ends when the page arrives, 900 ms at most.
+
+**About card art** is a film strip running into a funnel that puts out a short trailer of orange shots, on
+a loop with no visible seam (off for reduced motion). **Hero intro** plays at 1.25x (`SPEED` in `hero-fx.js`): same
+paths, just quicker.
+
+## About (`viz/about.html`, `js/about.js`)
+
+**More technical text** (2026-12-05): what MovieNet gives (shots with 3 keyframes, no video or sound), how
+trailers are cut (TransNetV2) and matched (CLIP ViT-B/32), and the model's score next to random and the
+published range. The decade chart is gone (it's on Findings), and the dataset link moved into The data card.
+
+**Frames are cut from the sheet once.** Each thumbnail is copied out of its loaded sheet into its own canvas
+(`createImageBitmap` where the browser has it). Painting the film's sheet (about 16,000 by 4,600, 73 MP)
+as a background for every frame froze the page.
+
+## Hidden prototype (`viz/proto-judge.html`)
+
+Drafts for the Trailer View's "Judged by a video model" lane: the panel as it is now, then 4 slimmer takes
+(A job strip, B mood lines, C one lane, D job and stand-out feeling), each with what it shows and what it
+drops. `noindex`, not in the nav, but in `site_code.PAGES` so it deploys for review. Pending a pick
+(`TODO.md`); the winner goes into `trailerView.js` and the page, its JS and CSS go.

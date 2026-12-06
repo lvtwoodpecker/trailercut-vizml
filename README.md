@@ -106,7 +106,7 @@ not in `run_all.sh`; they live in `scripts/curate.sh` (below).
 | rq2 (opt-in) | clustering | `trailercut.cluster` | k-means + HDBSCAN, bootstrap stability, NMI vs genre/decade against a permutation null |
 | rq2 (opt-in) | case finder | `trailercut.case_studies` | trailers at the extremes of order, ending share, sync and model hits |
 | viz | Trailer View data | `trailercut.viewer_export` | one JSON per trailer in `viz/data/` (gitignored), average shot colors for the movie barcode, and the loudness/cut curves (computed here, cached in `cache/curves/`) |
-| viz | RQ1 page data | `trailercut.rq1_export` | pick-rate lifts with film-bootstrap intervals, plus the 6 most important EBM curves if `model_ebm.json` exists and the held-out model results if `model_heldout.json` does, trailer measures by decade and by genre (`--only-genres` redoes just the genres), the star pick rates if `star_experiment.json` exists (`--only-stars` refreshes just those); `viz/data/rq1.json` (gitignored) |
+| viz | RQ1 page data | `trailercut.rq1_export` | pick-rate lifts with film-bootstrap intervals, plus the 6 most important EBM curves if `model_ebm.json` exists and the held-out model results if `model_heldout.json` does, trailer measures by decade and by genre with the shape of a trailer (`--only-genres` redoes just the genres, `--only-trailers` the decades and genres, `--only-models` the model chart), the star pick rates if `star_experiment.json` exists (`--only-stars` refreshes just those); `viz/data/rq1.json` (gitignored) |
 | ebm (opt-in) | glass-box model | `trailercut.model_ebm` | explainable boosting machine on the readable features, same folds; one curve per feature (`--plot-only` redraws the figure) |
 
 ### Changing the inputs (`scripts/curate.sh`)
@@ -190,7 +190,7 @@ python -m trailercut.viewer_export   # writes viz/data/
 ```
 Then serve the repo root with any static server, e.g. `python -m http.server [port]`, and open
 `/viz/` (the landing page; `/viz/trailerView.html?id=<imdb_id>` for a film, `/viz/trailerScope.html` for
-trailer styles). `python -m trailercut.rq1_export` writes the landing page's data.
+trailer styles). `python -m trailercut.rq1_export` writes the Findings page's data.
 Frame thumbnails load from your local `data/movienet/frames/` (loose JPEGs) and
 `data/cache/trailer_frames/`, so they only show on a machine that has the data; the video plays from
 YouTube. Nothing copyrighted is committed or hosted. Each page has a light/dark theme button.

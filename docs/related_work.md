@@ -75,6 +75,19 @@ Other window rules we checked, same page data, model vs random:
 
 For us: LLM ratings shouldn't replace our matched labels (those are the ground truth). As **features** they could work: readable tags per shot ("main character close-up", "action peak") from Qwen2.5-VL-7B on the 3 keyframes. 1.57M shots is too many for a week, so only rerank LightGBM's top 100 per film (~108K shots). Extra pitfalls: famous films' iconic frames may be memorized, no film audio (an Omni model buys nothing on the film side), and stochastic outputs. Effort ~2 days, high risk.
 
+## 6. What counts as a spoiler
+
+Background for the spoiler redo (`design.md`, Model judges). Added 2026-12-05.
+
+- **Definition.** Johnson & Rosenbaum 2015: a spoiler is premature, unwanted information about how a story's arc ends. Boyd-Graber et al. 2013 (TV Tropes): important, about the fiction, and not widely known.
+- **Do spoilers hurt?** Mixed. Leavitt & Christenfeld 2011 (N = 819): spoiled short stories were enjoyed slightly *more* (d 0.18 to 0.34). Johnson & Rosenbaum 2015 (N = 412): consistently a bit less. Levine, Betzner & Autry 2016: a spoiler before the story lowers enjoyment. Daniel & Katz 2019: spoilers hurt TV episodes but not short stories.
+- **Severity.** Johnson, Udvardi, Eden & Rosenbaum 2020: minor spoilers (scares) vs major ones (outcomes, twists), tied to where in the story (act) they fall. Yan & Tsang 2016: outcome spoilers vs process spoilers, and people predict spoilers will hurt more than they do (misforecasting).
+- **Labels in spoiler detection.** Wan et al. 2019 (Goodreads): self-reported spoiler tags, no agreement between raters reported. Guo & Ramakrishnan 2010 (IMDb): IMDb's spoiler flags agree with the authors' labels 77% of the time, kappa about 0.28 (our calculation from their numbers). So even humans agree only weakly on what is a spoiler.
+- **Trailers.** YouGov 2013 poll (US adults): 49% say trailers show too many of the best scenes, 32% that they give away too much of the plot.
+- **Why a reveal could matter.** Zillmann 1991: suspense (we know what may happen and fear it) differs from mystery (we don't know what happened); a spoiler kills mystery more than suspense. Loewenstein 1994: curiosity comes from an information gap, which a reveal closes.
+
+**Takeaways for us.** There is no validated spoiler severity scale, and no study separates a glimpse of a scene from showing its outcome outright (a gap; our exposure levels E1 vs E2 would be the first such split we know of). The effects on enjoyment are small and contested. So we claim how much story a trailer reveals, never that it harms the viewer.
+
 ## What we could do in a week
 
 | rank | method | needs | effort | expected gain | risk |
@@ -127,3 +140,18 @@ Honestly, 1 and 2 are the only ones I'd bet the demo on. 3 is the one to try if 
 27. Bai et al. Qwen2.5-VL Technical Report. arXiv 2025. https://arxiv.org/abs/2502.13923 (abstract only)
 28. Chen et al. Shot Contrastive Self-Supervised Learning for Scene Boundary Detection (ShotCoL). CVPR 2021. https://arxiv.org/abs/2104.13537 (abstract only). Scene boundaries on MovieNet; the About page links it as the example use.
 29. Qin et al. MovieNet-PS: A Large-Scale Person Search Dataset in the Wild. ICASSP 2023. https://arxiv.org/abs/2112.02500 (abstract only). Finding a given person across MovieNet frames; the About page links it for recognizing characters.
+
+Section 6 (spoilers). Details as collected in our 2026-12-05 review; titles, pages and URLs not re-checked here.
+
+30. Johnson, Rosenbaum. Spoiler Alert: Consequences of Narrative Spoilers for Dimensions of Enjoyment, Appreciation, and Transportation. Communication Research 42(8), 2015.
+31. Leavitt, Christenfeld. Story Spoilers Don't Spoil Stories. Psychological Science 22(9), 2011.
+32. Levine, Betzner, Autry. The Effect of Spoilers on the Enjoyment of Short Stories. Discourse Processes, 2016.
+33. Daniel, Katz. Spoilers Affect the Enjoyment of Television Episodes but Not Short Stories. Psychological Reports, 2019.
+34. Johnson, Udvardi, Eden, Rosenbaum. Journal of Media Psychology, 2020 (minor vs major spoilers).
+35. Yan, Tsang. The Misforecasted Spoiler Effect: Underlying Mechanism and Boundary Conditions. Journal of Consumer Psychology, 2016.
+36. Boyd-Graber, Glasgow, Zajac. Spoiler Alert: Machine Learning Approaches to Detect Social Media Posts with Revelatory Information. ASIS&T 2013.
+37. Wan, Misra, Nakashole, McAuley. Fine-Grained Spoiler Detection from Large-Scale Review Corpora. ACL 2019.
+38. Guo, Ramakrishnan. Finding the Storyteller: Automatic Spoiler Tagging Using Linguistic Cues. COLING 2010.
+39. YouGov. Poll on movie trailers (US adults), 2013.
+40. Zillmann. The Logic of Suspense and Mystery. In Bryant, Zillmann (eds.), Responding to the Screen, 1991.
+41. Loewenstein. The Psychology of Curiosity: A Review and Reinterpretation. Psychological Bulletin 116(1), 1994.
