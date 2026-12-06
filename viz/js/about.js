@@ -73,7 +73,7 @@
         const row = (name, v, cls, y) => `<text x="0" y="${y + 13}">${name}</text>` +
             `<rect class="${cls}" x="${LX}" y="${y}" width="${x(v) - LX}" height="18" rx="2"/>` +
             `<text class="v" x="${x(v) + 5}" y="${y + 13}">${v}%</text>`;
-        put("fv-3", svg(FW, FH, row("model", 15, "bar-m", 4) + row("random", 5, "bar-r", 30), "Model 15%, random picks 5%"));
+        put("fv-3", svg(FW, FH, row("model", 15, "bar-m", 4) + row("random", 5.4, "bar-r", 30), "Model 15%, random picks 5.4%"));
     }
     async function flowData() {
         // without its drawing a stage keeps its text; the note that only labels the drawing goes
@@ -265,14 +265,10 @@
         im.onerror = () => no(new Error("no image"));
         im.src = src;
     });
-    // one frame of a thumbnail sheet (same layout as the Trailer View's frame()); its box is there at full size
-    // from the start, in a calm waiting state, and the picture fades in when the sheet has loaded
-    function sprite(sheet, i, kind) {
-        const c = i % sheet.cols, r = Math.floor(i / sheet.cols);
-        const pos = `${sheet.cols > 1 ? 100 * c / (sheet.cols - 1) : 0}% ${sheet.rows > 1 ? 100 * r / (sheet.rows - 1) : 0}%`;
-        return `<div class="box is-waiting" data-sheet="${kind}" style="aspect-ratio:${sheet.w}/${sheet.h}"><div class="sprite" style="` +
-            `background-size:${sheet.cols * 100}% ${sheet.rows * 100}%;background-position:${pos}"></div></div>`;
-    }
+    // one frame of a thumbnail sheet: its box is there at full size from the start, in a calm waiting state, and
+    // the frame fades in when the sheet has loaded
+    const sprite = (sheet, i, kind) =>
+        `<div class="box is-waiting" data-sheet="${kind}" data-i="${i}" style="aspect-ratio:${sheet.w}/${sheet.h}"></div>`;
     // the two thumbnail sheets ("t" trailer, "f" film), each loaded once and only when frames are wanted:
     // the film's sheet is big, so it waits until the stages are on screen or a step that shows frames is opened
     let wantFrames;
@@ -282,21 +278,37 @@
         if (!sheets[kind]) sheets[kind] = quiet((async () => {
             if (!SITE || !SITE.frames) throw new Error("no frames here");
             const D = await dkData, S = D && D.sheets && D.sheets[kind];
-            if (!S || !S.file) throw new Error("no sheet");
+            if (!S || !S.file || !(S.cols > 0) || !(S.rows > 0)) throw new Error("no sheet");
             await framesWanted;
             const im = await loadImage(SITE.frames + S.file);
-            if (im.decode) await im.decode().catch(() => { });   // decoded before it is shown, where the browser can
-            return SITE.frames + S.file;
+            if (im.decode) await im.decode().catch(() => { });   // decoded off the main thread, where the browser can
+            return { im, cols: S.cols, rows: S.rows };
         })());
         return sheets[kind];
     }
-    // puts a loaded sheet into every box of a figure that waits for it
-    const develop = (el, kind) => sheet(kind).then(url => {
-        el.querySelectorAll(`.box[data-sheet="${kind}"]`).forEach(b => {
-            b.firstElementChild.style.backgroundImage = `url('${url}')`;
+    // one frame cut out of a loaded sheet into a canvas of its own. The film's sheet is about 16,000 by 4,600
+    // pixels: painted as a background it froze the page for a second or more each time a step with frames
+    // opened, so each frame is copied out once (off the main thread where createImageBitmap can) and the
+    // sheet itself is never painted.
+    async function cutFrame({ im, cols, rows }, i) {
+        const w = Math.round(im.naturalWidth / cols), h = Math.round(im.naturalHeight / rows);
+        const sx = (i % cols) * w, sy = Math.floor(i / cols) * h;
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext("2d");
+        let bm = null;
+        if (window.createImageBitmap) try { bm = await createImageBitmap(im, sx, sy, w, h); } catch (e) { /* drawn from the sheet below */ }
+        if (bm) { ctx.drawImage(bm, 0, 0); if (bm.close) bm.close(); }
+        else ctx.drawImage(im, sx, sy, w, h, 0, 0, w, h);
+        return c;
+    }
+    // puts a frame into every box of a figure that waits for this sheet
+    const develop = (el, kind) => sheet(kind).then(sh => Promise.all(
+        [...el.querySelectorAll(`.box[data-sheet="${kind}"]`)].map(async b => {
+            b.appendChild(await cutFrame(sh, +b.dataset.i));
             b.classList.remove("is-waiting");
-        });
-    });
+        })));
     const filmAt = (D, j) => {
         const starts = D.film.start, run = D.film.runtime;
         if (!starts || starts[j] == null) return "";
@@ -386,44 +398,27 @@
         return svg(W, H, out, "Trailer shots linked to the film shots they came from; one title card has no match");
     }
 
-    // step 4: the Findings page's model chart, cut down to two bars, with the published range as context
+    // step 4: the Findings page's model chart, cut down to two bars (out of fold, all films), with the published
+    // models as one dashed line at about 18% (the middle of TGT, MMSC, SSMP and BEAT, as on the Findings page)
     function figModel(W = 700) {
         const narrow = W < 700, H = 250, x0 = narrow ? 96 : 124, x1 = narrow ? W - 26 : W - 40, top = 40, base = 196, bh = 36;
-        const x = v => x0 + (x1 - x0) * v / 25;
-        const rows = [["random", 5.1, "bar-r", 62], ["our model", 14.5, "bar-m", 128]];
-        let out = `<rect class="pub-band" x="${x(16)}" y="${top - 4}" width="${x(24) - x(16)}" height="${base - top + 4}"/>` +
-            (narrow ? `<text x="${W - 2}" y="${top - 12}" text-anchor="end">` : `<text x="${x(20)}" y="${top - 12}" text-anchor="middle">`) +
-            `published models, their own films</text>`;
-        for (const t of [0, 5, 10, 15, 20, 25])
+        const x = v => x0 + (x1 - x0) * v / 20, PUB = 18;
+        const rows = [["random", 5.4, "bar-r", 62], ["our model", 15.0, "bar-m", 128]];
+        let out = `<line class="pub-line" x1="${x(PUB)}" x2="${x(PUB)}" y1="${top - 4}" y2="${base}"/>` +
+            `<text x="${narrow ? W - 2 : x(PUB)}" y="${top - 12}" text-anchor="${narrow ? "end" : "middle"}">published models: about 18%</text>`;
+        for (const t of [0, 5, 10, 15, 20])
             out += `<line class="tick" x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${base}"/>` +
                 `<text x="${x(t)}" y="${base + 20}" text-anchor="middle">${t}%</text>`;
         out += `<line class="base" x1="${x0}" x2="${x1}" y1="${base}" y2="${base}"/>`;
         for (const [name, v, cls, y] of rows)
             out += `<text class="name" x="${x0 - 12}" y="${y + bh / 2 + 5}" text-anchor="end">${name}</text>` +
                 `<path class="${cls}" d="M${x0},${y} H${x(v) - 3} a3,3 0 0 1 3,3 V${y + bh - 3} a3,3 0 0 1 -3,3 H${x0} Z"/>` +
-                `<text class="lab" x="${x(v) + 8}" y="${y + bh / 2 + 5}">${Math.round(v)}%</text>`;
+                `<text class="lab" x="${x(v) + 8}" y="${y + bh / 2 + 5}">${v.toFixed(1)}%</text>`;
         out += `<text x="${x1}" y="${H - 4}" text-anchor="end">share of picks that made the trailer</text>`;
-        return svg(W, H, out, "Random picks 5%, our model 15%; published models score higher on their own films");
+        return svg(W, H, out, "Random picks 5.4%, our model 15.0%; published models about 18% on their own films");
     }
 
-    // step 5, drawn version: the two numbers in the text (stands in if the real table can't be loaded)
-    function figStylesDrawn() {
-        const W = 700, H = 290, x0 = 56, x1 = 684, top = 34, base = 240;
-        const y = v => base - (base - top) * v / 100;
-        const a = [170, 5, "1960s"], b = [570, 78, "2010s"];
-        let out = "";
-        for (const t of [0, 25, 50, 75, 100])
-            out += `<line class="${t ? "tick" : "base"}" x1="${x0}" x2="${x1}" y1="${y(t)}" y2="${y(t)}"/>` +
-                `<text x="${x0 - 10}" y="${y(t) + 4.5}" text-anchor="end">${t}%</text>`;
-        out += `<line class="slope fast" x1="${a[0]}" y1="${y(a[1])}" x2="${b[0]}" y2="${y(b[1])}"/>`;
-        for (const [px, v, name] of [a, b])
-            out += `<circle class="dot fast" cx="${px}" cy="${y(v)}" r="7"/>` +
-                `<text class="big" x="${px}" y="${y(v) - 18}" text-anchor="middle">${v}%</text>` +
-                `<text class="name" x="${px}" y="${base + 28}" text-anchor="middle">${name}</text>`;
-        return svg(W, H, out, "Fast-cut trailers: 5% of 1960s trailers, 78% of 2010s trailers");
-    }
-
-    // step 5 with real data: every trailer on the TrailerScope pacing map, and the fast-cut share by decade
+    // step 5's second row: every trailer on the TrailerScope pacing map, colored by its style
     function parseCsv(text) {
         const rows = [];
         let row = [], cell = "", q = false;
@@ -440,13 +435,11 @@
         if (cell || row.length) { row.push(cell); rows.push(row); }
         return rows;
     }
-    const FAST = 1, MIN_N = 20;   // TrailerScope's pacing map: style 0 is Slow-cut (--c1), style 1 is Fast-cut (--c2)
-    const SW = 340, SH = 300;     // both style figures share one frame
-    // the two style figures side by side; called first with empty frames, so the real ones land in the same room
-    const stylesHtml = (map, line) => `<div class="stylefig">` +
-        `<div><p class="fig-note">Every trailer is a dot, grouped by how they are cut</p>` +
-        `<a href="trailerScope.html" aria-label="Open TrailerScope">${map}</a></div>` +
-        `<div><p class="fig-note">Fast-cut trailers, share of each decade</p>${line}</div></div>`;
+    const FAST = 1;             // TrailerScope's pacing map: style 0 is Slow-cut (--c1), style 1 is Fast-cut (--c2)
+    const SW = 340, SH = 250;   // the map's frame
+    // the map with its title; called first with an empty frame, so the real one lands in the same room
+    const stylesHtml = map => `<div class="fig-col"><p class="fig-note">Every trailer is a dot, grouped by how they are cut</p>` +
+        `<a href="trailerScope.html" aria-label="Open TrailerScope">${map}</a></div>`;
     // second key right after the first one's real width (run again once the page font is in)
     function placeKeys() {
         const keys = document.querySelectorAll("#fig-4 text.mapkey");
@@ -457,8 +450,8 @@
         keys[1].setAttribute("x", at + 10);
     }
     function figStylesReal(T) {
-        // both figures share one frame (W x H, plot band from t down to base), so the map sits level with the decade line
-        const W = SW, H = SH, x0 = 40, x1 = 318, t = 44, base = 262;
+        // the plot band runs from t down to base; the key sits under it
+        const W = SW, H = SH, t = 4, base = 216;
         // the map, fitted to the shape of the cloud and centered in the plot band
         const pad = 6;
         const xs = T.map(d => d.x), ys = T.map(d => d.y);
@@ -469,38 +462,17 @@
         for (const d of T)
             dots += `<circle class="${d.c === FAST ? "fastc" : "slowc"}" cx="${(ox + k * (d.x - xa)).toFixed(1)}" cy="${(oy + k * (yb - d.y)).toFixed(1)}" r="2.3"/>`;
         const nFast = T.filter(d => d.c === FAST).length;
-        // its key sits on the same line as the decade labels of the chart beside it
         let kx = pad + 5;
         for (const [c, label] of [["fastc", `Fast-cut, ${nFast}`], ["slowc", `Slow-cut, ${T.length - nFast}`]]) {
             dots += `<circle class="${c}" cx="${kx}" cy="${base + 17.5}" r="5"/><text class="mapkey" x="${kx + 10}" y="${base + 22}">${label}</text>`;
             kx += 10 + label.length * 7.2 + 18;   // rough text width; fixed below once the text can be measured
         }
-        // fast-cut share by decade, from the first decade with enough trailers to trust
-        const by = new Map();
-        for (const d of T) { const g = by.get(d.dec) || [0, 0]; g[0]++; if (d.c === FAST) g[1]++; by.set(d.dec, g); }
-        const pts = [...by].filter(g => g[1][0] >= MIN_N).sort((p, q) => p[0] - q[0]).map(g => [g[0], g[1][1] / g[1][0]]);
-        if (pts.length < 2) return false;
-        const x = v => x0 + 16 + (x1 - x0 - 32) * (v - pts[0][0]) / (pts[pts.length - 1][0] - pts[0][0]), y = v => base - (base - t) * v;
-        let line = "";
-        for (const v of [0, 0.25, 0.5, 0.75, 1])
-            line += `<line class="${v ? "tick" : "base"}" x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}"/>` +
-                `<text x="${x0 - 8}" y="${y(v) + 4.5}" text-anchor="end">${Math.round(100 * v)}%</text>`;
-        line += `<path class="slope fast" d="${pathOf(pts, x, y)}"/>`;
-        pts.forEach((p, i) => {
-            const end = i === 0 || i === pts.length - 1;
-            line += `<circle class="dot fast" cx="${x(p[0])}" cy="${y(p[1])}" r="${end ? 6 : 4}"/>`;
-            if (end) line += `<text class="big" x="${x(p[0])}" y="${y(p[1]) - 14}" text-anchor="middle">${Math.round(100 * p[1])}%</text>`;
-            if (end || (i % 2 === 0 && i >= 2 && i <= pts.length - 3)) line += `<text x="${x(p[0])}" y="${base + 22}" text-anchor="middle">${p[0]}s</text>`;
-        });
-        const a = pts[0], b = pts[pts.length - 1];
-        put("fig-4", stylesHtml(
-            svg(W, H, dots, `Map of every trailer, colored by style: ${nFast} fast-cut, ${T.length - nFast} slow-cut`),
-            svg(W, H, line, `Fast-cut trailers went from ${Math.round(100 * a[1])}% in the ${a[0]}s to ${Math.round(100 * b[1])}% in the ${b[0]}s`)));
+        put("fig-4", stylesHtml(svg(W, H, dots, `Map of every trailer, colored by style: ${nFast} fast-cut, ${T.length - nFast} slow-cut`)));
         placeKeys();
         return true;
     }
     // the trailer table is big, so it is asked for when the stages come on screen or the last step is opened;
-    // until it lands the step shows the figures' empty frames, and the two-point version if it can't be had
+    // until it lands the map's frame is kept empty, and if it can't be had the row is text only
     let stylesAsked = false;
     async function loadStyles() {
         if (stylesAsked) return;
@@ -512,16 +484,16 @@
             if (res.ok) {
                 const rows = parseCsv(await res.text()), head = rows.shift();
                 const col = name => head.indexOf(name);
-                const ix = col("umap_base_pacing_x"), iy = col("umap_base_pacing_y"), ic = col("cluster_pacing"), id = col("decade");
-                if (![ix, iy, ic, id].some(i => i < 0)) {
+                const ix = col("umap_base_pacing_x"), iy = col("umap_base_pacing_y"), ic = col("cluster_pacing");
+                if (![ix, iy, ic].some(i => i < 0)) {
                     const T = rows.filter(r => r.length === head.length && r[ix] !== "" && r[iy] !== "" && r[ic] !== "")
-                        .map(r => ({ x: +r[ix], y: +r[iy], c: +r[ic], dec: +r[id] }))
-                        .filter(d => Number.isFinite(d.x) && Number.isFinite(d.y) && Number.isFinite(d.dec));
+                        .map(r => ({ x: +r[ix], y: +r[iy], c: +r[ic] }))
+                        .filter(d => Number.isFinite(d.x) && Number.isFinite(d.y));
                     if (T.length >= 50) done = figStylesReal(T);
                 }
             }
-        } catch (e) { /* the two-point version below */ }
-        if (!done) put("fig-4", figStylesDrawn());
+        } catch (e) { /* text only, below */ }
+        if (!done) { put("fig-4", ""); const s = $("step-4"); if (s) s.classList.add("no-map"); }
     }
 
     /* ---------- the stages are the tabs ---------- */
@@ -662,10 +634,10 @@
     cap1 = $("cap-1") ? $("cap-1").innerHTML : "";
     showPairs();
     showShot();
-    // the last step's four figures keep their room while their data loads
+    // the last step's three figures keep their room while their data loads
     const col = `<div class="fig-col"><p class="fig-note">&nbsp;</p>${hold(300, 175)}</div>`;
     if ($("fig-4a") && !$("fig-4a").firstElementChild) put("fig-4a", col + col);
-    put("fig-4", stylesHtml(hold(SW, SH), hold(SW, SH)));
+    put("fig-4", stylesHtml(hold(SW, SH)));
 
     let raf = 0;
     const redraw = () => {

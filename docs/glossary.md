@@ -24,7 +24,7 @@
 | readable features | features with names people understand (position, dialogue, scale, content, editing) |
 | CLIP block | the shot embedding (PCA'd) as one feature group; SHAP shown as one "other appearance" value |
 | AP / PR-AUC | average precision, area under the precision/recall curve; used because only about 4% of shots are positive |
-| precision at trailer length | per film, precision of the top-k shots where k is how many shots the trailer used (R-precision, `r_prec`); the landing page and the Trailer View header call it the share of the model's picks that made the trailer |
+| precision at trailer length | per film, precision of the top-k shots where k is how many shots the trailer used (R-precision, `r_prec`); the Findings and About pages and the Trailer View header call it the share of the model's picks that made the trailer |
 | model's picks | in the Trailer View, the film's top-scored shots by `film.trailerness`, as many as the trailer used; the header line counts how many made the trailer, and the Trailer vs Model Picks tab shows them next to the trailer's shots |
 | tolerance (±k shots) | in `model_eval`, a top-ranked film shot counts as a hit if a used shot is within k film shots of it; random gets the same tolerance |
 | lift | a rate over the rate you'd get by chance. Model: precision at trailer length over the films' mean base rate, at the same tolerance (random = 1x). RQ1 page: pick rate of a kind of shot over the average shot's pick rate (1x = no difference) |

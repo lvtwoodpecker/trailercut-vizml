@@ -39,7 +39,7 @@ MovieNet (HF mirror)                    YouTube
                   model_ebm (opt-in)    cluster, case_studies (rq2, opt-in)
                            │
             viewer_export: per-trailer JSON for viz/ (Trailer View)
-            rq1_export: lifts, held-out test, stars, decades, genres for viz/index.html
+            rq1_export: lifts, model chart, held-out test, stars, decades, genres for viz/findings.html
 ```
 
 ## Steps (`run_all.sh`)
@@ -69,7 +69,7 @@ MovieNet (HF mirror)                    YouTube
 | rq2 (opt-in) | `trailercut.cluster` | trailer table | `clusters.csv`, `cluster_report.json`, `rq2_summary_table.md` and `.tex` (pandas `to_markdown`, needs `tabulate`), `figures/rq2_stability_and_permutation.png` | ~1 min |
 | rq2 (opt-in) | `trailercut.case_studies` | `trailers.parquet`, `av_sync.csv`, `model_preds.parquet` | `case_studies.json` | seconds |
 | viz | `trailercut.viewer_export` | alignment, trailer shots, `cache/trailer_audio/`, `film_shots.parquet`, model preds/SHAP if present, keyframes, dialogue alignment and transcripts if present | `viz/data/index.json`, `viz/data/{id}.json`, `cache/shot_colors/{id}.json`, `cache/curves/{id}.json` | seconds once colors and curves are cached; first color pass ~1 ms per keyframe |
-| viz | `trailercut.rq1_export` | film shot table, film embeddings, alignment, `clusters.csv`, `model_eval.json`; `model_tune.json`, `model_ebm.json`, `model_heldout.json`, `trailer_sound.csv` and `star_experiment.json` if present | `viz/data/rq1.json` (the landing page's data; `--only-genres` recomputes just its `genres` key, `--only-stars` refreshes just `stars`) | under a minute |
+| viz | `trailercut.rq1_export` | film shot table, film embeddings, alignment, `clusters.csv`, `model_eval.json`; `model_tune.json`, `model_ebm.json`, `model_heldout.json`, `trailer_sound.csv` and `star_experiment.json` if present | `viz/data/rq1.json` (the Findings page's data; `--only-genres` recomputes just its `genres` key, `--only-trailers` the trailer-level sections (`decades`, `genres` with the shape of a trailer, `spoilers` when switched on), `--only-models` the model chart (`models`, `models_cv`), `--only-stars` just `stars`) | under a minute |
 | site (opt-in) | `trailercut.site_build`; then `scripts/deploy_assets.sh` puts its thumbs/ and data/ on the assets project (the code deploys itself from GitHub, `trailercut.site_code`) | `viz/`, `viz/data/`, `clusters.csv`, `trailer_status.csv`, trailer frames, film keyframes, `player_box.json` if present | `site/` (gitignored): the public website; trailers play from YouTube, frames from one WebP sheet per trailer and per film (~2.5 GB) | ~15 min, 8 workers |
 | site (opt-in) | `trailercut.player_box` | trailer videos (ffprobe), `site/thumbs/{id}_t.webp`, `viz/data/` | `player_box.json`: the video's shape and where the picture sits in it. Needs the sheets, so run it after `site_build`, then `site_build` again (sheets already built are kept, so the rerun is quick) | ~1 min |
 | ebm (opt-in) | `trailercut.model_ebm` (`--plot-only` redraws from the JSON) | film shot table, film embeddings, `model_eval.json` | `model_ebm.json`, `figures/ebm_shapes.png` | ~30 min |
@@ -173,7 +173,9 @@ Features, figures and labels always live in the repo checkout, not under `TRAILE
 | trailer audio (swap, re-split) | delete that trailer's `cache/trailer_sound/{id}.json`, then `trailer_sound` and `rq1_export` |
 | tolerance eval only | `model_eval` (reuses saved predictions, no retraining) |
 | EBM figure only | `model_ebm --plot-only` (reads `model_ebm.json`, no retraining) |
-| genre measures only (`GENRE_SERIES`) | `python -m trailercut.rq1_export --only-genres` |
+| genre measures only (`GENRE_MEASURES`, `GENRE_MIN`) | `python -m trailercut.rq1_export --only-genres` |
+| decade measures, craft judge answers (`av_judge_craft.csv`) | `python -m trailercut.rq1_export --only-trailers` |
+| model eval only (`model_eval.json`, `model_report.json`) | `python -m trailercut.rq1_export --only-models` |
 | stars experiment rerun | `python -m trailercut.rq1_export --only-stars` (copies the new `star_experiment.json` numbers into `rq1.json`) |
 | a page in `viz/` only | nothing; reload it |
 

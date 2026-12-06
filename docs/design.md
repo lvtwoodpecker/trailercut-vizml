@@ -506,9 +506,10 @@ rates and count once each). Changed 2026-11-06; older logged lifts use the poole
 were picked by `model_tune` on those same folds. So 20% of films (grouped by film) are set aside before
 anything is fit; each model trains once on the rest and is scored once on them. The test films are
 pinned in `data/features/locked_test_films.csv` (written by the first run, 20% of films, seed 0), so a
-swapped trailer or a dropped film doesn't redraw them: the 2026-12-02 rerun used the same 217. The landing page charts
-these models, as the share of picks that made the trailer (precision at trailer length; the lift over
-random stays in its table). The leak left is that `PARAMS` were still tuned on all films (9 settings,
+swapped trailer or a dropped film doesn't redraw them: the 2026-12-02 rerun used the same 217. Until 2026-12-05 the
+Findings page charted these models; it now charts the 5-fold cross-validation over all films and
+quotes the locked test (14.5%) in a note. Both are the share of picks that made the trailer (precision at trailer length; the lift over
+random stays in the table). The leak left is that `PARAMS` were still tuned on all films (9 settings,
 small spread). Story position's gain is tested paired by film (t-test, Wilcoxon, film-bootstrap
 interval on the lift difference), since a lift gap alone doesn't say whether it holds across films.
 The page quoted the test on the same held-out films as its chart (+0.096, CI 0.013 to 0.181), not the
@@ -610,23 +611,67 @@ and `parse_craft` also reads the prose forms ('the contrast is 0', 'the genres s
 role). Each mode has its own prompt version (`MODES`); answers from an older version are redone and
 left out of the csv.
 
+**The video spoiler judge is off the site** (2026-12-05, `SPOILER_JUDGE_ON = False` in `rq1_export` and
+`viewer_export`). It failed the checks against matched footage (`results.md`, 2026-12-05): pieces that
+claim an ending point use no more late-film footage than other pieces, pieces with no film footage at all
+still claim a point two thirds of the time, and it disagrees with the shot-based paragraph measure (kappa
+-0.08). It reads the plot list, not the picture. The flag keeps the code so a redo can switch it back on;
+the shot-based measure (`spoiler_paras`) stays the site's answer.
+
+**Planned redo: how much story a trailer reveals, not how much harm.** The literature has no validated
+spoiler severity scale and the enjoyment effects are small and contested (`related_work.md`, section 6),
+so the claim is about revealed story. Each plot point gets two separate scores:
+- severity: L0 premise (implied by the blurb), L1 development, L2 major turn (an irreversible change, or a
+  hidden identity or motive revealed), L3 ending (resolves the central question)
+- exposure: E0 absent, E1 glimpse (footage from the scene, outcome can't be inferred), E2 shown (the outcome
+  is on screen), E3 stated (in dialogue or a title card)
+
+A spoiler is L2 or higher with E2 or higher; E1 is reported separately as "teased". Footage seconds are not
+the score. Controls, each with a bar to pass: decoy points from another film (under 5% yes), pieces with no
+film footage (under 10% yes; the old run said yes 67% of the time), mismatched film and trailer pairs (under
+5% yes; catches answering from memory), and a human gold set of 60 to 100 (trailer, point) pairs, stratified,
+labeled by both teammates with a 5-question rubric (blurb check, severity tree, does the footage come from this
+moment, could someone who only saw the trailer answer the plot question, confidence). Agreement target 0.6+:
+quadratic-weighted kappa for severity, Cohen's kappa for exposure.
+
+Candidate setups, compared on a 100-trailer pilot:
+- timeline grounding: a text LLM places each point on the film (its scene span and its payoff span) from the
+  subtitles (707 of 814 films have them), then exposure comes from the trailer's shot matches and dialogue
+  alignment
+- Qwen3.6-35B-A3B in vLLM with the transcript and the matched keyframes, a yes/no per point with decoys
+  mixed in (about 0.3 GPU-h for the pilot, 1 to 2 GPU-h for all)
+- Qwen3-Omni-30B-A3B for audio (optional)
+- Gemini through Google's API on the public YouTube links, clipped to the pieces (Flash free tier for the
+  pilot, Gemini 4 Neon about $9 to $12; the whole run $16 to $75 depending on setup)
+
+The old run was slow mostly because of batch-1 Hugging Face `generate` and re-encoding every piece, not the
+model size, so a vLLM setup should be much faster.
+
 ## Viz pages
 
 The Trailer View and RQ1 page decisions moved to [viz_design.md](viz_design.md), with the shared
 viz design system.
 
-**Across genres on the landing page** (`rq1_export.genres`, 2026-12-04). The 11 genres with the most
-films, as on TrailerScope, and a film counts in each of its genres. Not one primary genre per film:
-`primary_genre` is just the first IMDb tag (listed A to Z), so it says nothing about the film. The 8
-measures came from a scan of about 100 trailer measures ranked by how much they vary across genres
-(Kruskal-Wallis effect size), keeping only ones with plain units (per minute, share of trailers, pick
-rate vs the average shot). Raw CLIP concept means were left out: their units mean nothing to a
-reader. The two "picked" measures are shot level (pick rate of the film's top 10% shots for kiss or
-laugh vs that genre's average shot), so a genre's own pick rate doesn't move them. No intervals: the
-chart is a ranking against all trailers, not a test. Caveat: genres differ in decade mix (Action and
-Sci-Fi skew newer), so a genre gap is partly an era gap. Booms or whooshes is the most affected (its
-genre effect drops by about half once the decade effect is taken out); dark music and words per minute
-barely change. The scan and the decade adjustment were run in session, not saved as outputs.
+**Across genres on the Findings page** (`rq1_export.genres`, 2026-12-05). Every genre with at least 50
+trailers (`GENRE_MIN`, 15 genres; the next one down, Music, has 25), and a film counts in each of its
+genres. Not one primary genre per film: `primary_genre` is just the first IMDb tag (listed A to Z), so it
+says nothing about the film. Every measure is a share of trailers (TrailerScope's style groups and the
+sound tags: intense, action on screen, dark music, booms or whooshes, late-film shots, little dialogue,
+quiet-to-loud, fast cuts), so a genre's difference from all trailers reads in percentage points and one
+color scale fits the whole grid; mixed units (cuts per minute, pick-rate lifts) in the 2026-12-04 version
+each needed their own axis. Intervals come back (95%, resampling the genre's trailers) because with 15
+genres some cells are small: a cell whose interval crosses zero is drawn gray. Genres sort by their mean
+difference, so the "most of these traits" genres (Horror, Action) sit at the top and Comedy at the bottom.
+Caveat, still true: genres differ in decade mix (Action and Sci-Fi skew newer), so a genre gap is partly
+an era gap (booms or whooshes keeps about half its genre effect once decade is taken out; in-session).
+
+**The shape of a trailer is one picture, plus one number per genre** (`rq1_export.shape`, 2026-12-05).
+The craft judge's role for each 10 s piece, binned into tenths of the trailer, as the share of pieces per
+role. Per genre the full shape barely moves, so instead of one small chart per genre (the ridgeline tried
+on 2026-12-04) each genre gets the one thing that does differ: how much of the middle (20 to 80% in) is
+conflict, with an interval from resampling trailers. Climax folds into conflict, logo, title, credits and
+button into title cards, and "other" into setup. The decade version was dropped with the ridgeline; the
+decades section is line charts only again, with "trailer shots found in the film" back.
 
 ## Pipeline structure
 
@@ -677,6 +722,7 @@ folder to a dataset repo, private unless `--public`, so a push can be looked at 
 
 - **0.9 alignment accuracy on augmented film shots.** It measured robustness to crops and color
   grading, not correctness on real trailers. Replaced by hand labels.
-- **Spoiler stretch goals.** Final-act share is the only spoiler measure in the results so far and
-  is labeled as a proxy. `plot_judge` and `av_judge --mode spoiler` are set up to check it; their
-  cluster runs are pending.
+- **Spoiler stretch goals.** Final-act share started as the only spoiler measure, labeled as a proxy.
+  The plot judge's leveled paragraphs (`spoiler_paras`) now test it: the raw avoidance of ending shots
+  is all position. The video judge (`av_judge --mode spoiler`) ran but failed its validity checks and is
+  off the site; a redo is planned (Model judges, above).

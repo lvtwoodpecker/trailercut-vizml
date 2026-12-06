@@ -78,6 +78,14 @@ header {
     height: auto;
 }
 
+#models .domain-y {
+    stroke: var(--axis);
+}
+
+#models .axis-title {
+    font-weight: 600;
+}
+
 #models .pub-tick {
     stroke: var(--ink);
     stroke-width: 1.5;
@@ -154,11 +162,20 @@ header {
     margin: 4px 0 0;
 }
 
-/* decades (picture on the first row, sound on the second) and genres (three genres and the shape of a trailer):
-   a short explainer under each title, charts at the bottom so a row lines up; spoiler charts have no explainer */
-#decades,
-#genres {
+/* decades (picture on the first row, sound on the second): a short explainer under each title, charts at the
+   bottom so a row lines up. Genres: the heatmap on the left over two rows, the shape of a trailer and conflict in the
+   middle stacked on the right. Spoiler charts have no explainer */
+#decades {
     grid-template-columns: repeat(4, 1fr);
+}
+
+#genres {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    column-gap: 32px;
+}
+
+#genres>.hm-cell {
+    grid-row: span 2;
 }
 
 #decades>div,
@@ -168,8 +185,7 @@ header {
     flex-direction: column;
 }
 
-#decades>div>svg,
-#genres>div>svg {
+#decades>div>svg {
     margin-top: auto;
 }
 
@@ -218,15 +234,38 @@ svg {
     opacity: 0.6;
 }
 
-/* the shape of a trailer: one ridge per decade or genre */
-.ridge-area {
-    fill: var(--band);
+/* genre heatmap: the value in each cell in ink, on a strong fill in the surface color (light theme only: in the
+   dark theme the ink is light and reads on every fill), faded where the difference could be chance */
+.hm-v {
+    fill: var(--ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
 }
 
-.ridge-line {
-    fill: none;
-    stroke: var(--pos);
+.hm-v.strong {
+    fill: var(--surface);
+}
+
+:root[data-theme="dark"] .hm-v.strong {
+    fill: var(--ink);
+}
+
+.hm-v.faint {
+    fill: var(--muted);
+    font-weight: 400;
+}
+
+.hm-c.on rect {
+    stroke: var(--ink);
     stroke-width: 1.5;
+}
+
+/* the shape of a trailer: a thin surface gap between the parts of a bar (thin so montage, 1 to 2%, still shows) */
+.seg {
+    stroke: var(--surface);
+    stroke-width: 1;
 }
 
 .xhair {
@@ -262,18 +301,16 @@ svg {
 }
 
 .legend {
-    gap: 14px;
-    margin-bottom: 16px;
-    justify-content: space-between;
+    gap: 2px 12px;
+    margin: 0 0 6px;
 }
 
 .legend span {
     display: inline-block;
-    margin-right: 10px;
 }
 
 .legend i {
-    border-radius: 50%;
+    border-radius: 2px;
     margin-right: 5px;
     vertical-align: -1px;
 }
@@ -339,9 +376,16 @@ details.tbl .note {
 /* tablets: two small charts a row */
 @media (max-width: 900px) {
     .ebm-grid,
-    #decades,
-    #genres {
+    #decades {
         grid-template-columns: repeat(2, 1fr);
+    }
+
+    #genres {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #genres>.hm-cell {
+        grid-row: auto;
     }
 }
 
@@ -376,7 +420,6 @@ details.tbl .note {
 /* phones: one small chart per row, so decade labels and genre bars have room */
 @media (max-width: 520px) {
     #decades,
-    #genres,
     #spoil {
         grid-template-columns: minmax(0, 1fr);
     }

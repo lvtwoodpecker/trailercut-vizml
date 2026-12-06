@@ -8,6 +8,8 @@ let focusFilm = null;            // a clicked film shot that isn't in the traile
 let locked = false;              // a double-clicked shot stays in the panel ("pinned"); hovering only shows the tooltip
 let ALL = [];                    // every trailer's order numbers (data/index.json), for the comparison panel
 const API = location.origin;   // the server that serves this page
+// inside the home page (?embed=1) the page hides its own nav (the home page has one), before the first layout
+if (new URLSearchParams(location.search).has("embed")) document.documentElement.dataset.embed = "1";
 
 // --------------------------------------------------
 // Processing overlay
@@ -327,27 +329,87 @@ function duration() {
     return Number.isFinite(d) && d > 0 ? d : (D?.duration || 0);
 }
 
-// Size the player to the picture. Many trailers have bars baked into the video (a wide film inside a 16:9 or
-// 4:3 frame). D.player (player_box.py) has the video's shape and the picture's box inside it as fractions; the
-// player box takes the picture's own shape and size, and the YouTube frame is sized to the video's shape and
-// shifted so the baked-in bars fall outside the box (clipped). No player box (local data): a plain 16:9 video.
-// The film frame next to it gets the same height (--media-h), so the two pictures line up with no black bands.
-const PLAYER_MAX_H = 170;   // short: the two panels run wide and the charts below get the room
-function fitPlayer() {
-    const p = (D && D.player) || { aspect: 16 / 9, box: [0, 0, 1, 1] }, frame = vid.querySelector("iframe, video");
-    if (!frame) return;
-    const [x0, y0, x1, y1] = p.box, cw = x1 - x0, ch = y1 - y0, shape = p.aspect * cw / ch;
+// On a laptop or bigger the top of the page fills one screen: the title, the player and the matched film shot,
+// and the chart tabs down to the screen's bottom edge (the Model Picks card is below, scrolled to). The two
+// pictures get as tall as the screen allows (up to MEDIA_SHARE of it, and as wide as their cards) while the chart
+// box keeps at least PANE_MIN; the box gets the rest and every chart is drawn to its height (paneH). On a phone,
+// or a window too short for both, the page scrolls as usual and the charts take their own heights (paneH null).
+const PANE_MIN = 300, MEDIA_SHARE = 0.36, MEDIA_MIN = 160, PAGE_GAP = 12;
+let mediaH = 170, paneH = null;
+const fits = matchMedia("(min-width: 1000px)");
 
-    const card = vid.parentElement;
-    const cs = getComputedStyle(card);
+// the picture's shape in the trailer (see fitPlayer) and the film frames' shape
+function pictureShape() {
+    const p = (D && D.player) || { aspect: 16 / 9, box: [0, 0, 1, 1] }, [x0, y0, x1, y1] = p.box;
+    return p.aspect * (x1 - x0) / (y1 - y0);
+}
+const frameShape = () => { const s = D && D.sheets && D.sheets.f; return s && s.w && s.h ? s.w / s.h : 16 / 9; };
+
+function layout() {
+    const card = vid.parentElement, cs = getComputedStyle(card);
     const maxW = card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     if (maxW <= 0) return;
+    let h = maxW / Math.max(pictureShape(), frameShape());   // both pictures fit their cards' width
+    const tabs = document.querySelector(".tab-bar").parentElement;
+    const pane = tabs.querySelector(".tab-pane:not(.is-hidden)");
+    let fit = fits.matches;
+    if (fit) {
+        // where the chart box would start with no pictures, and where it has to end (the card's bottom padding
+        // and border, then a gap, above the screen's bottom edge)
+        const tcs = getComputedStyle(tabs);
+        const top0 = pane.getBoundingClientRect().top + scrollY - vid.offsetHeight;
+        const end = innerHeight - PAGE_GAP - parseFloat(tcs.paddingBottom) - parseFloat(tcs.borderBottomWidth);
+        h = Math.min(h, innerHeight * MEDIA_SHARE, end - top0 - PANE_MIN);
+        fit = h >= MEDIA_MIN;
+        if (fit) {
+            mediaH = Math.floor(h);
+            paneH = Math.floor(end - top0 - mediaH);
+        }
+    }
+    if (!fit) {
+        mediaH = Math.floor(Math.min(h, Math.max(MEDIA_MIN, innerHeight * MEDIA_SHARE)));
+        paneH = null;
+    }
+    if (paneH) tabs.style.setProperty("--pane-h", `${paneH}px`);
+    else tabs.style.removeProperty("--pane-h");
+    fitPlayer();
+    showNudge();
+}
 
-    const h = Math.min(PLAYER_MAX_H, maxW / shape), w = h * shape;
+// The nudge toward the picks card under the one screen: shown while the page fits one screen and the card is out
+// of view, bounces once the first time it shows. A click scrolls this page only (embedded, the home page stays put).
+const nudge = document.querySelector(".picks-nudge"), picksCard = document.getElementById("picks");
+let picksInView = false, nudgeBounced = false;
+function showNudge() {
+    const on = !!paneH && !picksInView;
+    nudge.classList.toggle("on", on);
+    if (on && !nudgeBounced) { nudgeBounced = true; nudge.classList.add("bounce"); }
+}
+nudge.addEventListener("animationend", () => nudge.classList.remove("bounce"));
+nudge.addEventListener("click", ev => {
+    ev.preventDefault();
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    scrollTo({ top: picksCard.getBoundingClientRect().top + scrollY - 12, behavior: smooth ? "smooth" : "auto" });
+});
+// "in view" once its top is a little above the screen's bottom edge (at rest it starts just under it)
+new IntersectionObserver(([e]) => { picksInView = e.isIntersecting; showNudge(); },
+    { root: document, rootMargin: "0px 0px -24px 0px" }).observe(picksCard);
+
+// Size the player to the picture. Many trailers have bars baked into the video (a wide film inside a 16:9 or
+// 4:3 frame). D.player (player_box.py) has the video's shape and the picture's box inside it as fractions; the
+// player box takes the picture's own shape at the height layout() picked, and the YouTube frame is sized to the
+// video's shape and shifted so the baked-in bars fall outside the box (clipped). No player box (local data): a
+// plain 16:9 video. The film frame next to it gets the same height (--media-h), so the two pictures line up with
+// no black bands.
+function fitPlayer() {
+    const p = (D && D.player) || { aspect: 16 / 9, box: [0, 0, 1, 1] }, frame = vid.querySelector("iframe, video");
+    const [x0, y0, x1, y1] = p.box, cw = x1 - x0, ch = y1 - y0;
+    const h = mediaH, w = h * pictureShape();
     Object.assign(vid.style, { width: `${w}px`, height: `${h}px` });
     const stage = document.querySelector(".stage");
     stage.style.setProperty("--media-h", `${Math.round(h)}px`);
     stage.style.setProperty("--media-w", `${Math.round(w)}px`);
+    if (!frame) return;
 
     const fw = w / cw, fh = h / ch;
     frame.style.setProperty("inset", "auto");
@@ -587,11 +649,12 @@ addEventListener("keydown", ev => {
     }
 });
 
-// Resize
+// Resize: the pictures at once, the charts once the size settles. The nav and the title row can change height
+// on their own too (the font loads, the home page hides the nav), which moves everything under them.
 let resizeT;
 
-addEventListener("resize", () => {
-    fitPlayer();
+function relayout() {
+    layout();
     clearTimeout(resizeT);
 
     resizeT = setTimeout(() => {
@@ -600,7 +663,10 @@ addEventListener("resize", () => {
             follow(currentTime());
         }
     }, 150);
-});
+}
+addEventListener("resize", relayout);
+const headRO = new ResizeObserver(relayout);
+document.querySelectorAll(".site-nav, main > header").forEach(el => headRO.observe(el));
 
 // full = false (the per-frame updates while playing): move the playhead and clock, and redraw the panel and
 // highlights only when the shot under the playhead changes
@@ -831,7 +897,19 @@ function drawCombined() {
         comboSel = s && s[1] - s[0] >= 2 ? s.map(v => Math.max(0, Math.min(1, x.invert(v)))) : null;
         apply();
     });
-    const gB = d3.select(svgEl).select("g.brush").call(brush).style("touch-action", "pan-y");   // vertical swipes still scroll the page
+    // touch: d3's brush cancels every touchmove, which traps vertical swipes on phones. So the brush ignores touch,
+    // the browser keeps vertical panning (pan-y), and a sideways drag moves the selection here instead
+    const gB = d3.select(svgEl).select("g.brush").call(brush).style("touch-action", "pan-y")
+        .on("touchstart.brush touchmove.brush touchend.brush touchcancel.brush", null);   // d3's own touch handling off
+    let t0 = null;
+    const tx = ev => Math.max(gut, Math.min(W - 2, d3.pointer(ev.touches[0], gB.node())[0]));
+    gB.on("touchstart.side", ev => { t0 = ev.touches.length === 1 ? tx(ev) : null; }, { passive: true })
+        .on("touchmove.side", ev => {
+            if (t0 == null) return;
+            const x1 = tx(ev);
+            if (Math.abs(x1 - t0) >= 2) gB.call(brush.move, [Math.min(t0, x1), Math.max(t0, x1)]);
+        }, { passive: true })
+        .on("touchend.side touchcancel.side", () => { t0 = null; });
     if (comboSel) gB.call(brush.move, comboSel.map(x)); else apply();
     box.querySelector(".cclear").addEventListener("click", () => gB.call(brush.move, null));
 
@@ -861,7 +939,7 @@ addEventListener("keydown", ev => {
     if (ev.key === "Escape" && comboSel) { comboSel = null; hideTip(); drawCombined(); }
 });
 
-function drawAll() { drawMain(); drawSound(); drawOrder(); drawCompare(); drawCombined(); render(); }
+function drawAll() { layout(); drawMain(); drawSound(); drawOrder(); drawCompare(); drawCombined(); render(); }
 
 // where this trailer sits among all 1,080: how closely it follows film order (x) and how far into the
 // film it draws from on average (y, as in the order chart above); click a dot to open that trailer
@@ -874,7 +952,7 @@ function drawCompare() {
 
     const isWide = innerWidth >= 1000;
     const w = Math.max(280, isWide ? Math.floor(host.clientWidth * 2.2 / 3.2 - 20) : host.clientWidth);
-    const H = 300;
+    const H = paneH || 300;
     const m = { l: 44, r: 12, t: 24, b: 36 };
 
     const svg = d3.select("#cmp")
@@ -991,20 +1069,32 @@ function drawSound() {
     const sx = sndTx = d3.scaleLinear([0, D.duration], [padL, w - padR]);
     const end = (t0, win) => Math.min(D.duration, t0 + win);
 
-    // lanes, top to bottom: a group heading, then each lane's [top, bottom]
-    let y = 0;
-    const L = {};
+    // lanes, top to bottom: a group heading, then each lane's [top, bottom]. The loudness, lines and feeling rows
+    // shrink toward their small sizes when the chart box (paneH) is shorter than the full chart
+    const BIG = { loud: 40, lines: 36, gap: 14, rh: 13 }, SMALL = { loud: 22, lines: 20, gap: 6, rh: 11 };
+    let y, L;
     const heading = k => { L[k] = y + 11; y += 18; };
     const lane = (k, h, gap = 6) => { L[k] = [y, y + h]; y += h + gap; };
-    heading("measured");
-    lane("music", 12);
-    lane("loud", 40);
-    lane("lines", 36, 14);
-    y += 4;
-    heading("judged");
-    if (craft) { lane("role", 18, 3); lane("mmood", 16, 2); lane("pmood", 16); }
-    if (feel) lane("feel", feel.names.length * 13);
-    if (spoil) lane("spoil", 16);
+    const lanes = z => {
+        y = 0; L = {};
+        heading("measured");
+        lane("music", 12);
+        lane("loud", z.loud);
+        lane("lines", z.lines, z.gap);
+        y += 4;
+        heading("judged");
+        if (craft) { lane("role", 18, 3); lane("mmood", 16, 2); lane("pmood", 16); }
+        if (feel) lane("feel", feel.names.length * z.rh);
+        if (spoil) lane("spoil", 16);
+        return y + 26;
+    };
+    const big = lanes(BIG);
+    let Z = BIG;
+    if (paneH && big > paneH) {
+        const small = lanes(SMALL), k = Math.max(0, Math.min(1, (paneH - small) / (big - small)));
+        Z = Object.fromEntries(Object.keys(BIG).map(n => [n, SMALL[n] + k * (BIG[n] - SMALL[n])]));
+    }
+    lanes(Z);
     const axisY = y + 2, H = axisY + 24;
 
     const svg = d3.select("#snd").attr("width", w).attr("height", H).attr("viewBox", `0 0 ${w} ${H}`);
@@ -1106,7 +1196,7 @@ function drawSound() {
     }
 
     if (feel) {
-        const W = feel.win, P = feel.pieces, rh = 13, names = feel.names;
+        const W = feel.win, P = feel.pieces, rh = Z.rh, names = feel.names;
         names.forEach((n, k) => label(L.feel[0] + k * rh + rh / 2 - 1, n));
         svg.append("rect").attr("x", padL).attr("width", w - padL - padR).attr("y", L.feel[0]).attr("height", L.feel[1] - L.feel[0])
             .attr("class", "feel-bg");
@@ -1188,7 +1278,14 @@ function drawMain() {
     const w = Math.max(280, Math.floor(wrap.getBoundingClientRect().width));
     const padL = 44, padR = 14;
     const f = D.film;
-    const wide = w >= 700, band = wide ? 56 : 40, linkH = wide ? 200 : 110;
+    // the two strips and the links fill the chart box (77 px are the axes and the thin rows); on a phone the map
+    // takes its own height
+    const wide = w >= 700;
+    let band = wide ? 56 : 40, linkH = wide ? 200 : 110;
+    if (paneH) {
+        band = Math.round(Math.max(32, Math.min(56, paneH * 0.15)));
+        linkH = Math.max(80, paneH - 77 - 2 * band);
+    }
     Y = { tAxis: 20, tcolor: [24, 24 + band] };
     Y.tmatch = [Y.tcolor[1] + 3, Y.tcolor[1] + 9];
     Y.link = [Y.tmatch[1] + 3, Y.tmatch[1] + 3 + linkH];
@@ -1326,7 +1423,7 @@ function axes(svg, x, y, w, H, m, xf, xl, yl) {
 
 function drawOrder() {
     const host = document.getElementById("order").parentNode;
-    const w = host.clientWidth, H = 300, m = { l: 0, r: 12, t: 24, b: 34 };   // room for the axis name under the ticks
+    const w = host.clientWidth, H = paneH || 300, m = { l: 36, r: 12, t: 24, b: 34 };   // room for the % ticks, and for the axis name under the ticks
     const svg = d3.select("#order").attr("width", w).attr("height", H).attr("viewBox", `0 0 ${w} ${H}`);
     svg.selectAll("*").remove();
     const x = d3.scaleLinear([0, D.duration], [m.l, w - m.r]), y = d3.scaleLinear([0, 1], [H - m.b, m.t]);

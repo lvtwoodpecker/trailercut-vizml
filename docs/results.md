@@ -3,6 +3,60 @@
 Numbers as of each run, newest first. Source files in brackets. Old entries stay, so we can see how
 numbers moved as the data and methods changed.
 
+## 2026-12-05: the video spoiler judge fails its validity checks, stays off the site
+
+**Run** (`av_judge --mode spoiler`, Qwen2.5-Omni-7B, `data/features/av_judge_spoiler.csv`): each 30 s trailer
+piece next to the film's plot points (`plot_points.csv`, 814 films with points), the model says which points the
+piece shows. 813 trailers, 4,060 pieces. The parser now also reads tuple-style lists (`"shows": (5, 6, 7)`):
+unparsed pieces went from 3,046 to 258, so 3,802 parsed.
+
+**What it claims** (95% intervals from resampling trailers):
+- trailers show 55% of their film's plot points (52 to 57%): setup 83%, how it develops 55%, a major turn 47%,
+  the ending 38%
+- 42% (39 to 45%) show at least one ending point
+- chance a point is shown, by fifth of the story: 0.85, 0.58, 0.50, 0.46, 0.38
+- 2010s trailers: 49% show an ending vs 37 to 47% in earlier decades; year vs share shown Spearman 0.09, year vs
+  showing an ending p = 0.17
+
+**Validity checks.** Matched footage (trailer shots aligned to the film) tells us where in the film a piece's
+picture really comes from, so the claims can be checked against it.
+- (a) Story order: within a trailer, claimed point position vs matched footage position, Spearman 0.21 (717
+  trailers, 2,540 pieces); shuffling within trailers gives a 95% band of -0.045 to 0.048. So some real signal.
+- (b) Endings: pieces that claim an ending point have 10.8% of their matched footage from the film's last 15%,
+  other pieces 10.6% (Mann-Whitney p = 0.17). The piece's own level doesn't track late footage either.
+- (c) No footage: pieces with shots but no film match still claim a point 66.5% of the time (74.2% with
+  matches). Title cards and logos "show" plot points.
+- (d) Against the shot-based measure: on the 297 films with shot-aligned paragraphs, "shows an ending point" vs
+  "uses a shot from an ending paragraph" agree 0.45 of the time, kappa -0.08 (no better than chance).
+- Examples of ungrounded ending claims: The Addams Family at 0 s (footage 16% into the film) "shows" that
+  Gordon is the real Fester; The French Connection at 30 s (footage 13% in) "shows" Charnier's escape.
+
+**Read:** the model gets the rough story order but can't tell whether a piece shows the ending; it answers
+from the plot list (or its memory of the film), not the footage.
+
+**Decision:** not on the site (`SPOILER_JUDGE_ON = False` in `rq1_export` and `viewer_export`: no `spoilers` in
+`rq1.json`, no `judge.spoil` in the trailer files). The shot-based paragraph measure (2026-12-03: ending shots
+0.81x raw, 1.05x adjusted for position) stays the site's spoiler answer. A redo that measures how much story a
+trailer reveals, with controls and a human gold set, is planned (`design.md`, Model judges; `TODO.md`).
+
+**Craft rerun:** the 16 trailers swapped on 2026-12-04 were rerun in `craft` (and `av`), so `CRAFT_STALE` is
+empty: 14,828 pieces over 1,080 trailers.
+
+## 2026-12-05: trailer traits across 15 genres, and the shape of a trailer
+
+**Genre traits** [`rq1.json` `genres`]: every genre with 50+ trailers (15: Drama 679 down to Family 52; the
+next, Music, has 25), a film counted in each of its genres. 8 traits, each a share of trailers (style groups and
+sound tags), shown as points above or below all trailers with 95% intervals from resampling that genre's
+trailers. Sorted by the mean difference over the 8: Horror +19 points, Action +14, Sci-Fi +13, Thriller +11 at
+the top; Romance -13 and Comedy -17 at the bottom.
+
+**The shape of a trailer** [`rq1.json` `genres.shape`, from `av_judge_craft.csv`]: each 10 s piece's job, by
+tenth of the trailer. Setup is 57 to 93% of every tenth. Conflict rises from 2% in the first tenth to 15% at 60
+to 70% and drops to 2% in the last; title cards are 11% of the first tenth and 40% of the last. Genres share this
+shape except for how much conflict fills the middle (20 to 80% in): all trailers 12.4% (11.6 to 13.3), Action
+17.7% (15.9 to 19.3), Crime 17.0%, Thriller 15.8% down to Romance 9.1%, History 8.0% and Family 7.7% (4.4 to
+11.3). Caveat: the craft answers barely vary (2026-12-03), so these are small shifts in a mostly-setup signal.
+
 ## 2026-12-04: 16 more trailers swapped for clean studio uploads
 
 **Data** [`trailer_status.csv`, `trailer_recovery.csv`, `summary.json`]: 13 foreign-market uploads

@@ -1,4 +1,4 @@
-/* About page: intro, the project left to right (five stage buttons that open a detail), data and caveats, credits.
+/* About page: intro, the project left to right (five stage buttons that open a detail), data and caveats.
    It also loads findings.css, for its card text and chart marks. */
 
 /* ---------- page text ---------- */
@@ -114,14 +114,8 @@ html:not(.js) .intro-strip,
     align-items: center;
 }
 
-.intro #kicker {
-    margin: 0;
-    font-size: 0.8125rem;
-    color: var(--ink-2);
-}
-
 .intro .headline {
-    margin: 20px 0 0;
+    margin: 0;
     font-size: clamp(1.5rem, 1.15rem + 1.1vw, 2rem);
     font-weight: 700;
     line-height: 1.15;
@@ -129,8 +123,15 @@ html:not(.js) .intro-strip,
     text-wrap: balance;
 }
 
+/* the byline, under the headline */
+.intro #kicker {
+    margin: 10px 0 0;
+    font-size: 0.8125rem;
+    color: var(--ink-2);
+}
+
 .intro .ask {
-    margin: 12px 0 0;
+    margin: 14px 0 0;
     font-size: 0.9375rem;
     line-height: 1.65;
 }
@@ -438,7 +439,8 @@ html:not(.js) .step-fig {
     display: none;
 }
 
-html:not(.js) .step {
+html:not(.js) .step,
+html:not(.js) #step-4 {
     grid-template-columns: 1fr;
 }
 
@@ -481,7 +483,7 @@ html:not(.js) .step {
     display: grid;
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
     gap: 20px 48px;
-    align-items: center;
+    align-items: start;
     align-content: start;
     padding-top: 20px;
     scroll-margin-top: 12px;
@@ -515,7 +517,7 @@ html:not(.js) .step {
 }
 
 .step-text h4 {
-    margin: 22px 0 0;
+    margin: 0;
     font-size: 0.9375rem;
     font-weight: 600;
     color: var(--ink);
@@ -622,6 +624,7 @@ html:not(.js) .step-nav {
 
 .step-count {
     margin-left: auto;
+    white-space: nowrap;
     font-size: 0.75rem;
     color: var(--muted);
     font-variant-numeric: tabular-nums;
@@ -702,9 +705,11 @@ html:not(.js) .step-nav {
 }
 
 /* ---------- figure marks (colors from the site tokens, so the theme switch needs no redraw) ---------- */
-.fig .pub-band {
-    fill: var(--muted);
-    opacity: 0.12;
+.fig .pub-line {
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 3;
+    opacity: 0.55;
 }
 
 .fig .tick {
@@ -801,12 +806,8 @@ html:not(.js) .step-nav {
     fill-opacity: 0.8;
 }
 
-/* the steps' figures keep the room they need from the start, so nothing jumps when they arrive */
-#fig-0 {
-    min-height: 250px;
-    align-content: center;
-}
-
+/* the steps' figures keep the room they need from the start, so nothing jumps when they arrive (step 1's
+   frame is drawn at once, empty, at its real size) */
 #fig-1 {
     min-height: 456px;
     align-content: center;
@@ -842,7 +843,7 @@ html:not(.js) .step-nav {
     background: var(--grid);
 }
 
-/* a frame whose sheet is still loading: its box at full size, breathing; the picture fades in */
+/* a frame whose sheet is still loading: its box at full size, breathing */
 .box.is-waiting {
     animation: frame-wait 1.6s ease-in-out infinite;
 }
@@ -857,14 +858,18 @@ html:not(.js) .step-nav {
     height: 116px;
 }
 
-.sprite {
+/* the frame, cut out of the sheet into a canvas (about.js), fades in as it arrives */
+.box canvas {
+    display: block;
+    width: 100%;
     height: 100%;
-    background-repeat: no-repeat;
-    transition: opacity 0.3s ease;
+    animation: frame-in 0.3s ease;
 }
 
-.box.is-waiting .sprite {
-    opacity: 0;
+@keyframes frame-in {
+    from {
+        opacity: 0;
+    }
 }
 
 .pairs .t {
@@ -965,27 +970,27 @@ html:not(.js) .step-nav {
     background: var(--used);
 }
 
-/* step 5: the TrailerScope pacing map next to the fast-cut share by decade */
+/* step 5, two rows: what the model learned next to its two charts, then the trailer styles next to the
+   TrailerScope map */
 #step-4 {
-    display: grid;
     grid-template-columns: minmax(300px, 38%) minmax(0, 1fr);
-    align-items: center;
-    gap: 28px 40px;
-    width: 100%;
+    gap: 36px 40px;
 }
 
 #step-4 .step-text {
     max-width: none;
-    width: 100%;
 }
 
-#step-4 .step-fig {
-    grid-column: 2;
-    width: 100%;
-    margin: 0;
+/* no map to show: the styles text takes the whole row */
+#step-4.no-map .styles-text {
+    grid-column: 1 / -1;
 }
 
-/* 2x2 grid where every cell stretches to equal row height */
+#step-4.no-map .styles-fig {
+    display: none;
+}
+
+/* the two charts side by side, each the same size */
 .learnfig {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -994,25 +999,18 @@ html:not(.js) .step-nav {
     width: 100%;
 }
 
-.learnfig svg {
+.learnfig svg,
+#fig-4 svg {
     width: 100%;
     max-width: 350px;
     height: auto;
-    max-height: none;
     display: block;
     margin: 0;
     overflow: visible;   /* the longest bar's label runs a few px past the drawing's edge */
 }
 
-#fig-4a,
-#fig-4,
-#fig-4>.stylefig {
-    display: contents;
-}
-
-/* Each chart box: flush-left and vertically centered inside its cell */
-.fig-col,
-#fig-4 .stylefig>div {
+/* each chart box: its title over the drawing, flush left */
+.fig-col {
     min-width: 0;
     width: 100%;
     display: flex;
@@ -1024,25 +1022,22 @@ html:not(.js) .step-nav {
     margin: 0;
 }
 
-/* the map is a link: it fills its cell like the bare drawings beside it, so the four come out one size */
-.learnfig a {
+/* the map, one chart wide, centered under the two */
+#fig-4 .fig-col {
+    max-width: calc(50% - 7px);
+}
+
+/* the map is a link that fills its box */
+#fig-4 a {
     display: block;
     width: 100%;
 }
 
-/* the two-point stand-in for the style figures is one drawing: it takes the whole row */
-#fig-4>svg {
-    grid-column: 1 / -1;
-    max-width: 620px;
-    justify-self: center;
-}
-
 /* ---------- data and caveats ---------- */
-/* the data card is the shorter text: it gets a reading-width column, which brings it to about the height of
-   the list of cautions beside it */
+/* the data card and the cautions, side by side at about the same height */
 .pair {
     display: grid;
-    grid-template-columns: minmax(0, 26.5rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 8px;
     margin-bottom: 8px;
 }
@@ -1074,15 +1069,7 @@ html:not(.js) .step-nav {
     color: var(--ink-2);
 }
 
-/* ---------- credits ---------- */
-.about-page .credits {
-    margin: 14px 2px 24px;
-    font-size: 0.75rem;
-    color: var(--muted);
-}
-
-/* links in the cards' text and the credits: ink, not browser blue */
-.credits a,
+/* links in the cards' text: ink, not browser blue */
 .about-page .card p a {
     color: var(--ink-2);
 }
@@ -1105,11 +1092,6 @@ html:not(.js) .step-nav {
         height: 96px;
     }
 
-    /* narrower, the cautions wrap more: the data card takes a share of the row instead of a set width */
-    .pair {
-        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    }
-
     #fig-1 {
         min-height: 386px;
     }
@@ -1119,10 +1101,6 @@ html:not(.js) .step-nav {
 @media (max-width: 960px) {
     #step-4 {
         grid-template-columns: minmax(0, 1fr);
-    }
-
-    #step-4 .step-fig {
-        grid-column: 1;
     }
 }
 
@@ -1164,6 +1142,10 @@ html:not(.js) .step-nav {
         grid-template-columns: minmax(0, 1fr);
     }
 
+    #fig-4 .fig-col {
+        max-width: none;
+    }
+
     .flow-row {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px 16px;
@@ -1193,8 +1175,7 @@ html:not(.js) .step-nav {
         font-size: 1.1875rem;
     }
 
-    .oneshot,
-    .stylefig {
+    .oneshot {
         grid-template-columns: minmax(0, 1fr);
     }
 
@@ -1208,10 +1189,6 @@ html:not(.js) .step-nav {
     .pairs .box,
     .pairs .wire {
         height: 60px;
-    }
-
-    #fig-0 {
-        min-height: 190px;
     }
 
     #fig-1 {
@@ -1242,12 +1219,12 @@ html:not(.js) .step-nav {
     }
 
     .js .panels.is-sizing,
-    .sprite,
     .pairs .wire {
         transition: none;
     }
 
-    .box.is-waiting {
+    .box.is-waiting,
+    .box canvas {
         animation: none;
     }
 }

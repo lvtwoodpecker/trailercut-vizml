@@ -57,7 +57,7 @@ Source: `docs/experiments.md` (2026-10-28), `docs/related_work.md` sections 2 an
 - TransNetV2 (finds cuts in the trailer), Whisper (speech to text), AST AudioSet tagger (tags trailer sounds), VADER (scores how positive or negative a line is).
 - LightGBM (a tree model) for prediction. SHAP (splits a score into per-feature pushes) and an EBM (a glass-box model you can read one curve per feature) for explanations.
 - UMAP (squashes many features into a 2D map) and k-means clustering for styles.
-- Vision-language model trials (Qwen2.5-VL), and a picture+sound judge (Qwen2.5-Omni) running now.
+- Vision-language model trials (Qwen2.5-VL), and a picture+sound judge (Qwen2.5-Omni) for each trailer piece's job and mood (its spoiler answers failed validation, see results.md).
 - The fair critique is "the predictor is a tree model on readable features". That was the point: the Trailer View has to show why.
 
 Source: `docs/design.md`, `docs/experiments.md`.
@@ -82,7 +82,9 @@ Source: `data/features/model_heldout.json` (`position_locked_test`, `position_al
 - 57% of trailers still show at least one shot from an ending paragraph (64% if the same number of shots were picked at random).
 - Caveats: paragraphs are coarse (about 11 per film), the levels come from a model, and almost all ending shots are in the last quarter, so position and spoiler level overlap heavily. Still, anything much below 0.94x beyond position is ruled out.
 
-Source: `data/features/spoiler_paras.json` (`trailercut.spoiler_paras`), `data/features/plot_paras.csv`.
+- Why not ask a video model directly? We did (Qwen2.5-Omni, which plot points each 30 s piece shows). It claimed trailers show 55% of the plot and 42% show an ending point, but it failed the checks: pieces it says show the ending use no more late-film footage than other pieces (10.8% vs 10.6%), pieces with no film footage still "show" a point 66.5% of the time, and it disagrees with the paragraph measure (kappa -0.08). So it's not on the site; a redo with controls and a human-labeled set is planned.
+
+Source: `data/features/spoiler_paras.json` (`trailercut.spoiler_paras`), `data/features/plot_paras.csv`. Video judge: `results.md` 2026-12-05.
 
 ## Method
 

@@ -148,8 +148,8 @@ sync; empty under 5 cuts or onsets), `boom_whoosh` (any window with Boom or Whoo
 `happy` or `funny`: the mood tag with the trailer's highest percentile among all trailers),
 `dark_mood` (mood is scary or angry).
 
-**`av_judge_{mode}.csv`** (C, `av_judge`; `av` and `video` written but not committed yet, `craft` and
-`spoiler` pending on the cluster). Dropped films are left out, and only answers from the mode's current
+**`av_judge_{mode}.csv`** (C, `av_judge`; all four modes written; `spoiler` failed its validity checks and is
+not used on the site, `results.md` 2026-12-05). Dropped films are left out, and only answers from the mode's current
 prompt version (`MODES`) count.
 - `av` (picture and sound), `video` (picture only): one row per trailer. `imdb_id`, `pieces` (30 s
   pieces with a parsed answer), then the mean 0 to 3 rating over those pieces for `fear`, `tension`,
@@ -159,7 +159,7 @@ prompt version (`MODES`) count.
   `tense`, `sad`, `happy`, `epic`, `romantic`, `playful`, `dark`), `picture` (`neutral` or a mood),
   `contrast` (0 fits, 1 a bit off, 2 clashes), `genres` (up to 3, `|`-separated), `recognized` (title
   or empty). A piece counts if any of role, music or picture was read; the others can be empty.
-- `spoiler`: one row per 30 s piece. `imdb_id`, `t0`, `level` (0 to 3, beyond the premise), `shows`
+- `spoiler`: one row per 30 s piece (813 trailers, 3,802 parsed pieces). `imdb_id`, `t0`, `level` (0 to 3, beyond the premise), `shows`
   (numbers of the plot points it shows, `|`-separated), `points_level` (highest `plot_points.csv`
   level among them; -1 if it shows none).
 
@@ -174,7 +174,7 @@ vs the average shot, and vs picks expected from position alone, the pick rate in
 95% intervals from resampling films); `trailers`: `n`, `with_an_ending_shot`, `with_an_ending_shot_if_random`,
 `trailer_shots_from_endings`, `film_shots_in_endings`.
 
-**`plot_points.csv`** (C, `plot_judge --job points`; not written yet, pending on the cluster): ~12 rows per film with a
+**`plot_points.csv`** (C, `plot_judge --job points`; 814 films, 9,770 points): ~12 rows per film with a
 full synopsis. `imdb_id`, `point` (1-based, story order), `level` (0 to 3), `text` (one sentence).
 
 **`alignment_diagnostics.json`** (C, `align_diagnostics`): `threshold` (cutoff in use), `labels` (per
@@ -416,35 +416,46 @@ of the frame is thrown out.
 | `film.color` | average color of each film shot's middle keyframe; `null` if the image can't be read |
 | `film.trailerness`, `film.trailerness_readable` | out-of-fold scores of the `full` and `readable` models (only if `model` was run); `null` for logo/credit edge shots the model skips |
 | `film.shap_groups`, `film.shap` | group order and per film shot SHAP summed per group (`position`, `dialogue`, `scale`, `content`, `editing`, `clip`) |
+| `judge` | the video model's answers per trailer piece (`av_judge` cache, re-parsed), or `null`: `craft` (`win` 10, `pieces`: `[t0, role, music mood, picture mood, contrast 0 to 2, [genres], recognized title]`), `feel` (`win` 30, `names` (8 emotions), `pieces`: `[t0, [8 scores 0 to 3]]`). A piece whose answer didn't parse keeps only `t0`. `spoil` (`win`, `points` as `[text, level]`, `pieces`: `[t0, [point numbers from 1], level]`) is only written with `viewer_export.SPOILER_JUDGE_ON`, which is off since 2026-12-05 |
 | `film.detail_features`, `film.detail` | readable feature names, and for in-trailer shots plus the top `--detail` (default 60) by `full` score, `[value, SHAP]` per feature, keyed by shot index |
 
-**`rq1.json`** (from `rq1_export`, read by the landing page `viz/index.html`): `n_shots`, `n_films`, `positive_rate`
+**`rq1.json`** (from `rq1_export`, read by the Findings page `viz/findings.html` and the About page's mini charts): `n_shots`, `n_films`, `positive_rate`
 (edge shots excluded), then lift tables `story` (20 bins of story position, `level` = bin center),
 `scale` (dominant scale class), `length` and `distinct` (within-film quintiles of `rel_shot_len`,
 `rel_distinct`; `distinct` is still exported but the page no longer shows it), `dialogue` (has / no dialogue), `content` (per concept, shots in the film's top 10%
 for it). Each row: `level`, `lift` (pick rate over the overall pick rate), `lo`, `hi` (95% interval,
 films resampled, 300 draws by default), `n` (shots). `models`: `name`, `lift` from `model_eval.json`
-`k0`. Only if `model_ebm.json` exists: `ebm`, the 6 EBM curves with the highest importance, each `name`
+`k0`, and `prec` (`prec_at_k`: share of the model's picks, as many as the trailer used, that were in the
+trailer; out of fold, the model chart's headline); `models_cv` (`folds`, `clip_pcs` from `model_report.json`).
+`--only-models` refreshes just these two keys. Only if `model_ebm.json` exists: `ebm`, the 6 EBM curves with the highest importance, each `name`
 (readable label), `x` (bin edges), `y` (odds multiplier, exp of the score), cut to the feature's 1st to
 99th percentile; `ebm_lift` (the EBM's lift). Only if `model_heldout.json` exists: `heldout`
 (`test_films`, `full` lift, `position_gain`, `position_ci`, `position_p` from the paired test on the
 locked test films (`position_locked_test`, the same films as the model chart), `models`: `name`, `lift`
 and `prec` (`r_prec`: share of the model's picks, as many as the trailer used, that were in the
-trailer) on the locked test; the page charts `prec` instead of `models`).
+trailer) on the locked test; the page shows the full model's locked-test `prec` as a note under the chart, and
+charts `heldout.models` only for an older file without `models[].prec`).
 `depth` (`trailers` with 5+ matched shots, `median_deepest` and `median_p90` story position of a
 trailer's deepest and 90th percentile shot, `reach_last_10`: share with a shot past 90%; last 1% of
-the film left out). `decades`: one series per trailer measure, `key`, `label`, `unit` (`x` number,
+the film left out). `decades`: one line-chart series per trailer measure, `key`, `label`, `unit` (`x` number,
 `%` share), `pts` per decade from the 1960s with 10+ trailers (`dec`, `v` median, or mean of a 0/1
-column, `lo`, `hi` 95% from resampling that decade's trailers, `n`). Series: cuts per minute,
-fast-cut style (base pacing cluster 1), last-quarter share, match rate, and from `trailer_sound.csv`
-when present music share, dark mood, booms or whooshes, clear orchestra. `genres` (`--only-genres`
-recomputes just this key in an existing file): one series per measure, `key`, `label`, `unit` (`x`
-number, `%` share, `lift`), `all` (all trailers' median, or mean of a 0/1 column; 1.0 for `lift`), `pts`
-sorted high to low, one per genre for the 11 genres with the most films (a film counts in each of its
-genres): `genre`, `v`, `n` (trailers, or films for `lift`). No intervals. Series: cuts per minute, shots
-from the film's last quarter, kiss shots picked, laughing shots picked (`lift`: pick rate of the film's
-top-10% shots for the concept over that genre's average shot), and from `trailer_sound.csv` when present
-time with music, dark music, has booms or whooshes; then words per minute. Only if
+column, `lo`, `hi` 95% from resampling that decade's trailers, `n`). Series (`key`): cuts per minute
+(`cuts`), fast-cut style (`fast`, base pacing cluster 1), last-quarter share (`ending`), trailer shots found
+in the film (`found`, match rate), and from `trailer_sound.csv` when present music share (`music`), dark
+mood (`dark`), booms or whooshes (`boom`), clear orchestra (`orchestra`). `genres` (`--only-genres`
+recomputes just this key in an existing file): `trailers` (1,080), `min_n` (50, `GENRE_MIN`), `measures` (per
+trait: `key`, `label`, `all` = share of all trailers; intense, action on screen, dark music, booms or whooshes,
+late-film shots, little dialogue, quiet-to-loud, fast cuts, from the style groups in `clusters.csv` and
+`trailer_sound.csv`), `groups` (every genre with at least `min_n` trailers, 15, a film counted in each of its
+genres, sorted by mean difference: `genre`, `n`, `vals` per measure: `key`, `v` share, `d` = `v` minus `all`,
+`lo`, `hi` 95% interval of `d` from resampling the genre's trailers), `shape` (null without
+`av_judge_craft.csv`): `trailers`, `pieces`, `left_out` (stale trailers, `CRAFT_STALE`), `bins` (10), `mid`
+([0.2, 0.8]), `pts` (per tenth of the trailer: `x` bin center, `n` pieces, `role` share of pieces per
+`conflict`, `montage`, `setup`, `cards`), `middle_all` and `middle` (per genre, sorted high to low: `genre`,
+`v` mean over trailers of the share of their middle pieces judged conflict, `lo`, `hi`, `n`). An older file
+with `shape` as a list is skipped by the page. `spoilers` (the video spoiler judge, per level, decade and genre)
+is only written with `rq1_export.SPOILER_JUDGE_ON`, off since 2026-12-05; a rerun drops `spoilers` and the old
+top-level `shape` and `decades_arc` keys. Only if
 `star_experiment.json` exists: `stars` (`--only-stars` refreshes just this key in an existing file,
 without loading the shot table): `films`, `shots` (the annotated subset, 565 films), `rows`, one each for
 lead actor on screen (`lead_on`), a top-3 billed actor on screen (`top3_on`) and anyone on screen
