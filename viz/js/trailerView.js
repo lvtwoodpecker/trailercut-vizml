@@ -334,22 +334,20 @@ function duration() {
 // pictures get as tall as the screen allows (up to MEDIA_SHARE of it, and as wide as their cards) while the chart
 // box keeps at least PANE_MIN; the box gets the rest and every chart is drawn to its height (paneH). On a phone,
 // or a window too short for both, the page scrolls as usual and the charts take their own heights (paneH null).
-const PANE_MIN = 300, MEDIA_SHARE = 0.32, MEDIA_MIN = 160, PAGE_GAP = 12;
+const PANE_MIN = 300, MEDIA_SHARE = 0.36, MEDIA_MIN = 160, PAGE_GAP = 12;
 let mediaH = 170, paneH = null;
 const fits = matchMedia("(min-width: 1000px)");
 
-// the picture's shape in the trailer (see fitPlayer) and the film frames' shape
+// the trailer video's own shape (D.player from player_box.py; a plain 16:9 without it)
 function pictureShape() {
-    const p = (D && D.player) || { aspect: 16 / 9, box: [0, 0, 1, 1] }, [x0, y0, x1, y1] = p.box;
-    return p.aspect * (x1 - x0) / (y1 - y0);
+    return (D && D.player && D.player.aspect) || 16 / 9;
 }
-const frameShape = () => { const s = D && D.sheets && D.sheets.f; return s && s.w && s.h ? s.w / s.h : 16 / 9; };
 
 function layout() {
     const card = vid.parentElement, cs = getComputedStyle(card);
     const maxW = card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     if (maxW <= 0) return;
-    let h = maxW / Math.max(pictureShape(), frameShape());   // both pictures fit their cards' width
+    let h = maxW / Math.max(16 / 9, pictureShape());   // the trailer's picture fits its card's width
     const tabs = document.querySelector(".tab-bar").parentElement;
     const pane = tabs.querySelector(".tab-pane:not(.is-hidden)");
     let fit = fits.matches;
@@ -397,25 +395,22 @@ nudge.addEventListener("click", ev => {
 new IntersectionObserver(([e]) => { picksInView = e.isIntersecting; showNudge(); },
     { root: document, rootMargin: "0px 0px -24px 0px" }).observe(picksCard);
 
-// Size the player to the picture. Many trailers have bars baked into the video (a wide film inside a 16:9 or
-// 4:3 frame). D.player (player_box.py) has the video's shape and the picture's box inside it as fractions; the
-// player box takes the picture's own shape at the height layout() picked, and the YouTube frame is sized to the
-// video's shape and shifted so the baked-in bars fall outside the box (clipped). No player box (local data): a
-// plain 16:9 video. The film frame next to it gets the same height (--media-h), so the two pictures line up with
-// no black bands.
+// The player box is the whole trailer video at its own shape, at the height layout() picked (narrower than its
+// card when the video is, centered, the card's color on its sides; never wider than the card). Bars baked into a
+// video stay in it: cropping them clipped YouTube's own title, captions and buttons. The film frame next to it
+// gets the same height (--media-h), at its own shape.
 function fitPlayer() {
-    const p = (D && D.player) || { aspect: 16 / 9, box: [0, 0, 1, 1] }, frame = vid.querySelector("iframe, video");
-    const [x0, y0, x1, y1] = p.box, cw = x1 - x0, ch = y1 - y0;
-    const h = mediaH, w = h * pictureShape();
-    Object.assign(vid.style, { width: `${w}px`, height: `${h}px` });
+    const frame = vid.querySelector("iframe, video");
+    const card = vid.parentElement, cs = getComputedStyle(card);
+    const W = Math.max(1, card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+    const a = pictureShape(), pw = Math.min(W, mediaH * a), ph = pw / a;
+    Object.assign(vid.style, { width: `${pw}px`, height: `${ph}px` });
     const stage = document.querySelector(".stage");
-    stage.style.setProperty("--media-h", `${Math.round(h)}px`);
-    stage.style.setProperty("--media-w", `${Math.round(w)}px`);
+    stage.style.setProperty("--media-h", `${Math.round(ph)}px`);
     if (!frame) return;
 
-    const fw = w / cw, fh = h / ch;
     frame.style.setProperty("inset", "auto");
-    for (const [k, v] of Object.entries({ width: fw, height: fh, left: -x0 * fw, top: -y0 * fh })) {
+    for (const [k, v] of Object.entries({ width: pw, height: ph, left: 0, top: 0 })) {
         frame.style.setProperty(k, `${v}px`, "important");   // over the player script's own inline size
     }
 }
@@ -772,7 +767,7 @@ function drawNow(h) {
 
     const frames = j !== null
         ? `<figure>${frame("f", j)}</figure>`
-        : `<div class="trailer-only"><span>This trailer shot has no match in the film.</span></div>`;
+        : `<div class="trailer-only"><span>Shot not found in the film</span></div>`;
 
     box.html(`<div class="head">${head}</div>${frames}`);
 }
@@ -1042,14 +1037,15 @@ function drawCompare() {
 }
 
 
-// ---- Sound & Dialogue: one set of lanes over the trailer's own time, top to bottom: how loud it is, the mood of its
-// picture and of its music, and each spoken line (up when its words read positive, down when negative; VADER). Moods
-// come from a video model that watched and heard the trailer (av_judge, Qwen2.5-Omni, one answer per 10 s piece).
+// ---- Sound & Picture: one set of lanes over the trailer's own time, top to bottom: how loud it is, when someone is
+// talking (Whisper's line timings; up when the line's words read positive, down when negative, VADER), and the mood
+// of its picture and of its music. Moods come from a video model that
+// watched the trailer (av_judge, Qwen2.5-Omni, one answer per 10 s piece).
 // Moods sit on one diverging scale by valence: grim moods in indigo, deeper the darker (sad, tense, dark), bright ones in
 // amber, deeper the bigger (romantic, happy/playful, epic), neutral and no music outlined (docs/viz_design.md).
 const MOOD_ORDER = ["dark", "tense", "sad", "neutral", "romantic", "happy", "playful", "epic", "none"];
 const MOOD_DEEP = { dark: true, tense: true };   // light words on these two in the light theme
-const SND_LANES = [["loud", "loudness"], ["pic", "picture mood"], ["mus", "music mood"], ["lines", "dialogue mood"]];
+const SND_LANES = [["loud", "loudness"], ["talk", "dialogue sentiment"], ["pic", "picture mood"], ["mus", "music mood"]];
 
 function drawSound() {
     const sp = D.speech || [], rms = D.curves && D.curves.rms_db && D.curves.rms_db.length ? D.curves.rms_db : null;
@@ -1070,19 +1066,20 @@ function drawSound() {
     const sx = sndTx = d3.scaleLinear([0, D.duration], [padL, w - padR]);
     const end = (t0, win) => Math.min(D.duration, t0 + win);
 
-    // lane heights: the two mood lanes share one height, lines another, loudness a bit less than lines; in the
-    // one-screen layout they grow to fill the chart box (paneH, less the key and fine print under it, and a little
-    // room for the picks nudge on the card's edge) up to a cap
-    const GAP = 8, TOP = 2, AXIS = 22, NAME = stack ? 14 : 0;
-    let bh = 22, qh = 40;
+    // lane heights: the two mood lanes share one slim height, speech and loudness the rest; in the one-screen
+    // layout they grow to fill the chart box (paneH, less the key and fine print under it, and a little room for the picks nudge on
+    // the card's edge) up to a cap
+    const GAP = 10, TOP = 2, AXIS = 22, NAME = stack ? 14 : 0;
+    let bh = 24, qh = 48, th = 36;
     if (paneH) {
         const room = paneH - (foot.hidden ? 0 : foot.getBoundingClientRect().height + parseFloat(getComputedStyle(foot).marginTop)) - TOP - AXIS - 3 * GAP - 12;
-        bh = Math.max(18, Math.min(28, room * 0.15));
-        qh = Math.max(24, Math.min(96, (room - 2 * bh) / 1.7));
+        bh = Math.max(18, Math.min(34, room * 0.12));
+        th = Math.max(24, Math.min(76, room * 0.25));
+        qh = Math.max(28, Math.min(130, room - 2 * bh - th - 40));
     }
     const L = {};
     let y = TOP;
-    SND_LANES.forEach(([k]) => { const h = k === "lines" ? qh : k === "loud" ? Math.round(qh * 0.7) : bh; y += NAME; L[k] = [y, y + h]; y += h + GAP; });
+    SND_LANES.forEach(([k]) => { const h = k === "loud" ? qh : k === "talk" ? th : bh; y += NAME; L[k] = [y, y + h]; y += h + GAP; });
     const axisY = y - GAP + 4, H = axisY + AXIS;
     svg.attr("height", H).attr("viewBox", `0 0 ${w} ${H}`);
 
@@ -1125,11 +1122,7 @@ function drawSound() {
         band(L.mus, runs(P, p => p[2], W), d => cls(d.v), d => moodWord(d.v), d => MOOD_DEEP[d.v] ? "on-deep" : "");
         hits("mood", P, [L.pic[0], L.mus[1]], p => p[0], p => end(p[0], W), p => `${span(p[0], end(p[0], W))}` +
             `<br>Picture: <b>${p[3] || "?"}</b><br>Music: <b>${p[2] ? moodWord(p[2]) : "?"}</b>`);
-        // the key lists only the moods this trailer has, in scale order
-        const seen = new Set(P.flatMap(p => [p[2], p[3]]).filter(Boolean));
-        d3.select("#snd-key").html(MOOD_ORDER.filter(v => seen.has(v))
-            .map(v => `<span><i class="k-mood m-${v}"></i>${moodWord(v)}</span>`).join(""));
-    } else { ["pic", "mus"].forEach(k => note(L[k], "no read for this trailer")); d3.select("#snd-key").html(""); }
+    } else ["pic", "mus"].forEach(k => note(L[k], "no read for this trailer"));
 
     if (rms) {
         const live = rms.filter(v => v > -60), lo = d3.quantile([...live].sort(d3.ascending), 0.02) ?? -40, hi = d3.max(live) ?? 0;
@@ -1142,28 +1135,20 @@ function drawSound() {
             d => `${fmtT(t(d.k))}<br>Loudness: <b>${Math.round(100 * (L.loud[1] - yv(d.v)) / (L.loud[1] - L.loud[0]))}%</b> of this trailer's range`);
     } else note(L.loud, "no loudness data");
 
-    // dialogue mood: one lollipop per spoken line at its time, up for positive words and down for negative (VADER
-    // compound, -1 to 1), on the same valence colors as the moods (amber up, indigo down); dot size grows with the
-    // line's length; neutral lines are small grey dots on the midline
-    const base = mid(L.lines), half = (L.lines[1] - L.lines[0]) / 2 - 4;
-    svg.append("line").attr("class", "gridline").attr("x1", padL).attr("x2", w - padR).attr("y1", base).attr("y2", base);
-    svg.append("text").attr("class", "lbl-2 snd-sign").attr("x", w - padR).attr("y", L.lines[0] + 6).attr("text-anchor", "end").text("+");
-    svg.append("text").attr("class", "lbl-2 snd-sign").attr("x", w - padR).attr("y", L.lines[1] - 1).attr("text-anchor", "end").text("\u2212");
+    // speech: a bar for each spoken line over its time (Whisper's timings), up when its words read positive and
+    // down when negative (VADER compound, -1 to 1), as tall as it is strong; neutral lines a short grey bar on the
+    // midline. The line on hover, a click jumps to it
+    const tMid = mid(L.talk), tHalf = (L.talk[1] - L.talk[0]) / 2;
+    svg.append("line").attr("class", "gridline").attr("x1", padL).attr("x2", w - padR).attr("y1", tMid).attr("y2", tMid);
     if (sp.length) {
         const tone = v => v == null || Math.abs(v) < 0.05 ? "neutral" : v > 0 ? "positive" : "negative";
-        const yOf = s => base - (tone(s[6]) === "neutral" ? 0 : half * s[6]);
-        const words = s => String(s[4] || "").split(/\s+/).filter(Boolean).length;
-        const r = s => Math.max(2.2, Math.min(5.5, 1.6 + Math.sqrt(words(s))));
-        const xOf = s => (sx(s[0]) + sx(s[1])) / 2;
-        const g = svg.append("g").attr("data-lane", "lines");
-        g.selectAll("line").data(sp.filter(s => tone(s[6]) !== "neutral")).join("line").attr("class", s => `stem line-${tone(s[6])}`)
-            .attr("x1", xOf).attr("x2", xOf).attr("y1", base).attr("y2", yOf);
-        g.selectAll("circle").data(sp).join("circle").attr("class", s => `hit dot line-${tone(s[6])}`)
-            .attr("cx", xOf).attr("cy", yOf).attr("r", s => tone(s[6]) === "neutral" ? 2 : r(s))
-            .on("pointermove", (ev, s) => showTip(ev, `${fmtT(s[0])}, a <b>${tone(s[6])}</b> line` +
-                (s[2] && s[3] != null ? `, heard in the film ${Math.round(100 * s[3])}% in` : "") + `<br>${esc(s[4])}`))
-            .on("pointerleave", hideTip).on("click", (ev, s) => seek(s[0] + 0.01));
-    } else note(L.lines, "no spoken lines found");
+        const bar = s => tone(s[6]) === "neutral" ? [tMid - 2, 4] : s[6] > 0 ? [tMid - Math.max(3, tHalf * s[6]), Math.max(3, tHalf * s[6])] : [tMid, Math.max(3, -tHalf * s[6])];
+        svg.append("g").attr("data-lane", "talk").selectAll("rect").data(sp).join("rect").attr("class", s => `hit talk-bar line-${tone(s[6])}`)
+            .attr("x", s => sx(s[0])).attr("width", s => Math.max(1.5, sx(s[1]) - sx(s[0]))).attr("y", s => bar(s)[0]).attr("height", s => bar(s)[1])
+            .on("pointermove", (ev, s) => showTip(ev, `${span(s[0], s[1])}, a <b>${tone(s[6])}</b> line<br>${esc(s[4])}`))
+            .on("pointerleave", hideTip).on("click", (ev, s) => { ev.stopPropagation(); seek(s[0] + 0.01); });
+    } else note(L.talk, "no speech found");
+
 
     svg.append("g").attr("class", "axis").attr("transform", `translate(0,${axisY})`)
         .call(d3.axisBottom(sx).ticks(Math.max(2, Math.round((w - padL) / 110))).tickFormat(fmtT).tickSizeOuter(0));

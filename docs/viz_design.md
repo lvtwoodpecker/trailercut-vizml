@@ -238,20 +238,27 @@ the lead are to make the trailer, from `rq1.json` `stars`.
 
 ## Trailer View (`viz/trailerView.html`, `js/trailerView.js`)
 
-**Fits one screen on desktop** (2026-12-05). `layout()` sizes the pictures from the window (at most 32% of
+**Fits one screen on desktop** (2026-12-05). `layout()` sizes the pictures from the window (at most 36% of
 its height, `MEDIA_SHARE`, at least 160 px) and sets `--pane-h` so the tab panes end at the bottom of the
 window (at least 300 px); the pictures shrink before the chart box goes under that. Player controls sit in
 the card's head. It reruns on resize and when the header changes size.
 
-**Sound & Dialogue: four lanes on the trailer's own time** (2026-12-06), top to bottom: loudness, picture
-mood, music mood, dialogue mood. Moods come from the video model (`av_judge` craft, one answer per 10 s
-piece); runs of the same mood are one box with its word when it fits. Dialogue mood is one lollipop per
-spoken line, up for positive words and down for negative (VADER), dot size by line length. Moods sit on one
-diverging scale by valence: indigo for grim (dark, tense, sad), amber for bright (romantic, happy and
-playful, epic), neutral and no music outlined; the dialogue lollipops use the same two colors. The key
-lists only the moods this trailer has, with one line of fine print. Dropped: the role-in-trailer lane and
-the marks where music goes against the picture, along with the earlier feeling rows, music-playing row and
-genre and title guesses. The lanes grow to fill the chart box, so the tab fits the one-screen layout.
+**Sound & Picture: four lanes on the trailer's own time** (2026-12-06), top to bottom: loudness, dialogue
+sentiment, picture mood, music mood. Dialogue sentiment is a bar per spoken line over its time (Whisper timings), up in amber when its
+words read positive and down in indigo when negative (VADER), as tall as it is strong, neutral lines a short
+grey bar on the midline; next to loudness it shows that the quiet dips are talking. Moods come from the video
+model (`av_judge` craft, one answer per 10 s piece), slim lanes with one box per run of the same mood and its
+word when it fits, on one diverging scale by valence: indigo for grim (dark, tense, sad), amber for bright
+(romantic, happy and playful, epic), neutral and no music outlined. The moods have no color key (the boxes carry
+their words, the hover names the mood); the sentiment lane has a positive, negative, neutral key, then one
+line of fine print. Dropped: the role-in-trailer lane and the marks where
+music goes against the picture, along with the earlier feeling rows, music-playing row and genre and title
+guesses. The lanes grow to fill the chart box, so the tab fits the one-screen layout.
+
+**Pictures at their own shape** (2026-12-06). The pictures take up to 36% of the screen height
+(`MEDIA_SHARE`), the charts the rest. The player shows the whole trailer video at its own shape (`player_box.py`'s
+`aspect`), centered with the card showing on its sides; bars baked into a video stay in it, since cropping them
+clipped YouTube's own title, captions and buttons. The matched film frame keeps its own shape at the same height.
 
 **Picks nudge.** While the page fits one screen and the Model Picks card is below it, a small pill points
 down to it (bounces once, click scrolls there).

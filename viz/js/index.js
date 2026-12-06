@@ -442,7 +442,7 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
         // If navbar "Explore a trailer" (#sec-view) is clicked and iframe has no film loaded yet, load default
         if (href === "#sec-view" && trailerFrame && !trailerFrame.getAttribute("src")) {
             e.preventDefault();
-            window.openTrailerView("tt0032138");
+            window.openTrailerView("tt0468569");
             return;
         }
         const target = document.querySelector(href);

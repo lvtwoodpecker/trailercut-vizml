@@ -149,8 +149,9 @@ summary:focus-visible {
 }
 
 /* ---------- top row: the player and the matched film shot, side by side, as big as the screen allows ---------- */
-/* layout() picks the pictures' height (--media-h) so the chart box under them still fits on the screen; fitPlayer
-   sizes the player box to the picture (--media-w) */
+/* layout() picks the pictures' height (--media-h) so the chart box under them still fits on the screen; the
+   player box takes the trailer picture's own shape (fitPlayer) and the film frame its own, both at that height,
+   centered, the card's color on their sides */
 .stage {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -359,8 +360,7 @@ summary:focus-visible {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: min(100%, var(--media-w, 100%));
-    margin: 0 auto;
+    width: 100%;
     padding: 0 1rem;
     border: 1px dashed var(--axis);
     font-size: 0.8125rem;
@@ -562,7 +562,7 @@ svg text,
     stroke: var(--grid);
 }
 
-/* ---------- "Sound & Dialogue" tab: four lanes over the trailer's time, the key and fine print under them ---------- */
+/* ---------- "Sound & Picture" tab: four lanes over the trailer's time, the key and fine print under them ---------- */
 /* a run's word inside its mood lane */
 .snd-cell {
     fill: var(--ink);
@@ -584,33 +584,27 @@ svg text,
    the bigger; neutral picture and no music outlined. Each step is the theme color mixed into the surface */
 .m-dark {
     fill: var(--c8);
-    background: var(--c8);
 }
 
 .m-tense {
     fill: color-mix(in srgb, var(--c8) 72%, var(--surface));
-    background: color-mix(in srgb, var(--c8) 72%, var(--surface));
 }
 
 .m-sad {
     fill: color-mix(in srgb, var(--c8) 38%, var(--surface));
-    background: color-mix(in srgb, var(--c8) 38%, var(--surface));
 }
 
 .m-romantic {
     fill: color-mix(in srgb, var(--c3) 38%, var(--surface));
-    background: color-mix(in srgb, var(--c3) 38%, var(--surface));
 }
 
 .m-happy,
 .m-playful {
     fill: color-mix(in srgb, var(--c3) 68%, var(--surface));
-    background: color-mix(in srgb, var(--c3) 68%, var(--surface));
 }
 
 .m-epic {
     fill: var(--c3);
-    background: var(--c3);
 }
 
 .m-neutral,
@@ -619,54 +613,44 @@ svg text,
     stroke: var(--axis);
 }
 
-.legend .k-mood.m-neutral,
-.legend .k-mood.m-none {
-    background: none;
-    border: 1px solid var(--axis);
-}
-
 .loud {
     fill: var(--grid);
     stroke: var(--ink-2);
     stroke-width: 1.2;
 }
 
-/* dialogue mood: a lollipop per spoken line, amber up for positive words, indigo down for negative, grey on the
-   midline for neutral (the same valence colors as the moods) */
-.stem {
-    stroke-width: 1.25;
-    pointer-events: none;
-}
-
-.stem.line-positive {
-    stroke: var(--c3);
-}
-
-.stem.line-negative {
-    stroke: var(--c8);
-}
-
-.dot.line-positive {
+/* speech lane: a bar for each spoken line over its time, up in amber when its words read positive, down in
+   indigo when negative (the moods' valence colors), a short grey bar on the midline when neutral */
+.talk-bar.line-positive {
     fill: var(--c3);
-    stroke: var(--surface);
-    stroke-width: 1;
 }
 
-.dot.line-negative {
+.talk-bar.line-negative {
     fill: var(--c8);
-    stroke: var(--surface);
-    stroke-width: 1;
 }
 
-.dot.line-neutral {
+.talk-bar.line-neutral {
     fill: var(--muted);
 }
 
-.snd-sign {
-    fill: var(--muted);
+.talk-bar:hover {
+    opacity: 0.75;
 }
 
-/* under the lanes: the mood key (only the moods this trailer has), then the fine print */
+/* its key under the lanes, the same three colors */
+.snd-key .k-pos {
+    background: var(--c3);
+}
+
+.snd-key .k-neg {
+    background: var(--c8);
+}
+
+.snd-key .k-neu {
+    background: var(--muted);
+}
+
+/* under the lanes: the dialogue sentiment key, then the fine print */
 .snd-foot {
     margin-top: 6px;
     row-gap: 2px;
@@ -676,11 +660,16 @@ svg text,
     display: none;
 }
 
-/* the fine print wraps (legend items don't) */
+/* the fine print wraps (legend items don't) and flows as plain text, so its link sits in the sentence */
 .snd-foot .snd-note {
+    display: block;
     white-space: normal;
     font-size: 0.6875rem;
     color: var(--muted);
+}
+
+.snd-note a {
+    color: var(--ink-2);
 }
 
 /* ---------- "Compared with All Trailers" tab: scatter and the stat cards ---------- */

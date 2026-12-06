@@ -171,8 +171,7 @@ many film shots as the trailer used (out-of-fold scores) and the share that made
 trailer plays next to a "now" panel (the current trailer frame
 vs the film frame it matched, and why the model rates that film shot). Under it, one card with
 tabs: Shot Alignment (the trailer's cuts, a sound track, the film as a movie barcode and a curve from
-each matched trailer shot to where it sits in the film), Sound & Dialogue (loudness, picture and music mood,
-the mood of each spoken line), Trailer vs Film Order,
+each matched trailer shot to where it sits in the film), Sound & Picture (loudness, dialogue sentiment of each spoken line, picture and music mood), Trailer vs Film Order,
 Trailer vs Model Picks (a two-row timeline of where each side picks, over the frames of the shots only the
 trailer used, the shots both chose and the model's other picks) and Compared with All Trailers. The video drives everything: drag the strip or a sound track to scrub,
 click a film shot to jump to the trailer shot that uses it (click again for its next use), click a dot

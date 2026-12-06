@@ -90,7 +90,7 @@
       <div class="tab-bar" style="justify-content: space-between;">
         <div style="display: flex; flex-wrap: wrap; gap: 6px;" role="tablist" aria-label="Charts">
           <button type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-align" data-tab="tab-align">Shot Alignment</button>
-          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-snd" data-tab="tab-snd">Sound & Dialogue</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-snd" data-tab="tab-snd">Sound & Picture</button>
           <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-order" data-tab="tab-order">Trailer vs Film Order</button>
           <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-cmp" data-tab="tab-cmp">Compared with All Trailers</button>
         </div>
@@ -107,14 +107,14 @@
             aria-label="Trailer shots linked to where they come from in the film"></svg></div>
       </div>
 
-      <!-- Tab 2: Sound & Dialogue -->
+      <!-- Tab 2: Sound & Picture -->
       <div id="tab-snd" class="tab-pane is-hidden" role="tabpanel">
         <div id="snd-wrap"><svg id="snd" role="img"
-            aria-label="Over the trailer's time: what each part does, the mood of its picture and music, loudness and each spoken line"></svg></div>
+            aria-label="Over the trailer's time: its loudness, when someone is talking, and the mood of its picture and music"></svg></div>
         <div class="legend snd-foot" id="snd-foot">
-          <span class="snd-key" id="snd-key"></span>
-          <span class="snd-note">Moods: judged by a video model that watched and heard the trailer. Dialogue mood: each
-            spoken line, up when its words read positive, down when negative.</span>
+          <span class="snd-key"><span><i class="k-pos"></i>positive</span><span><i class="k-neg"></i>negative</span><span><i class="k-neu"></i>neutral</span></span>
+          <span class="snd-note">Moods: judged by a video model that watched the trailer. Dialogue sentiment: scored by
+            <a href="https://ojs.aaai.org/index.php/ICWSM/article/view/14550" target="_blank" rel="noopener">VADER</a>.</span>
         </div>
       </div>
 

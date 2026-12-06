@@ -366,7 +366,7 @@ function genres(G) {
     pace.append("p").attr("class", "explain").text("Action movies cut most quickly, while Family and Romance movies shots are more sustained.");
     pace.append("div").attr("class", "legend");   // empty: keeps the two plots level
     mood.append("h3").text("Music mood");
-    mood.append("p").attr("class", "explain").text("Music mood, judged by an AudioSet sound tagger. Action movies, angrier music; Romance, happier!");
+    mood.append("p").attr("class", "explain").text("Music mood, labeled by a sound tagger. Action movies, angrier music; Romance, happier!");
     const lg = mood.append("div").attr("class", "legend");
     moods.forEach(k => { const it = lg.append("span"); it.append("i").style("background", MOOD_FILL[k]); it.append("span").text(k); });
     // each chart sorts its own rows: fastest median cutting on top, and most angry music (the first segment) on top
