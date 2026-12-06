@@ -497,8 +497,8 @@
 
                 var p = {
                     x: best.cx, y: floor - best.base - best.thick / 2, a: -best.tilt + between(-0.03, 0.03) * (fixed ? 2 : 1),
-                    land: it.land || landFrom + (landTo - landFrom) * (i + between(0, 0.7)) / list.length,
-                    y0: -(w + th) / 2 - 6, vt: H * between(1.15, 1.5), k: between(2.8, 3.6), g: 3 * H,
+                    land: (it.land || landFrom + (landTo - landFrom) * (i + between(0, 0.7)) / list.length) * 0.45,
+                    y0: -(w + th) / 2 - 6, vt: H * between(2.5, 3.4), k: between(1.2, 1.8), g: 6 * H,
                     drift: between(-64, 64) * (phone ? 0.4 : u), sway: between(6, 17) * (phone ? 0.5 : u),
                     swayRate: between(4, 7.5), swayAt: between(0, 6.28),
                     spin: flip() * between(1.3, 4.2), tip: flip() * between(0.16, 0.55), bounce: between(0.13, 0.25)

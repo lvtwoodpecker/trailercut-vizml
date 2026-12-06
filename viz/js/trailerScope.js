@@ -968,19 +968,26 @@ function toggleMultiSelectTrailer(item) {
     refreshDrawerFromSelection();
 }
 
+const getVisibleModalities = () => {
+    if (!currentModality || currentModality === "all") {
+        return detailModalities;
+    }
+    return detailModalities.filter(m => m.key === currentModality);
+};
+
 function refreshDrawerFromSelection() {
     if (selectedIds.size === 0) return;
 
     workspace.classed("drawer-open", true);
     const items = Array.from(selectedIds).map(id => trailerMap.get(id)).filter(Boolean);
 
-    // --- MULTI-SELECT VIEW (2+ trailers) ---
+    // --- MULTI-SELECT COMPARISON MATRIX (2+ trailers) ---
     if (items.length > 1) {
         d3.select("#multi-select-list").remove();
         d3.select("#similar-trailers-section").remove();
 
-        d3.select("#detail-title").text(`${items.length} Trailers Selected`);
-        d3.select("#detail-meta").text("Cmd/Ctrl + Click dots to add or remove");
+        d3.select("#detail-title").text(`Comparing ${items.length} Trailers`);
+        d3.select("#detail-meta").text("Highlighted traits show where cuts differ");
         d3.select("#detail-clusters").style("display", "none");
         d3.select("#imdb-link").style("display", "none");
         d3.select("#trailer-player").attr("src", "");
@@ -988,51 +995,54 @@ function refreshDrawerFromSelection() {
         d3.select("#trailer-view-link").style("display", "none");
 
         const host = d3.select("#detail-clusters").node().parentNode;
-        const modTitle = (modalityDocs[currentModality] || modalityDocs.all).title;
 
-        const listDiv = d3.select(host)
+        // Precompute which modalities actually differ across the selected trailers
+        const visibleMods = getVisibleModalities();
+        const differsMap = {};
+        visibleMods.forEach(m => {
+            const vals = items.map(it => getClusterLabel(m.key, getClusterValue(it, m.key, currentSpace), currentSpace));
+            differsMap[m.key] = new Set(vals).size > 1;
+        });
+
+        // 1. Selected Movie Chips (wrap cleanly at top so you can see & remove any film at a glance)
+        const wrap = d3.select(host)
             .append("div")
             .attr("id", "multi-select-list")
             .style("margin-top", "12px")
             .style("display", "flex")
             .style("flex-direction", "column")
-            .style("gap", "8px");
+            .style("gap", "10px");
+
+        const chipStrip = wrap.append("div")
+            .style("display", "flex")
+            .style("flex-wrap", "wrap")
+            .style("gap", "6px");
 
         items.forEach(item => {
-            const cId = getClusterValue(item, currentModality, currentSpace);
-            const cLabel = getClusterLabel(currentModality, cId, currentSpace);
-
-            const card = listDiv.append("div")
-                .style("padding", "8px 10px")
+            const chip = chipStrip.append("div")
+                .style("display", "inline-flex")
+                .style("align-items", "center")
+                .style("gap", "6px")
+                .style("padding", "4px 9px")
+                .style("border-radius", "999px")
                 .style("border", "1px solid var(--border)")
-                .style("border-radius", "8px")
-                .style("display", "flex")
-                .style("justify-content", "space-between")
-                .style("align-items", "flex-start")
-                .style("gap", "8px")
+                .style("background", "var(--surface)")
+                .style("font-size", "0.76rem")
+                .style("font-weight", "600");
+
+            chip.append("span")
                 .style("cursor", "pointer")
+                .text(`${item.title.replace(/\s*\(\d{4}\)$/, "")} (${item.year})`)
                 .on("click", () => selectSingleTrailer(item));
 
-            const info = card.append("div");
-            info.append("div")
-                .style("font-weight", "600")
-                .style("font-size", "0.875rem")
-                .text(item.title.replace(/\s*\(\d{4}\)$/, ""));
-            info.append("div")
-                .style("font-size", "0.75rem")
-                .style("color", "var(--muted)")
-                .text(`${item.year}, ${genreText(item)}`);
-            info.append("div")
-                .style("font-size", "0.75rem")
-                .style("margin-top", "3px")
-                .text(`${modTitle}: ${cLabel}`);
-
-            card.append("button")
+            chip.append("button")
                 .attr("type", "button")
+                .attr("title", "Remove")
                 .style("border", "none")
                 .style("background", "transparent")
                 .style("cursor", "pointer")
-                .style("font-size", "1rem")
+                .style("padding", "0")
+                .style("font-size", "0.9rem")
                 .style("line-height", "1")
                 .style("color", "var(--muted)")
                 .text("×")
@@ -1041,22 +1051,97 @@ function refreshDrawerFromSelection() {
                     toggleMultiSelectTrailer(item);
                 });
         });
+
+        // 2. Vertical Modality-by-Modality Breakdown (each movie listed cleanly inside each feature)
+        const diffAccent = "var(--used)";
+        visibleMods.forEach(m => {
+            const isDiff = differsMap[m.key];
+
+            const section = wrap.append("div")
+                .style("padding", "9px 11px")
+                .style("border-radius", "9px")
+                .style("border", isDiff ? `1.5px solid ${diffAccent}` : "1px solid var(--border)")
+                .style("background", isDiff ? "color-mix(in srgb, var(--used) 8%, var(--surface))" : "var(--surface)");
+
+            const header = section.append("div")
+                .style("display", "flex")
+                .style("justify-content", "space-between")
+                .style("align-items", "center")
+                .style("margin-bottom", "6px");
+
+            header.append("span")
+                .style("font-size", "0.7rem")
+                .style("font-weight", "700")
+                .style("text-transform", "uppercase")
+                .style("letter-spacing", "0.04em")
+                .style("color", isDiff ? diffAccent : "var(--muted)")
+                .text(m.label);
+
+            header.append("span")
+                .style("font-size", "0.65rem")
+                .style("font-weight", "700")
+                .style("padding", "1px 6px")
+                .style("border-radius", "999px")
+                .style("background", isDiff ? diffAccent : "var(--page)")
+                .style("color", isDiff ? "#fff" : "var(--muted)")
+                .text(isDiff ? "Differs" : "All match");
+
+            // If all trailers match, show the shared value once instead of repeating it 4 times!
+            if (!isDiff) {
+                const sharedVal = getClusterLabel(m.key, getClusterValue(items[0], m.key, currentSpace), currentSpace);
+                section.append("div")
+                    .style("font-size", "0.8rem")
+                    .style("font-weight", "500")
+                    .style("color", "var(--muted)")
+                    .text(sharedVal);
+                return;
+            }
+
+            // If they differ, list each movie -> its trait on clean aligned lines
+            const rowsBox = section.append("div")
+                .style("display", "flex")
+                .style("flex-direction", "column")
+                .style("gap", "4px");
+
+            items.forEach(item => {
+                const val = getClusterLabel(m.key, getClusterValue(item, m.key, currentSpace), currentSpace);
+                const line = rowsBox.append("div")
+                    .style("display", "flex")
+                    .style("justify-content", "space-between")
+                    .style("align-items", "baseline")
+                    .style("gap", "10px")
+                    .style("font-size", "0.78rem");
+
+                line.append("span")
+                    .style("color", "var(--muted)")
+                    .style("white-space", "nowrap")
+                    .style("overflow", "hidden")
+                    .style("text-overflow", "ellipsis")
+                    .style("max-width", "44%")
+                    .text(item.title.replace(/\s*\(\d{4}\)$/, ""));
+
+                line.append("span")
+                    .style("font-weight", "600")
+                    .style("text-align", "right")
+                    .text(val);
+            });
+        });
+
         return;
     }
 
-    // --- SINGLE TRAILER VIEW (1 trailer) — preserves all details + Top 5 Similar ---
+    // --- SINGLE TRAILER VIEW (1 trailer) ---
     const item = items[0];
     d3.select("#multi-select-list").remove();
     d3.select("#detail-clusters").style("display", null);
 
     d3.select("#detail-title").text(item.title.replace(/\s*\(\d{4}\)$/, ""));
-    // year and genres split by a small diamond
     const meta = d3.select("#detail-meta").text("");
     meta.append("span").text(item.year);
     meta.append("span").attr("class", "meta-sep").attr("aria-hidden", "true").text("◆");
     meta.append("span").text(genreText(item));
 
-    const rowsData = detailModalities.map(m => {
+    const rowsData = getVisibleModalities().map(m => {
         const cluster = getClusterValue(item, m.key, currentSpace);
         const description = getClusterLabel(m.key, cluster, currentSpace);
         return { ...m, description };
@@ -1090,25 +1175,14 @@ function refreshDrawerFromSelection() {
         .style("display", "block")
         .attr("href", `trailerView.html?id=${encodeURIComponent(item.imdb_id)}`);
 
-    // if (item.youtube_id && item.youtube_id !== "" && item.youtube_id !== "undefined") {
-    //     d3.select("#trailer-player")
-    //         .attr("src", `https://www.youtube.com/embed/${item.youtube_id}`);
-    //     d3.select("#trailer-player-container")
-    //         .style("display", "block");
-    // } else {
-    //     d3.select("#trailer-player").attr("src", "");
-    //     d3.select("#trailer-player-container")
-    //         .style("display", "none");
-    // }
     d3.select("#trailer-player").attr("src", "");
     d3.select("#trailer-player-container").style("display", "none");
 
-    // Top 5 Similar Trailers based on currently selected feature/modality
+    // Top 5 Similar Trailers
     d3.select("#similar-trailers-section").remove();
     const similar = getTopSimilarTrailers(item, currentModality, 5);
     const clustersNode = d3.select("#detail-clusters").node();
     if (similar.length && clustersNode && clustersNode.parentNode) {
-        const modTitle = (modalityDocs[currentModality] || modalityDocs.all).title;
         const simBox = d3.select(clustersNode.parentNode)
             .append("div")
             .attr("id", "similar-trailers-section")
@@ -1120,7 +1194,7 @@ function refreshDrawerFromSelection() {
             .style("font-weight", "600")
             .style("font-size", "0.8125rem")
             .style("margin-bottom", "6px")
-            .text(`Top 5 Most Similar`);
+            .text("Top 5 Most Similar");
 
         similar.forEach(({ item: simItem }, idx) => {
             const row = simBox.append("div")

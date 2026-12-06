@@ -185,6 +185,15 @@ const attachSnapController = (win, doc = win.document, isIframe = false, nativeT
 
     win.addEventListener("wheel", (e) => {
         if (e.ctrlKey) return; // pinch zoom
+
+        if (isIframe) {
+            const targetEl = e.target instanceof win.Element ? e.target : null;
+            if (targetEl?.closest(".detail-drawer, [data-no-snap]")) {
+                disarmEdge();
+                return;
+            }
+        }
+
         const now = Date.now();
         const quietFor = now - lastAnyWheel;
         lastAnyWheel = now;
@@ -199,8 +208,13 @@ const attachSnapController = (win, doc = win.document, isIframe = false, nativeT
         }
         swallowUntilPause = false;
 
-        // Ignore tiny noise (especially finger-lift rebound on trackpads when scrolling up)
-        const threshold = e.deltaY < 0 ? 18 : 6;
+        const se = doc.scrollingElement || doc.documentElement;
+        const atIframeTop = isIframe && win.scrollY <= 2;
+        const atIframeBottom = isIframe && (win.scrollY + win.innerHeight >= se.scrollHeight - 2);
+        const atIframeEdge = (e.deltaY < 0 && atIframeTop) || (e.deltaY > 0 && atIframeBottom);
+
+        // Ignore tiny noise (especially finger-lift rebound on trackpads when scrolling up mid-page)
+        const threshold = (e.deltaY < 0 && !atIframeTop) ? 18 : 6;
         if (Math.abs(e.deltaY) < threshold) return;
 
         const isNewGesture = (now - lastWheelEventTime) > 220;
@@ -216,39 +230,42 @@ const attachSnapController = (win, doc = win.document, isIframe = false, nativeT
 
         // Inside an iframe: sample whether the iframe actually scrolls natively
         if (isIframe) {
+            if (atIframeEdge) {
+                if (gestureBlockedUntilPause) {
+                    edgeArmedDir = dir;
+                    flashEdgePill(dir);
+                    return;
+                }
+
+                // Always show the edge pill immediately on boundary push
+                edgeArmedDir = dir;
+                flashEdgePill(dir);
+
+                boundaryAccum += Math.abs(e.deltaY);
+                if (boundaryAccum < 65) return;
+
+                gestureBlockedUntilPause = true;
+                boundaryAccum = 0;
+                swallowUntilPause = true;
+                stepSection(dir === "down" ? 1 : -1);
+                return;
+            }
+
             const beforeY = win.scrollY;
             setTimeout(() => {
                 const moved = Math.abs(win.scrollY - beforeY) > 1;
                 if (moved) {
-                    // Actively scrolling inside the iframe -> keep boundary disarmed
                     disarmEdge();
                     gestureBlockedUntilPause = true;
                     boundaryAccum = 0;
                     return;
                 }
 
-                // Iframe is pinned at top (scrollY === 0) or bottom edge:
-                // Step 1: the gesture that scrolled the page to its edge stops there -> show pill, absorb inertia
-                // (a gesture that starts at the edge goes straight to step 2: one gesture, one section)
-                if (gestureBlockedUntilPause) {
-                    edgeArmedDir = dir;
-                    gestureBlockedUntilPause = true;
-                    boundaryAccum = 0;
-                    flashEdgePill(dir);
-                    return;
-                }
-
-                // Step 2: Fresh gesture after pausing at edge -> require deliberate push
-                boundaryAccum += Math.abs(e.deltaY);
-                if (boundaryAccum < 65) {
-                    flashEdgePill(dir);
-                    return;
-                }
-
+                // Just hit the edge mid-gesture: arm pill & absorb inertia until pause
+                edgeArmedDir = dir;
                 gestureBlockedUntilPause = true;
                 boundaryAccum = 0;
-                swallowUntilPause = true;
-                stepSection(dir === "down" ? 1 : -1);
+                flashEdgePill(dir);
             }, 40);
             return;
         }
@@ -265,9 +282,7 @@ const attachSnapController = (win, doc = win.document, isIframe = false, nativeT
         stepSection(dir === "down" ? 1 : -1);
     }, { passive: false });
 
-    // Keyboard. On the home page every scroll key moves a section (Home and End go to the first and last).
-    // Inside an embedded page the keys scroll that page as usual, and only once it is at its end (or top)
-    // does the next key move on, the same as the wheel. Keys meant for a control are left alone.
+    // Keyboard navigation
     win.addEventListener("keydown", (e) => {
         let dir = KEY_DIR[e.key];
         if (!dir || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -287,6 +302,7 @@ const attachSnapController = (win, doc = win.document, isIframe = false, nativeT
             return;
         }
 
+        if (t?.closest(".detail-drawer, [data-no-snap]")) return;
         if (t && innerScroller(t, doc, dir)) return;
         const se = doc.scrollingElement || doc.documentElement;
         const atEdge = dir > 0 ? win.scrollY + win.innerHeight >= se.scrollHeight - 2 : win.scrollY <= 1;
@@ -303,11 +319,13 @@ const attachSnapController = (win, doc = win.document, isIframe = false, nativeT
     }, { passive: true });
 
     win.addEventListener("touchend", (e) => {
+        const targetEl = e.target instanceof win.Element ? e.target : null;
+        if (isIframe && targetEl?.closest(".detail-drawer, [data-no-snap]")) return;
+
         const dy = touchStartY - e.changedTouches[0].clientY;
         if (Math.abs(dy) < 55) return;
 
         const beforeY = win.scrollY;
-        // in an embedded page: a swipe that scrolled the page to its edge stops there; one that started there moves on
         const scrolledToEdge = isIframe && Math.abs(beforeY - touchStartScrollY) > 1;
         setTimeout(() => {
             if (isIframe && Math.abs(win.scrollY - beforeY) > 1) {
@@ -388,7 +406,7 @@ const setupIframe = (f) => {
         if (!isTrailerView) {
             doc.documentElement.style.overflowY = "auto";
             doc.documentElement.style.overscrollBehaviorY = "contain";
-            doc.body.style.paddingBottom = "64px";
+            doc.body.style.paddingBottom = "8px";
         } else if (!touchScreen) {
             doc.documentElement.style.overscrollBehaviorY = "contain";
         }
