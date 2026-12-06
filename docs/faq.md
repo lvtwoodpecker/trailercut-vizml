@@ -148,13 +148,14 @@ Source: `viz/data/rq1.json` (`content`), `data/features/film_shots.parquet`, `do
 
 **Each feature group splits trailers into groups. The clearest splits are what's on screen and how fast it's cut.**
 
-- All features: "Intense" (611 trailers) vs "Light-hearted" (469).
+- All features (61): "Intense" (607 trailers) vs "Light-hearted" (473).
 - Raw, Intense is higher on all 20 picture tags, because the tags move together (mean correlation 0.38). Take out each trailer's overall tag level and Intense leans night, scream, explosion, creature, space and gun; Light-hearted leans laugh, interior, daytime outdoor and crowd (fight and kiss too).
 - Intense also has fewer words per minute, less upbeat dialogue and fewer first-act shots.
-- They barely differ in cutting speed: median 40 vs 38 cuts/min.
-- Pacing: "Fast-cut" (median 46 cuts/min, 620 trailers) vs "Slow-cut" (29 cuts/min, 460 trailers).
-- Dialogue density: "Talky" (668) vs "Quiet" (412). Talky has someone talking 58% of the time and 105 words/min; Quiet 31% and 45. Both numbers come from the trailer's own audio, so every trailer has them.
-- (Sidenote: there used to be separate Dialogue and Speech maps with 8 and 5 groups. Neither had real groups, so they became this one 2-group map.)
+- They barely differ in cutting speed: median 41 vs 38 cuts/min.
+- Pacing: "Fast-cut" (median 46 cuts/min, 622 trailers) vs "Slow-cut" (29 cuts/min, 458 trailers).
+- Dialogue: "Dialogue-heavy" (658) vs "Sparse" (422). Dialogue-heavy has someone talking 59% of the time and 105 words/min; Sparse 32% and 48. The map uses 8 features of how the trailer talks (line length, questions, when the talking happens, mood of the words, lines quoted from the film), all from the trailer's own transcript and its line matching.
+- Sound: "Loud" vs "Dynamic". Story: "Climax-heavy" vs "Setup-heavy". Visuals: "Action-heavy" vs "Grounded".
+- (Sidenote: there used to be separate Dialogue and Speech maps with 8 and 5 groups. Neither had real groups, so they became one 2-group map.)
 
 Source: `data/features/clusters.csv` (`cluster_all`, `cluster_pacing`, `cluster_talk`); the tag leanings are in-session.
 
@@ -162,8 +163,8 @@ Source: `data/features/clusters.csv` (`cluster_all`, `cluster_pacing`, `cluster_
 
 **Stable, yes. Separate, no: more a gradient than islands.**
 
-- Redo the clustering on resampled trailers and the groups come back nearly the same: ARI 0.88 for all features (an agreement score, 1 = identical groups, 0 = chance), 0.97 for pacing, 0.98 for dialogue density.
-- But the groups overlap a lot: silhouette about 0.10 for all features (1 = clean separate blobs, 0 = touching), 0.29 for pacing. Dialogue density is the clearest split at 0.48.
+- Redo the clustering on resampled trailers and the groups come back nearly the same: ARI 0.90 for all features (an agreement score, 1 = identical groups, 0 = chance), 0.97 for pacing, 0.94 for dialogue.
+- But the groups overlap a lot: silhouette 0.09 for all features (1 = clean separate blobs, 0 = touching), 0.18 to 0.29 for the single groups, pacing the clearest. A density check (HDBSCAN) finds no clumps in any of them.
 
 Source: `data/features/rq2_summary_table.md`.
 
@@ -175,11 +176,11 @@ Source: `data/features/rq2_summary_table.md`.
 - Test: guess a trailer's style from its genre tags and decade with a logistic regression, cross-validated. AUC 0.5 = coin flip, 1 = perfect.
 - All features: 0.73 from genre tags, 0.58 from decade, 0.75 from both. Pacing: 0.64 from genre, 0.75 from decade, 0.78 from both. Sound: about 0.55, nothing predicts it.
 - Plain accuracy with both: 72% for all features (58% by always guessing the bigger group), 74% for pacing (57%).
-- Intense: 27% of comedies vs 67% of the rest, 82% of horror vs 54%, 75% of thrillers vs 47%.
-- Fast-cut: 74% of action films vs 51%; comedy and horror exactly average (57%). Decade predicts pacing better than genre does: Fast-cut goes from 10% of 1970s trailers to 78% of 2010s.
-- So genre matters, but 27% of comedies are still Intense. The styles aren't just genre.
-- (Sidenote: the AUCs and accuracies above ran on the All labels before the last rerun. 95.7% of trailers kept their group, so they shouldn't move much, but they weren't redone.)
-- (Sidenote: the "genre NMI 0.056" in the cluster report undersells this. It uses the alphabetical primary genre, and NMI comes out tiny for a 2-group split anyway.)
+- Intense: 26% of comedies, 83% of horror, 76% of thrillers (56% of all trailers).
+- Fast-cut: 75% of action films; comedy and horror about average (58% vs 58% overall). Decade predicts pacing better than genre does: Fast-cut goes from 10% of 1970s trailers to 78% of 2010s.
+- So genre matters, but 26% of comedies are still Intense. The styles aren't just genre.
+- (Sidenote: the AUCs and accuracies above ran on older All labels, before the talk rerun and the 2026-12-06 refit. Few trailers changed group, so they shouldn't move much, but they weren't redone.)
+- (Sidenote: the "genre NMI 0.064" in the cluster report undersells this. It uses the alphabetical primary genre, and NMI comes out tiny for a 2-group split anyway.)
 
 Source: `docs/results.md` (2026-12-03 genre check), `data/features/clusters.csv`.
 

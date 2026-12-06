@@ -21,9 +21,6 @@ header {
     margin-bottom: 0;
 }
 
-.page-header {
-    margin: 0;
-}
 
 main {
     flex: 1 1 auto;
@@ -34,67 +31,164 @@ main {
     gap: 8px;
 }
 
-/* ---------- what goes in (closed by default, under the lede) ---------- */
-.scope-inputs {
-    margin-top: 6px;
-    font-size: 0.8125rem;
-    color: var(--ink-2);
-}
-
-.scope-inputs summary {
-    width: fit-content;
-    cursor: pointer;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: var(--muted);
-}
-
-.scope-inputs summary:hover,
-.scope-inputs[open] summary {
-    color: var(--ink);
-}
-
-.inputs-body {
-    margin-top: 8px;
-    padding: 10px 14px 12px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-}
-
-.inputs-lead {
-    margin: 0 0 10px;
-    max-width: 62rem;
-    line-height: 1.5;
-}
-
-.inputs-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-    gap: 10px 20px;
+/* ---------- page header: the mark and title, the how-to button and its popover ---------- */
+/* base.css stacks .page-header under 640 px; here the title and button stay on one line and wrap only if they must */
+.scope-head {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
     margin: 0;
 }
 
-.inputs-grid dt {
+.scope-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+}
+
+/* sized by the title's font, so it scales with it (the page's bare svg rule would stretch it) */
+.scope-mark {
+    width: 1.25em;
+    height: 1.25em;
+    flex-shrink: 0;
+}
+
+/* small and quiet, but a button: a ? in a ring, a border, and a pressed look while the how-to is open */
+.howto-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 4px 6px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.howto-btn::before {
+    content: "?";
+    display: inline-grid;
+    place-items: center;
+    width: 1.35em;
+    height: 1.35em;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.howto-btn:hover,
+body:has(#howto:popover-open) .howto-btn {
+    color: var(--ink);
+    background: var(--grid);
+}
+
+.howto-btn:focus-visible {
+    outline: 2px solid var(--matched);
+    outline-offset: 2px;
+}
+
+/* the how-to and the controls' "?" notes: the same small card (each is a native popover) */
+.howto,
+.hint {
+    background: var(--surface);
+    color: var(--ink-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+.howto p,
+.hint p {
+    margin: 0;
+}
+
+/* the how-to: a compact card under the title row (centered where the browser can't anchor it), so the map
+   stays in view: the lead line, then three rows of icon and text */
+.howto {
+    width: min(35rem, calc(100vw - 32px));
+    max-height: 80dvh;
+    overflow-y: auto;
+    padding: 14px 18px 16px;
+}
+
+.howto::backdrop {
+    background: color-mix(in srgb, var(--page) 30%, transparent);
+}
+
+@supports (position-anchor: --howto) {
+    .scope-head {
+        anchor-name: --howto;
+    }
+
+    .howto {
+        position-anchor: --howto;
+        inset: auto;
+        top: anchor(bottom);
+        left: anchor(left);
+        margin: 8px 0 0;
+    }
+}
+
+.howto h2 {
+    margin: 0 0 4px;
+    font-size: 0.9375rem;
     font-weight: 600;
     color: var(--ink);
 }
 
-/* how many numbers the group adds */
-.inputs-grid dt span {
-    margin-left: 4px;
-    font-weight: 400;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
+.howto-lead {
+    color: var(--ink);
 }
 
-.inputs-grid dd {
-    margin: 2px 0 0;
-    font-size: 0.75rem;
-    line-height: 1.5;
+.howto-steps {
+    display: grid;
+    gap: 10px;
+    margin: 12px 0 0;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--border);
+    list-style: none;
+}
+
+.howto-steps li {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+}
+
+/* the row's icon on a faint tile (sized by rem, so the page's bare svg rule doesn't stretch it) */
+.howto-icon {
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0.3rem;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.howto a,
+.hint a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    text-underline-offset: 3px;
+    transition: color 0.15s ease;
+}
+
+.howto a:hover,
+.hint a:hover {
+    color: var(--ink);
+    text-decoration-color: currentColor;
 }
 
 /* ---------- controls bar ---------- */
+/* sets in reading order (what you see, how it's colored, filters), a hairline between sets, Reset on the right */
 #controls {
     display: flex;
     gap: 16px;
@@ -107,10 +201,114 @@ main {
     flex-shrink: 0;
 }
 
+.control-set {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.control-set+.control-set {
+    padding-left: 16px;
+    border-left: 1px solid var(--border);
+}
+
 .control-group {
     display: flex;
     flex-direction: column;
     gap: 4px;
+}
+
+.reset-group {
+    margin-left: auto;
+}
+
+/* the label, and for the toggles that need one, a small "?" that opens a note on what the toggle does */
+.control-label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.hint-btn {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 1.5em;
+    height: 1.5em;
+    padding: 0;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.625rem;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* a bigger target than the ring */
+.hint-btn::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+}
+
+.hint-btn:hover,
+.control-group:has(.hint:popover-open) .hint-btn {
+    color: var(--ink);
+    background: var(--grid);
+}
+
+.hint-btn:focus-visible {
+    outline: 2px solid var(--matched);
+    outline-offset: 2px;
+}
+
+/* the note: centered by default; just under its control (label and select both stay visible) where the browser
+   can anchor it, flipped to end at the control's right edge when there's no room on the right */
+.hint {
+    width: min(26rem, calc(100vw - 32px));
+    padding: 10px 14px;
+}
+
+.hint p+p {
+    margin-top: 6px;
+}
+
+@supports (position-anchor: --hint-umap) {
+    .positions-group {
+        anchor-name: --hint-umap;
+    }
+
+    .modality-group {
+        anchor-name: --hint-group;
+    }
+
+    .color-group {
+        anchor-name: --hint-color;
+    }
+
+    #hint-umap {
+        position-anchor: --hint-umap;
+    }
+
+    #hint-group {
+        position-anchor: --hint-group;
+    }
+
+    #hint-color {
+        position-anchor: --hint-color;
+    }
+
+    .hint {
+        inset: auto;
+        top: anchor(bottom);
+        left: anchor(left);
+        margin: 8px 0 0;
+        position-try-fallbacks: flip-inline;
+    }
 }
 
 label {
@@ -135,55 +333,13 @@ input:focus {
     border-color: var(--matched);
 }
 
-#reset-btn,
-#map-help-btn {
+#reset-btn {
     transition: background-color 0.15s ease, opacity 0.15s ease;
     cursor: pointer;
 }
 
-#reset-btn:hover,
-#map-help-btn:hover {
+#reset-btn:hover {
     background: var(--unmatched);
-}
-
-/* ---------- how to read the map (popover from the controls bar; the browser opens it, Esc or a click
-   outside closes it) ---------- */
-#map-help {
-    width: min(34rem, calc(100vw - 32px));
-    max-height: calc(100vh - 32px);
-    overflow-y: auto;
-    padding: 14px 18px;
-    background: var(--surface);
-    color: var(--ink-2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
-    font-size: 0.8125rem;
-    line-height: 1.5;
-}
-
-#map-help::backdrop {
-    background: color-mix(in srgb, var(--page) 40%, transparent);
-}
-
-#map-help h2 {
-    margin: 0 0 6px;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: var(--ink);
-}
-
-#map-help p {
-    margin: 0 0 8px;
-}
-
-#map-help p:last-child {
-    margin-bottom: 0;
-}
-
-#map-help b {
-    font-weight: 600;
-    color: var(--ink);
 }
 
 /* ---------- workspace: the map, and the trailer drawer beside it once a trailer is picked ---------- */
@@ -272,6 +428,11 @@ input:focus {
 .view-note b {
     font-weight: 600;
     color: var(--ink);
+}
+
+.view-note a {
+    color: inherit;
+    text-underline-offset: 2px;
 }
 
 /* ---------- map ---------- */
@@ -933,8 +1094,36 @@ svg {
     }
 }
 
-/* phones: the map is only as tall as its drawing, not a window-high card with blank bands */
+/* phones: the map is only as tall as its drawing, not a window-high card with blank bands; the controls in a
+   two-column grid (UMAP on | group, color | genre, search | reset) */
 @media (max-width: 560px) {
+
+    #controls {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 12px;
+        padding: 10px 12px;
+    }
+
+    .control-set {
+        display: contents;
+    }
+
+    .control-group select,
+    .control-group input {
+        width: 100%;
+    }
+
+    .reset-group {
+        margin-left: 0;
+    }
+
+    /* a "?" note spans the screen under its control (the controls' columns are too narrow to hang it from) */
+    .hint {
+        left: 16px;
+        right: 16px;
+        width: auto;
+    }
 
     .workspace {
         flex: none;

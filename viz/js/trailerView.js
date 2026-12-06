@@ -334,7 +334,7 @@ function duration() {
 // pictures get as tall as the screen allows (up to MEDIA_SHARE of it, and as wide as their cards) while the chart
 // box keeps at least PANE_MIN; the box gets the rest and every chart is drawn to its height (paneH). On a phone,
 // or a window too short for both, the page scrolls as usual and the charts take their own heights (paneH null).
-const PANE_MIN = 300, MEDIA_SHARE = 0.36, MEDIA_MIN = 160, PAGE_GAP = 12;
+const PANE_MIN = 300, MEDIA_SHARE = 0.32, MEDIA_MIN = 160, PAGE_GAP = 12;
 let mediaH = 170, paneH = null;
 const fits = matchMedia("(min-width: 1000px)");
 
@@ -359,6 +359,8 @@ function layout() {
         const tcs = getComputedStyle(tabs);
         const top0 = pane.getBoundingClientRect().top + scrollY - vid.offsetHeight;
         const end = innerHeight - PAGE_GAP - parseFloat(tcs.paddingBottom) - parseFloat(tcs.borderBottomWidth);
+        // the pictures stay short (at most MEDIA_SHARE of the screen, narrower than their card if need be) so the
+        // charts keep the room; they shrink further before the chart box drops under PANE_MIN
         h = Math.min(h, innerHeight * MEDIA_SHARE, end - top0 - PANE_MIN);
         fit = h >= MEDIA_MIN;
         if (fit) {
@@ -791,7 +793,7 @@ function pickGroups() {
     return { k, both, tOnly: editor.filter(i => !both.has(i)), bothL: editor.filter(i => both.has(i)), mOnly: model.filter(i => !both.has(i)), editor, model };
 }
 const pct = i => Math.round(100 * D.film.story_pos[i]);
-const shotsApart = (from, to) => { const d = to - from; return d === 0 ? "same shot" : `${Math.abs(d)} shot${Math.abs(d) > 1 ? "s" : ""} ${d > 0 ? "later" : "earlier"}`; };
+const shotsApart = (from, to) => { const d = to - from; return d === 0 ? "same shot" : `Per film shot (99 features)`; };
 const pThumb = (i, g, style = "") => `<div class="pthumb" data-i="${i}" data-g="${g}"${style ? ` style="${style}"` : ""}>${frame("f", i)}</div>`;
 // hover: bigger frame and place; a one-sided shot also outlines the nearest shot from the other side (never counted)
 function wirePicks(root, G, onHover) {
@@ -1040,213 +1042,131 @@ function drawCompare() {
 }
 
 
-// ---- Sound & Dialogue: what is measured from the audio, then what a video model made of each piece, all over
-// the trailer's own time. Measured: music (a sound tagger's guess per 10 s), loudness, each spoken line (up when
-// its words read positive, down when negative; VADER). Judged (av_judge, Qwen2.5-Omni, picture and sound
-// together): per 10 s piece its job in the trailer and the mood of its music and of its picture, per 30 s piece
-// how strongly it makes a viewer feel each emotion (0 to 3) and, when that run is in, the plot points it gives away.
-const MOOD_COLOR = { tense: "--c3", dark: "--c11", epic: "--c1", sad: "--c8", happy: "--c4", romantic: "--c6", playful: "--c9" };
-// story beats get darker as they build; logo, title and text cards stay plain
-const ROLE_SHADE = { setup: 0.12, montage: 0.22, conflict: 0.32, climax: 0.6 };
-const ROLE_NAME = { button: "post-title" };
-const ROLE_TIP = {
-    logo: "a studio or distributor logo", setup: "introduces the characters, place or premise",
-    conflict: "the problem or threat shows up", montage: "a quick string of shots from different scenes",
-    climax: "the biggest, most intense moments", title: "the film's title on screen",
-    credits: "cast names, dates, quotes or other text cards", button: "a short joke or shock after the title",
-    other: "none of the above"
-};
-const LEVEL = ["the setup", "how the story develops", "a major turn", "the ending"];
-const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+// ---- Sound & Dialogue: one set of lanes over the trailer's own time, top to bottom: how loud it is, the mood of its
+// picture and of its music, and each spoken line (up when its words read positive, down when negative; VADER). Moods
+// come from a video model that watched and heard the trailer (av_judge, Qwen2.5-Omni, one answer per 10 s piece).
+// Moods sit on one diverging scale by valence: grim moods in indigo, deeper the darker (sad, tense, dark), bright ones in
+// amber, deeper the bigger (romantic, happy/playful, epic), neutral and no music outlined (docs/viz_design.md).
+const MOOD_ORDER = ["dark", "tense", "sad", "neutral", "romantic", "happy", "playful", "epic", "none"];
+const MOOD_DEEP = { dark: true, tense: true };   // light words on these two in the light theme
+const SND_LANES = [["loud", "loudness"], ["pic", "picture mood"], ["mus", "music mood"], ["lines", "dialogue mood"]];
 
 function drawSound() {
-    const sp = D.speech || [], snd = D.sound, rms = D.curves && D.curves.rms_db && D.curves.rms_db.length ? D.curves.rms_db : null;
-    const J = D.judge || {}, craft = J.craft, feel = J.feel, spoil = J.spoil;
+    const sp = D.speech || [], rms = D.curves && D.curves.rms_db && D.curves.rms_db.length ? D.curves.rms_db : null;
+    const craft = (D.judge || {}).craft;
 
-    const host = document.getElementById("snd-wrap");
+    const host = document.getElementById("snd-wrap"), foot = document.getElementById("snd-foot");
+    foot.hidden = !craft;
     const w = Math.max(280, Math.floor(host.getBoundingClientRect().width) || 800);
-    const padL = w < 560 ? 84 : 92, padR = 12;
+    const svg = d3.select("#snd").attr("width", w);
+    svg.selectAll("*").remove();
+
+    // lane names first: the widest one sets the left margin. On a phone they sit over their lanes instead, so the
+    // lanes get the full width
+    const stack = w < 480;
+    const names = svg.append("g");
+    names.selectAll("text").data(SND_LANES).join("text").attr("class", "lbl").attr("text-anchor", stack ? "start" : "end").text(d => d[1]);
+    const padL = stack ? 14 : Math.ceil(d3.max(names.selectAll("text").nodes(), n => n.getComputedTextLength()) || 80) + 12, padR = 12;
     const sx = sndTx = d3.scaleLinear([0, D.duration], [padL, w - padR]);
     const end = (t0, win) => Math.min(D.duration, t0 + win);
 
-    // lanes, top to bottom: a group heading, then each lane's [top, bottom]. The loudness, lines and feeling rows
-    // shrink toward their small sizes when the chart box (paneH) is shorter than the full chart
-    const BIG = { loud: 40, lines: 36, gap: 14, rh: 13 }, SMALL = { loud: 22, lines: 20, gap: 6, rh: 11 };
-    let y, L;
-    const heading = k => { L[k] = y + 11; y += 18; };
-    const lane = (k, h, gap = 6) => { L[k] = [y, y + h]; y += h + gap; };
-    const lanes = z => {
-        y = 0; L = {};
-        heading("measured");
-        lane("music", 12);
-        lane("loud", z.loud);
-        lane("lines", z.lines, z.gap);
-        y += 4;
-        heading("judged");
-        if (craft) { lane("role", 18, 3); lane("mmood", 16, 2); lane("pmood", 16); }
-        if (feel) lane("feel", feel.names.length * z.rh);
-        if (spoil) lane("spoil", 16);
-        return y + 26;
-    };
-    const big = lanes(BIG);
-    let Z = BIG;
-    if (paneH && big > paneH) {
-        const small = lanes(SMALL), k = Math.max(0, Math.min(1, (paneH - small) / (big - small)));
-        Z = Object.fromEntries(Object.keys(BIG).map(n => [n, SMALL[n] + k * (BIG[n] - SMALL[n])]));
+    // lane heights: the two mood lanes share one height, lines another, loudness a bit less than lines; in the
+    // one-screen layout they grow to fill the chart box (paneH, less the key and fine print under it, and a little
+    // room for the picks nudge on the card's edge) up to a cap
+    const GAP = 8, TOP = 2, AXIS = 22, NAME = stack ? 14 : 0;
+    let bh = 22, qh = 40;
+    if (paneH) {
+        const room = paneH - (foot.hidden ? 0 : foot.getBoundingClientRect().height + parseFloat(getComputedStyle(foot).marginTop)) - TOP - AXIS - 3 * GAP - 12;
+        bh = Math.max(18, Math.min(28, room * 0.15));
+        qh = Math.max(24, Math.min(96, (room - 2 * bh) / 1.7));
     }
-    lanes(Z);
-    const axisY = y + 2, H = axisY + 24;
-
-    const svg = d3.select("#snd").attr("width", w).attr("height", H).attr("viewBox", `0 0 ${w} ${H}`);
-    svg.selectAll("*").remove();
+    const L = {};
+    let y = TOP;
+    SND_LANES.forEach(([k]) => { const h = k === "lines" ? qh : k === "loud" ? Math.round(qh * 0.7) : bh; y += NAME; L[k] = [y, y + h]; y += h + GAP; });
+    const axisY = y - GAP + 4, H = axisY + AXIS;
+    svg.attr("height", H).attr("viewBox", `0 0 ${w} ${H}`);
 
     const mid = r => (r[0] + r[1]) / 2;
-    const label = (yy, txt) => svg.append("text").attr("class", "lbl").attr("x", padL - 8).attr("y", yy + 4).attr("text-anchor", "end").text(txt);
-    const note = (r, txt) => svg.append("text").attr("class", "lbl-2").attr("x", padL + 4).attr("y", mid(r) + 4).text(txt);
-    const group = (yy, txt) => svg.append("text").attr("class", "snd-group").attr("x", 0).attr("y", yy).text(txt);
-    // a tooltip and a seek for each piece of a lane (the chart's own drag also seeks)
-    const hits = (data, r, x0, x1, html) => svg.append("g").selectAll("rect").data(data).join("rect").attr("class", "hit")
+    if (stack) names.selectAll("text").attr("x", padL).attr("y", d => L[d[0]][0] - 4);
+    else names.selectAll("text").attr("x", padL - 8).attr("y", d => mid(L[d[0]])).attr("dy", "0.32em");
+    const note = (r, txt) => svg.append("text").attr("class", "lbl-2").attr("x", padL + 4).attr("y", mid(r)).attr("dy", "0.32em").text(txt);
+    // a tooltip for each piece of a lane (the chart's own click and drag seek)
+    const hits = (lane, data, r, x0, x1, html) => svg.append("g").attr("data-lane", lane).selectAll("rect").data(data).join("rect").attr("class", "hit")
         .attr("x", d => sx(x0(d))).attr("width", d => Math.max(1, sx(x1(d)) - sx(x0(d)))).attr("y", r[0]).attr("height", r[1] - r[0])
         .attr("fill", "transparent").on("pointermove", (ev, d) => showTip(ev, html(d))).on("pointerleave", hideTip);
     const span = (t0, t1) => `${fmtT(t0)} to ${fmtT(t1)}`;
 
-    // ---- measured from the audio ----
-    group(L.measured, "Measured from the audio");
-    label(mid(L.music), "music");
-    if (snd) {
-        const win = snd.music.map((m, k) => ({ t0: k * snd.win, t1: end(k * snd.win, snd.win), m, mood: snd.mood[k] }));
-        svg.append("g").selectAll("rect").data(win).join("rect").attr("x", d => sx(d.t0)).attr("width", d => Math.max(0, sx(d.t1) - sx(d.t0) - 1))
-            .attr("y", L.music[0]).attr("height", L.music[1] - L.music[0]).attr("fill", "var(--ink-2)").attr("opacity", d => 0.08 + 0.7 * (d.m || 0));
-        hits(win, L.music, d => d.t0, d => d.t1, d => `${span(d.t0, d.t1)}<br>Music playing: <b>${Math.round(100 * (d.m || 0))}%</b> sure` +
-            (d.mood ? `<br>It sounds <b>${esc(d.mood)}</b>, more than in most trailers` : "") + `<br><span class="tip-src">a sound tagger's guess</span>`);
-    } else note(L.music, "no sound data");
+    // adjacent pieces with the same value read as one run; each run gets one box and, when it fits, its word
+    const fits = (txt, px) => txt.length * 6.2 + 8 <= px;
+    const runs = (pieces, val, win) => {
+        const out = [];
+        pieces.forEach(p => {
+            const v = val(p), last = out[out.length - 1], t0 = p[0], t1 = end(p[0], win);
+            if (v == null) return;
+            if (last && last.v === v && Math.abs(last.t1 - t0) < 0.5) last.t1 = t1; else out.push({ v, t0, t1 });
+        });
+        return out;
+    };
+    const band = (r, data, boxCls, word, wordCls) => {
+        const g = svg.append("g");
+        g.selectAll("rect").data(data).join("rect").attr("class", boxCls)
+            .attr("x", d => sx(d.t0) + 1).attr("width", d => Math.max(1, sx(d.t1) - sx(d.t0) - 2))
+            .attr("y", r[0] + 0.5).attr("height", r[1] - r[0] - 1).attr("rx", 3);
+        g.selectAll("text").data(data.filter(d => fits(word(d), sx(d.t1) - sx(d.t0)))).join("text")
+            .attr("class", d => `snd-cell ${wordCls(d)}`).attr("x", d => (sx(d.t0) + sx(d.t1)) / 2).attr("y", mid(r)).attr("dy", "0.32em")
+            .attr("text-anchor", "middle").text(word);
+    };
 
-    label(mid(L.loud), "loudness");
+    if (craft) {
+        const W = craft.win, P = craft.pieces.filter(p => p.length > 1);
+        const moodWord = v => v === "none" ? "no music" : v;
+        const cls = v => `mood m-${MOOD_ORDER.includes(v) ? v : "neutral"}`;
+        band(L.pic, runs(P, p => p[3], W), d => cls(d.v), d => d.v, d => MOOD_DEEP[d.v] ? "on-deep" : "");
+        band(L.mus, runs(P, p => p[2], W), d => cls(d.v), d => moodWord(d.v), d => MOOD_DEEP[d.v] ? "on-deep" : "");
+        hits("mood", P, [L.pic[0], L.mus[1]], p => p[0], p => end(p[0], W), p => `${span(p[0], end(p[0], W))}` +
+            `<br>Picture: <b>${p[3] || "?"}</b><br>Music: <b>${p[2] ? moodWord(p[2]) : "?"}</b>`);
+        // the key lists only the moods this trailer has, in scale order
+        const seen = new Set(P.flatMap(p => [p[2], p[3]]).filter(Boolean));
+        d3.select("#snd-key").html(MOOD_ORDER.filter(v => seen.has(v))
+            .map(v => `<span><i class="k-mood m-${v}"></i>${moodWord(v)}</span>`).join(""));
+    } else { ["pic", "mus"].forEach(k => note(L[k], "no read for this trailer")); d3.select("#snd-key").html(""); }
+
     if (rms) {
         const live = rms.filter(v => v > -60), lo = d3.quantile([...live].sort(d3.ascending), 0.02) ?? -40, hi = d3.max(live) ?? 0;
         const yv = d3.scaleLinear([lo - 2, hi], [L.loud[1], L.loud[0]]).clamp(true), t = k => k / (rms.length - 1) * D.duration;
-        svg.append("path").attr("fill", "var(--grid)").attr("stroke", "var(--ink-2)").attr("stroke-width", 1.2)
+        svg.append("path").attr("class", "loud")
             .attr("d", d3.area().x((_, k) => sx(t(k))).y0(L.loud[1]).y1(v => yv(v)).curve(d3.curveMonotoneX)(rms));
         const bins = rms.map((v, k) => ({ k, v }));
         const step = D.duration / Math.max(1, rms.length - 1);
-        hits(bins, L.loud, d => Math.max(0, t(d.k) - step / 2), d => Math.min(D.duration, t(d.k) + step / 2),
+        hits("loud", bins, L.loud, d => Math.max(0, t(d.k) - step / 2), d => Math.min(D.duration, t(d.k) + step / 2),
             d => `${fmtT(t(d.k))}<br>Loudness: <b>${Math.round(100 * (L.loud[1] - yv(d.v)) / (L.loud[1] - L.loud[0]))}%</b> of this trailer's range`);
     } else note(L.loud, "no loudness data");
 
-    label(mid(L.lines), "lines");
-    const base = mid(L.lines), half = (L.lines[1] - L.lines[0]) / 2;
+    // dialogue mood: one lollipop per spoken line at its time, up for positive words and down for negative (VADER
+    // compound, -1 to 1), on the same valence colors as the moods (amber up, indigo down); dot size grows with the
+    // line's length; neutral lines are small grey dots on the midline
+    const base = mid(L.lines), half = (L.lines[1] - L.lines[0]) / 2 - 4;
     svg.append("line").attr("class", "gridline").attr("x1", padL).attr("x2", w - padR).attr("y1", base).attr("y2", base);
+    svg.append("text").attr("class", "lbl-2 snd-sign").attr("x", w - padR).attr("y", L.lines[0] + 6).attr("text-anchor", "end").text("+");
+    svg.append("text").attr("class", "lbl-2 snd-sign").attr("x", w - padR).attr("y", L.lines[1] - 1).attr("text-anchor", "end").text("\u2212");
     if (sp.length) {
         const tone = v => v == null || Math.abs(v) < 0.05 ? "neutral" : v > 0 ? "positive" : "negative";
-        const hgt = s => Math.max(2, half * Math.abs(s[6] || 0));
-        svg.append("g").selectAll("rect").data(sp).join("rect").attr("class", "hit")
-            .attr("x", s => sx(s[0])).attr("width", s => Math.max(2, sx(s[1]) - sx(s[0]) - 1))
-            .attr("y", s => (s[6] || 0) > 0 ? base - hgt(s) : tone(s[6]) === "neutral" ? base - 1 : base)
-            .attr("height", hgt)
-            .attr("fill", s => ({ positive: "var(--pos)", negative: "var(--neg)", neutral: "var(--muted)" })[tone(s[6])])
+        const yOf = s => base - (tone(s[6]) === "neutral" ? 0 : half * s[6]);
+        const words = s => String(s[4] || "").split(/\s+/).filter(Boolean).length;
+        const r = s => Math.max(2.2, Math.min(5.5, 1.6 + Math.sqrt(words(s))));
+        const xOf = s => (sx(s[0]) + sx(s[1])) / 2;
+        const g = svg.append("g").attr("data-lane", "lines");
+        g.selectAll("line").data(sp.filter(s => tone(s[6]) !== "neutral")).join("line").attr("class", s => `stem line-${tone(s[6])}`)
+            .attr("x1", xOf).attr("x2", xOf).attr("y1", base).attr("y2", yOf);
+        g.selectAll("circle").data(sp).join("circle").attr("class", s => `hit dot line-${tone(s[6])}`)
+            .attr("cx", xOf).attr("cy", yOf).attr("r", s => tone(s[6]) === "neutral" ? 2 : r(s))
             .on("pointermove", (ev, s) => showTip(ev, `${fmtT(s[0])}, a <b>${tone(s[6])}</b> line` +
                 (s[2] && s[3] != null ? `, heard in the film ${Math.round(100 * s[3])}% in` : "") + `<br>${esc(s[4])}`))
             .on("pointerleave", hideTip).on("click", (ev, s) => seek(s[0] + 0.01));
     } else note(L.lines, "no spoken lines found");
 
-    // ---- judged by a video model ----
-    group(L.judged, craft || feel || spoil ? "Judged by a video model" : "Judged by a video model: no answers for this trailer");
-    const fits = (txt, px) => txt.length * 6.2 + 8 <= px;
-    // adjacent pieces with the same value read as one run; each run gets one fill and, when it fits, its word
-    const runs = (pieces, val, win) => {
-        const out = [];
-        pieces.forEach(p => {
-            const v = val(p), last = out[out.length - 1], t0 = p[0], t1 = end(p[0], win);
-            if (last && last.v === v && Math.abs(last.t1 - t0) < 0.5) last.t1 = t1; else out.push({ v, t0, t1 });
-        });
-        return out;
-    };
-    const band = (r, data, fill, opacity, text, textCls) => {
-        const g = svg.append("g");
-        g.selectAll("rect").data(data).join("rect").attr("x", d => sx(d.t0)).attr("width", d => Math.max(0, sx(d.t1) - sx(d.t0) - 1))
-            .attr("y", r[0]).attr("height", r[1] - r[0]).attr("rx", 2).style("fill", fill).style("fill-opacity", opacity);
-        g.selectAll("text").data(data.filter(d => text(d) && fits(text(d), sx(d.t1) - sx(d.t0)))).join("text")
-            .attr("class", d => `snd-cell ${textCls(d)}`).attr("x", d => (sx(d.t0) + sx(d.t1)) / 2).attr("y", mid(r) + 4)
-            .attr("text-anchor", "middle").text(text);
-    };
-    const pieceTip = (p, win) => `${span(p[0], end(p[0], win))}`;
-    const unread = `<br>No readable answer for this piece`;
-
-    if (craft) {
-        const W = craft.win, P = craft.pieces, ok = p => p.length > 1;
-        label(mid(L.role), "job");
-        band(L.role, runs(P, p => ok(p) ? p[1] : null, W), d => d.v ? "var(--ink)" : "none", d => ROLE_SHADE[d.v] ?? 0.05,
-            d => d.v ? ROLE_NAME[d.v] || d.v : "", d => (ROLE_SHADE[d.v] ?? 0) > 0.4 ? "on-dark" : "");
-        const moodFill = d => MOOD_COLOR[d.v] ? `var(${MOOD_COLOR[d.v]})` : "none";
-        label(mid(L.mmood), "music mood");
-        band(L.mmood, runs(P, p => ok(p) ? p[2] : null, W), moodFill, 0.45, d => d.v === "none" ? "no music" : d.v || "", d => MOOD_COLOR[d.v] ? "" : "faint");
-        label(mid(L.pmood), "picture mood");
-        band(L.pmood, runs(P, p => ok(p) ? p[3] : null, W), moodFill, 0.45, d => d.v || "", d => MOOD_COLOR[d.v] ? "" : "faint");
-        // where the music goes against the picture: an outline around both mood rows (dashed when only a bit off)
-        svg.append("g").selectAll("rect").data(P.filter(p => ok(p) && p[4] > 0)).join("rect").attr("class", p => `clash${p[4] === 1 ? " some" : ""}`)
-            .attr("x", p => sx(p[0]) + 0.5).attr("width", p => Math.max(1, sx(end(p[0], W)) - sx(p[0]) - 2))
-            .attr("y", L.mmood[0] - 1).attr("height", L.pmood[1] - L.mmood[0] + 2).attr("rx", 2);
-        const moodWord = (v, none) => v ? (v === none ? (none === "none" ? "no music" : "neutral") : v) : "?";
-        hits(P, [L.role[0], L.pmood[1]], p => p[0], p => end(p[0], W), p => pieceTip(p, W) + (ok(p)
-            ? `<br>Job: <b>${ROLE_NAME[p[1]] || p[1] || "?"}</b>${ROLE_TIP[p[1]] ? `, ${ROLE_TIP[p[1]]}` : ""}` +
-            `<br>Music: <b>${moodWord(p[2], "none")}</b>, picture: <b>${moodWord(p[3], "neutral")}</b>` +
-            (p[4] === 2 ? "<br>The music goes against the picture" : p[4] === 1 ? "<br>The music is a bit off from the picture" : "") +
-            (p[6] ? `<br>Thinks it's <i>${esc(p[6])}</i>` : "")
-            : unread));
-    }
-
-    if (feel) {
-        const W = feel.win, P = feel.pieces, rh = Z.rh, names = feel.names;
-        names.forEach((n, k) => label(L.feel[0] + k * rh + rh / 2 - 1, n));
-        svg.append("rect").attr("x", padL).attr("width", w - padL - padR).attr("y", L.feel[0]).attr("height", L.feel[1] - L.feel[0])
-            .attr("class", "feel-bg");
-        const cells = P.filter(p => p.length > 1).flatMap(p => p[1].map((v, k) => ({ t0: p[0], k, v }))).filter(d => d.v > 0);
-        svg.append("g").selectAll("rect").data(cells).join("rect").attr("x", d => sx(d.t0)).attr("width", d => Math.max(0, sx(end(d.t0, W)) - sx(d.t0) - 1))
-            .attr("y", d => L.feel[0] + d.k * rh).attr("height", rh - 1).attr("fill", "var(--ink-2)").attr("opacity", d => [0, 0.22, 0.5, 0.85][d.v]);
-        hits(P, L.feel, p => p[0], p => end(p[0], W), p => pieceTip(p, W) + (p.length > 1
-            ? "<br>" + (names.map((n, k) => [n, p[1][k]]).filter(d => d[1] > 0).sort((a, b) => b[1] - a[1])
-                .map(([n, v]) => `${n} <b>${v}</b>`).join(", ") || "no strong feeling") + `<br><span class="tip-src">0 to 3</span>`
-            : unread));
-    }
-
-    if (spoil) {
-        const W = spoil.win, P = spoil.pieces, pts = spoil.points;
-        label(mid(L.spoil), "gives away");
-        const top = p => p.length > 1 && p[1].length ? d3.max(p[1], k => pts[k - 1][1]) : null;
-        const shown = P.filter(p => top(p) != null);
-        svg.append("g").selectAll("rect").data(shown).join("rect").attr("x", p => sx(p[0])).attr("width", p => Math.max(0, sx(end(p[0], W)) - sx(p[0]) - 1))
-            .attr("y", L.spoil[0]).attr("height", L.spoil[1] - L.spoil[0]).attr("rx", 2).attr("fill", "var(--neg)").attr("opacity", p => [0.18, 0.4, 0.65, 0.95][top(p)]);
-        if (!shown.length) note(L.spoil, "no plot points shown");
-        hits(P, L.spoil, p => p[0], p => end(p[0], W), p => pieceTip(p, W) + (p.length < 2 ? unread : p[1].length
-            ? p[1].map(k => `<br>${k}. ${esc(pts[k - 1][0])} <span class="tip-src">(${LEVEL[pts[k - 1][1]]})</span>`).join("")
-            : "<br>Shows none of the film's plot points"));
-    }
-
     svg.append("g").attr("class", "axis").attr("transform", `translate(0,${axisY})`)
         .call(d3.axisBottom(sx).ticks(Math.max(2, Math.round((w - padL) / 110))).tickFormat(fmtT).tickSizeOuter(0));
-
-    // the key under the chart: the judge's part only when there is one; a short summary of its guesses
-    const keyJ = document.getElementById("judge-key");
-    keyJ.hidden = !(craft || feel || spoil);
-    document.getElementById("judge-note").hidden = keyJ.hidden;
-    document.getElementById("key-spoil").hidden = !spoil;
-    document.getElementById("note-spoil").hidden = !spoil;
-    let sum = "";
-    if (craft) {
-        const P = craft.pieces.filter(p => p.length > 1), n = P.length;
-        const genres = d3.rollups(P.flatMap(p => p[5] || []), v => v.length, g => g).sort((a, b) => b[1] - a[1]).slice(0, 3).map(d => d[0]);
-        const named = P.filter(p => p[6]);
-        if (genres.length) sum += ` It guessed ${genres.join(", ")}${(D.genres || []).length ? ` (IMDb: ${D.genres.join(", ")})` : ""}.`;
-        if (named.length) {
-            const title = d3.greatest(d3.rollups(named, v => v.length, p => p[6]), d => d[1])[0];
-            sum += ` It named the film "${esc(title)}" in ${named.length} of ${plural(n, "piece")}.`;
-        } else if (n) sum += ` It didn't name the film.`;
-    }
-    if (spoil) {
-        const seen = new Set(spoil.pieces.flatMap(p => p.length > 1 ? p[1] : []));
-        sum += ` Its pieces show ${seen.size} of the film's ${plural(spoil.points.length, "plot point")}.`;
-    }
-    document.getElementById("judge-sum").innerHTML = sum;
 
     // click or drag anywhere on the chart to seek
     const scrubTo = ev => {
@@ -1260,7 +1180,7 @@ function drawSound() {
         .on("click", ev => { if (!ev.defaultPrevented) scrubTo(ev); })
         .call(d3.drag().on("start drag", ev => scrubTo(ev.sourceEvent || ev)));
 
-    svg.append("line").attr("id", "snd-playhead").attr("class", "playhead").attr("y1", L.music[0] - 2).attr("y2", axisY)
+    svg.append("line").attr("id", "snd-playhead").attr("class", "playhead").attr("y1", L.loud[0] - 2).attr("y2", axisY)
         .attr("x1", sx(currentTime())).attr("x2", sx(currentTime())).style("pointer-events", "none");
 }
 

@@ -1,0 +1,846 @@
+{
+ "views": [
+  {
+   "key": "all",
+   "name": "All",
+   "features": [
+    "n_shots",
+    "duration",
+    "cuts_per_min",
+    "shot_len_median",
+    "shot_len_cv",
+    "pace_q1",
+    "pace_q2",
+    "pace_q3",
+    "pace_q4",
+    "pace_accel",
+    "rms_mean_db",
+    "rms_dynamic_range",
+    "quiet_frac",
+    "onset_rate",
+    "centroid_mean",
+    "rms_q1",
+    "rms_q2",
+    "rms_q3",
+    "rms_q4",
+    "match_rate",
+    "story_mean",
+    "story_median",
+    "story_max",
+    "story_std",
+    "first_act_share",
+    "final_act_share",
+    "order_corr",
+    "dlg_words_per_shot",
+    "dlg_sentiment_mean",
+    "dlg_sentiment_std",
+    "dlg_neg_share",
+    "scale_width_mean",
+    "c_explosion_mean",
+    "c_gun_mean",
+    "c_fight_mean",
+    "c_chase_mean",
+    "c_running_mean",
+    "c_kiss_mean",
+    "c_crying_mean",
+    "c_scream_mean",
+    "c_laugh_mean",
+    "c_crowd_mean",
+    "c_night_mean",
+    "c_day_outdoor_mean",
+    "c_creature_mean",
+    "c_space_mean",
+    "c_water_mean",
+    "c_city_mean",
+    "c_interior_mean",
+    "c_text_card_mean",
+    "c_logo_mean",
+    "c_blood_mean",
+    "speech_share",
+    "words_per_min",
+    "lines_found",
+    "sync_rate",
+    "line_words",
+    "question_share",
+    "talk_front",
+    "talk_mood",
+    "quoted_share"
+   ],
+   "k": 2,
+   "silhouette": {
+    "base": 0.093,
+    "res": 0.095
+   }
+  },
+  {
+   "key": "pacing",
+   "name": "Pacing",
+   "features": [
+    "n_shots",
+    "duration",
+    "cuts_per_min",
+    "shot_len_median",
+    "shot_len_cv",
+    "pace_q1",
+    "pace_q2",
+    "pace_q3",
+    "pace_q4",
+    "pace_accel"
+   ],
+   "k": 2,
+   "silhouette": {
+    "base": 0.293,
+    "res": 0.25
+   }
+  },
+  {
+   "key": "audio",
+   "name": "Sound",
+   "features": [
+    "rms_mean_db",
+    "rms_dynamic_range",
+    "quiet_frac",
+    "onset_rate",
+    "centroid_mean",
+    "rms_q1",
+    "rms_q2",
+    "rms_q3",
+    "rms_q4"
+   ],
+   "k": 2,
+   "silhouette": {
+    "base": 0.253,
+    "res": 0.25
+   }
+  },
+  {
+   "key": "story",
+   "name": "Story",
+   "features": [
+    "match_rate",
+    "story_mean",
+    "story_median",
+    "story_max",
+    "story_std",
+    "first_act_share",
+    "final_act_share",
+    "order_corr"
+   ],
+   "k": 2,
+   "silhouette": {
+    "base": 0.234,
+    "res": 0.221
+   }
+  },
+  {
+   "key": "visual",
+   "name": "Visuals",
+   "features": [
+    "scale_width_mean",
+    "c_explosion_mean",
+    "c_gun_mean",
+    "c_fight_mean",
+    "c_chase_mean",
+    "c_running_mean",
+    "c_kiss_mean",
+    "c_crying_mean",
+    "c_scream_mean",
+    "c_laugh_mean",
+    "c_crowd_mean",
+    "c_night_mean",
+    "c_day_outdoor_mean",
+    "c_creature_mean",
+    "c_space_mean",
+    "c_water_mean",
+    "c_city_mean",
+    "c_interior_mean",
+    "c_text_card_mean",
+    "c_logo_mean",
+    "c_blood_mean"
+   ],
+   "k": 2,
+   "silhouette": {
+    "base": 0.222,
+    "res": 0.231
+   }
+  },
+  {
+   "key": "talk",
+   "name": "Dialogue",
+   "features": [
+    "speech_share",
+    "words_per_min",
+    "line_words",
+    "question_share",
+    "talk_front",
+    "talk_mood",
+    "quoted_share",
+    "sync_rate"
+   ],
+   "k": 2,
+   "silhouette": {
+    "base": 0.177,
+    "res": 0.162
+   },
+   "styles": {
+    "base": {
+     "0": "Sparse",
+     "1": "Dialogue-heavy"
+    },
+    "res": {
+     "0": "Dialogue-heavy",
+     "1": "Sparse"
+    }
+   },
+   "names_considered": [
+    "Dialogue",
+    "Talk",
+    "Spoken lines",
+    "Voice and lines"
+   ]
+  }
+ ],
+ "families": [
+  {
+   "key": "pacing",
+   "name": "Pacing",
+   "features": [
+    {
+     "key": "n_shots",
+     "label": "shots",
+     "desc": "number of shots in the trailer",
+     "family": "pacing",
+     "views": [
+      "all",
+      "pacing"
+     ]
+    },
+    {
+     "key": "duration",
+     "label": "length",
+     "desc": "trailer length in seconds",
+     "family": "pacing",
+     "views": [
+      "all",
+      "pacing"
+     ]
+    },
+    {
+     "key": "cuts_per_min",
+     "label": "cuts per minute",
+     "desc": "shots per minute over the whole trailer",
+     "family": "pacing",
+     "views": [
+      "all",
+      "pacing"
+     ]
+    },
+    {
+     "key": "shot_len_median",
+     "label": "typical shot length",
+     "desc": "median shot length in seconds",
+     "family": "pacing",
+     "views": [
+      "all",
+      "pacing"
+     ]
+    },
+    {
+     "key": "shot_len_cv",
+     "label": "shot length spread",
+     "desc": "how much shot lengths vary (spread divided by the average)",
+     "family": "pacing",
+     "views": [
+      "all",
+      "pacing"
+     ]
+    },
+    {
+     "key": "pace_q1",
+     "label": "cuts per minute, first quarter",
+     "desc": "shots per minute in the first quarter of the trailer",
+     "family": "pacing",
+     "views": [
+      "all",
+      "pacing"
+     ]
+    },
+    {
+     "key": "pace_q2",
+     "label": "cuts per minute, second quarter",
+     "desc": "shots per minute in the second quarter of the trailer",
+     "family": "pacing",
+     "views": [
+      "all",
+      "pacing"
+     ]
+    },
+    {
+     "key": "pace_q3",
+     "label": "cuts per minute, third quarter",
+     "desc": "shots per minute in the third quarter of the trailer",
+     "family": "pacing",
+     "views": [
+      "all",
+      "pacing"
+     ]
+    },
+    {
+     "key": "pace_q4",
+     "label": "cuts per minute, last quarter",
+     "desc": "shots per minute in the last quarter of the trailer",
+     "family": "pacing",
+     "views": [
+      "all",
+      "pacing"
+     ]
+    },
+    {
+     "key": "pace_accel",
+     "label": "speed-up",
+     "desc": "how shot length changes over the trailer; negative means shots get shorter toward the end",
+     "family": "pacing",
+     "views": [
+      "all",
+      "pacing"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "audio",
+   "name": "Sound",
+   "features": [
+    {
+     "key": "rms_mean_db",
+     "label": "average loudness",
+     "desc": "mean loudness in dB below the trailer's loudest moment (0 = loudest)",
+     "family": "audio",
+     "views": [
+      "all",
+      "audio"
+     ]
+    },
+    {
+     "key": "rms_dynamic_range",
+     "label": "loudness range",
+     "desc": "gap in dB between the loud and the quiet parts (95th minus 5th percentile)",
+     "family": "audio",
+     "views": [
+      "all",
+      "audio"
+     ]
+    },
+    {
+     "key": "quiet_frac",
+     "label": "quiet time",
+     "desc": "share of the trailer more than 40 dB below its loudest moment",
+     "family": "audio",
+     "views": [
+      "all",
+      "audio"
+     ]
+    },
+    {
+     "key": "onset_rate",
+     "label": "hits per minute",
+     "desc": "sound onsets (beats, hits, impacts) per minute",
+     "family": "audio",
+     "views": [
+      "all",
+      "audio"
+     ]
+    },
+    {
+     "key": "centroid_mean",
+     "label": "brightness",
+     "desc": "average spectral centroid in Hz; higher means a brighter, sharper sound",
+     "family": "audio",
+     "views": [
+      "all",
+      "audio"
+     ]
+    },
+    {
+     "key": "rms_q1",
+     "label": "loudness, first quarter",
+     "desc": "mean loudness (dB) in the first quarter of the trailer",
+     "family": "audio",
+     "views": [
+      "all",
+      "audio"
+     ]
+    },
+    {
+     "key": "rms_q2",
+     "label": "loudness, second quarter",
+     "desc": "mean loudness (dB) in the second quarter of the trailer",
+     "family": "audio",
+     "views": [
+      "all",
+      "audio"
+     ]
+    },
+    {
+     "key": "rms_q3",
+     "label": "loudness, third quarter",
+     "desc": "mean loudness (dB) in the third quarter of the trailer",
+     "family": "audio",
+     "views": [
+      "all",
+      "audio"
+     ]
+    },
+    {
+     "key": "rms_q4",
+     "label": "loudness, last quarter",
+     "desc": "mean loudness (dB) in the last quarter of the trailer",
+     "family": "audio",
+     "views": [
+      "all",
+      "audio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "story",
+   "name": "Story",
+   "features": [
+    {
+     "key": "match_rate",
+     "label": "shots found in the film",
+     "desc": "share of trailer shots matched to a shot of the film",
+     "family": "story",
+     "views": [
+      "all",
+      "story"
+     ]
+    },
+    {
+     "key": "story_mean",
+     "label": "average story point",
+     "desc": "mean position in the film (0 = start, 1 = end) of the matched shots",
+     "family": "story",
+     "views": [
+      "all",
+      "story"
+     ]
+    },
+    {
+     "key": "story_median",
+     "label": "median story point",
+     "desc": "median position in the film of the matched shots",
+     "family": "story",
+     "views": [
+      "all",
+      "story"
+     ]
+    },
+    {
+     "key": "story_max",
+     "label": "deepest shot",
+     "desc": "latest point in the film the trailer shows",
+     "family": "story",
+     "views": [
+      "all",
+      "story"
+     ]
+    },
+    {
+     "key": "story_std",
+     "label": "story spread",
+     "desc": "how widely the matched shots range over the film",
+     "family": "story",
+     "views": [
+      "all",
+      "story"
+     ]
+    },
+    {
+     "key": "first_act_share",
+     "label": "first-quarter shots",
+     "desc": "share of matched shots from the film's first quarter",
+     "family": "story",
+     "views": [
+      "all",
+      "story"
+     ]
+    },
+    {
+     "key": "final_act_share",
+     "label": "last-quarter shots",
+     "desc": "share of matched shots from the film's last quarter",
+     "family": "story",
+     "views": [
+      "all",
+      "story"
+     ]
+    },
+    {
+     "key": "order_corr",
+     "label": "in film order",
+     "desc": "how closely the trailer keeps the film's order (-1 reversed, 1 same order)",
+     "family": "story",
+     "views": [
+      "all",
+      "story"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "visual",
+   "name": "Visuals",
+   "features": [
+    {
+     "key": "scale_width_mean",
+     "label": "shot width",
+     "desc": "how wide the framing is on average, from close-up to long shot",
+     "family": "visual",
+     "views": [
+      "all",
+      "visual"
+     ]
+    },
+    {
+     "key": "c_explosion_mean",
+     "label": "explosion",
+     "desc": "how much the shots look like \"an explosion with fire and smoke\" (CLIP, mean over shots)",
+     "family": "visual",
+     "views": [
+      "all",
+      "visual"
+     ]
+    },
+    {
+     "key": "c_gun_mean",
+     "label": "gun",
+     "desc": "how much the shots look like \"a person firing a gun\" (CLIP, mean over shots)",
+     "family": "visual",
+     "views": [
+      "all",
+      "visual"
+     ]
+    },
+    {
+     "key": "c_fight_mean",
+     "label": "fight",
+     "desc": "how much the shots look like \"people fighting\" (CLIP, mean over shots)",
+     "family": "visual",
+     "views": [
+      "all",
+      "visual"
+     ]
+    },
+    {
+     "key": "c_chase_mean",
+     "label": "chase",
+     "desc": "how much the shots look like \"a car chase\" (CLIP, mean over shots)",
+     "family": "visual",
+     "views": [
+      "all",
+      "visual"
+     ]
+    },
+    {
+     "key": "c_running_mean",
+     "label": "running",
+     "desc": "how much the shots look like \"a person running\" (CLIP, mean over shots)",
+     "family": "visual",
+     "views": [
+      "all",
+      "visual"
+     ]
+    },
+    {
+     "key": "c_kiss_mean",
+     "label": "kiss",
+     "desc": "how much the shots look like \"two people kissing\" (CLIP, mean over shots)",
+     "family": "visual",
+     "views": [
+      "all",
+      "visual"
+     ]
+    },
+    {
+     "key": "c_crying_mean",
+     "label": "crying",
+     "desc": "how much the shots look like \"a person crying\" (CLIP, mean over shots)",
+     "family": "visual",
+     "views": [
+      "all",
+      "visual"
+     ]
+    },
+    {
+     "key": "c_scream_mean",
+     "label": "scream",
+     "desc": "how much the shots look like \"a person screaming in fear\" (CLIP, mean over shots)",
+     "family": "visual",
+     "views": [
+      "all",
+      "visual"
+     ]
+    },
+    {
+     "key": "c_laugh_mean",
+     "label": "laugh",
+     "desc": "how much the shots look like \"a person laughing\" (CLIP, mean over shots)",
+     "family": "visual",
+     "views": [
+      "all",
+      "visual"
+     ]
+    },
+    {
+     "key": "c_crowd_mean",
+     "label": "crowd",
+     "desc": "how much the shots look like \"a large crowd of people\" (CLIP, mean over shots)",
+     "family": "visual",
+     "views": [
+      "all",
+      "visual"
+     ]
+    },
+    {
+     "key": "c_night_mean",
+     "label": "night",
+     "desc": "how much the shots look like \"a dark scene at night\" (CLIP, mean over shots)",
+     "family": "visual",
+     "views": [
+      "all",
+      "visual"
+     ]
+    },
+    {
+     "key": "c_day_outdoor_mean",
+     "label": "day outdoor",
+     "desc": "how much the shots look like \"a bright sunny outdoor scene\" (CLIP, mean over shots)",
+     "family": "visual",
+     "views": [
+      "all",
+      "visual"
+     ]
+    },
+    {
+     "key": "c_creature_mean",
+     "label": "creature",
+     "desc": "how much the shots look like \"a monster or creature\" (CLIP, mean over shots)",
+     "family": "visual",
+     "views": [
+      "all",
+      "visual"
+     ]
+    },
+    {
+     "key": "c_space_mean",
+     "label": "space",
+     "desc": "how much the shots look like \"a spaceship in outer space\" (CLIP, mean over shots)",
+     "family": "visual",
+     "views": [
+      "all",
+      "visual"
+     ]
+    },
+    {
+     "key": "c_water_mean",
+     "label": "water",
+     "desc": "how much the shots look like \"the ocean or water\" (CLIP, mean over shots)",
+     "family": "visual",
+     "views": [
+      "all",
+      "visual"
+     ]
+    },
+    {
+     "key": "c_city_mean",
+     "label": "city",
+     "desc": "how much the shots look like \"a city skyline\" (CLIP, mean over shots)",
+     "family": "visual",
+     "views": [
+      "all",
+      "visual"
+     ]
+    },
+    {
+     "key": "c_interior_mean",
+     "label": "interior",
+     "desc": "how much the shots look like \"people talking in a room\" (CLIP, mean over shots)",
+     "family": "visual",
+     "views": [
+      "all",
+      "visual"
+     ]
+    },
+    {
+     "key": "c_text_card_mean",
+     "label": "text card",
+     "desc": "how much the shots look like \"white text on a black screen\" (CLIP, mean over shots)",
+     "family": "visual",
+     "views": [
+      "all",
+      "visual"
+     ]
+    },
+    {
+     "key": "c_logo_mean",
+     "label": "logo",
+     "desc": "how much the shots look like \"a movie studio logo\" (CLIP, mean over shots)",
+     "family": "visual",
+     "views": [
+      "all",
+      "visual"
+     ]
+    },
+    {
+     "key": "c_blood_mean",
+     "label": "blood",
+     "desc": "how much the shots look like \"blood and violence\" (CLIP, mean over shots)",
+     "family": "visual",
+     "views": [
+      "all",
+      "visual"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "talk",
+   "name": "Dialogue",
+   "features": [
+    {
+     "key": "speech_share",
+     "label": "time with talking",
+     "desc": "share of the trailer with someone speaking (Whisper transcript)",
+     "family": "talk",
+     "views": [
+      "all",
+      "talk"
+     ]
+    },
+    {
+     "key": "words_per_min",
+     "label": "words per minute",
+     "desc": "spoken words per minute of trailer",
+     "family": "talk",
+     "views": [
+      "all",
+      "talk"
+     ]
+    },
+    {
+     "key": "line_words",
+     "label": "words per line",
+     "desc": "mean words per spoken line: long sentences or short punchy lines",
+     "family": "talk",
+     "views": [
+      "all",
+      "talk"
+     ]
+    },
+    {
+     "key": "question_share",
+     "label": "questions",
+     "desc": "share of spoken lines that are questions",
+     "family": "talk",
+     "views": [
+      "all",
+      "talk"
+     ]
+    },
+    {
+     "key": "talk_front",
+     "label": "talk in the first half",
+     "desc": "share of the talking that happens in the trailer's first half",
+     "family": "talk",
+     "views": [
+      "all",
+      "talk"
+     ]
+    },
+    {
+     "key": "talk_mood",
+     "label": "mood of the words",
+     "desc": "average mood of the spoken lines, -1 grim to +1 upbeat (English trailers only)",
+     "family": "talk",
+     "views": [
+      "all",
+      "talk"
+     ]
+    },
+    {
+     "key": "quoted_share",
+     "label": "lines from the film",
+     "desc": "share of spoken lines found in the film's subtitles; the rest are new lines (narration, voice-over, other takes); blank when the film has no subtitles",
+     "family": "talk",
+     "views": [
+      "all",
+      "talk"
+     ]
+    },
+    {
+     "key": "sync_rate",
+     "label": "lines over their own scene",
+     "desc": "of the lines from the film, the share heard over a shot from the same scene (within 30 s) rather than laid over other footage",
+     "family": "talk",
+     "views": [
+      "all",
+      "talk"
+     ]
+    },
+    {
+     "key": "lines_found",
+     "label": "lines from the film (All)",
+     "desc": "as \"lines from the film\", but 0 when the film has no subtitles",
+     "family": "talk",
+     "views": [
+      "all"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "film_dialogue",
+   "name": "Film dialogue",
+   "features": [
+    {
+     "key": "dlg_words_per_shot",
+     "label": "film words per shot",
+     "desc": "subtitle words in the film under the shots the trailer uses, per shot (blank when the film has no subtitles)",
+     "family": "film_dialogue",
+     "views": [
+      "all"
+     ]
+    },
+    {
+     "key": "dlg_sentiment_mean",
+     "label": "film dialogue mood",
+     "desc": "average mood of that film dialogue, -1 grim to +1 upbeat",
+     "family": "film_dialogue",
+     "views": [
+      "all"
+     ]
+    },
+    {
+     "key": "dlg_sentiment_std",
+     "label": "film dialogue mood spread",
+     "desc": "how much the mood of that film dialogue varies",
+     "family": "film_dialogue",
+     "views": [
+      "all"
+     ]
+    },
+    {
+     "key": "dlg_neg_share",
+     "label": "negative film dialogue",
+     "desc": "share of those shots whose dialogue reads negative",
+     "family": "film_dialogue",
+     "views": [
+      "all"
+     ]
+    }
+   ]
+  }
+ ]
+}

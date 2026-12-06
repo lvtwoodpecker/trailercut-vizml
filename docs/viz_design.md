@@ -1,7 +1,7 @@
 # Viz design system
 
 The rules the D3 pages (home `viz/index.html`, `viz/findings.html`, `viz/trailerScope.html`,
-`viz/trailerView.html`, `viz/about.html`;
+`viz/trailerView.html`, `viz/about.html`, the feature appendix `viz/features.html`;
 their scripts in `viz/js/`, styles in `viz/styles/`) and the static figures (`figures/*.png`)
 follow, the lessons that led to them, and each page's own design decisions (at the end). Method and
 pipeline decisions stay in [design.md](design.md).
@@ -32,7 +32,14 @@ same blue (`#2a7fa8`) and red (`#c8474f`) as the Findings page, so the site read
 Every map has 2 styles since 2026-12-03, and that pair passes every palette-validator check on a
 scatter. The other 6 (amber, green, purple, pink, olive, indigo) were for the old Speech (5 styles)
 and Dialogue (8) maps; no map uses them now, but they stay for a map with more groups. They pass as
-neighbors, not all pairs, so the clickable legend would be how you tell those apart.
+neighbors, not all pairs, so the clickable legend would be how you tell those apart. The Trailer View's
+mood lanes mix indigo (`--c8`) and amber (`--c3`) into the surface (below).
+
+**Music moods** (`--mood-scary`, `--mood-angry`, `--mood-sad`, `--mood-tender`, `--mood-happy`,
+`--mood-funny`; Findings genres, 2026-12-06). One diverging scale in that order, grim in indigo to bright
+in amber, each half darkest at its end, so the six moods read as an order of valence instead of six
+unrelated hues. Checked for colorblind separation on the surface in both themes. A share written in a
+segment takes ink or surface, whichever has more contrast with that fill.
 
 ## Color roles
 
@@ -60,33 +67,32 @@ neighbors, not all pairs, so the clickable legend would be how you tell those ap
   genre; a style's profile still has its genre bars. Lost: a per-genre profile opened from the legend,
   which we didn't need. (Before 2026-12-03: one Color entry per genre, then the 3 biggest primary genres
   plus a grey "Other", until primary genre turned out to be alphabetical.)
-**Plain words in the controls.** "Map" (Same map (recolor) / New map (remap)), "Features" (All, Pacing, Sound,
-Story, Visuals, Dialogue density), "Color: Style / Decade", "Styles"
-in the detail panel (was "Archetype Split"), sentence-case labels. The old copy ("Modality Space", "Residualized (Bias Purged)",
-"Archetype Cluster") stopped readers who don't know the method. The lede states the finding instead
-of the page's purpose. A later lede ("1,082 trailers fall into a few styles that genre and decade barely
-predict") was a finding nobody could check from the map. Then a how-to-read line ("Every dot is a
-trailer. Close together means they're cut, scored and paced alike."); since 2026-12-03 a short, catchy
-one: "Map out all the trailers by features!" The legend hint is just "Click a group to see its profile.
-Cmd/Ctrl+click to pin trailers." in every color mode (the "they stay marked when you switch features"
-part read as jargon).
+**Plain words in the controls**, in reading order (2026-12-06): "UMAP on" (All features / This group
+only), "Feature group" (All, Pacing, Sound, Story, Visuals, Dialogue), "Color" (Style / Decade), then
+Genre, Search and Reset. "Styles" in the detail panel (was "Archetype Split"), sentence-case labels. The
+old copy ("Modality Space", "Residualized (Bias Purged)", "Archetype Cluster") stopped readers who don't
+know the method. The first three controls each have a "?" note with the method (UMAP layout, which
+features color the dots, k-means with k = 2 and the silhouette range, filled from the data). No lede: the
+title (with the page's viewfinder mark) and a "How to use" button. The legend hint is "Click a group to
+see its profile. Cmd/Ctrl+click to pin multiple trailers."
 
-**Same map or new map** (labels since 2026-12-05; were "Fixed (Recolor Only)" / "Remap by Feature"). Same
-map keeps the All layout and only recolors the dots by the chosen feature group's styles; New map moves the
-dots to that group's own map and draws dashed trails for selected trailers so they can be followed. Both
-stay: the audience is technical, and the pair shows two different things (where, say, fast-cut trailers sit
-in the overall picture vs who the pacing neighbors are). `TODO(why):` reason for making Same map the default.
-Reset goes back to Same map, how the page opens (it used to switch to New map while the dots stayed in the
-fixed layout).
+**UMAP on: all features or this group only** (labels since 2026-12-06; were "Same map (recolor)" / "New
+map (remap)", before that "Fixed (Recolor Only)" / "Remap by Feature"). All features keeps one shared
+layout from all 61 features and only recolors the dots by the chosen group's styles; This group only moves
+the dots to that group's own map and draws dashed trails for selected trailers so they can be followed.
+Both stay: the audience is technical, and the pair shows two different things (where, say, fast-cut
+trailers sit in the overall picture vs who the pacing neighbors are). All features is the default because that's
+what UMAP is usually for: reducing many dimensions at once. Reset goes back to it, how the page opens.
 
-**"How to read the map" popover** (2026-12-05), a button next to the menus. Three short parts: place (UMAP
-keeps neighbors, the axes have no units, only who sits next to whom counts), colors (k-means with k = 2 on
-the features, not on the picture; silhouette 0.10 for All, 0.22 to 0.29 for single groups, 0.48 for
-Dialogue, and HDBSCAN finds no real clumps outside Dialogue, so the two styles are ends of a spectrum), and
-same vs new map. The view notes under the map now give each group's number of features (All 56, Dialogue
-2) and say the Dialogue map is close to plotting its two features directly. On load the page sets all four menus from its own state, and the menus have
-`autocomplete="off"`: browsers restored old menu choices on reload or Back, so the menu and the dots
-disagreed (2026-12-03).
+**"How to use" popover** (2026-12-06), a button by the title. A lead line, then one row each for reading
+(close dots are similar trailers; UMAP keeps each trailer's 15 nearest neighbors, not distances), clicking
+(a dot opens the trailer, a style opens its profile, Cmd/Ctrl+click pins) and zooming, with a link to the
+feature appendix. The method numbers sit in the controls' "?" notes instead (k-means with k = 2,
+silhouette 0.09 to 0.29, so the two styles are ends of a spectrum). The note under the legend lists the
+current group's features; `scopeFeatures.js` writes it and the counts in the fixed text from one feature
+list, which mirrors `trailer_features.GROUPS` and `cluster.MAPS`. On load the page sets all menus from its
+own state, and the menus have `autocomplete="off"`: browsers restored old menu choices on reload or Back,
+so the menu and the dots disagreed (2026-12-03).
 
 **One map: the trailers' own features** (2026-12-03). The "Genre and Decade" control (Kept / Removed)
 is gone; the page always reads `cluster_<group>` and `umap_base_*` (`currentSpace` fixed to `"base"`).
@@ -99,14 +105,16 @@ bars in a style's profile answer that question directly.
 genres A to Z and `primary_genre` is the first one for every film, so Thriller (363 films) was
 primary for 1, Romance (222) and Sci-Fi (182) for none, and Drama for 220 of its 679. The Genre menu
 lists the 11 genres with the most films (`N_GENRES`; Drama 679 down to Horror 110) with the count
-("Thriller (363)"); picking one highlights every film tagged with it. The same 11 are in the Color:
-Genre legend and the profile's genre bars; the 10 smaller genres (Biography 104 and below) are left
+("Thriller (363)"); picking one highlights every film tagged with it. The same 11 are in the profile's
+genre bars; the 10 smaller genres (Biography 104 and below) are left
 out. `TODO(why):` reason for cutting from all 21 to 11. Tooltip and detail panel show the year and all of a film's genres.
 
-**Style names say what differs.** All: "Intense" (cluster 1, 611 trailers) / "Light-hearted" (0, 469);
-Pacing: "Fast-cut" / "Slow-cut" (median 46 vs 29 cuts per minute); Dialogue density: "Talky" (1, 668)
-/ "Quiet" (0, 412): someone talking 58% vs 31% of the time, 105 vs 45 words per minute. All was "Action-heavy" / "Calmer"
-until 2026-12-03. The 20 picture-tag scores move together (mean pairwise correlation 0.38), so raw,
+**Style names say what differs**, one word or term each (2026-12-06). All: "Intense" (cluster 1, 607
+trailers) / "Light-hearted" (0, 473); Pacing: "Fast-cut" / "Slow-cut" (median 46 vs 29 cuts per minute);
+Sound: "Loud" / "Dynamic"; Story: "Climax-heavy" / "Setup-heavy"; Visuals: "Action-heavy" / "Grounded";
+Dialogue: "Dialogue-heavy" (1, 658) / "Sparse" (0, 422): someone talking 59% vs 32% of the time, 105 vs 48
+words per minute. The Dialogue names are in `cluster.STYLE_NAMES` (and `feature_groups.json`), the rest in
+`trailerScope.js`. All was "Action-heavy" / "Calmer" until 2026-12-03. The 20 picture-tag scores move together (mean pairwise correlation 0.38), so raw,
 Intense is just higher on all of them. With each trailer's overall tag level taken out, Intense leans
 night, scream, explosion, creature, space and gun; Light-hearted leans laugh, interior, daytime
 outdoor and crowd (fight and kiss lean Light-hearted too). Intense also has fewer words per minute,
@@ -115,8 +123,7 @@ clusters, which the page no longer shows.
 
 **Selecting.** Click a legend group for its profile; Cmd/Ctrl+click pins trailers, and they stay
 marked when you switch features; with one trailer selected the panel lists its 5 most similar
-trailers on the chosen features. The hint under the legend says both (in Color: Genre it says to
-click a genre instead).
+trailers on the chosen features. The hint under the legend says both.
 
 **A style's profile in plain numbers** (2026-12-02). Clicking a style shows the medians of that
 feature group's own features next to all trailers (Fast-cut: 46 cuts per minute vs 40, typical shot
@@ -125,15 +132,15 @@ than X% of trailers" instead. Then two tiny bar charts: the share of each decade
 style (decades with 10+ trailers) and of each genre's (the 11 biggest, most films first, a film
 counted for each of its genres; labels slanted, values on hover), each with a dashed line at the
 style's overall share. Fast-cut goes from 5% of 1960s trailers to 78% of 2010s, while the 11 genres
-only range from 53% (Romance) to 74% (Action). Intense goes from 23% of 1950s trailers (13 of them)
-and 73% of 1970s down to 51% of 2010s, and from 27% of comedies to 82% of horror films.
-Dialogue density's stats are time with talking and words per minute, the two features the map uses; Talky runs from
-37% of horror trailers to 81% of comedies. These replaced the old top-3 genre and top-2 decade counts
+only range from 54% (Romance) to 75% (Action). Intense goes from 23% of 1950s trailers (13 of them)
+and 72% of 1970s down to 52% of 2010s, and from 26% of comedies to 83% of horror films.
+Dialogue's stats are time with talking and words per minute; Dialogue-heavy runs from 30% of horror
+trailers to 79% of comedies. These replaced the old top-3 genre and top-2 decade counts
 (raw counts mislead: Drama and Action are big in every group, so "top genre: Drama" said nothing
 about the style; a share per genre against the overall line does).
 
-**One profile for every legend click** (2026-12-03). A style, a decade (Color: Decade) or a genre
-(Color: Genre) opens the same layout: name and count, the map's stats vs all trailers, and the Compare
+**One profile for every legend click** (2026-12-03). A style or a decade (Color: Decade) opens the same
+layout: name and count, the map's stats vs all trailers, and the Compare
 tabs (below). The tab that is the group itself is skipped (no By decade for a decade, no By genre for a
 genre), and the bar titles say what the share is
 of: "in this style", "from the 2000s", "tagged Horror". The y axis goes to 100% when shares are big
@@ -149,8 +156,8 @@ between clicks; arrow keys move between tabs. Picked by the user from 5 layouts 
 same day (a one-row band, a table "ledger", tabs, a cards row with a "decades and genres" expander, a
 floating card over the map).
 
-- **Other maps**: one equal column per map in fixed order (All, Pacing, Sound, Story, Visuals, Dialogue
-  density; a style's own map is left out): map name and share on top, the style most of these trailers
+- **Other maps**: one equal column per map in fixed order (All, Pacing, Sound, Story, Visuals, Dialogue;
+  a style's own map is left out): map name and share on top, the style most of these trailers
   have, a thin bar split into the map's two styles in its dot colors (style 0 `--c1`, style 1 `--c2`).
   Hover shows both shares. No all-trailers marker on these (read as clutter).
 - **By decade and genre**: `shareColumns`, one tab with both, titled "Share of trailers in this style" (or
@@ -177,7 +184,7 @@ window height and scrolls inside.
 
 **Styles use the site's blue and red** (`--c1`, `--c2`), same as the Findings page, so the pages look
 like one site. Tradeoff: on Findings blue means "picked more often"; on TrailerScope it's just the first
-style (Light-hearted, Slow-cut, Quiet), with the legend always on screen. Earlier version: green and violet to
+style (Light-hearted, Slow-cut, Sparse), with the legend always on screen. Earlier version: green and violet to
 keep styles apart from more/less; dropped 2026-12-03 because the page looked like a different site.
 
 **No axis labels or scales on the maps.** UMAP's axes mean nothing by themselves. Each map is still
@@ -200,7 +207,8 @@ film (`models_cv`). It uses every film and is the number in the comparison with 
 (`related_work.md` section 4: 15.0%). The locked test (217 films never used while building the model,
 14.5%) is a note under the chart, not the bars. The y axis is titled "model inputs" and rows are plain
 words (random picks, where in the film, shot length, look of the shot, tagged features, everything); the
-hover on a row says what that model sees and its score vs random.
+hover on a row says what that model sees and its score vs random. A note under the chart links to the
+feature appendix for what each model sees.
 
 **Reference line at about 18%.** The median of the midpoints of the four published exact-match ranges: TGT
 14 (as reimplemented with exact matching), MMSC 17, SSMP 20, BEAT 21. It replaced the line at about 20%
@@ -209,29 +217,41 @@ axis ends at 20% and every bar starts at zero, so 15% vs 18% isn't stretched. Th
 films, full video and audio, and bigger models, so a reference, not a head-to-head. The About page's mini
 chart matches: model 15.0% vs random 5.4%, dashed line at 18%.
 
-**Decades are line charts only** (2026-12-05). 8 small line charts with intervals, "trailer shots found in
-the film" back in its slot. The 2026-12-04 version swapped that chart for a ridgeline of the shape of a
-trailer per decade (`decades_arc`); the shape moved to Across genres as one chart.
+**Decades are line charts only** (2026-12-05). 8 small line charts with intervals, all on the same decades
+so a series that starts later still lines up. Since 2026-12-06 "shots from the film's first quarter"
+(`opening`) sits where "trailer shots found in the film" was, next to the last-quarter chart. The 2026-12-04 ridgeline of the shape of a trailer per decade (`decades_arc`) is gone.
 
-**Across genres: a heatmap, then the shape of a trailer** (2026-12-05; data decisions in `design.md`).
-- Genre by trait heatmap, every genre with 50+ trailers (15) as rows and the 8 trait shares as columns.
-  Each cell is the genre's difference from all trailers in points, written in the cell; blue = more,
-  red = fewer, deeper with size; gray when the 95% interval crosses zero ("could be chance"). Replaced
-  three genres (Horror, Action, Comedy) each against all trailers, so every genre with enough trailers
-  gets a row.
-- "What each part of a trailer is doing": 100% stacked bars, one per tenth of the trailer, conflict on the
-  baseline and title cards hanging from the top, from the video model's piece roles.
-- "Conflict in the middle, by genre": one bar per genre with its interval and a line at all trailers. The
-  one way genres differ in that shape, so one number per genre instead of 15 small stacks.
-- One data table per card (`details.tbl`), with the shape's numbers as a note under it. A `genres.shape`
-  in the old list format is skipped, so a stale `rq1.json` just drops the two shape charts.
+**Across genres: two charts on eight genres** (2026-12-06; data decisions in `design.md`). Side by side, one
+row per genre, all trailers as a reference:
+- Cuts per minute: every trailer as a dot (fixed jitter), a box for the middle half, whiskers from the 10th to
+  the 90th percentile, the median as a line; rows sorted by median, fastest on top; a dashed line at all
+  trailers' median.
+- Music mood: 100% stacked bars of each trailer's strongest AudioSet music mood, moods on the indigo to amber
+  scale (Tokens); rows sorted by scary plus angry share, most on top. A share of 15% or more is written in
+  its segment.
+- Hover fades every other row. One data table for the card (median, middle half, each mood's share).
+Replaced the 15-genre heatmap of trait shares, "what each part of a trailer is doing" and "conflict in the
+middle, by genre".
+
+**Star Power** (card title since 2026-12-06): the subtitle says how much more or less likely scenes with
+the lead are to make the trailer, from `rq1.json` `stars`.
 
 ## Trailer View (`viz/trailerView.html`, `js/trailerView.js`)
 
-**Fits one screen on desktop** (2026-12-05). `layout()` sizes the player from the window (36% of its
-height, at least 160 px) and sets `--pane-h` so the tab panes end at the bottom of the window (at least 300
-px). Player controls sit in the card's head. It reruns on resize and
-when the header changes size.
+**Fits one screen on desktop** (2026-12-05). `layout()` sizes the pictures from the window (at most 32% of
+its height, `MEDIA_SHARE`, at least 160 px) and sets `--pane-h` so the tab panes end at the bottom of the
+window (at least 300 px); the pictures shrink before the chart box goes under that. Player controls sit in
+the card's head. It reruns on resize and when the header changes size.
+
+**Sound & Dialogue: four lanes on the trailer's own time** (2026-12-06), top to bottom: loudness, picture
+mood, music mood, dialogue mood. Moods come from the video model (`av_judge` craft, one answer per 10 s
+piece); runs of the same mood are one box with its word when it fits. Dialogue mood is one lollipop per
+spoken line, up for positive words and down for negative (VADER), dot size by line length. Moods sit on one
+diverging scale by valence: indigo for grim (dark, tense, sad), amber for bright (romantic, happy and
+playful, epic), neutral and no music outlined; the dialogue lollipops use the same two colors. The key
+lists only the moods this trailer has, with one line of fine print. Dropped: the role-in-trailer lane and
+the marks where music goes against the picture, along with the earlier feeling rows, music-playing row and
+genre and title guesses. The lanes grow to fill the chart box, so the tab fits the one-screen layout.
 
 **Picks nudge.** While the page fits one screen and the Model Picks card is below it, a small pill points
 down to it (bounces once, click scrolls there).
@@ -250,23 +270,39 @@ momentum is swallowed, so it can't skip a section. A gesture that scrolled more 
 at the edge instead, so a flick through a page doesn't fly on into the next; the next gesture moves on. The
 same 20% rule covers touch and page keys. The section lock ends when the page arrives, 900 ms at most.
 
-**About card art** is a film strip running into a funnel that puts out a short trailer of orange shots, on
-a loop with no visible seam (off for reduced motion). **Hero intro** plays at 1.25x (`SPEED` in `hero-fx.js`): same
+**Card art and copy** (2026-12-06). Each section card shows its page in small: About a film strip running
+into a funnel that puts out a short trailer of orange shots (a loop with no visible seam, off for reduced
+motion), Findings two of its charts (where in the film picks come from, more or less than average),
+TrailerScope its viewfinder mark gliding between the two styles, Trailer View the Shot Alignment links. **Hero intro** plays at 1.25x (`SPEED` in `hero-fx.js`): same
 paths, just quicker.
 
 ## About (`viz/about.html`, `js/about.js`)
 
-**More technical text** (2026-12-05): what MovieNet gives (shots with 3 keyframes, no video or sound), how
-trailers are cut (TransNetV2) and matched (CLIP ViT-B/32), and the model's score next to random and the
-published range. The decade chart is gone (it's on Findings), and the dataset link moved into The data card.
+Five steps: The data, Shot-matching Model, Feature engineering, Shot-selection Model, What makes the cut?
+The page as it is now:
+- **Model names.** "Shot-matching Model" (CLIP ViT-B/32, OpenCLIP trained on LAION-2B, match cutoff 0.515)
+  and "Shot-selection Model" (LightGBM on 99 features per film shot, 5-fold cross-validation grouped by
+  film): they say what each model does and pair with each other.
+- **Pipeline diagram ends in one stacked bar per feature table**, its groups as segments on one height
+  scale: TrailerScope 61 (pacing 10, visuals 21, sound 9, dialogue 13, story 8) and the Shot-selection
+  Model 99 (readable 35, CLIP 64). The per-group bands that ran into each table were dropped; so was the
+  "Label" block, since the label is the model's target, not a feature. Shot matches feed Story and
+  Dialogue only.
+- **No settings lists.** Tool settings are in the feature appendix, `design.md` and `pipeline.md`.
+- **Step 4** shows cross-validated precision at trailer length, 15.0% vs 5.4% random, with a dashed line
+  at about 18% for published models (same as Findings).
+- **Step 5** ("So, what makes the cut?") gives one finding from Findings and two TrailerScope pairs on
+  the map: The Godfather Part II and Dances with Wolves (neighbors on pacing, far apart on dialogue), Fight
+  Club and Black Swan (same idea).
 
 **Frames are cut from the sheet once.** Each thumbnail is copied out of its loaded sheet into its own canvas
 (`createImageBitmap` where the browser has it). Painting the film's sheet (about 16,000 by 4,600, 73 MP)
 as a background for every frame froze the page.
 
-## Hidden prototype (`viz/proto-judge.html`)
+## Feature appendix (`viz/features.html`)
 
-Drafts for the Trailer View's "Judged by a video model" lane: the panel as it is now, then 4 slimmer takes
-(A job strip, B mood lines, C one lane, D job and stand-out feeling), each with what it shows and what it
-drops. `noindex`, not in the nav, but in `site_code.PAGES` so it deploys for review. Pending a pick
-(`TODO.md`); the winner goes into `trailerView.js` and the page, its JS and CSS go.
+What TrailerScope and the model look at, in three parts: trailer features (all 61, grouped by the
+TrailerScope view that uses them, each with its source and typical range, drawn by `scopeFeatures.js`,
+the same code as TrailerScope's table), film shot features (the model's 99, by group) and the video model
+labels. Not in the nav; About, Findings and TrailerScope link to it in a new tab. The shot and video
+model parts are static text that mirrors `model.py` and `av_judge.py`, so change them with the code.

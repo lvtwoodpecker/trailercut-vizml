@@ -55,9 +55,9 @@ Its `trailers.csv` has one row per film with only the trailer link in use: `imdb
 | `data/features/alignment_threshold.json`, `alignment_eval.json`, `align_tune.json` | match threshold and impostor null stats; alignment scored against the hand labels; raw vs smoothed matching against the labels |
 | `data/features/trailer_sound.csv` | per trailer AudioSet sound tags (music, mood, booms, orchestra) and cuts vs audio onsets (`trailer_sound`, needs the `sound` extra) |
 | `data/features/trailers.parquet` | RQ2 table: one row per trailer |
-| `data/features/clusters.csv`, `cluster_report.json` | cluster labels, stability, genre/decade association |
+| `data/features/clusters.csv`, `cluster_report.json`, `feature_groups.json` | cluster labels, stability, genre/decade association; each map's features with labels and descriptions |
 | `labels/` | hand-labeling sample, gold labels for alignment, and `label_trailers.csv` (which trailer each labeled film had); the generated pages (`label_tool.html`, `swap_review.html`, `audit_review.html`, `split_review.html`) and their images (`labels/img/`, `labels/swap_img/`, `labels/split_img/`) are not committed |
-| `viz/index.html`, `viz/trailerScope.html`, `viz/trailerView.html` | the D3 pages: landing page (what gets picked across all films, over the decades, across genres), TrailerScope (trailer styles) and the Trailer View; scripts in `viz/js/`, styles in `viz/styles/`; their data (`viz/data/`) is generated and not committed |
+| `viz/*.html` | the D3 pages: home (`index.html`), Findings (what gets picked across all films, over the decades, across genres), TrailerScope (trailer styles), the Trailer View, About and the feature appendix (`features.html`); scripts in `viz/js/`, styles in `viz/styles/`; their data (`viz/data/`) is generated and not committed |
 
 ## Setup
 
@@ -96,7 +96,7 @@ not in `run_all.sh`; they live in `scripts/curate.sh` (below).
 | align | diagnostics | `trailercut.align_diagnostics` | match score by hand label, match rate by trailer language, keyframe consistency vs MovieNet shots (likely missed cuts) |
 | audio | transcripts | `trailercut.trailer_asr` | Whisper (faster-whisper `small`) with word timestamps; transcripts gitignored |
 | audio | dialogue alignment | `trailercut.dialogue_align` | trailer lines fuzzy-matched to the film's subtitles |
-| audio | sound vs picture | `trailercut.av_sync` | speech share, words per minute, share of lines found, sync rate (line within 30 s of its picture's film moment) |
+| audio | sound vs picture | `trailercut.av_sync` | speech share, words per minute, share of lines found, sync rate (line within 30 s of its picture's film moment), and how the trailer talks (words per line, questions, talk in the first half, mood of the words) |
 | rq1 | RQ1 table | `trailercut.film_features` | position, dialogue (subtitles + VADER), scale, content, editing |
 | rq1 | RQ1 model | `trailercut.model` | LightGBM, folds grouped by film, baselines + ablations, out-of-fold TreeSHAP; logo/credit shots (first and last 1% of each film) left out |
 | rq1 | tolerance eval | `trailercut.model_eval` | rescores the saved out-of-fold predictions counting a pick as a hit within ±k film shots; random gets the same tolerance |
@@ -106,7 +106,7 @@ not in `run_all.sh`; they live in `scripts/curate.sh` (below).
 | rq2 (opt-in) | clustering | `trailercut.cluster` | k-means + HDBSCAN, bootstrap stability, NMI vs genre/decade against a permutation null |
 | rq2 (opt-in) | case finder | `trailercut.case_studies` | trailers at the extremes of order, ending share, sync and model hits |
 | viz | Trailer View data | `trailercut.viewer_export` | one JSON per trailer in `viz/data/` (gitignored), average shot colors for the movie barcode, and the loudness/cut curves (computed here, cached in `cache/curves/`) |
-| viz | RQ1 page data | `trailercut.rq1_export` | pick-rate lifts with film-bootstrap intervals, plus the 6 most important EBM curves if `model_ebm.json` exists and the held-out model results if `model_heldout.json` does, trailer measures by decade and by genre with the shape of a trailer (`--only-genres` redoes just the genres, `--only-trailers` the decades and genres, `--only-models` the model chart), the star pick rates if `star_experiment.json` exists (`--only-stars` refreshes just those); `viz/data/rq1.json` (gitignored) |
+| viz | RQ1 page data | `trailercut.rq1_export` | pick-rate lifts with film-bootstrap intervals, plus the 6 most important EBM curves if `model_ebm.json` exists and the held-out model results if `model_heldout.json` does, trailer measures by decade, and cuts per minute and music mood for 8 genres (`--only-genres` redoes just the genres, `--only-trailers` the decades and genres, `--only-models` the model chart), the star pick rates if `star_experiment.json` exists (`--only-stars` refreshes just those); `viz/data/rq1.json` (gitignored) |
 | ebm (opt-in) | glass-box model | `trailercut.model_ebm` | explainable boosting machine on the readable features, same folds; one curve per feature (`--plot-only` redraws the figure) |
 
 ### Changing the inputs (`scripts/curate.sh`)
@@ -171,7 +171,8 @@ many film shots as the trailer used (out-of-fold scores) and the share that made
 trailer plays next to a "now" panel (the current trailer frame
 vs the film frame it matched, and why the model rates that film shot). Under it, one card with
 tabs: Shot Alignment (the trailer's cuts, a sound track, the film as a movie barcode and a curve from
-each matched trailer shot to where it sits in the film), Sound & Dialogue, Trailer vs Film Order,
+each matched trailer shot to where it sits in the film), Sound & Dialogue (loudness, picture and music mood,
+the mood of each spoken line), Trailer vs Film Order,
 Trailer vs Model Picks (a two-row timeline of where each side picks, over the frames of the shots only the
 trailer used, the shots both chose and the model's other picks) and Compared with All Trailers. The video drives everything: drag the strip or a sound track to scrub,
 click a film shot to jump to the trailer shot that uses it (click again for its next use), click a dot

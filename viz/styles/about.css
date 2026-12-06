@@ -273,18 +273,30 @@ html:not(.js) .intro-strip,
 
 .stage-lbl {
     min-height: 2.8em;
-    margin-top: 4px;
+    margin: 4px 0 10px;
     font-size: 0.78125rem;
     line-height: 1.4;
     color: var(--ink-2);
     transition: color 0.15s ease, opacity 0.15s ease;
 }
 
+/* a stage whose figure sits in its sentence (no line of its own for it): the sentence starts where the
+   others' big figure does */
+.stage-rail+.stage-lbl {
+    margin-top: 8px;
+}
+
+.stage-lbl b {
+    font-weight: 700;
+    color: var(--ink);
+}
+
+/* the drawings share one bottom line, whatever the length of the text over them */
 .stage-viz {
     display: block;
     width: 100%;
     max-width: 240px;
-    margin-top: 10px;
+    margin-top: auto;
     aspect-ratio: 200 / 76;
 }
 
@@ -293,22 +305,8 @@ html:not(.js) .intro-strip,
     height: auto;
 }
 
-.stage-note {
-    margin-top: 4px;
-    font-size: 0.71875rem;
-    line-height: 1.4;
-    color: var(--ink-2);
-    transition: color 0.15s ease, opacity 0.15s ease;
-}
-
-/* a drawing that couldn't be made: its slot stays (the stages keep one height), its label goes */
-.stage.no-viz .viz-note {
-    visibility: hidden;
-}
-
-/* no script, no drawings: their slots and the notes that only describe them go too */
-html:not(.js) .stage-viz,
-html:not(.js) .viz-note {
+/* no script, no drawings: their slots go too */
+html:not(.js) .stage-viz {
     display: none;
 }
 
@@ -329,10 +327,6 @@ html:not(.js) .viz-note {
     box-shadow: none;
 }
 
-.stage-viz .cell {
-    fill: var(--grid);
-}
-
 .stage-viz .yr,
 .fig .yr {
     fill: var(--ink-2);
@@ -343,12 +337,66 @@ html:not(.js) .viz-note {
     stroke: var(--axis);
 }
 
-.stage-viz .m {
+/* step 2: trailer shots over the film's shots; a link in the matched-link blue to the film shot each came
+   from (orange, "in the trailer", as in the intro strip); the one without a link is a title card */
+.stage-viz .mt {
+    fill: var(--ink-2);
+}
+
+.stage-viz .mt-miss {
+    fill: none;
+    stroke: var(--muted);
+    stroke-dasharray: 2 2;
+}
+
+.stage-viz .mf {
+    fill: var(--axis);
+}
+
+.stage-viz .mf-hit {
+    fill: var(--used);
+}
+
+.stage-viz .ml {
+    fill: none;
+    stroke: var(--matched);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+}
+
+.stage-viz .ml-head {
     fill: var(--matched);
 }
 
-.stage-viz .u {
-    fill: var(--used);
+/* step 3: a frame, a waveform and subtitle lines feed a table of numbers; its columns per film shot in
+   purple, per trailer in blue, as in the step's pipeline. Each cell's shade is its own --o */
+.stage-viz .mx-in {
+    fill: none;
+    stroke: var(--ink-2);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.stage-viz .mx-arrow {
+    stroke: var(--muted);
+}
+
+.stage-viz .mx-head {
+    fill: var(--muted);
+    stroke: none;
+}
+
+.stage-viz .mx {
+    fill-opacity: var(--o);
+}
+
+.stage-viz .mx-s {
+    fill: var(--c5);
+}
+
+.stage-viz .mx-t {
+    fill: var(--pos);
 }
 
 .stage-viz .bar-m,
@@ -386,14 +434,17 @@ html:not(.js) .viz-note {
     stroke-linecap: round;
 }
 
+.stage-viz .spark-dot {
+    fill: var(--pos);
+}
+
 /* drawn once when scrolled into view (the script adds .anim only when motion is allowed) */
 .flow.anim .stage-rail,
 .flow.anim .stage-viz {
     clip-path: inset(0 100% 0 0);
 }
 
-.flow.anim .stage-lbl,
-.flow.anim .stage-note {
+.flow.anim .stage-lbl {
     opacity: 0;
 }
 
@@ -407,10 +458,39 @@ html:not(.js) .viz-note {
     transition: clip-path 0.9s ease calc(var(--i) * 220ms + 150ms);
 }
 
-.flow.anim.go .stage-lbl,
-.flow.anim.go .stage-note {
+.flow.anim.go .stage-lbl {
     opacity: 1;
     transition: opacity 0.4s ease calc(var(--i) * 220ms + 150ms);
+}
+
+/* step 3's table fills in cell by cell, row after row, like numbers landing in a spreadsheet */
+.flow.anim .stage-viz .mx {
+    fill-opacity: 0;
+}
+
+.flow.anim.go .stage-viz .mx {
+    fill-opacity: var(--o);
+    transition: fill-opacity 0.3s ease calc(var(--i) * 220ms + 500ms + var(--d));
+}
+
+/* step 2's links run from each trailer shot down to its film shot, one after the other */
+.flow.anim .stage-viz .ml {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+}
+
+.flow.anim .stage-viz .ml-head {
+    opacity: 0;
+}
+
+.flow.anim.go .stage-viz .ml {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.45s ease calc(var(--i) * 220ms + 500ms + var(--d));
+}
+
+.flow.anim.go .stage-viz .ml-head {
+    opacity: 1;
+    transition: opacity 0.2s ease calc(var(--i) * 220ms + 900ms + var(--d));
 }
 
 .flow-row li:nth-child(1) {
@@ -772,7 +852,7 @@ html:not(.js) .step-nav {
 }
 
 .fig .link {
-    stroke: var(--used);
+    stroke: var(--matched);
     stroke-width: 2;
     fill: none;
 }
@@ -810,11 +890,6 @@ html:not(.js) .step-nav {
    frame is drawn at once, empty, at its real size) */
 #fig-1 {
     min-height: 456px;
-    align-content: center;
-}
-
-#fig-2 {
-    min-height: 312px;
     align-content: center;
 }
 
@@ -892,145 +967,697 @@ html:not(.js) .step-nav {
     opacity: 0;
 }
 
+/* trailer shot to film shot: a line in the matched-link blue (as in Trailer View) with an arrowhead at the
+   film end, and the match's cosine similarity over it */
 .pairs .wire::before {
     content: "";
     position: absolute;
     left: 6px;
-    right: 6px;
+    right: 12px;
     top: 50%;
     height: 2px;
-    background: var(--used);
+    background: var(--matched);
+    transform: translateY(-1px);
 }
 
 .pairs .wire::after {
     content: "";
     position: absolute;
-    right: 3px;
+    right: 4px;
     top: 50%;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--used);
-    transform: translateY(-3px);
+    border-style: solid;
+    border-width: 5px 0 5px 9px;
+    border-color: transparent transparent transparent var(--matched);
+    transform: translateY(-5px);
 }
 
-/* step 3: one real shot and what it is broken down to */
-.oneshot {
+.pairs .wire span {
+    position: absolute;
+    left: 0;
+    right: 6px;
+    bottom: calc(50% + 5px);
+    font-size: 0.6875rem;
+    color: var(--muted);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+/* step 1: the text and the sources side by side, films per year across the panel under them */
+#step-0 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+}
+
+/* steps 1 and 3: the heading across, then two columns (step 1: the paragraph and the sources) */
+#step-0 .step-text,
+#step-2 .step-text {
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 16px 28px;
-    width: 100%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 48px;
+    max-width: none;
 }
 
-.oneshot .box {
-    width: 100%;
+#step-0 .step-text h3,
+#step-2 .step-text h3 {
+    grid-column: 1 / -1;
 }
 
-/* no frame to show: the list stands alone */
-.oneshot.no-frame {
-    grid-template-columns: minmax(0, 22rem);
-    justify-content: center;
+#step-0 .step-fig svg {
+    max-width: none;
 }
 
-.oneshot dl {
-    margin: 0;
+/* a year's count shows over its bar only while its column (as wide as the year's slot, as tall as the plot)
+   is hovered, or was tapped on a touch screen */
+.fig .yrcol .hit {
+    fill: transparent;
 }
 
-.oneshot dl>div {
-    padding: 8px 0;
-    border-top: 1px solid var(--grid);
-}
-
-.oneshot dl>div:first-child {
-    border-top: 0;
-    padding-top: 0;
-}
-
-.oneshot dt {
+.fig .yrcol text.cnt {
     font-size: 0.75rem;
+    fill: var(--muted);
+    opacity: 0;
+    pointer-events: none;
+    /* a rim in the card's color, so the number stays clear where it crosses a gridline */
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+}
+
+.fig .yrcol:hover text.cnt,
+.fig .yrcol.is-on text.cnt {
+    opacity: 1;
+}
+
+/* step 1: where the data comes from */
+.sources {
+    display: grid;
+    gap: 10px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sources li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--ink-2);
+}
+
+.sources b {
+    display: block;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.src-icon {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: var(--ink-2);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.src-icon .fill {
+    fill: var(--ink-2);
+    stroke: none;
+}
+
+/* step 2: how sure the matches are, as a histogram of best-match scores with the cutoff on it */
+.scores {
+    margin: 16px 0 0;
+}
+
+.scores-fig svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.scores-fig text {
+    font-size: 0.6875rem;
+    fill: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.scores-fig text.lab {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    fill: var(--ink);
+}
+
+.scores-fig .sc-on {
+    fill: var(--matched);
+}
+
+.scores-fig .sc-off {
+    fill: var(--axis);
+}
+
+.scores-fig .base {
+    stroke: var(--axis);
+}
+
+.scores-fig .cut {
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 3;
+}
+
+.scores figcaption {
+    margin-top: 6px;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+}
+
+/* step 3: feature engineering. Its two paragraphs side by side (as step 1's text and sources), the pipeline
+   across the panel, then each of the two tables in a sentence and the way to the appendix */
+#step-2 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+}
+
+.about-page #step-2 .step-text p+p {
+    margin-top: 10px;
+}
+
+/* the pipeline is drawn at its own width (about.js), so it is never scaled down */
+.step-fig.pipe svg {
+    max-width: none;
+}
+
+/* too narrow to draw it: the two tables under it carry the step, so the figure's hint steps aside */
+.step-pipe:not(.is-drawn) .pipe figcaption {
+    display: none;
+}
+
+/* every box and bar has a note in the site's tooltip (base.css, #tip): a line for an input or a feature
+   family, a sentence or two for a tool; kept here to a readable width */
+.about-page~#tip {
+    max-width: 24rem;
+    line-height: 1.45;
+}
+
+/* a box that holds two tools has a note for each, set a little apart */
+#tip .tip-more {
+    display: block;
+    margin-top: 5px;
+}
+
+.pipe .node,
+.pipe .fam {
+    cursor: default;
+}
+
+/* the cards. Inputs are the first design's: an outlined card on the surface. Tools are a soft fill with no
+   outline, and the two cards at the end of the line wear the color of the table that pours into them */
+.pipe .node rect {
+    fill: var(--surface);
+    stroke: var(--axis);
+    stroke-width: 1;
+    transition: fill 0.15s ease, stroke 0.15s ease;
+}
+
+.pipe .node.in:hover rect {
+    stroke: var(--ink);
+}
+
+/* the shot matches: an input the step before made, not a raw one */
+.pipe .node.m1 rect {
+    stroke: var(--ink);
+    stroke-dasharray: 4 3;
+}
+
+.pipe .node.tool rect {
+    fill: color-mix(in srgb, var(--ink) 8%, transparent);
+    stroke: none;
+}
+
+.pipe .node.tool:hover rect {
+    fill: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+/* the two cards at the end of the line: where each table goes. Filled with the table's color, as tall as
+   the bands that reach them */
+.pipe .node.out rect {
+    stroke: none;
+}
+
+.pipe .node.out.t rect {
+    fill: color-mix(in srgb, var(--pos) 30%, var(--surface));
+}
+
+.pipe .node.out.s rect {
+    fill: color-mix(in srgb, var(--c5) 30%, var(--surface));
+}
+
+.pipe .node.out.t:hover rect {
+    fill: color-mix(in srgb, var(--pos) 40%, var(--surface));
+}
+
+.pipe .node.out.s:hover rect {
+    fill: color-mix(in srgb, var(--c5) 40%, var(--surface));
+}
+
+.pipe .node.out text.nm {
+    font-size: 0.9375rem;
+}
+
+.pipe text.nm {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    fill: var(--ink);
+}
+
+.pipe text.sb {
+    font-size: 0.6875rem;
+    fill: var(--muted);
+}
+
+.pipe .node.out text.sb {
+    fill: var(--ink-2);
+}
+
+/* a feature group's name and count, before its block */
+.pipe text.fm {
+    font-size: 0.75rem;
+    font-weight: 600;
+    fill: var(--ink);
+}
+
+.pipe text.hd {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    fill: var(--muted);
+}
+
+.pipe .cnt {
+    font-weight: 700;
+}
+
+/* the icons are drawn 1.3x their 20 px box; the stroke is thinned to stay about 1.5 px on screen */
+.pipe .ic {
+    fill: none;
+    stroke: var(--ink-2);
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.pipe .ic .solid {
+    fill: var(--ink-2);
+    stroke: none;
+}
+
+/* the links: thin soft lines of one width (they carry no quantity), grey on the way into a tool, then in the
+   color of the table they feed: per trailer blue, per film shot purple */
+.pipe .flow {
+    fill: none;
+    stroke: color-mix(in srgb, var(--muted) 60%, transparent);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    transition: opacity 0.15s ease;
+}
+
+.pipe .flow.t {
+    stroke: color-mix(in srgb, var(--pos) 75%, transparent);
+}
+
+.pipe .flow.s {
+    stroke: color-mix(in srgb, var(--c5) 80%, transparent);
+}
+
+/* which way a tool hands on to the one under it */
+.pipe .tri {
+    fill: var(--muted);
+}
+
+/* a card or a bar under the pointer brings its own links forward */
+.pipe .has-pick .flow,
+.pipe .has-pick .pour {
+    opacity: 0.25;
+}
+
+.pipe .has-pick .flow.is-on,
+.pipe .has-pick .pour.is-on {
+    opacity: 1;
+}
+
+/* where a link ends, just before its group's name */
+.pipe .stop {
+    fill: var(--muted);
+}
+
+.pipe .stop.t {
+    fill: var(--pos);
+}
+
+.pipe .stop.s {
+    fill: var(--c5);
+}
+
+/* from each table's stacked bar straight to the card that uses it: one band as tall as the bar, in the table's
+   color */
+.pipe .pour {
+    fill: color-mix(in srgb, var(--pos) 16%, var(--surface));
+    transition: opacity 0.15s ease;
+}
+
+.pipe .pour.s {
+    fill: color-mix(in srgb, var(--c5) 16%, var(--surface));
+}
+
+/* each table is one stacked bar, its segments parted by a hairline of the card's surface; its one band never
+   fades */
+.pipe .bar.seg {
+    stroke: var(--surface);
+    stroke-width: 1;
+}
+
+.pipe .has-pick .pour.one {
+    opacity: 1;
+}
+
+/* ran on the GPU cluster: a quiet outlined chip */
+.pipe .node rect.gpu {
+    fill: none;
+    stroke: color-mix(in srgb, var(--ink-2) 55%, transparent);
+    stroke-width: 1;
+}
+
+.pipe text.gpu-t {
+    font-size: 0.53125rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    fill: var(--ink-2);
+}
+
+.pipe .fam .hit {
+    fill: transparent;
+}
+
+.pipe .fam.t .bar {
+    fill: var(--pos);
+}
+
+.pipe .fam.s .bar {
+    fill: var(--c5);
+}
+
+/* under the pipeline: each table in a sentence, under a rule in the table's own color (as in the drawing),
+   then the way to the appendix */
+.feat-sums {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 13.5rem);
+    gap: 12px 40px;
+}
+
+.about-page .card .feat-sums p {
+    margin: 0;
+    padding-top: 8px;
+    border-top: 2px solid var(--pos);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+}
+
+.about-page .card .feat-sums .feat-s {
+    border-top-color: var(--c5);
+}
+
+/* the step's last words, beside the two sentences: no rule of its own, its text level with theirs */
+.about-page .card .feat-sums .feat-end {
+    border-top-color: transparent;
+    color: var(--ink);
+}
+
+.feat-sums b {
+    font-weight: 600;
+    color: var(--ink);
+}
+
+/* no drawing (narrow screens): a strip over each sentence, a piece per group as long as its count (--n, set
+   in the page), so the tables are still a picture */
+.feat-bar {
+    display: none;
+    gap: 2px;
+    height: 8px;
+    margin-bottom: 8px;
+}
+
+.step-pipe:not(.is-drawn) .feat-bar {
+    display: flex;
+}
+
+.feat-bar i {
+    flex: var(--n) 1 0;
+    border-radius: 2px;
+    background: var(--pos);
+}
+
+.feat-s .feat-bar i {
+    background: var(--c5);
+}
+
+.feat-end a {
+    color: var(--ink-2);
+}
+
+/* step 4: the model's text and chart, then four small pictures across the panel */
+.tiles {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tiles li {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+
+.tiles h4 {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.about-page .card .tiles li>p {
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1.45;
+    color: var(--ink-2);
+}
+
+.tile-fig svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.tile-fig text {
+    font-size: 0.75rem;
+    fill: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.tile-fig .cell {
+    fill: var(--grid);
+}
+
+.tile-fig .u {
+    fill: var(--used);
+}
+
+.tile-fig .in-a,
+.tile-fig .fold-t,
+.tile-fig .pick {
+    fill: var(--pos);
+}
+
+.tile-fig .in-b {
+    fill: color-mix(in srgb, var(--pos) 40%, var(--surface));
+}
+
+.tile-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-top: 6px;
+    font-size: 0.6875rem;
     line-height: 1.4;
     color: var(--muted);
 }
 
-.oneshot dd {
-    margin: 0;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    line-height: 1.35;
+.tile-key i {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 5px;
+    border-radius: 2px;
+    vertical-align: -0.5px;
 }
 
-.oneshot .answer dd::before {
-    content: "";
-    display: inline-block;
-    width: 10px;
-    height: 10px;
-    margin-right: 6px;
-    border-radius: 2px;
+.tile-key .k-u {
     background: var(--used);
 }
 
-/* step 5, two rows: what the model learned next to its two charts, then the trailer styles next to the
-   TrailerScope map */
+.tile-key .k-a,
+.tile-key .k-t,
+.tile-key .k-p {
+    background: var(--pos);
+}
+
+.tile-key .k-b {
+    background: color-mix(in srgb, var(--pos) 40%, var(--surface));
+}
+
+.tile-key .k-c {
+    background: var(--grid);
+}
+
+.tile-out {
+    margin-top: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+/* step 5: a short intro, three panels in one row (pick rate by position in the film, against the average
+   shot, the TrailerScope map), then the ways on, all on the same three columns */
 #step-4 {
-    grid-template-columns: minmax(300px, 38%) minmax(0, 1fr);
-    gap: 36px 40px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
 }
 
 #step-4 .step-text {
-    max-width: none;
+    max-width: 104ch;
 }
 
-/* no map to show: the styles text takes the whole row */
-#step-4.no-map .styles-text {
-    grid-column: 1 / -1;
-}
-
-#step-4.no-map .styles-fig {
-    display: none;
-}
-
-/* the two charts side by side, each the same size */
-.learnfig {
+.triplet,
+#step-4 .more {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: stretch;
-    gap: 28px 14px;
-    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 40px;
 }
 
-.learnfig svg,
-#fig-4 svg {
-    width: 100%;
-    max-width: 350px;
-    height: auto;
-    display: block;
+/* the first two panels are drawn into one box and the map into another: the boxes step aside, so all three
+   panels are the row's own columns */
+.triplet .fig {
+    display: contents;
+}
+
+/* a panel: its title on the row's first line, its drawing on the second, so the three titles share one
+   baseline and the three drawings one top edge, however a title wraps */
+.fig-col {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 2;
+    min-width: 0;
     margin: 0;
+}
+
+.about-page .card .triplet .fig-note {
+    align-self: end;
+}
+
+/* all three drawings are made in the same 300 by 175 box, so they are the same size on screen */
+.triplet svg {
+    display: block;
+    width: 100%;
+    max-width: 340px;
+    height: auto;
     overflow: visible;   /* the longest bar's label runs a few px past the drawing's edge */
 }
 
-/* each chart box: its title over the drawing, flush left */
-.fig-col {
-    min-width: 0;
+/* that box is shown a little larger than drawn (up to 340 wide), so the labels are set a size down here
+   and come out at the size of the page's other chart labels; the figure at the start of the curve is a
+   label like the bars' own, not a headline */
+.triplet text {
+    font-size: 0.6875rem;
+}
+
+.triplet text.name,
+.triplet text.lab,
+.triplet text.big {
+    font-size: 0.75rem;
+}
+
+.triplet text.big {
+    letter-spacing: 0;
+}
+
+/* the films the text names, on the map: the dot at full strength with an ink outline, a hairline leader, and
+   the name in ink with a rim in the card's color so it reads over the cloud */
+.triplet .named circle {
+    fill-opacity: 1;
+    stroke: var(--ink);
+    stroke-width: 1;
+}
+
+.triplet .named line {
+    stroke: var(--ink);
+    stroke-width: 0.75;
+}
+
+.triplet .named text {
+    font-weight: 600;
+    fill: var(--ink);
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+}
+
+/* the map is a link that fills its panel */
+.triplet a {
+    display: block;
     width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    text-align: left;
-    gap: 6px;
+}
+
+/* under the panels, on the same three columns: the way into TrailerScope, under the map */
+.about-page .card .more p {
+    grid-column: 3;
     margin: 0;
 }
 
-/* the map, one chart wide, centered under the two */
-#fig-4 .fig-col {
-    max-width: calc(50% - 7px);
+.more a {
+    display: inline-block;
+    padding: 3px 12px;
+    border: 1px solid var(--axis);
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-/* the map is a link that fills its box */
-#fig-4 a {
-    display: block;
-    width: 100%;
+.more a:hover {
+    border-color: var(--ink);
+    background-color: color-mix(in srgb, var(--ink) 6%, transparent);
 }
 
 /* ---------- data and caveats ---------- */
@@ -1095,12 +1722,30 @@ html:not(.js) .step-nav {
     #fig-1 {
         min-height: 386px;
     }
+
+    /* step 5: two panels to a row with the map under the first, so no drawing gets smaller than it is made;
+       the links under them in one column */
+    .triplet {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .triplet svg {
+        margin-bottom: 18px;
+    }
+
+    #step-4 .more {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .about-page .card .more p {
+        grid-column: auto;
+    }
 }
 
-/* step 5: the text goes above the charts */
+/* step 4's pictures two to a row */
 @media (max-width: 960px) {
-    #step-4 {
-        grid-template-columns: minmax(0, 1fr);
+    .tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
@@ -1129,6 +1774,11 @@ html:not(.js) .step-nav {
         width: 100%;
         justify-self: center;
     }
+
+    #step-0 .step-text,
+    #step-2 .step-text {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 /* phones: stages two to a row, tighter cards, smaller frames */
@@ -1138,12 +1788,9 @@ html:not(.js) .step-nav {
         height: 56px;
     }
 
-    .learnfig {
+    /* step 5's three panels one under the other */
+    .triplet {
         grid-template-columns: minmax(0, 1fr);
-    }
-
-    #fig-4 .fig-col {
-        max-width: none;
     }
 
     .flow-row {
@@ -1175,7 +1822,12 @@ html:not(.js) .step-nav {
         font-size: 1.1875rem;
     }
 
-    .oneshot {
+    .pairs .wire span {
+        display: none;
+    }
+
+    .feat-sums,
+    .tiles {
         grid-template-columns: minmax(0, 1fr);
     }
 

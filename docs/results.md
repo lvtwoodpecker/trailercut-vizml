@@ -3,6 +3,41 @@
 Numbers as of each run, newest first. Source files in brackets. Old entries stay, so we can see how
 numbers moved as the data and methods changed.
 
+## 2026-12-06: TrailerScope refit, the Findings genre card, every subtitle file read
+
+**Subtitles** [`av_sync.json`, `trailers.parquet`, `rq1.json` `dialogue_films`]: 18 UTF-16 and 3 MicroDVD
+subtitle files among the 1,080 films used to read as empty. Now read: trailers with a line found in the
+film 700 to 717, paired lines 8,768 to 9,005 (pooled sync rate 0.496 to 0.497), trailers with 3+ paired
+lines 618 to 635; films with usable dialogue features 787 to 807; trailers with empty `dlg_words_per_shot`
+293 to 273.
+
+**TrailerScope refit, every map** [`cluster_report.json`, `clusters.csv`]: All on 61 features (was 56),
+Dialogue (`talk`) on 8 transcript features (was 2). The silhouette picks k = 2 in every map. HDBSCAN finds
+no clumps in any map (Dialogue had 2 before).
+
+| map | features | silhouette | stability ARI | groups (0 / 1) |
+|---|---|---|---|---|
+| All | 61 | 0.093 | 0.90 | Light-hearted 473 / Intense 607 |
+| Pacing | 10 | 0.293 | 0.97 | Slow-cut 458 / Fast-cut 622 |
+| Sound | 9 | 0.253 | 0.92 | Dynamic 435 / Loud 645 |
+| Story | 8 | 0.234 | 0.97 | Setup-heavy 529 / Climax-heavy 551 |
+| Visuals | 21 | 0.222 | 0.96 | Grounded 468 / Action-heavy 612 |
+| Dialogue | 8 | 0.177 | 0.94 | Sparse 422 / Dialogue-heavy 658 |
+
+Dialogue on 2 features was 0.484 and 0.98. Against the previous `clusters.csv`, 18 trailers changed All
+style and 82 changed Dialogue group. Dialogue-heavy talks 59% of the time at 105 words a minute, Sparse 32%
+at 48. Primary-genre NMI beats the shuffled null in every map but Sound (0.006 vs 0.007); largest All
+(0.064). Pacing follows decade (NMI 0.115).
+
+**Genre card** [`rq1.json` `genres.card`]: 8 genres, a film counted in each of its genres. Median cuts per
+minute: all trailers 39.6; Action 44.9 the fastest, Family 35.8 the slowest (Romance 37.7). Strongest music
+mood scary or angry: all trailers 45%; Horror 85%, Sci-Fi 80%, Action 77%, Adventure 66%, Family 37%, Drama
+36%, Comedy 17%, Romance 14%. Comedy is 42% funny and 33% happy.
+
+**Decades** [`rq1.json` `decades`, `opening`]: median share of matched shots from the film's first quarter,
+25% in the 1960s (22 trailers) and 31% in the 1970s to 35% in the 2010s; last-quarter share falls from 26% to
+15% over the same decades.
+
 ## 2026-12-05: the video spoiler judge fails its validity checks, stays off the site
 
 **Run** (`av_judge --mode spoiler`, Qwen2.5-Omni-7B, `data/features/av_judge_spoiler.csv`): each 30 s trailer

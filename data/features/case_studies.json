@@ -104,9 +104,27 @@
     ],
     "least from the ending": [
       {
+        "imdb_id": "tt0092699",
+        "title": "Broadcast News (1987)",
+        "genre": "Comedy",
+        "value": 0.0
+      },
+      {
+        "imdb_id": "tt0073629",
+        "title": "The Rocky Horror Picture Show (1975)",
+        "genre": "Comedy",
+        "value": 0.0
+      },
+      {
         "imdb_id": "tt2473794",
         "title": "Mr. Turner (2014)",
         "genre": "Biography",
+        "value": 0.0
+      },
+      {
+        "imdb_id": "tt1375670",
+        "title": "Grown Ups (2010)",
+        "genre": "Comedy",
         "value": 0.0
       },
       {
@@ -114,49 +132,13 @@
         "title": "Twins (1988)",
         "genre": "Comedy",
         "value": 0.0
-      },
-      {
-        "imdb_id": "tt0815236",
-        "title": "She's Out of My League (2010)",
-        "genre": "Comedy",
-        "value": 0.0
-      },
-      {
-        "imdb_id": "tt1564367",
-        "title": "Just Go with It (2011)",
-        "genre": "Comedy",
-        "value": 0.0
-      },
-      {
-        "imdb_id": "tt0109686",
-        "title": "Dumb and Dumber (1994)",
-        "genre": "Comedy",
-        "value": 0.0
       }
     ]
   },
   "sync": {
     "column": "sync_rate",
-    "n_trailers": 532,
+    "n_trailers": 548,
     "sound over its own scene": [
-      {
-        "imdb_id": "tt1190080",
-        "title": "2012 (2009)",
-        "genre": "Action",
-        "value": 1.0
-      },
-      {
-        "imdb_id": "tt1454029",
-        "title": "The Help (2011)",
-        "genre": "Drama",
-        "value": 1.0
-      },
-      {
-        "imdb_id": "tt1411238",
-        "title": "No Strings Attached (2011)",
-        "genre": "Comedy",
-        "value": 1.0
-      },
       {
         "imdb_id": "tt0425061",
         "title": "Get Smart (2008)",
@@ -164,41 +146,59 @@
         "value": 1.0
       },
       {
-        "imdb_id": "tt1306980",
-        "title": "50/50 (2011)",
+        "imdb_id": "tt0083929",
+        "title": "Fast Times at Ridgemont High (1982)",
+        "genre": "Comedy",
+        "value": 1.0
+      },
+      {
+        "imdb_id": "tt1190080",
+        "title": "2012 (2009)",
+        "genre": "Action",
+        "value": 1.0
+      },
+      {
+        "imdb_id": "tt0096463",
+        "title": "Working Girl (1988)",
+        "genre": "Comedy",
+        "value": 1.0
+      },
+      {
+        "imdb_id": "tt0096320",
+        "title": "Twins (1988)",
         "genre": "Comedy",
         "value": 1.0
       }
     ],
     "sound over other footage": [
       {
-        "imdb_id": "tt0947798",
-        "title": "Black Swan (2010)",
-        "genre": "Drama",
-        "value": 0.0
-      },
-      {
-        "imdb_id": "tt1877832",
-        "title": "X-Men: Days of Future Past (2014)",
+        "imdb_id": "tt0343818",
+        "title": "I, Robot (2004)",
         "genre": "Action",
         "value": 0.0
       },
       {
-        "imdb_id": "tt0195714",
-        "title": "Final Destination (2000)",
+        "imdb_id": "tt1615147",
+        "title": "Margin Call (2011)",
+        "genre": "Drama",
+        "value": 0.0
+      },
+      {
+        "imdb_id": "tt0083907",
+        "title": "The Evil Dead (1981)",
         "genre": "Horror",
         "value": 0.0
       },
       {
-        "imdb_id": "tt0209958",
-        "title": "The Cell (2000)",
-        "genre": "Crime",
+        "imdb_id": "tt0087182",
+        "title": "Dune (1984)",
+        "genre": "Action",
         "value": 0.0
       },
       {
-        "imdb_id": "tt0212985",
-        "title": "Hannibal (2001)",
-        "genre": "Crime",
+        "imdb_id": "tt0096754",
+        "title": "The Abyss (1989)",
+        "genre": "Adventure",
         "value": 0.0
       }
     ]
@@ -214,58 +214,58 @@
         "value": 0.941
       },
       {
-        "imdb_id": "tt2258281",
-        "title": "Beyond the Hills (2012)",
+        "imdb_id": "tt0387898",
+        "title": "Cach\u00e9 (2005)",
         "genre": "Drama",
-        "value": 0.462
+        "value": 0.46
       },
       {
         "imdb_id": "tt0826711",
         "title": "Flight of the Red Balloon (2007)",
         "genre": "Drama",
-        "value": 0.455
+        "value": 0.424
       },
       {
-        "imdb_id": "tt0387898",
-        "title": "Cach\u00e9 (2005)",
-        "genre": "Drama",
-        "value": 0.42
+        "imdb_id": "tt2109184",
+        "title": "Paranormal Activity 4 (2012)",
+        "genre": "Horror",
+        "value": 0.4
       },
       {
-        "imdb_id": "tt3395184",
-        "title": "Spring (2014)",
+        "imdb_id": "tt2258281",
+        "title": "Beyond the Hills (2012)",
         "genre": "Drama",
-        "value": 0.382
+        "value": 0.385
       }
     ],
     "model misses": [
       {
-        "imdb_id": "tt0065724",
-        "title": "Five Easy Pieces (1970)",
-        "genre": "Drama",
+        "imdb_id": "tt0112769",
+        "title": "La C\u00e9r\u00e9monie (1995)",
+        "genre": "Crime",
         "value": 0.0
       },
       {
-        "imdb_id": "tt0425061",
-        "title": "Get Smart (2008)",
-        "genre": "Action",
-        "value": 0.0
-      },
-      {
-        "imdb_id": "tt0069995",
-        "title": "Don't Look Now (1973)",
-        "genre": "Drama",
-        "value": 0.0
-      },
-      {
-        "imdb_id": "tt0101700",
-        "title": "Delicatessen (1991)",
+        "imdb_id": "tt0050419",
+        "title": "Funny Face (1957)",
         "genre": "Comedy",
         "value": 0.0
       },
       {
-        "imdb_id": "tt0061781",
-        "title": "The Firemen's Ball (1967)",
+        "imdb_id": "tt0109020",
+        "title": "71 Fragments of a Chronology of Chance (1994)",
+        "genre": "Crime",
+        "value": 0.0
+      },
+      {
+        "imdb_id": "tt0049470",
+        "title": "The Man Who Knew Too Much (1956)",
+        "genre": "Crime",
+        "value": 0.0
+      },
+      {
+        "imdb_id": "tt0088847",
+        "title": "The Breakfast Club (1985)",
         "genre": "Comedy",
         "value": 0.0
       }

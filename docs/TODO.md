@@ -5,18 +5,27 @@ current block lives in `plan.md`.
 
 ## Now
 
-- [ ] Spoiler redo (design.md, Model judges; the first video judge failed its checks, results.md 2026-12-05): measure how much story a trailer reveals, severity L0 to L3 and exposure E0 to E3 per plot point, spoiler = L2+ and E2+, E1 reported as "teased"
-  - [ ] Human gold set: 60 to 100 stratified (trailer, point) pairs, both teammates label with the 5-question rubric; target kappa 0.6+ (quadratic-weighted for severity, Cohen's for exposure)
-  - [ ] Controls with pass bars: decoy points from another film (<5% yes), pieces with no film footage (<10%), mismatched film and trailer pairs (<5%)
-  - [ ] 100-trailer pilot of the candidate setups: timeline grounding from subtitles, Qwen3.6-35B-A3B in vLLM with transcript and matched keyframes, optional Qwen3-Omni-30B-A3B, Gemini on the YouTube links; pick one, then the full run
+- [ ] Spoiler redo (design.md, Model judges; the first video judge failed its checks, results.md 2026-12-05): measure how much story a trailer reveals (not harm), severity L0 to L3 and exposure E0 to E3 per plot point, spoiler = L2+ and E2+, E1 reported as "teased"
+  - [ ] Tooling is local only, not committed yet: `spoiler_eval.py` (pilot, controls, scorer), `spoiler_label.py` (labeling page, kept for the audit), `spoiler_place.py` (timeline arm), `spoiler_video.py` (video arm), `hpc/spoiler_*.sbatch`, `hpc/setup_vllm.sbatch`, `data/features/spoiler_pilot.json`
+  - [ ] Fully automated first, no human gold set up front: the controls with pass bars (decoy points from another film <5% yes, mismatched film and trailer <5%, pieces with no film footage <10%), agreement between arms, the timeline arm against MovieNet's paragraph timings; then a hand spot-check of a sample by us, written up for review
+  - [ ] Main arm: Qwen3.6-35B-A3B in vLLM with the Whisper transcript and matched stills. Cluster: copy the local files up, `setup_vllm.sbatch` once, a 3-trailer test, then the 100-trailer pilot; a no-transcript ablation
+  - [ ] Timeline arm (`spoiler_place`): only meaningful if its payoff spans are narrow; at baseline widths 98% of trailers come out spoiling and randomly shifted spans still give 64% "shown"
+  - [ ] Gemini Flash sense check, parked: free only with an AI Studio key in a project with no billing (check "Free" under Billing Tier), about 20 requests a day on 3.8 Flash; OpenRouter has no free Gemini Flash (about $2 per 100 trailers)
+  - [ ] Decoys from another film carry other character names, so a model can reject them from text alone; the mismatch control is the real grounding test. Optional: rename decoy characters to the film's cast
+  - [ ] Spoiler predictor: train on the judge's per-trailer score (share of L2+ points shown or stated) with trailer features (the 61 cluster features, footage position, dialogue, video-model labels, genre, decade) and pretrained embeddings (CLIP frames, audio, transcript text); compare model families and feature sets with grouped CV; report the comparison table
   - [ ] If it passes, turn `SPOILER_JUDGE_ON` back on in `rq1_export` and `viewer_export` (or wire the new output in its place)
+- [ ] Model retrain is optional: the 20 recovered films have dialogue features now (film_shots dlg_* for 29,537 shots), but the model and its numbers were not retrained (more accurate, not expected to be better)
+- [ ] tt1615147 (Margin Call): its recovered subtitles are from another release and drift about 4% against the picture (+45 s at 5 min, +216 s at 72 min), so its dialogue timing and sync_rate are off; rescale or drop
+- [ ] `cluster.py` keep_numbering skips a number when k grows past the old numbering (0, 1, 3) and print_cluster_profiles crashes; doesn't hit at k = 2
+- [ ] Findings: the Star Power subtitle has "0.7x for non-leads" as fixed text; fill it from `stars.rows` so a rerun can't leave it stale
+- [ ] Trailer View: pictures capped at 32% of the screen height so the page fits one screen; 16:9 trailers don't fill the card width
 - [ ] Pin the 0.515 cutoff before any future `align` rerun: with both labelers' files, `run_all.sh align` re-picks 0.46
 
 - [ ] Match classifier: instead of the single 0.515 cutoff, decide matched / not matched with a small model trained on the hand labels (logistic regression on match score, margin between the best and second-best film shot, shot length, blankness, ...), cross-validated grouped by trailer. Aimed at the main error, right film but wrong shot, which the cutoff can't separate
 
 **Clustering and Overview**
-- [ ] Estee to confirm TrailerScope's changes (her page): Kept/Removed control dropped, genre from IMDb genres (11 biggest in the menus and bars), the style profile, the renamed styles (Intense / Light-hearted, Fast-cut / Slow-cut), one Dialogue density map (Talky / Quiet) instead of Dialogue and Speech, Color: Genre (legend of 11 genres, click to light one up), one profile for styles, decades and genres with per-map cards with split bars; Map options renamed "Same map (recolor)" / "New map (remap)", "How to read the map" popover, tighter view notes
-- [ ] Genre check (style from genre tags and decade, AUC; results.md 2026-12-03) is in-session only: commit it as a script with a JSON output so the numbers have a source, and rerun it on the current All labels (it ran before the talk rerun; 95.7% of trailers kept their group)
+- [ ] Estee to confirm TrailerScope's changes (her page): Kept/Removed control dropped, genre from IMDb genres, the style profile, styles renamed to one word or term each (Light-hearted / Intense, Slow-cut / Fast-cut, Dynamic / Loud, Setup-heavy / Climax-heavy, Grounded / Action-heavy, Sparse / Dialogue-heavy), the Dialogue group now 8 features (silhouette 0.18), All on 61 features, controls "UMAP on" (All features / This group only) and "Feature group" with "?" notes, the "How to use" popover, and the feature list under the legend (`scopeFeatures.js`)
+- [ ] Genre check (style from genre tags and decade, AUC; results.md 2026-12-03) is in-session only: commit it as a script with a JSON output so the numbers have a source, and rerun it on the current All labels (it ran before the talk rerun and the 2026-12-06 refit)
 - [ ] Genre measure scan (about 100 trailer measures ranked by Kruskal-Wallis effect size across genres) and its decade adjustment are in-session only: save them as a script with a JSON output, like the genre check
 - [ ] `cluster.py` still uses `primary_genre` (alphabetical first) for genre NMI, residualizing, profiles and plots: switch to all genre flags, or drop the residual run
 
@@ -28,8 +37,7 @@ current block lives in `plan.md`.
 - [ ] Spoiler awareness as a model feature, once the spoiler redo passes its checks (the shot-based `plot_paras` levels cover 297 films only)
 - [ ] Scene-level metric from MovieNet scene boundaries (318 films)
 
-- [ ] Trailer View: pick one of the 4 drafts for the "Judged by a video model" lane on the hidden `proto-judge.html`, build it into `trailerView.js`, then delete the prototype page, its JS and CSS and its `site_code.PAGES` entry
-- [ ] Findings: decide where the "Does star power matter?" card sits, and whether to flip "anyone on screen" (0.71x) into "no one on screen" so the row reads as what gets picked more
+- [ ] Findings: decide where the "Star Power" card sits, and whether to flip "anyone on screen" (0.71x) into "no one on screen" so the row reads as what gets picked more
 - [ ] Review `ideas_whimsy.md` (small delights for the site; 1 to 3 are cheap and 1 is also a bug fix) and pick which to build before the demo
 - [ ] Eye check of the new films' trailers: they have been checked by alignment only (`limitations.md`)
 
@@ -69,6 +77,7 @@ current block lives in `plan.md`.
 
 ## Done
 
+- 2026-12-06: TrailerScope refit on all maps (All on 61 features, Dialogue on 8 transcript features, k = 2 everywhere by silhouette; results.md), `feature_groups.json`, controls "UMAP on" and "Feature group", "How to use" popover, one-word style names; feature appendix `features.html`; Findings genre card (cuts per minute and music mood for 8 genres, `genres.card`, mood colors as `--mood-*` tokens) replaces the heatmap and the shape charts, decades swap "trailer shots found in the film" for first-quarter share, Star Power card; Trailer View Sound & Dialogue as four lanes (loudness, picture mood, music mood, dialogue mood; role lane and clash marks dropped); the `proto-judge.html` drafts rejected and deleted; About pipeline ends in one stacked bar per table, model names Shot-matching and Shot-selection Model, settings lists and the Label block removed; home card copy and art; UTF-16 and MicroDVD subtitles read (`movienet_io.subtitles`)
 - 2026-12-05: spoiler judge run checked against matched footage and kept off the site (`SPOILER_JUDGE_ON = False`; parser reads tuple lists, unparsed 3,046 to 258 of 4,060 pieces; results.md); craft and av rerun for the 16 swapped trailers (`CRAFT_STALE` empty); Findings: decades back to 8 line charts with "trailer shots found in the film", Across genres as a 15-genre heatmap plus the shape of a trailer and conflict in the middle by genre, model chart headline from 5-fold CV with the locked test as a note and a reference line at about 18% (`rq1_export --only-models`); Trailer View fits one screen on desktop, picks nudge, Model Picks brush lets phones scroll; home wheel controller rewrite, film strip funnel on the About card, hero intro at 1.25x; About page rewrite; TrailerScope map labels and "How to read the map"; hidden `proto-judge.html`
 - 2026-12-04: 16 foreign-market or multi-trailer uploads swapped for clean studio trailers and the pipeline rerun (locked test 14.5%, 2.83x); stars experiment: no gain, not added to the model; tolerance rules checked against random (all in results.md 2026-12-04); Trailer View "Trailer vs Model Picks" tab, Findings "Across genres" and "Does star power matter?" cards (`viz_design.md`)
 - 2026-12-03: Trailer View player fits the picture: `player_box` (video shape from ffprobe, picture box from the thumbnail sheet; 1,080 trailers, 497 with bars baked in) and `site_build` puts it in the page data as `player`, so baked-in bars are clipped instead of boxed again; sound button is a speaker (muted: waves go, a cross draws in) with its own on/off state; header shot-count sentence dropped

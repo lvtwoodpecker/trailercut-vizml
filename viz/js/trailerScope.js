@@ -192,10 +192,10 @@ const FEATURE_GROUPS = {
     audio: ["rms_mean_db", "rms_dynamic_range", "quiet_frac", "onset_rate", "centroid_mean", "rms_q1", "rms_q2", "rms_q3", "rms_q4"],
     story: ["match_rate", "story_mean", "story_median", "story_max", "story_std", "first_act_share", "final_act_share", "order_corr"],
     visual: ["scale_width_mean", ...CONCEPTS.map(c => `c_${c}_mean`)],
-    // Dialogue density (cluster.py MAPS["talk"]): how much the trailer talks, 2 groups
-    talk: ["speech_share", "words_per_min"]
+    // Dialogue (cluster.py MAPS["talk"]): how much, how and when the trailer talks; all eight are in All
+    talk: ["speech_share", "words_per_min", "line_words", "question_share", "talk_front", "talk_mood", "quoted_share", "sync_rate"]
 };
-// "all" clusters every feature, including dialogue mood and the line matching that no single map shows
+// "all" clusters every feature (61): all five groups plus the film-dialogue numbers that no single map shows
 FEATURE_GROUPS.all = [...new Set([...Object.values(FEATURE_GROUPS).flat(),
     "dlg_words_per_shot", "dlg_sentiment_mean", "dlg_sentiment_std", "dlg_neg_share", "lines_found", "sync_rate"])];
 
@@ -313,29 +313,29 @@ const modalityDocs = {
     audio: {
         title: "Sound",
         labels: {
-            base: { 0: "Dynamic / Quiet-to-Loud", 1: "Loud / Steady Mix" },
-            res: { 0: "Loud / Steady Mix", 1: "Dynamic / Quiet-to-Loud" }
+            base: { 0: "Dynamic", 1: "Loud" },
+            res: { 0: "Loud", 1: "Dynamic" }
         }
     },
     story: {
         title: "Story",
         labels: {
-            base: { 0: "Early-Act / Setup-Leaning", 1: "Late-Act / Climax-Leaning" },
-            res: { 0: "Late-Act / Climax-Leaning", 1: "Early-Act / Setup-Leaning" }
+            base: { 0: "Setup-heavy", 1: "Climax-heavy" },
+            res: { 0: "Climax-heavy", 1: "Setup-heavy" }
         }
     },
     visual: {
         title: "Visuals",
         labels: {
-            base: { 0: "Low-Action / Grounded Cues", 1: "Action & Intensity Cues" },
-            res: { 0: "Low-Action / Grounded Cues", 1: "Action & Intensity Cues" }
+            base: { 0: "Grounded", 1: "Action-heavy" },
+            res: { 0: "Grounded", 1: "Action-heavy" }
         }
     },
     talk: {
-        title: "Dialogue density",
+        title: "Dialogue",
         labels: {
-            base: { 0: "Quiet", 1: "Talky" },
-            res: { 0: "Talky", 1: "Quiet" }
+            base: { 0: "Sparse", 1: "Dialogue-heavy" },
+            res: { 0: "Dialogue-heavy", 1: "Sparse" }
         }
     }
 };
@@ -346,7 +346,7 @@ const detailModalities = [
     { key: "audio", label: "Sound" },
     { key: "story", label: "Story" },
     { key: "visual", label: "Visuals" },
-    { key: "talk", label: "Dialogue density" }
+    { key: "talk", label: "Dialogue" }
 ];
 
 const csvPaths = ["/data/features/clusters.csv", "data/features/clusters.csv"];
@@ -1259,7 +1259,7 @@ function getTopCounts(items, accessor, limit = 3) {
 // The maps every profile compares against, in a fixed order so nothing jumps between clicks
 const PROFILE_MAPS = [
     { key: "all", name: "All" }, { key: "pacing", name: "Pacing" }, { key: "audio", name: "Sound" },
-    { key: "story", name: "Story" }, { key: "visual", name: "Visuals" }, { key: "talk", name: "Dialogue density" }
+    { key: "story", name: "Story" }, { key: "visual", name: "Visuals" }, { key: "talk", name: "Dialogue" }
 ];
 
 // ---- style profile: the group's own number for each of the map's stats, next to the same number for all trailers ----

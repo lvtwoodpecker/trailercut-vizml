@@ -36,6 +36,10 @@ GROUPS = {
     # from the transcript (av_sync.py): how much the trailer talks and whether lines play over their own scene
     "speech": ["speech_share", "words_per_min", "lines_found", "sync_rate"],
 }
+# the Talk map's features (cluster.py MAPS["talk"]), all from av_sync.csv. Not a GROUPS entry; cluster.py's "all"
+# map adds the new ones (line_words .. quoted_share) to the GROUPS features itself (cluster.ALL_COLS, 61)
+TALK = ["speech_share", "words_per_min", "line_words", "question_share", "talk_front", "talk_mood",
+        "quoted_share", "sync_rate"]
 
 
 def quarters(pos, values, agg=np.mean):
@@ -123,7 +127,8 @@ def main():
     df["decade"] = (df.year // 10 * 10).astype("Int64")
     av = FEATURES / "av_sync.csv"
     if av.exists():
-        df = df.merge(pd.read_csv(av)[["imdb_id", *GROUPS["speech"]]], on="imdb_id", how="left")
+        cols = list(dict.fromkeys([*GROUPS["speech"], *TALK]))
+        df = df.merge(pd.read_csv(av)[["imdb_id", *cols]], on="imdb_id", how="left")
     else:
         del GROUPS["speech"]
     df.to_parquet(FEATURES / "trailers.parquet", index=False)

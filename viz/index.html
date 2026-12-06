@@ -84,7 +84,7 @@
             <div class="home-center">
                 <header class="home-title">
                     <h1>What makes the cut?</h1>
-                    <p>Which shots from a film make it into the trailer, and why</p>
+                    <p>Which shots from a film make it into the trailer, and why?</p>
                 </header>
 
                 <div class="home-cards">
@@ -98,13 +98,14 @@
                                 </clipPath>
                                 <rect x="10" y="14" width="142" height="36" rx="3" fill="var(--ink)" fill-opacity="0.06" />
                                 <g clip-path="url(#about-film-clip)">
-                                    <!-- dashed lines draw the holes and frames; one repeat is 42 wide, so the hover loop is seamless -->
+                                    <!-- dashed lines draw the holes and frames; one repeat is 42 wide and the paths start a full repeat early,
+                                         so the strip covers the window through the whole loop and the reset is invisible -->
                                     <g class="preview-film">
-                                        <path d="M-29.25 18.1 H160 M-29.25 45.9 H160" stroke="var(--ink)" stroke-opacity="0.26"
+                                        <path d="M-71.25 18.1 H160 M-71.25 45.9 H160" stroke="var(--ink)" stroke-opacity="0.26"
                                             stroke-width="2.6" stroke-dasharray="3.5 3.5" />
-                                        <path d="M-30 32 H160" stroke="var(--ink)" stroke-opacity="0.16" stroke-width="20"
+                                        <path d="M-72 32 H160" stroke="var(--ink)" stroke-opacity="0.16" stroke-width="20"
                                             stroke-dasharray="12 16 12 2" />
-                                        <path d="M-16 32 H160" stroke="var(--used)" stroke-width="20" stroke-dasharray="12 30" />
+                                        <path d="M-58 32 H160" stroke="var(--used)" stroke-width="20" stroke-dasharray="12 30" />
                                     </g>
                                 </g>
                                 <rect x="10" y="14" width="142" height="36" rx="3" stroke="var(--ink)" stroke-opacity="0.3"
@@ -120,114 +121,128 @@
                         </div>
 
                         <h2>About</h2>
-                        <p class="sub">How we matched 1,080 films to their trailers shot by shot, and the model behind it.</p>
-                        <span class="jump-badge">Jump to <svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.75v8.5M2.75 7 6 10.25 9.25 7" /></svg></span>
+                        <p class="sub">What is this project about? Why are we even doing this?!</p>
                     </a>
 
                     <!-- Card 2: Findings -->
                     <a class="page-card" href="#sec-findings" style="--i: 1">
                         <div class="card-preview" aria-hidden="true">
                             <svg viewBox="0 0 240 64" fill="none">
-                                <g class="preview-bars">
-                                    <text x="8" y="15" font-size="7" fill="currentColor" opacity="0.45">Act I</text>
-                                    <rect x="44" y="8" width="142" height="8" rx="4" fill="var(--ink)" opacity="0.82" />
-                                    <rect x="190" y="8" width="24" height="8" rx="4" fill="var(--muted)"
-                                        opacity="0.22" />
-
-                                    <text x="8" y="30" font-size="7" fill="currentColor" opacity="0.45">Act II</text>
-                                    <rect x="44" y="23" width="96" height="8" rx="4" fill="var(--ink)" opacity="0.55" />
-                                    <rect x="144" y="23" width="70" height="8" rx="4" fill="var(--muted)"
-                                        opacity="0.22" />
-
-                                    <text x="8" y="45" font-size="7" fill="currentColor" opacity="0.45">Climax</text>
-                                    <rect x="44" y="38" width="164" height="8" rx="4" fill="var(--ink)"
-                                        opacity="0.92" />
-
-                                    <text x="8" y="60" font-size="7" fill="currentColor" opacity="0.45">Credits</text>
-                                    <rect x="44" y="53" width="28" height="8" rx="4" fill="var(--ink)" opacity="0.3" />
-                                    <rect x="76" y="53" width="138" height="8" rx="4" fill="var(--muted)"
-                                        opacity="0.22" />
+                                <!-- two Findings charts in small: where in the film the picks come from (high at the start, under
+                                     the dashed average after, back up for the final shot) and more/less-than-average bars -->
+                                <g>
+                                    <path d="M10 34 H142" stroke="var(--ink)" stroke-opacity="0.35" stroke-width="1"
+                                        stroke-dasharray="2 2" />
+                                    <path
+                                        d="M14 14 C16 15 22 18.8 26 20 C30 21.2 34 20.3 38 21 C42 21.7 46 22.5 50 24 C54 25.5 58 27.7 62 30 C66 32.3 70 37 74 38 C78 39 82 35.3 86 36 C90 36.7 94 41.3 98 42 C102 42.7 106 39.5 110 40 C114 40.5 118.7 44.2 122 45 C125.3 45.8 127.5 49 130 45 C132.5 41 135.8 25 137 21"
+                                        stroke="var(--pos)" stroke-opacity="0.16" stroke-width="7" stroke-linecap="round"
+                                        stroke-linejoin="round" />
+                                    <path class="preview-trend-line" pathLength="1"
+                                        d="M14 14 C16 15 22 18.8 26 20 C30 21.2 34 20.3 38 21 C42 21.7 46 22.5 50 24 C54 25.5 58 27.7 62 30 C66 32.3 70 37 74 38 C78 39 82 35.3 86 36 C90 36.7 94 41.3 98 42 C102 42.7 106 39.5 110 40 C114 40.5 118.7 44.2 122 45 C125.3 45.8 127.5 49 130 45 C132.5 41 135.8 25 137 21"
+                                        stroke="var(--pos)" stroke-width="1.75" stroke-linecap="round" />
+                                    <g stroke="var(--surface)" stroke-width="1">
+                                        <circle cx="26" cy="20" r="2.6" fill="var(--pos)" />
+                                        <circle cx="38" cy="21" r="2.6" fill="var(--pos)" />
+                                        <circle cx="50" cy="24" r="2.6" fill="var(--pos)" />
+                                        <circle cx="62" cy="30" r="2.6" fill="var(--pos)" />
+                                        <circle cx="74" cy="38" r="2.6" fill="var(--neg)" />
+                                        <circle cx="86" cy="36" r="2.6" fill="var(--neg)" />
+                                        <circle cx="98" cy="42" r="2.6" fill="var(--neg)" />
+                                        <circle cx="110" cy="40" r="2.6" fill="var(--neg)" />
+                                        <circle cx="122" cy="45" r="2.6" fill="var(--neg)" />
+                                        <circle cx="130" cy="45" r="2.6" fill="var(--neg)" />
+                                        <circle cx="137" cy="21" r="2.6" fill="var(--pos)" />
+                                        <circle cx="14" cy="14" r="3.6" fill="var(--used)" />
+                                    </g>
                                 </g>
+                                <g class="preview-diverge">
+                                    <rect class="grow-right" x="190" y="11" width="34" height="6" rx="2" fill="var(--pos)" />
+                                    <rect class="grow-right" x="190" y="21" width="22" height="6" rx="2" fill="var(--pos)" />
+                                    <rect class="grow-right" x="190" y="31" width="10" height="6" rx="2" fill="var(--pos)" />
+                                    <rect class="grow-left" x="176" y="41" width="14" height="6" rx="2" fill="var(--neg)" />
+                                    <rect class="grow-left" x="162" y="51" width="28" height="6" rx="2" fill="var(--neg)" />
+                                </g>
+                                <path d="M190 7 V60" stroke="var(--ink)" stroke-opacity="0.35" stroke-width="1"
+                                    stroke-dasharray="2 2" />
                             </svg>
                         </div>
 
                         <h2>Findings</h2>
-                        <p class="sub">Which shots make the trailer: where in the film, how close, how long, what's on screen.</p>
-                        <span class="jump-badge">Jump to <svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.75v8.5M2.75 7 6 10.25 9.25 7" /></svg></span>
+                        <p class="sub">Some analysis results: which shots make the trailer, from where, and how.</p>
                     </a>
 
                     <!-- Card 3: TrailerScope -->
                     <a class="page-card" href="#sec-scope" style="--i: 2">
                         <div class="card-preview" aria-hidden="true">
                             <svg viewBox="0 0 240 64" fill="none">
+                                <!-- the TrailerScope mark, wide: the two styles as dots, one picked trailer (orange) and the
+                                     viewfinder brackets, which glide from the pick to each style and back (index.css) -->
                                 <g class="preview-dots">
-                                    <circle cx="34" cy="24" r="3.2" fill="#3b82b6" opacity="0.85" />
-                                    <circle cx="48" cy="18" r="3.2" fill="#3b82b6" opacity="0.75" />
-                                    <circle cx="44" cy="34" r="3.2" fill="#3b82b6" opacity="0.9" />
-                                    <circle cx="60" cy="28" r="3.2" fill="#3b82b6" opacity="0.8" />
-                                    <circle cx="56" cy="44" r="3.2" fill="#3b82b6" opacity="0.7" />
-                                    <circle cx="72" cy="20" r="3.2" fill="#3b82b6" opacity="0.85" />
-                                    <circle cx="76" cy="36" r="3.2" fill="#3b82b6" opacity="0.65" />
-                                    <circle cx="68" cy="49" r="3.2" fill="#3b82b6" opacity="0.8" />
-                                    <circle cx="88" cy="27" r="3.2" fill="#3b82b6" opacity="0.75" />
-                                    <circle cx="94" cy="42" r="3.2" fill="#3b82b6" opacity="0.55" />
+                                    <circle cx="34" cy="24" r="3.2" fill="var(--c1)" opacity="0.85" />
+                                    <circle cx="48" cy="18" r="3.2" fill="var(--c1)" opacity="0.75" />
+                                    <circle cx="44" cy="34" r="3.2" fill="var(--c1)" opacity="0.9" />
+                                    <circle cx="60" cy="28" r="3.2" fill="var(--c1)" opacity="0.8" />
+                                    <circle cx="56" cy="44" r="3.2" fill="var(--c1)" opacity="0.7" />
+                                    <circle cx="72" cy="20" r="3.2" fill="var(--c1)" opacity="0.85" />
+                                    <circle cx="76" cy="36" r="3.2" fill="var(--c1)" opacity="0.65" />
+                                    <circle cx="68" cy="49" r="3.2" fill="var(--c1)" opacity="0.8" />
+                                    <circle cx="88" cy="27" r="3.2" fill="var(--c1)" opacity="0.75" />
+                                    <circle cx="94" cy="42" r="3.2" fill="var(--c1)" opacity="0.55" />
 
-                                    <circle cx="112" cy="31" r="3.2" fill="#3b82b6" opacity="0.65" />
-                                    <circle cx="122" cy="23" r="3.2" fill="#c94a4a" opacity="0.65" />
-                                    <circle cx="118" cy="44" r="3.2" fill="#c94a4a" opacity="0.7" />
+                                    <circle cx="122" cy="23" r="3.2" fill="var(--c2)" opacity="0.65" />
+                                    <circle cx="118" cy="44" r="3.2" fill="var(--c2)" opacity="0.7" />
 
-                                    <circle cx="138" cy="28" r="3.2" fill="#c94a4a" opacity="0.85" />
-                                    <circle cx="146" cy="16" r="3.2" fill="#c94a4a" opacity="0.75" />
-                                    <circle cx="152" cy="38" r="3.2" fill="#c94a4a" opacity="0.9" />
-                                    <circle cx="164" cy="24" r="3.2" fill="#c94a4a" opacity="0.8" />
-                                    <circle cx="168" cy="47" r="3.2" fill="#c94a4a" opacity="0.85" />
-                                    <circle cx="179" cy="31" r="3.2" fill="#c94a4a" opacity="0.9" />
-                                    <circle cx="186" cy="18" r="3.2" fill="#c94a4a" opacity="0.7" />
-                                    <circle cx="194" cy="41" r="3.2" fill="#c94a4a" opacity="0.85" />
-                                    <circle cx="204" cy="26" r="3.2" fill="#c94a4a" opacity="0.75" />
+                                    <circle cx="138" cy="28" r="3.2" fill="var(--c2)" opacity="0.85" />
+                                    <circle cx="146" cy="16" r="3.2" fill="var(--c2)" opacity="0.75" />
+                                    <circle cx="152" cy="38" r="3.2" fill="var(--c2)" opacity="0.9" />
+                                    <circle cx="164" cy="24" r="3.2" fill="var(--c2)" opacity="0.8" />
+                                    <circle cx="168" cy="47" r="3.2" fill="var(--c2)" opacity="0.85" />
+                                    <circle cx="179" cy="31" r="3.2" fill="var(--c2)" opacity="0.9" />
+                                    <circle cx="186" cy="18" r="3.2" fill="var(--c2)" opacity="0.7" />
+                                    <circle cx="194" cy="41" r="3.2" fill="var(--c2)" opacity="0.85" />
+                                    <circle cx="204" cy="26" r="3.2" fill="var(--c2)" opacity="0.75" />
                                 </g>
+                                <circle class="preview-pick" cx="112" cy="32" r="3.6" fill="var(--used)" />
+                                <path class="preview-scope" d="M89 18v-6a3 3 0 0 1 3-3h6M126 9h6a3 3 0 0 1 3 3v6M135 46v6a3 3 0 0 1-3 3h-6M98 55h-6a3 3 0 0 1-3-3v-6"
+                                    stroke="var(--ink)" stroke-opacity="0.75" stroke-width="1.75" stroke-linecap="round" />
                             </svg>
                         </div>
 
                         <h2>TrailerScope</h2>
-                        <p class="sub">Every trailer as a dot, grouped by how it's cut. Click a group to see what sets it apart.</p>
-                        <span class="jump-badge">Jump to <svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.75v8.5M2.75 7 6 10.25 9.25 7" /></svg></span>
+                        <p class="sub">A map of all 1,080 trailers. Play around with it and see how the trailers relate. It's fun, we promise!</p>
                     </a>
 
                     <!-- Card 4: Case Study -->
                     <a class="page-card" href="#sec-view" data-trailer-id="tt0032138" style="--i: 3">
                         <div class="card-preview" aria-hidden="true">
                             <svg viewBox="0 0 240 64" fill="none">
-                                <text x="8" y="13" font-size="6.5" fill="currentColor" opacity="0.45">FILM</text>
-                                <rect x="36" y="7" width="194" height="7" rx="3.5" fill="var(--muted)" opacity="0.2" />
-                                <rect x="46" y="7" width="8" height="7" rx="2" fill="var(--ink)" />
-                                <rect x="82" y="7" width="10" height="7" rx="2" fill="var(--ink)" />
-                                <rect x="134" y="7" width="9" height="7" rx="2" fill="var(--ink)" />
-                                <rect x="176" y="7" width="12" height="7" rx="2" fill="var(--ink)" />
-                                <rect x="208" y="7" width="8" height="7" rx="2" fill="var(--ink)" />
-
-                                <g class="preview-links" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2 2"
-                                    opacity="0.38">
-                                    <path d="M50 14 C50 32, 72 32, 72 48" />
-                                    <path d="M87 14 C87 32, 92 32, 92 48" />
-                                    <path d="M138 14 C138 32, 114 32, 114 48" />
-                                    <path d="M182 14 C182 32, 138 32, 138 48" />
-                                    <path d="M212 14 C212 32, 160 32, 160 48" />
+                                <!-- the Shot Alignment chart, simplified: four trailer shots (top) linked down to where each sits in the
+                                     film (bottom); the selected one lands on an orange (used) film shot. On hover its link redraws -->
+                                <g fill="var(--matched)">
+                                    <rect x="62" y="7" width="26" height="15" rx="3" fill-opacity="0.4" />
+                                    <rect x="92" y="7" width="26" height="15" rx="3" />
+                                    <rect x="122" y="7" width="26" height="15" rx="3" fill-opacity="0.4" />
+                                    <rect x="152" y="7" width="26" height="15" rx="3" fill-opacity="0.4" />
                                 </g>
-
-                                <text x="8" y="55" font-size="6.5" fill="currentColor" opacity="0.45">CUT</text>
-                                <rect x="64" y="49" width="106" height="7" rx="3.5" fill="var(--muted)" opacity="0.2" />
-                                <rect x="66" y="49" width="14" height="7" rx="2" fill="var(--ink)" opacity="0.85" />
-                                <rect x="84" y="49" width="18" height="7" rx="2" fill="var(--ink)" opacity="0.65" />
-                                <rect x="106" y="49" width="18" height="7" rx="2" fill="var(--ink)" opacity="0.9" />
-                                <rect x="128" y="49" width="20" height="7" rx="2" fill="var(--ink)" opacity="0.7" />
-                                <rect x="152" y="49" width="16" height="7" rx="2" fill="var(--ink)" opacity="0.85" />
+                                <g class="preview-links" stroke="var(--matched)" stroke-width="2" stroke-linecap="round" opacity="0.5">
+                                    <path d="M75 25.5 C75 35, 30 32, 30 41" />
+                                    <path d="M135 25.5 C135 35, 90 32, 90 41" />
+                                    <path d="M165 25.5 C165 35, 208 32, 208 41" />
+                                </g>
+                                <rect x="10" y="44" width="220" height="13" rx="3" fill="var(--ink)" fill-opacity="0.08" />
+                                <g fill="var(--matched)" fill-opacity="0.4">
+                                    <rect x="25" y="44" width="10" height="13" rx="1.5" />
+                                    <rect x="85" y="44" width="10" height="13" rx="1.5" />
+                                    <rect x="203" y="44" width="10" height="13" rx="1.5" />
+                                </g>
+                                <rect x="145" y="44" width="10" height="13" rx="1.5" fill="var(--used)" />
+                                <path class="preview-link-on" pathLength="1" d="M105 25.5 C105 35, 150 32, 150 41" stroke="var(--matched)"
+                                    stroke-width="2.25" stroke-linecap="round" />
                             </svg>
                         </div>
 
                         <h2>Explore a trailer</h2>
-                        <p class="sub">One trailer next to its film: each shot traced to its source, plus the model's picks and why.</p>
-                        <span class="jump-badge">Case study <svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.75v8.5M2.75 7 6 10.25 9.25 7" /></svg></span>
+                        <p class="sub">Dive straight in: watch every shot find its place in the film, plus a few fun extras. Confused? Start with About :)</p>
                     </a>
                 </div>
             </div>

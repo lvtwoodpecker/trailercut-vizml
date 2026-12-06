@@ -37,6 +37,14 @@
     --c9: #22918c;
     --c10: #9a6436;
     --c11: #687591;
+    /* music moods (Findings genres): one diverging scale, grim in indigo to bright in amber, each half stepped
+       dark to light toward the middle; checked for colorblind separation on this surface */
+    --mood-scary: #3c349a;
+    --mood-angry: #6965c9;
+    --mood-sad: #9d9be7;
+    --mood-tender: #f3d081;
+    --mood-happy: #e38f23;
+    --mood-funny: #b75319;
     /* TrailerScope decade ramp (ordinal, one hue) */
     --seq-old: #6da7ec;
     --seq-new: #0d366b;
@@ -69,6 +77,12 @@
     --c9: #36b0a9;
     --c10: #bb8350;
     --c11: #8d9bbd;
+    --mood-scary: #b6b4ff;
+    --mood-angry: #8281e7;
+    --mood-sad: #5554b6;
+    --mood-tender: #9d521a;
+    --mood-happy: #d38318;
+    --mood-funny: #f3c76c;
     --seq-old: #184f95;
     --seq-new: #b7d3f6;
 }

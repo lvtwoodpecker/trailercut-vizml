@@ -13,7 +13,7 @@
 | [results.md](results.md) | you need a number for the report or slides |
 | [grading.md](grading.md) | you're working on the presentation, the demo or the report (the rubric and the 8-minute format) |
 | [limitations.md](limitations.md) | you're writing claims and don't want to overclaim |
-| [faq.md](faq.md) | you need a plain answer to a question a grader or reader will ask (also the Q&A prep) |
+| [faq.md](faq.md) | you need a plain answer to a question a reader will ask (also the Q&A prep) |
 | [labeling_guide.md](labeling_guide.md) | you're hand-labeling alignments |
 | [glossary.md](glossary.md) | a term doesn't make sense |
 | [workflow.md](workflow.md) | you're adding code, committing, or changing a shared file |

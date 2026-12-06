@@ -47,22 +47,6 @@ header {
     margin: 0;
 }
 
-.inline-cta {
-    color: var(--muted);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-underline-offset: 3px;
-    white-space: nowrap;
-    transition: color 0.15s ease, text-decoration-color 0.15s ease;
-}
-
-.inline-cta:hover {
-    color: var(--ink);
-    text-decoration-color: currentColor;
-}
-
 /* ---------- model card: title and text on top, the chart across the full width under them ---------- */
 .hero-card .hero-copy {
     margin-bottom: 8px;
@@ -70,6 +54,22 @@ header {
 
 .hero-card .sub {
     margin: 0 0 4px;
+}
+
+/* under the chart: the way to the feature appendix (every input of every model) */
+.hero-card .model-inputs {
+    margin-top: 4px;
+}
+
+.hero-card .model-inputs a {
+    color: inherit;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    text-underline-offset: 3px;
+}
+
+.hero-card .model-inputs a:hover {
+    color: var(--ink);
+    text-decoration-color: currentColor;
 }
 
 #models {
@@ -163,26 +163,31 @@ header {
 }
 
 /* decades (picture on the first row, sound on the second): a short explainer under each title, charts at the
-   bottom so a row lines up. Genres: the heatmap on the left over two rows, the shape of a trailer and conflict in the
-   middle stacked on the right. Spoiler charts have no explainer */
+   bottom so a row lines up. Spoiler charts have no explainer */
 #decades {
     grid-template-columns: repeat(4, 1fr);
 }
 
-#genres {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    column-gap: 32px;
-}
-
-#genres>.hm-cell {
-    grid-row: span 2;
-}
-
 #decades>div,
-#genres>div,
 #spoil>div {
     display: flex;
     flex-direction: column;
+}
+
+/* genres: two charts side by side, their title, explainer, legend and chart rows lined up (subgrid), so the
+   genre rows of the two charts sit at the same height */
+#genres {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(4, auto);
+    column-gap: 32px;
+}
+
+#genres>div {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    min-width: 0;
 }
 
 #decades>div>svg {
@@ -227,45 +232,48 @@ svg {
     stroke-linecap: round;
 }
 
-/* 95% interval drawn over a bar (genre traits, spoilers) */
+/* 95% interval drawn over a bar (spoilers) */
 .fci {
     stroke: var(--ink);
     stroke-width: 1;
     opacity: 0.6;
 }
 
-/* genre heatmap: the value in each cell in ink, on a strong fill in the surface color (light theme only: in the
-   dark theme the ink is light and reads on every fill), faded where the difference could be chance */
-.hm-v {
-    fill: var(--ink);
-    font-size: 0.75rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    pointer-events: none;
+/* genre cut rates: every trailer a faint dot, the box (middle half), median and whiskers over them */
+.pace-dot {
+    fill: var(--ink-2);
+    opacity: 0.28;
 }
 
-.hm-v.strong {
-    fill: var(--surface);
+.pace-box {
+    fill: color-mix(in oklab, var(--pos) 22%, var(--surface));
+    stroke: var(--pos);
+    stroke-width: 1;
 }
 
-:root[data-theme="dark"] .hm-v.strong {
-    fill: var(--ink);
-}
-
-.hm-v.faint {
-    fill: var(--muted);
-    font-weight: 400;
-}
-
-.hm-c.on rect {
+.pace-med {
     stroke: var(--ink);
-    stroke-width: 1.5;
+    stroke-width: 2;
 }
 
-/* the shape of a trailer: a thin surface gap between the parts of a bar (thin so montage, 1 to 2%, still shows) */
+.pace-whisk {
+    stroke: var(--pos);
+    stroke-width: 1;
+}
+
+/* stacked bars (genre music moods, the About page's pipeline): a thin surface gap between the parts, thin so
+   small parts still show */
 .seg {
     stroke: var(--surface);
     stroke-width: 1;
+}
+
+/* a share written inside its mood segment; the script picks ink or surface, whichever reads on the fill */
+.mood-v {
+    font-size: 0.625rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
 }
 
 .xhair {
@@ -379,14 +387,6 @@ details.tbl .note {
     #decades {
         grid-template-columns: repeat(2, 1fr);
     }
-
-    #genres {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    #genres>.hm-cell {
-        grid-row: auto;
-    }
 }
 
 /* tablets and phones: side-by-side cards stack (four cards stay two by two down to phones) */
@@ -404,7 +404,7 @@ details.tbl .note {
     }
 }
 
-/* phones: four cards stack too */
+/* phones: four cards stack too, and so do the two genre charts */
 @media (max-width: 640px) {
     .grid-4 {
         grid-template-columns: 1fr;
@@ -414,6 +414,15 @@ details.tbl .note {
     .grid-4>.card {
         display: block;
         grid-row: auto;
+    }
+
+    #genres {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* stacked, the cut-rate chart doesn't need the empty row that lines it up with the mood legend */
+    #genres .legend:empty {
+        display: none;
     }
 }
 

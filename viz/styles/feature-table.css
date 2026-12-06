@@ -1,0 +1,121 @@
+/* The feature table that scopeFeatures.js renders into <table id="feature-table" class="feature-table">: one body
+   per feature family, the family as a full-width header row. Self-contained, every selector under .feature-table,
+   so any page that shows the table loads this file. Wrap the table in an overflow-x: auto box on narrow pages. */
+
+/* ---------- table ---------- */
+.feature-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--ink-2);
+}
+
+.feature-table thead th {
+    text-align: left;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: var(--muted);
+    padding: 0 10px 6px 0;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.feature-table td {
+    padding: 4px 10px 4px 0;
+    border-bottom: 1px solid var(--grid);
+    vertical-align: baseline;
+}
+
+.feature-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* ---------- family header rows ---------- */
+.feature-table .ft-family th {
+    text-align: left;
+    padding: 14px 0 4px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ink);
+    border-bottom: 1px solid var(--border);
+}
+
+/* how many features, and which views use them */
+.feature-table .ft-family span {
+    margin-left: 8px;
+    font-size: 0.6875rem;
+    font-weight: 400;
+    color: var(--muted);
+}
+
+/* ---------- cells ---------- */
+.feature-table .ft-feat {
+    width: 28%;
+}
+
+.feature-table .ft-name {
+    color: var(--ink);
+    margin-right: 8px;
+}
+
+.feature-table .ft-feat code {
+    font-size: 0.6875rem;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.feature-table .ft-x {
+    margin-left: 4px;
+    font-size: 0.6875rem;
+    color: var(--muted);
+}
+
+.feature-table .ft-unit,
+.feature-table .ft-src {
+    white-space: nowrap;
+    color: var(--muted);
+}
+
+.feature-table .ft-num {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    padding-right: 20px;
+}
+
+/* ---------- screen sizes ---------- */
+/* phones: no header row; each feature stacks (name, then what it measures, then unit, range and source) */
+@media (max-width: 560px) {
+    .feature-table thead {
+        display: none;
+    }
+
+    .feature-table tr:not(.ft-family) {
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr);
+        column-gap: 10px;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--grid);
+    }
+
+    .feature-table td {
+        padding: 0;
+        border-bottom: none;
+    }
+
+    .feature-table .ft-feat,
+    .feature-table .ft-desc {
+        grid-column: 1 / -1;
+        width: auto;
+    }
+
+    .feature-table .ft-num {
+        text-align: left;
+        padding-right: 0;
+    }
+
+    .feature-table .ft-src {
+        text-align: right;
+    }
+}

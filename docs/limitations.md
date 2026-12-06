@@ -98,12 +98,14 @@ What the current data and methods can't tell us, so we don't overclaim in the re
   validation set for the 20 concepts. Treat them as soft descriptors.
 - **Subtitle dialogue is a proxy.** The `dialogue` group reads the film's subtitles under matched
   shots, not what the trailer plays. The `speech` group uses the trailer's own audio instead, and so
-  does the Dialogue density map (`talk`: `speech_share`, `words_per_min`).
-- **274 films have no MovieNet subtitles.** Their `dialogue` features and sync rates are missing, not
-  zero; the models treat them as missing. 808 films have a subtitle file and 787 of them give usable
-  dialogue features; the RQ1 dialogue row uses those 787 (the landing page's count). In
-  `trailers.parquet` the other 293 trailers have empty dialogue features, `dlg_words_per_shot`
-  included (it was 0 until 2026-12-03, which pushed them toward Quiet); clustering fills the median,
+  does the Dialogue map (`talk`), except for `quoted_share` and `sync_rate`, which need the film's
+  subtitles and are blank without them. `talk_mood` is VADER on English transcripts only.
+- **272 films have no MovieNet subtitles.** Their `dialogue` features and sync rates are missing, not
+  zero; the models treat them as missing. 808 films have a subtitle file and 807 of them give usable
+  dialogue features (787 before UTF-16 and MicroDVD files were read, 2026-12-06); the RQ1 dialogue row
+  uses those 807 (the Findings page's count). In
+  `trailers.parquet` the other 273 trailers have empty dialogue features, `dlg_words_per_shot`
+  included (it was 0 until 2026-12-03, which pushed them toward the quiet talk group); clustering fills the median,
   so in "all" these trailers look average on dialogue, not silent.
 - **Whisper errors.** It can merge up to ~30 s of speech into one segment and adds stray words. A
   merged segment is matched as one line; only 29% of speech segments are found in the subtitles.
@@ -137,11 +139,8 @@ What the current data and methods can't tell us, so we don't overclaim in the re
   from before 1990 (0.036 lower); romance and action don't differ clearly once length is controlled (`error_slices.json`, results.md 2026-11-06).
 - **Slice tests mix length and quality.** `error_slices` lift is a ratio of means, and its permutation
   test rejects when a slice's films differ in length; read it with the length-adjusted numbers.
-- **Clusters are weakly separated** (silhouette 0.10 to 0.48; all features 0.10). We report them as reproducible splits,
-  not as distinct trailer types.
-- **Clusters predate the 2026-12-04 swaps.** The 16 trailers swapped that day were not reclustered, so
-  their style labels, map positions and the trailer numbers stored in `clusters.csv` (which feed the
-  decade and genre charts) still describe the old trailers; only their YouTube id was updated.
+- **Clusters are weakly separated** (silhouette 0.09 for all features, 0.18 to 0.29 for the maps; HDBSCAN
+  finds no clumps in any map). We report them as reproducible splits, not as distinct trailer types.
 - **Correlated features share credit.** CLIP and the content concepts (both from the same embedding), and story position and act, overlap, so SHAP and EBM split their effect between them; read a group's attribution together with its partner, and as association, not cause.
 - **Genre and decade shape the styles.** Pacing follows decade, and decade correlates with almost
   everything; genre tags and decade together guess the all-features style at AUC 0.75 (results.md

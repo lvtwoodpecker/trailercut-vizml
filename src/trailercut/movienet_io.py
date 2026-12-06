@@ -97,8 +97,18 @@ def subtitles(imdb_id):
     path = MOVIENET / "subtitle" / f"{imdb_id}.srt"
     if not path.exists():
         return pd.DataFrame(columns=["t_start", "t_end", "text"])
-    raw = path.read_text(encoding="utf-8", errors="ignore").replace("\r", "")
+    data = path.read_bytes()
+    # 16 files are UTF-16 (a byte-order mark first); read as UTF-8 they came out empty
+    utf16 = data[:2] in (b"\xff\xfe", b"\xfe\xff")
+    raw = data.decode("utf-16" if utf16 else "utf-8", errors="ignore").replace("\r", "")
     rows = []
+    if "-->" not in raw:   # MicroDVD: {start frame}{end frame}line|line, timed with the film's frame rate
+        fps = video_info().get(imdb_id, {}).get("fps")
+        for m in re.finditer(r"^\{(\d+)\}\{(\d+)\}(.*)$", raw, re.M) if fps else []:
+            text = re.sub(r"\s+", " ", re.sub(r"\{[^}]*\}", "", m.group(3)).replace("|", " ")).strip()
+            if text:
+                rows.append(dict(t_start=int(m.group(1)) / fps, t_end=int(m.group(2)) / fps, text=text))
+        return pd.DataFrame(rows, columns=["t_start", "t_end", "text"])
     for block in raw.strip().split("\n\n"):
         lines = block.strip().split("\n")
         idx = next((i for i, l in enumerate(lines) if "-->" in l), None)

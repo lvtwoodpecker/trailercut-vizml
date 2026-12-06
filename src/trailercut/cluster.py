@@ -5,9 +5,10 @@ For all features combined and for each map in MAPS alone:
   - bootstrap stability: refit on 80% subsamples, ARI against the full-data labels on the overlap
   - association with genre and decade (NMI), against a permutation null so "agreement" has a baseline
 
-  python -m trailercut.cluster
-Writes data/features/clusters.csv, cluster_report.json, rq2_summary_table.md/.tex and
-figures/rq2_stability_and_permutation.png (the UMAP plots in plot() are no longer saved)
+  python -m trailercut.cluster [--only talk ...]
+Writes data/features/clusters.csv, cluster_report.json, feature_groups.json (each map's features with a label and
+description per feature, for TrailerScope), rq2_summary_table.md/.tex and figures/rq2_stability_and_permutation.png
+(the UMAP plots in plot() are no longer saved). --only refits just the named maps and keeps the rest as they are.
 """
 import warnings
 warnings.simplefilter(action="ignore", category=FutureWarning)
@@ -31,23 +32,97 @@ from sklearn.preprocessing import OneHotEncoder
 from scipy.stats import chi2_contingency
 from scipy.optimize import linear_sum_assignment
 
+from . import concepts
 from .paths import FEATURES, FIGURES, IDS
-from .trailer_features import GROUPS
+from .trailer_features import GROUPS, TALK
 
-# One clustering per map. "all" uses every feature in GROUPS. "talk" (Dialogue density) replaces the
-# separate dialogue and speech maps: neither had real groups (silhouette flat from k=2 to 8, so dialogue
-# took 8 only because 8 was the top of the range, speech took 5), and they partly measured the same
-# thing (how much the trailer talks). It uses the trailer's own audio only (share of time with talking,
-# words per minute): every trailer has both, unlike subtitle words per shot (293 trailers have no usable subtitles).
-# Fixed at 2 groups, talky vs quiet. Subtitle words, dialogue mood, lines_found and sync_rate stay in "all".
+# One clustering per map. "all" uses every feature any map uses plus the film-dialogue extras (dlg_*, lines_found):
+# GROUPS and TALK together, no duplicates, so it adds up to every feature the page lists (61). "talk" (shown as Talk; it was "Dialogue density",
+# speech share and words per minute only) replaces the separate dialogue and speech maps, which had no real
+# groups. It describes how the trailer talks, from its own transcript and the line matching (av_sync.py): how
+# much, how long the lines are, questions, when the talking happens, the mood of the words, how much is quoted
+# from the film and whether quoted lines play over their own scene. The film-subtitle mood numbers (dlg_*) and
+# lines_found stay in "all" only. Kept at 2 groups: the silhouette picks 2 in the base space, and in the
+# residual space 2 and 3 are a tie (3 wins by 0.002), and the page shows two styles per map.
 MAPS = {
     "pacing": GROUPS["pacing"],
     "audio": GROUPS["audio"],
     "story": GROUPS["story"],
     "visual": GROUPS["visual"],
-    "talk": ["speech_share", "words_per_min"],
+    "talk": TALK,
 }
 FIXED_K = {"talk": 2}
+ALL_COLS = list(dict.fromkeys([*(c for g in GROUPS.values() for c in g), *TALK]))
+
+# What the page calls each map and each feature: written to feature_groups.json (and cluster_report.json) so a
+# page can list the features by family from data. [label, short plain description]
+VIEW_NAMES = {"all": "All", "pacing": "Pacing", "audio": "Sound", "story": "Story", "visual": "Visuals", "talk": "Dialogue"}
+TALK_NAMES_CONSIDERED = ["Dialogue", "Talk", "Spoken lines", "Voice and lines"]
+FAMILIES = [("pacing", "Pacing"), ("audio", "Sound"), ("story", "Story"), ("visual", "Visuals"), ("talk", "Dialogue"),
+            ("film_dialogue", "Film dialogue")]
+_Q = ["first", "second", "third", "last"]
+FEATURES_INFO = {
+    "pacing": {
+        "n_shots": ["shots", "number of shots in the trailer"],
+        "duration": ["length", "trailer length in seconds"],
+        "cuts_per_min": ["cuts per minute", "shots per minute over the whole trailer"],
+        "shot_len_median": ["typical shot length", "median shot length in seconds"],
+        "shot_len_cv": ["shot length spread", "how much shot lengths vary (spread divided by the average)"],
+        **{f"pace_q{i + 1}": [f"cuts per minute, {q} quarter", f"shots per minute in the {q} quarter of the trailer"]
+           for i, q in enumerate(_Q)},
+        "pace_accel": ["speed-up", "how shot length changes over the trailer; negative means shots get shorter toward the end"],
+    },
+    "audio": {
+        "rms_mean_db": ["average loudness", "mean loudness in dB below the trailer's loudest moment (0 = loudest)"],
+        "rms_dynamic_range": ["loudness range", "gap in dB between the loud and the quiet parts (95th minus 5th percentile)"],
+        "quiet_frac": ["quiet time", "share of the trailer more than 40 dB below its loudest moment"],
+        "onset_rate": ["hits per minute", "sound onsets (beats, hits, impacts) per minute"],
+        "centroid_mean": ["brightness", "average spectral centroid in Hz; higher means a brighter, sharper sound"],
+        **{f"rms_q{i + 1}": [f"loudness, {q} quarter", f"mean loudness (dB) in the {q} quarter of the trailer"]
+           for i, q in enumerate(_Q)},
+    },
+    "story": {
+        "match_rate": ["shots found in the film", "share of trailer shots matched to a shot of the film"],
+        "story_mean": ["average story point", "mean position in the film (0 = start, 1 = end) of the matched shots"],
+        "story_median": ["median story point", "median position in the film of the matched shots"],
+        "story_max": ["deepest shot", "latest point in the film the trailer shows"],
+        "story_std": ["story spread", "how widely the matched shots range over the film"],
+        "first_act_share": ["first-quarter shots", "share of matched shots from the film's first quarter"],
+        "final_act_share": ["last-quarter shots", "share of matched shots from the film's last quarter"],
+        "order_corr": ["in film order", "how closely the trailer keeps the film's order (-1 reversed, 1 same order)"],
+    },
+    "visual": {
+        "scale_width_mean": ["shot width", "how wide the framing is on average, from close-up to long shot"],
+        **{f"{c}_mean": [c.removeprefix("c_").replace("_", " "), f"how much the shots look like \"{p}\" (CLIP, mean over shots)"]
+           for c, p in concepts.CONTENT.items()},
+    },
+    "talk": {
+        "speech_share": ["time with talking", "share of the trailer with someone speaking (Whisper transcript)"],
+        "words_per_min": ["words per minute", "spoken words per minute of trailer"],
+        "line_words": ["words per line", "mean words per spoken line: long sentences or short punchy lines"],
+        "question_share": ["questions", "share of spoken lines that are questions"],
+        "talk_front": ["talk in the first half", "share of the talking that happens in the trailer's first half"],
+        "talk_mood": ["mood of the words", "average mood of the spoken lines, -1 grim to +1 upbeat (English trailers only)"],
+        "quoted_share": ["lines from the film", "share of spoken lines found in the film's subtitles; the rest are "
+                         "new lines (narration, voice-over, other takes); blank when the film has no subtitles"],
+        "sync_rate": ["lines over their own scene", "of the lines from the film, the share heard over a shot from the "
+                      "same scene (within 30 s) rather than laid over other footage"],
+        "lines_found": ["lines from the film (All)", "as \"lines from the film\", but 0 when the film has no subtitles"],
+    },
+    "film_dialogue": {
+        "dlg_words_per_shot": ["film words per shot", "subtitle words in the film under the shots the trailer uses, "
+                               "per shot (blank when the film has no subtitles)"],
+        "dlg_sentiment_mean": ["film dialogue mood", "average mood of that film dialogue, -1 grim to +1 upbeat"],
+        "dlg_sentiment_std": ["film dialogue mood spread", "how much the mood of that film dialogue varies"],
+        "dlg_neg_share": ["negative film dialogue", "share of those shots whose dialogue reads negative"],
+    },
+}
+# style names for maps whose names live here (the other maps' names are written in viz/js/trailerScope.js),
+# read off the centroids in cluster_report.json (profiles): {map: {space: {cluster: name}}}
+# Talk: the quiet group talks about half as much, its talk sits early (about 2/3 of it in the first half) and its
+# lines from the film play over their own scene less often; the talky group keeps talking to the end
+STYLE_NAMES = {"talk": {"base": {"0": "Sparse", "1": "Dialogue-heavy"},
+                        "res": {"0": "Dialogue-heavy", "1": "Sparse"}}}
 
 RNG = np.random.default_rng(0)
 N_BOOT = 50
@@ -525,10 +600,43 @@ def keep_numbering(labels, ids, prev, col):
     return np.array([m.get(k, k) for k in labels])
 
 
+def feature_groups(report):
+    """Every map's features, k and silhouette, and every feature's family, label and description, for the page."""
+    info = {f: dict(key=f, label=v[0], desc=v[1], family=fam) for fam, feats in FEATURES_INFO.items() for f, v in feats.items()}
+    used = {"all": ALL_COLS, **MAPS}
+    base = {r["modality"]: r for r in report["baseline"]}
+    res = {r["modality"]: r for r in report["residual"]}
+    views = []
+    for key, cols in used.items():
+        missing = [c for c in cols if c not in info]
+        assert not missing, f"no description for {missing}"
+        sil = lambda r: round(float({str(k): v for k, v in r["silhouette"].items()}[str(r["best_k"])]), 3)
+        v = dict(key=key, name=VIEW_NAMES[key], features=list(cols), k=int(base[key]["best_k"]),
+                 silhouette=dict(base=sil(base[key]), res=sil(res[key])))
+        if key in STYLE_NAMES:
+            v["styles"] = STYLE_NAMES[key]
+        if key == "talk":
+            v["names_considered"] = TALK_NAMES_CONSIDERED
+        views.append(v)
+    families = [dict(key=fam, name=name, features=[dict(info[f], views=[v["key"] for v in views if f in v["features"]])
+                                                   for f in FEATURES_INFO[fam]]) for fam, name in FAMILIES]
+    return dict(views=views, families=families)
+
+
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", nargs="+", choices=["all", *MAPS], default=None,
+                    help="refit only these maps; every other map's clusters, UMAP coordinates and report entries are "
+                         "kept from the existing clusters.csv and cluster_report.json (feature columns are refreshed)")
+    a = ap.parse_args()
     df = pd.read_parquet(FEATURES / "trailers.parquet")
     prev_path = FEATURES / "clusters.csv"
     prev = pd.read_csv(prev_path).set_index("imdb_id") if prev_path.exists() else None
+    todo = a.only or ["all", *MAPS]
+    if a.only:
+        assert prev is not None and set(prev.index) == set(df.imdb_id), "--only needs a clusters.csv with the same trailers"
+        prev_report = json.loads((FEATURES / "cluster_report.json").read_text())
 
     # Standardize column types
     df["decade"] = pd.to_numeric(df["decade"], errors="coerce").astype("Int64")
@@ -537,7 +645,7 @@ def main():
     report_baseline = []
     report_residual = []
 
-    all_cols = [c for g in GROUPS.values() for c in g]
+    all_cols = ALL_COLS
 
     # Load the trailer status manifest alongside trailers.parquet
     status_df = pd.read_csv(IDS.parent / "trailer_status.csv")[["imdb_id", "youtube_id"]]
@@ -548,6 +656,8 @@ def main():
 
     print("=== RUNNING BASELINE CLUSTERING ===")
     for name, cols in [("all", all_cols), *MAPS.items()]:
+        if name not in todo:
+            continue
         X_base = prep(df, cols)
         labels, r = analyze(df, cols, name)
         labels = keep_numbering(np.asarray(labels), df.imdb_id.values, prev, f"cluster_{name}")
@@ -573,6 +683,8 @@ def main():
 
     print("\n=== RUNNING RESIDUAL CLUSTERING ===")
     for name, cols in [("all", all_cols), *MAPS.items()]:
+        if name not in todo:
+            continue
         X_base = prep(df, cols)
         X_res = residualize_features(X_base, df)
 
@@ -604,6 +716,9 @@ def main():
         
     base_vs_res_tests = {}
     for name in ["all", *MAPS.keys()]:
+        if name not in todo:
+            base_vs_res_tests[name] = prev_report["baseline_vs_residual"][name]
+            continue
         base_vs_res_tests[name] = compare_baseline_vs_residual(
             out[f"cluster_{name}"].values,
             out[f"cluster_res_{name}"].values,
@@ -619,16 +734,29 @@ def main():
             f"Decade NMI: {d['nmi_baseline']:.3f}->{d['nmi_residual']:.3f} (drop={d['nmi_drop']:+.3f}, p={d['drop_p']:.3f})"
         )
     
-    xy_base = plot(df, prep(df, all_cols), out.cluster_all.values, FIGURES / "clusters_all_umap.png",
-              f"Trailers (n={len(df)}), all features, k-means")
-    # plt.show()
+    if "all" in todo:
+        xy_base = plot(df, prep(df, all_cols), out.cluster_all.values, FIGURES / "clusters_all_umap.png",
+                  f"Trailers (n={len(df)}), all features, k-means")
+        xy_res = plot(df, residualize_features(prep(df, all_cols), df), out.cluster_res_all.values, FIGURES / "clusters_all_umap_res.png",
+                      f"Trailers (n={len(df)}), Residualized (All Features)")
+        out["umap_x_base"], out["umap_y_base"] = xy_base[:, 0], xy_base[:, 1]
+        out["umap_x_res"], out["umap_y_res"] = xy_res[:, 0], xy_res[:, 1]
 
-    xy_res = plot(df, residualize_features(prep(df, all_cols), df), out.cluster_res_all.values, FIGURES / "clusters_all_umap_res.png",
-                  f"Trailers (n={len(df)}), Residualized (All Features)")
-    # plt.show()
-    
-    out["umap_x_base"], out["umap_y_base"] = xy_base[:, 0], xy_base[:, 1]
-    out["umap_x_res"], out["umap_y_res"] = xy_res[:, 0], xy_res[:, 1]
+    if a.only:
+        # keep every other map's columns as they were (values copied by trailer, in the old column order), and
+        # every other map's report entries
+        fitted = [c for c in out.columns if c.startswith(("cluster_", "umap_"))]
+        kept = [c for c in prev.columns if c.startswith(("cluster_", "umap_")) and c not in fitted]
+        prev_text = pd.read_csv(prev_path, dtype=str).set_index("imdb_id")   # as text, so they're written back unchanged
+        for c in kept:
+            out[c] = out.imdb_id.map(prev_text[c]).values
+        order = [c for c in prev.columns if c.startswith(("cluster_", "umap_"))]
+        out = out[[c for c in out.columns if not c.startswith(("cluster_", "umap_"))] + order
+                  + [c for c in fitted if c not in order]]
+        new_b = {r["modality"]: r for r in report_baseline}
+        new_r = {r["modality"]: r for r in report_residual}
+        report_baseline = [new_b.get(r["modality"], r) for r in prev_report["baseline"]]
+        report_residual = [new_r.get(r["modality"], r) for r in prev_report["residual"]]
 
     agreement_base = cross_modality_agreement(out, prefix="cluster_", space_label="base")
     agreement_res = cross_modality_agreement(out, prefix="cluster_res_", space_label="res")
@@ -641,7 +769,10 @@ def main():
         "cross_modality_residual": agreement_res,
         "baseline_vs_residual": base_vs_res_tests
     }
+    full_report["feature_groups"] = feature_groups(full_report)
     (FEATURES / "cluster_report.json").write_text(json.dumps(full_report, indent=2))
+    # the page's copy (site_code.py ships it next to clusters.csv)
+    (FEATURES / "feature_groups.json").write_text(json.dumps(full_report["feature_groups"], indent=1))
     export_summary_tables(full_report)
     plot_rq2_diagnostics(full_report)
 

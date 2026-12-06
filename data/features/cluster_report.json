@@ -2,56 +2,56 @@
   "baseline": [
     {
       "modality": "all",
-      "n_features": 56,
+      "n_features": 61,
       "best_k": 2,
       "silhouette": {
-        "2": 0.10079567479532806,
-        "3": 0.07756419818482588,
-        "4": 0.06646609043946448,
-        "5": 0.05611667514661004,
-        "6": 0.05331752478075792,
-        "7": 0.04942610220328886,
-        "8": 0.048544468757801745
+        "2": 0.09283170862349184,
+        "3": 0.073665590750835,
+        "4": 0.0628422155282248,
+        "5": 0.050656655998212716,
+        "6": 0.04440704219844148,
+        "7": 0.04418452792174809,
+        "8": 0.04013480047470029
       },
-      "stability_ari_mean": 0.8797197267325371,
-      "stability_ari_std": 0.07021145084210353,
-      "stability_jaccard_mean": 0.9385484297342388,
-      "stability_jaccard_std": 0.035966522819374416,
+      "stability_ari_mean": 0.9030918751630486,
+      "stability_ari_std": 0.08367037807088083,
+      "stability_jaccard_mean": 0.9504088240880654,
+      "stability_jaccard_std": 0.0430793436246202,
       "stability_jaccard_per_cluster": [
-        0.9298,
-        0.9473
+        0.9431,
+        0.9577
       ],
       "hdbscan_n_clusters": 0,
       "hdbscan_noise_frac": 1.0,
       "hdbscan_ari_vs_km": 0.0,
       "genre": {
-        "nmi": 0.05640142767054223,
-        "null_p95": 0.007225432502701296,
+        "nmi": 0.06408835020934771,
+        "null_p95": 0.007217612882207854,
         "p": 0.0
       },
       "decade": {
-        "nmi": 0.01136267687407757,
-        "null_p95": 0.006578872572436346,
+        "nmi": 0.009429887084834051,
+        "null_p95": 0.006236051587649388,
         "p": 0.0
       },
       "profiles": {
         "0": {
-          "count": 469,
-          "pct": 43.4,
+          "count": 473,
+          "pct": 43.8,
           "top_features": [
-            {
-              "feature": "c_running_mean",
-              "mean_z": -0.77,
-              "direction": "low"
-            },
             {
               "feature": "c_scream_mean",
               "mean_z": -0.76,
               "direction": "low"
             },
             {
-              "feature": "c_gun_mean",
+              "feature": "c_running_mean",
               "mean_z": -0.75,
+              "direction": "low"
+            },
+            {
+              "feature": "c_gun_mean",
+              "mean_z": -0.73,
               "direction": "low"
             },
             {
@@ -61,48 +61,48 @@
             }
           ],
           "top_genres": {
-            "Comedy": 161,
-            "Action": 92,
-            "Drama": 86
+            "Comedy": 166,
+            "Drama": 87,
+            "Action": 87
           },
           "top_decades": {
-            "2010": 166,
-            "2000": 151
+            "2010": 162,
+            "2000": 153
           }
         },
         "1": {
-          "count": 611,
-          "pct": 56.6,
+          "count": 607,
+          "pct": 56.2,
           "top_features": [
-            {
-              "feature": "c_running_mean",
-              "mean_z": 0.59,
-              "direction": "high"
-            },
             {
               "feature": "c_scream_mean",
               "mean_z": 0.59,
               "direction": "high"
             },
             {
+              "feature": "c_running_mean",
+              "mean_z": 0.59,
+              "direction": "high"
+            },
+            {
               "feature": "c_gun_mean",
-              "mean_z": 0.58,
+              "mean_z": 0.57,
               "direction": "high"
             },
             {
               "feature": "c_creature_mean",
-              "mean_z": 0.56,
+              "mean_z": 0.57,
               "direction": "high"
             }
           ],
           "top_genres": {
-            "Action": 218,
-            "Drama": 134,
-            "Crime": 74
+            "Action": 223,
+            "Drama": 133,
+            "Crime": 73
           },
           "top_decades": {
-            "2000": 180,
-            "2010": 173
+            "2000": 178,
+            "2010": 177
           }
         }
       }
@@ -112,39 +112,39 @@
       "n_features": 10,
       "best_k": 2,
       "silhouette": {
-        "2": 0.29303597621305527,
-        "3": 0.2203764614616782,
-        "4": 0.21570817523853036,
-        "5": 0.16745039317569,
-        "6": 0.17008195961338982,
-        "7": 0.1695447055722808,
-        "8": 0.17931002779375
+        "2": 0.29259748788024825,
+        "3": 0.22217333199637024,
+        "4": 0.21222680721674295,
+        "5": 0.166422366904136,
+        "6": 0.1690369530418214,
+        "7": 0.17508522894258707,
+        "8": 0.17245677381934188
       },
-      "stability_ari_mean": 0.9684503276916936,
-      "stability_ari_std": 0.019452479117594224,
-      "stability_jaccard_mean": 0.9839204106222823,
-      "stability_jaccard_std": 0.009903514812130408,
+      "stability_ari_mean": 0.9702814320094708,
+      "stability_ari_std": 0.02010816519271921,
+      "stability_jaccard_mean": 0.9848385298282151,
+      "stability_jaccard_std": 0.010244562831104356,
       "stability_jaccard_per_cluster": [
-        0.9816,
-        0.9862
+        0.987,
+        0.9826
       ],
       "hdbscan_n_clusters": 0,
       "hdbscan_noise_frac": 1.0,
       "hdbscan_ari_vs_km": 0.0,
       "genre": {
-        "nmi": 0.03033089038234356,
-        "null_p95": 0.006435064102282714,
+        "nmi": 0.0312970433350108,
+        "null_p95": 0.006483864928025258,
         "p": 0.0
       },
       "decade": {
-        "nmi": 0.11475083355885286,
-        "null_p95": 0.006019727375752029,
+        "nmi": 0.11481055438701089,
+        "null_p95": 0.006060659574356347,
         "p": 0.0
       },
       "profiles": {
         "0": {
-          "count": 460,
-          "pct": 42.6,
+          "count": 458,
+          "pct": 42.4,
           "top_features": [
             {
               "feature": "cuts_per_min",
@@ -153,7 +153,7 @@
             },
             {
               "feature": "n_shots",
-              "mean_z": -0.83,
+              "mean_z": -0.84,
               "direction": "low"
             },
             {
@@ -168,18 +168,18 @@
             }
           ],
           "top_genres": {
-            "Drama": 122,
-            "Comedy": 107,
-            "Action": 81
+            "Drama": 121,
+            "Comedy": 108,
+            "Action": 79
           },
           "top_decades": {
-            "1990": 127,
-            "2000": 91
+            "1990": 126,
+            "2000": 90
           }
         },
         "1": {
-          "count": 620,
-          "pct": 57.4,
+          "count": 622,
+          "pct": 57.6,
           "top_features": [
             {
               "feature": "cuts_per_min",
@@ -203,13 +203,13 @@
             }
           ],
           "top_genres": {
-            "Action": 229,
-            "Comedy": 107,
-            "Drama": 98
+            "Action": 231,
+            "Comedy": 106,
+            "Drama": 99
           },
           "top_decades": {
             "2010": 263,
-            "2000": 240
+            "2000": 241
           }
         }
       }
@@ -219,78 +219,78 @@
       "n_features": 9,
       "best_k": 2,
       "silhouette": {
-        "2": 0.2504951388572415,
-        "3": 0.21801872668641792,
-        "4": 0.22187879602335114,
-        "5": 0.18768887294265663,
-        "6": 0.1762917802343922,
-        "7": 0.17592302576859165,
-        "8": 0.15985446405150988
+        "2": 0.2528579326711841,
+        "3": 0.2375195058844881,
+        "4": 0.22086141626083877,
+        "5": 0.18365128713239262,
+        "6": 0.17551506498633845,
+        "7": 0.17472833364030657,
+        "8": 0.16238926293135528
       },
-      "stability_ari_mean": 0.9244173389941476,
-      "stability_ari_std": 0.05652433949005219,
-      "stability_jaccard_mean": 0.9613032922135661,
-      "stability_jaccard_std": 0.028734770465350154,
+      "stability_ari_mean": 0.9149085537036218,
+      "stability_ari_std": 0.06891107487377375,
+      "stability_jaccard_mean": 0.9563468183340508,
+      "stability_jaccard_std": 0.035105283814633306,
       "stability_jaccard_per_cluster": [
-        0.9554,
-        0.9672
+        0.9495,
+        0.9632
       ],
       "hdbscan_n_clusters": 0,
       "hdbscan_noise_frac": 1.0,
       "hdbscan_ari_vs_km": 0.0,
       "genre": {
-        "nmi": 0.007777060047083201,
-        "null_p95": 0.006850647583883604,
-        "p": 0.025
+        "nmi": 0.006091516694606372,
+        "null_p95": 0.006796337032517146,
+        "p": 0.11
       },
       "decade": {
-        "nmi": 0.008702649792424367,
-        "null_p95": 0.006326098764165205,
+        "nmi": 0.008507526318668548,
+        "null_p95": 0.006436491865211322,
         "p": 0.005
       },
       "profiles": {
         "0": {
-          "count": 448,
-          "pct": 41.5,
+          "count": 435,
+          "pct": 40.3,
           "top_features": [
             {
               "feature": "rms_mean_db",
-              "mean_z": -0.89,
+              "mean_z": -0.91,
               "direction": "low"
             },
             {
               "feature": "rms_dynamic_range",
-              "mean_z": 0.77,
+              "mean_z": 0.79,
               "direction": "high"
             },
             {
               "feature": "quiet_frac",
-              "mean_z": 0.75,
+              "mean_z": 0.78,
               "direction": "high"
             },
             {
               "feature": "rms_q1",
-              "mean_z": -0.7,
+              "mean_z": -0.71,
               "direction": "low"
             }
           ],
           "top_genres": {
-            "Action": 127,
-            "Drama": 93,
-            "Comedy": 72
+            "Action": 122,
+            "Drama": 89,
+            "Comedy": 73
           },
           "top_decades": {
-            "2010": 166,
-            "2000": 142
+            "2010": 161,
+            "2000": 138
           }
         },
         "1": {
-          "count": 632,
-          "pct": 58.5,
+          "count": 645,
+          "pct": 59.7,
           "top_features": [
             {
               "feature": "rms_mean_db",
-              "mean_z": 0.63,
+              "mean_z": 0.61,
               "direction": "high"
             },
             {
@@ -305,18 +305,18 @@
             },
             {
               "feature": "rms_q1",
-              "mean_z": 0.5,
+              "mean_z": 0.48,
               "direction": "high"
             }
           ],
           "top_genres": {
-            "Action": 183,
-            "Comedy": 142,
-            "Drama": 127
+            "Action": 188,
+            "Comedy": 141,
+            "Drama": 131
           },
           "top_decades": {
-            "2000": 189,
-            "2010": 173
+            "2000": 193,
+            "2010": 178
           }
         }
       }
@@ -326,43 +326,43 @@
       "n_features": 8,
       "best_k": 2,
       "silhouette": {
-        "2": 0.23370923472662533,
-        "3": 0.17582722203420525,
-        "4": 0.16791657413220762,
-        "5": 0.16842410108500272,
-        "6": 0.1646302582306904,
-        "7": 0.14315822366809072,
-        "8": 0.13580443827316108
+        "2": 0.23376138130122057,
+        "3": 0.17603988720944047,
+        "4": 0.16047733697705305,
+        "5": 0.16750032747615132,
+        "6": 0.1654659828256668,
+        "7": 0.1434558457924163,
+        "8": 0.13720371701761847
       },
-      "stability_ari_mean": 0.9694048609267222,
-      "stability_ari_std": 0.028770722760580344,
-      "stability_jaccard_mean": 0.984707432716693,
-      "stability_jaccard_std": 0.014393307909294696,
+      "stability_ari_mean": 0.9715908128205203,
+      "stability_ari_std": 0.02843337674466045,
+      "stability_jaccard_mean": 0.9858019263478969,
+      "stability_jaccard_std": 0.014223487767595319,
       "stability_jaccard_per_cluster": [
-        0.9849,
-        0.9845
+        0.9859,
+        0.9857
       ],
       "hdbscan_n_clusters": 0,
       "hdbscan_noise_frac": 1.0,
       "hdbscan_ari_vs_km": 0.0,
       "genre": {
-        "nmi": 0.023302512631956467,
-        "null_p95": 0.007278802742570348,
+        "nmi": 0.023824833964910776,
+        "null_p95": 0.007704482222248617,
         "p": 0.0
       },
       "decade": {
-        "nmi": 0.020485925035227844,
-        "null_p95": 0.006215657040733331,
+        "nmi": 0.02121358729579839,
+        "null_p95": 0.006284093646614976,
         "p": 0.0
       },
       "profiles": {
         "0": {
-          "count": 527,
-          "pct": 48.8,
+          "count": 529,
+          "pct": 49.0,
           "top_features": [
             {
               "feature": "story_mean",
-              "mean_z": -0.79,
+              "mean_z": -0.78,
               "direction": "low"
             },
             {
@@ -382,18 +382,18 @@
             }
           ],
           "top_genres": {
-            "Comedy": 149,
-            "Action": 138,
+            "Comedy": 150,
+            "Action": 139,
             "Drama": 90
           },
           "top_decades": {
-            "2010": 202,
+            "2010": 204,
             "2000": 160
           }
         },
         "1": {
-          "count": 553,
-          "pct": 51.2,
+          "count": 551,
+          "pct": 51.0,
           "top_features": [
             {
               "feature": "story_mean",
@@ -412,18 +412,18 @@
             },
             {
               "feature": "first_act_share",
-              "mean_z": -0.61,
+              "mean_z": -0.62,
               "direction": "low"
             }
           ],
           "top_genres": {
-            "Action": 172,
+            "Action": 171,
             "Drama": 130,
-            "Comedy": 65
+            "Comedy": 64
           },
           "top_decades": {
             "2000": 171,
-            "2010": 137
+            "2010": 135
           }
         }
       }
@@ -433,171 +433,181 @@
       "n_features": 21,
       "best_k": 2,
       "silhouette": {
-        "2": 0.2249196593511697,
-        "3": 0.16961360498330208,
-        "4": 0.15603484402223572,
-        "5": 0.13747328342762644,
-        "6": 0.12012226195768573,
-        "7": 0.11227410742383331,
-        "8": 0.11179066746485451
+        "2": 0.22187169082006825,
+        "3": 0.16807536905375892,
+        "4": 0.1562568687131449,
+        "5": 0.1377871700245871,
+        "6": 0.11547620600704854,
+        "7": 0.11563317811627583,
+        "8": 0.11166583355294893
       },
-      "stability_ari_mean": 0.9549930356018304,
-      "stability_ari_std": 0.020466636093799187,
-      "stability_jaccard_mean": 0.9769583111461512,
-      "stability_jaccard_std": 0.010497623748602337,
+      "stability_ari_mean": 0.9634075856819656,
+      "stability_ari_std": 0.031048845699090517,
+      "stability_jaccard_mean": 0.9813053498961483,
+      "stability_jaccard_std": 0.015933671344890585,
       "stability_jaccard_per_cluster": [
-        0.9734,
-        0.9806
+        0.9785,
+        0.9841
       ],
       "hdbscan_n_clusters": 0,
       "hdbscan_noise_frac": 1.0,
       "hdbscan_ari_vs_km": 0.0,
       "genre": {
-        "nmi": 0.04221432094998177,
-        "null_p95": 0.007315352895207543,
+        "nmi": 0.04159138686930658,
+        "null_p95": 0.007010871098436389,
         "p": 0.0
       },
       "decade": {
-        "nmi": 0.012517254158238272,
-        "null_p95": 0.006214116624397274,
+        "nmi": 0.011361056333228727,
+        "null_p95": 0.006250847636513507,
         "p": 0.0
       },
       "profiles": {
         "0": {
-          "count": 458,
-          "pct": 42.4,
+          "count": 468,
+          "pct": 43.3,
           "top_features": [
             {
               "feature": "c_running_mean",
-              "mean_z": -0.8,
+              "mean_z": -0.78,
               "direction": "low"
             },
             {
               "feature": "c_scream_mean",
-              "mean_z": -0.78,
+              "mean_z": -0.77,
               "direction": "low"
             },
             {
               "feature": "c_gun_mean",
-              "mean_z": -0.78,
+              "mean_z": -0.76,
               "direction": "low"
             },
             {
               "feature": "c_night_mean",
-              "mean_z": -0.74,
+              "mean_z": -0.72,
               "direction": "low"
             }
           ],
           "top_genres": {
-            "Comedy": 149,
-            "Action": 105,
-            "Drama": 80
+            "Comedy": 150,
+            "Action": 106,
+            "Drama": 83
           },
           "top_decades": {
-            "2010": 162,
-            "2000": 153
+            "2010": 164,
+            "2000": 156
           }
         },
         "1": {
-          "count": 622,
-          "pct": 57.6,
+          "count": 612,
+          "pct": 56.7,
           "top_features": [
             {
               "feature": "c_running_mean",
+              "mean_z": 0.6,
+              "direction": "high"
+            },
+            {
+              "feature": "c_scream_mean",
               "mean_z": 0.59,
               "direction": "high"
             },
             {
-              "feature": "c_scream_mean",
+              "feature": "c_gun_mean",
               "mean_z": 0.58,
               "direction": "high"
             },
             {
-              "feature": "c_gun_mean",
-              "mean_z": 0.57,
-              "direction": "high"
-            },
-            {
               "feature": "c_night_mean",
-              "mean_z": 0.54,
+              "mean_z": 0.55,
               "direction": "high"
             }
           ],
           "top_genres": {
-            "Action": 205,
-            "Drama": 140,
-            "Crime": 78
+            "Action": 204,
+            "Drama": 137,
+            "Crime": 76
           },
           "top_decades": {
-            "2000": 178,
-            "2010": 177
+            "2000": 175,
+            "2010": 175
           }
         }
       }
     },
     {
       "modality": "talk",
-      "n_features": 2,
+      "n_features": 8,
       "best_k": 2,
       "silhouette": {
-        "2": 0.4844745386668853,
-        "3": 0.4203640972871694,
-        "4": 0.3777272437598343,
-        "5": 0.40047246056687374,
-        "6": 0.36903283953099947,
-        "7": 0.35225212823134966,
-        "8": 0.3616665759384573
+        "2": 0.1771462491556823,
+        "3": 0.16814375337630572,
+        "4": 0.14485154127542815,
+        "5": 0.14616585921092862,
+        "6": 0.14041812351180044,
+        "7": 0.13737525413291904,
+        "8": 0.13812710711559784
       },
-      "stability_ari_mean": 0.9779391264113544,
-      "stability_ari_std": 0.022044899020051325,
-      "stability_jaccard_mean": 0.9883920024036291,
-      "stability_jaccard_std": 0.011561447613439977,
+      "stability_ari_mean": 0.9419511166938677,
+      "stability_ari_std": 0.04453973160841126,
+      "stability_jaccard_mean": 0.9696197845089171,
+      "stability_jaccard_std": 0.02311204845161248,
       "stability_jaccard_per_cluster": [
-        0.9857,
-        0.9911
+        0.9631,
+        0.9762
       ],
-      "hdbscan_n_clusters": 2,
-      "hdbscan_noise_frac": 0.35462962962962963,
-      "hdbscan_ari_vs_km": 0.0445570572582859,
+      "hdbscan_n_clusters": 0,
+      "hdbscan_noise_frac": 1.0,
+      "hdbscan_ari_vs_km": 0.0,
       "genre": {
-        "nmi": 0.04584921121254656,
-        "null_p95": 0.006888491661009196,
+        "nmi": 0.04196783950231661,
+        "null_p95": 0.00718197045405895,
         "p": 0.0
       },
       "decade": {
-        "nmi": 0.007900504476044594,
-        "null_p95": 0.005949532460815753,
-        "p": 0.015
+        "nmi": 0.006923809932857572,
+        "null_p95": 0.006662711073204517,
+        "p": 0.045
       },
       "profiles": {
         "0": {
-          "count": 412,
-          "pct": 38.1,
+          "count": 422,
+          "pct": 39.1,
           "top_features": [
             {
               "feature": "speech_share",
-              "mean_z": -0.99,
+              "mean_z": -0.94,
               "direction": "low"
             },
             {
               "feature": "words_per_min",
-              "mean_z": -0.94,
+              "mean_z": -0.86,
+              "direction": "low"
+            },
+            {
+              "feature": "talk_front",
+              "mean_z": 0.46,
+              "direction": "high"
+            },
+            {
+              "feature": "line_words",
+              "mean_z": -0.32,
               "direction": "low"
             }
           ],
           "top_genres": {
-            "Action": 153,
-            "Drama": 103,
-            "Crime": 39
+            "Action": 156,
+            "Drama": 97,
+            "Crime": 42
           },
           "top_decades": {
-            "2010": 146,
-            "2000": 131
+            "2010": 156,
+            "2000": 130
           }
         },
         "1": {
-          "count": 668,
-          "pct": 61.9,
+          "count": 658,
+          "pct": 60.9,
           "top_features": [
             {
               "feature": "speech_share",
@@ -606,18 +616,28 @@
             },
             {
               "feature": "words_per_min",
-              "mean_z": 0.58,
+              "mean_z": 0.55,
+              "direction": "high"
+            },
+            {
+              "feature": "talk_front",
+              "mean_z": -0.3,
+              "direction": "low"
+            },
+            {
+              "feature": "line_words",
+              "mean_z": 0.2,
               "direction": "high"
             }
           ],
           "top_genres": {
-            "Comedy": 180,
-            "Action": 157,
-            "Drama": 117
+            "Comedy": 175,
+            "Action": 154,
+            "Drama": 123
           },
           "top_decades": {
-            "2000": 200,
-            "2010": 193
+            "2000": 201,
+            "2010": 183
           }
         }
       }
@@ -626,77 +646,77 @@
   "residual": [
     {
       "modality": "all",
-      "n_features": 56,
+      "n_features": 61,
       "best_k": 2,
       "silhouette": {
-        "2": 0.10603407274827033,
-        "3": 0.08525423076453655,
-        "4": 0.060921542885147104,
-        "5": 0.05099603470688093,
-        "6": 0.04282775765891017,
-        "7": 0.03743095281993401,
-        "8": 0.039252773660655244
+        "2": 0.09540716035899052,
+        "3": 0.075747963928585,
+        "4": 0.052997909102194075,
+        "5": 0.03800227491626792,
+        "6": 0.03426776016122958,
+        "7": 0.03533098438056275,
+        "8": 0.03147930906997681
       },
-      "stability_ari_mean": 0.884862242610724,
-      "stability_ari_std": 0.06728853538318931,
-      "stability_jaccard_mean": 0.9410482730304933,
-      "stability_jaccard_std": 0.03451668631459318,
+      "stability_ari_mean": 0.8679279460163225,
+      "stability_ari_std": 0.04949962158196888,
+      "stability_jaccard_mean": 0.9322615844706652,
+      "stability_jaccard_std": 0.025434219952640974,
       "stability_jaccard_per_cluster": [
-        0.9322,
-        0.9499
+        0.9216,
+        0.9429
       ],
       "hdbscan_n_clusters": 0,
       "hdbscan_noise_frac": 1.0,
       "hdbscan_ari_vs_km": 0.0,
       "genre": {
-        "nmi": 0.0015599463011195542,
-        "null_p95": 0.006920107610463122,
-        "p": 0.97
+        "nmi": 0.002497822506349514,
+        "null_p95": 0.006374668685970391,
+        "p": 0.83
       },
       "decade": {
-        "nmi": 0.0016616333455946838,
-        "null_p95": 0.006138894516589024,
-        "p": 0.975
+        "nmi": 0.0017136195637138549,
+        "null_p95": 0.006046594410855241,
+        "p": 0.96
       },
       "profiles": {
         "0": {
-          "count": 624,
-          "pct": 57.8,
+          "count": 630,
+          "pct": 58.3,
           "top_features": [
             {
               "feature": "c_running_mean",
-              "mean_z": 0.55,
+              "mean_z": 0.54,
               "direction": "high"
             },
             {
               "feature": "c_gun_mean",
-              "mean_z": 0.5,
-              "direction": "high"
-            },
-            {
-              "feature": "c_blood_mean",
               "mean_z": 0.48,
               "direction": "high"
             },
             {
-              "feature": "c_fight_mean",
+              "feature": "c_scream_mean",
+              "mean_z": 0.47,
+              "direction": "high"
+            },
+            {
+              "feature": "c_blood_mean",
               "mean_z": 0.47,
               "direction": "high"
             }
           ],
           "top_genres": {
-            "Action": 172,
-            "Drama": 129,
-            "Comedy": 122
+            "Action": 171,
+            "Comedy": 128,
+            "Drama": 128
           },
           "top_decades": {
-            "2010": 196,
-            "2000": 192
+            "2010": 197,
+            "2000": 195
           }
         },
         "1": {
-          "count": 456,
-          "pct": 42.2,
+          "count": 450,
+          "pct": 41.7,
           "top_features": [
             {
               "feature": "c_running_mean",
@@ -709,24 +729,24 @@
               "direction": "low"
             },
             {
-              "feature": "c_blood_mean",
+              "feature": "c_scream_mean",
               "mean_z": -0.66,
               "direction": "low"
             },
             {
-              "feature": "c_fight_mean",
-              "mean_z": -0.64,
+              "feature": "c_blood_mean",
+              "mean_z": -0.65,
               "direction": "low"
             }
           ],
           "top_genres": {
-            "Action": 138,
-            "Comedy": 92,
-            "Drama": 91
+            "Action": 139,
+            "Drama": 92,
+            "Comedy": 86
           },
           "top_decades": {
-            "2010": 143,
-            "2000": 139
+            "2010": 142,
+            "2000": 136
           }
         }
       }
@@ -736,39 +756,39 @@
       "n_features": 10,
       "best_k": 2,
       "silhouette": {
-        "2": 0.2512561261560667,
-        "3": 0.165805137556496,
-        "4": 0.1728900523547782,
-        "5": 0.15108346226718664,
-        "6": 0.1510020498574409,
-        "7": 0.13793887320287618,
-        "8": 0.13618382437322615
+        "2": 0.24952005985803985,
+        "3": 0.16392611309159696,
+        "4": 0.1638065222578901,
+        "5": 0.14581611466523484,
+        "6": 0.13833185285569988,
+        "7": 0.14154753460103423,
+        "8": 0.13914202511726498
       },
-      "stability_ari_mean": 0.9422290306958618,
-      "stability_ari_std": 0.05330614404300535,
-      "stability_jaccard_mean": 0.9709222170078178,
-      "stability_jaccard_std": 0.026778778550145817,
+      "stability_ari_mean": 0.9365458778782864,
+      "stability_ari_std": 0.05514288735415775,
+      "stability_jaccard_mean": 0.9680542054300197,
+      "stability_jaccard_std": 0.02769951667547919,
       "stability_jaccard_per_cluster": [
-        0.9733,
-        0.9686
+        0.9706,
+        0.9655
       ],
       "hdbscan_n_clusters": 0,
       "hdbscan_noise_frac": 1.0,
       "hdbscan_ari_vs_km": 0.0,
       "genre": {
-        "nmi": 0.0024832120168006774,
-        "null_p95": 0.007039328242517534,
+        "nmi": 0.0025467534408541836,
+        "null_p95": 0.0068809864158592094,
         "p": 0.815
       },
       "decade": {
-        "nmi": 0.004295436154360672,
-        "null_p95": 0.006293133876264125,
-        "p": 0.29
+        "nmi": 0.004391495489634379,
+        "null_p95": 0.006568214247147733,
+        "p": 0.26
       },
       "profiles": {
         "0": {
-          "count": 596,
-          "pct": 55.2,
+          "count": 597,
+          "pct": 55.3,
           "top_features": [
             {
               "feature": "cuts_per_min",
@@ -792,18 +812,18 @@
             }
           ],
           "top_genres": {
-            "Action": 175,
-            "Drama": 124,
-            "Comedy": 120
+            "Action": 176,
+            "Drama": 125,
+            "Comedy": 119
           },
           "top_decades": {
-            "2000": 193,
-            "2010": 190
+            "2000": 194,
+            "2010": 189
           }
         },
         "1": {
-          "count": 484,
-          "pct": 44.8,
+          "count": 483,
+          "pct": 44.7,
           "top_features": [
             {
               "feature": "cuts_per_min",
@@ -812,7 +832,7 @@
             },
             {
               "feature": "n_shots",
-              "mean_z": -0.62,
+              "mean_z": -0.63,
               "direction": "low"
             },
             {
@@ -822,18 +842,18 @@
             },
             {
               "feature": "pace_q2",
-              "mean_z": -0.58,
+              "mean_z": -0.59,
               "direction": "low"
             }
           ],
           "top_genres": {
-            "Action": 135,
-            "Drama": 96,
-            "Comedy": 94
+            "Action": 134,
+            "Comedy": 95,
+            "Drama": 95
           },
           "top_decades": {
-            "2010": 149,
-            "2000": 138
+            "2010": 150,
+            "2000": 137
           }
         }
       }
@@ -843,39 +863,39 @@
       "n_features": 9,
       "best_k": 2,
       "silhouette": {
-        "2": 0.24947351283025782,
-        "3": 0.23093190040045222,
-        "4": 0.21738419734598663,
-        "5": 0.17865226905748227,
-        "6": 0.16846592652386083,
-        "7": 0.16655972688963527,
-        "8": 0.14539525223267288
+        "2": 0.24987850465329092,
+        "3": 0.23162166425050348,
+        "4": 0.21703600953744012,
+        "5": 0.1778974231332255,
+        "6": 0.16747372086505324,
+        "7": 0.1690161207752666,
+        "8": 0.15401628465742973
       },
-      "stability_ari_mean": 0.9271876512938704,
-      "stability_ari_std": 0.05484967151105502,
-      "stability_jaccard_mean": 0.9626383895015128,
-      "stability_jaccard_std": 0.028020467744225414,
+      "stability_ari_mean": 0.9261661678223005,
+      "stability_ari_std": 0.05400869829798577,
+      "stability_jaccard_mean": 0.9620562384003613,
+      "stability_jaccard_std": 0.027636588708188126,
       "stability_jaccard_per_cluster": [
-        0.9567,
-        0.9686
+        0.9683,
+        0.9558
       ],
       "hdbscan_n_clusters": 0,
       "hdbscan_noise_frac": 1.0,
       "hdbscan_ari_vs_km": 0.0,
       "genre": {
-        "nmi": 0.002304663157893025,
-        "null_p95": 0.00679027856914126,
-        "p": 0.865
+        "nmi": 0.0022881519394922995,
+        "null_p95": 0.006959077963988019,
+        "p": 0.88
       },
       "decade": {
-        "nmi": 0.0038570292893174212,
-        "null_p95": 0.005773479308395303,
-        "p": 0.315
+        "nmi": 0.003775402536465325,
+        "null_p95": 0.0056727562629282375,
+        "p": 0.325
       },
       "profiles": {
         "0": {
-          "count": 639,
-          "pct": 59.2,
+          "count": 640,
+          "pct": 59.3,
           "top_features": [
             {
               "feature": "rms_mean_db",
@@ -899,18 +919,18 @@
             }
           ],
           "top_genres": {
-            "Action": 183,
+            "Action": 185,
             "Drama": 136,
-            "Comedy": 129
+            "Comedy": 128
           },
           "top_decades": {
-            "2010": 192,
+            "2010": 193,
             "2000": 190
           }
         },
         "1": {
-          "count": 441,
-          "pct": 40.8,
+          "count": 440,
+          "pct": 40.7,
           "top_features": [
             {
               "feature": "rms_mean_db",
@@ -934,12 +954,12 @@
             }
           ],
           "top_genres": {
-            "Action": 127,
-            "Comedy": 85,
+            "Action": 125,
+            "Comedy": 86,
             "Drama": 84
           },
           "top_decades": {
-            "2010": 147,
+            "2010": 146,
             "2000": 141
           }
         }
@@ -950,39 +970,39 @@
       "n_features": 8,
       "best_k": 2,
       "silhouette": {
-        "2": 0.22133291506195676,
-        "3": 0.1618860756503364,
-        "4": 0.1550934753843983,
-        "5": 0.15587974114786848,
-        "6": 0.1508338553939093,
-        "7": 0.1377518636423795,
-        "8": 0.1374260926227341
+        "2": 0.220725393310876,
+        "3": 0.16455843638103612,
+        "4": 0.15676618578664345,
+        "5": 0.15482390773198038,
+        "6": 0.15559539070687298,
+        "7": 0.1430711763544001,
+        "8": 0.1331511916314022
       },
-      "stability_ari_mean": 0.9339842907799596,
-      "stability_ari_std": 0.043393476752177834,
-      "stability_jaccard_mean": 0.966967568837799,
-      "stability_jaccard_std": 0.021759542672530066,
+      "stability_ari_mean": 0.9346227632752994,
+      "stability_ari_std": 0.043819034419623905,
+      "stability_jaccard_mean": 0.9672807197002542,
+      "stability_jaccard_std": 0.021988119146891267,
       "stability_jaccard_per_cluster": [
-        0.9674,
-        0.9665
+        0.9679,
+        0.9667
       ],
       "hdbscan_n_clusters": 0,
       "hdbscan_noise_frac": 1.0,
       "hdbscan_ari_vs_km": 0.0,
       "genre": {
-        "nmi": 0.0012313474878200591,
-        "null_p95": 0.007264413726895418,
-        "p": 0.995
+        "nmi": 0.001310345531806308,
+        "null_p95": 0.007356062967154064,
+        "p": 0.99
       },
       "decade": {
-        "nmi": 0.002066285422470431,
-        "null_p95": 0.005751198446969387,
-        "p": 0.89
+        "nmi": 0.0019916085727907304,
+        "null_p95": 0.0057860542581294055,
+        "p": 0.92
       },
       "profiles": {
         "0": {
-          "count": 536,
-          "pct": 49.6,
+          "count": 535,
+          "pct": 49.5,
           "top_features": [
             {
               "feature": "story_mean",
@@ -1006,18 +1026,18 @@
             }
           ],
           "top_genres": {
-            "Action": 155,
+            "Action": 154,
             "Comedy": 105,
-            "Drama": 104
+            "Drama": 103
           },
           "top_decades": {
-            "2010": 169,
-            "2000": 163
+            "2010": 167,
+            "2000": 164
           }
         },
         "1": {
-          "count": 544,
-          "pct": 50.4,
+          "count": 545,
+          "pct": 50.5,
           "top_features": [
             {
               "feature": "story_mean",
@@ -1041,13 +1061,13 @@
             }
           ],
           "top_genres": {
-            "Action": 155,
-            "Drama": 116,
+            "Action": 156,
+            "Drama": 117,
             "Comedy": 109
           },
           "top_decades": {
-            "2010": 170,
-            "2000": 168
+            "2010": 172,
+            "2000": 167
           }
         }
       }
@@ -1057,146 +1077,146 @@
       "n_features": 21,
       "best_k": 2,
       "silhouette": {
-        "2": 0.23496884454695743,
-        "3": 0.1446408312544352,
-        "4": 0.13472115801988135,
-        "5": 0.11520998069582437,
-        "6": 0.11099263297271933,
-        "7": 0.10432376982139357,
-        "8": 0.10036323514429046
+        "2": 0.2308309503371581,
+        "3": 0.14690404538666452,
+        "4": 0.13570595116712092,
+        "5": 0.11427786422487991,
+        "6": 0.11081637126921504,
+        "7": 0.10674139295364803,
+        "8": 0.0974775487221786
       },
-      "stability_ari_mean": 0.9540251444617119,
-      "stability_ari_std": 0.04352334410366399,
-      "stability_jaccard_mean": 0.9763532554482101,
-      "stability_jaccard_std": 0.02220376135332267,
+      "stability_ari_mean": 0.9428393470822576,
+      "stability_ari_std": 0.04089529589948669,
+      "stability_jaccard_mean": 0.9705964104211585,
+      "stability_jaccard_std": 0.021127234781119324,
       "stability_jaccard_per_cluster": [
-        0.9724,
-        0.9803
+        0.9656,
+        0.9756
       ],
       "hdbscan_n_clusters": 0,
       "hdbscan_noise_frac": 1.0,
       "hdbscan_ari_vs_km": 0.0,
       "genre": {
-        "nmi": 0.0022741690833698956,
-        "null_p95": 0.007037418293436075,
-        "p": 0.855
+        "nmi": 0.0027092924571290363,
+        "null_p95": 0.006833813898439947,
+        "p": 0.76
       },
       "decade": {
-        "nmi": 0.0016197639514252482,
-        "null_p95": 0.006448549810427385,
-        "p": 0.965
+        "nmi": 0.0015376479698436638,
+        "null_p95": 0.00707178746114107,
+        "p": 0.975
       },
       "profiles": {
         "0": {
-          "count": 437,
-          "pct": 40.5,
+          "count": 449,
+          "pct": 41.6,
           "top_features": [
             {
               "feature": "c_running_mean",
-              "mean_z": -0.77,
+              "mean_z": -0.74,
               "direction": "low"
             },
             {
               "feature": "c_gun_mean",
-              "mean_z": -0.69,
+              "mean_z": -0.67,
               "direction": "low"
             },
             {
               "feature": "c_scream_mean",
-              "mean_z": -0.68,
+              "mean_z": -0.66,
               "direction": "low"
             },
             {
               "feature": "c_kiss_mean",
-              "mean_z": -0.68,
+              "mean_z": -0.66,
               "direction": "low"
             }
           ],
           "top_genres": {
-            "Action": 133,
-            "Drama": 90,
-            "Comedy": 84
+            "Action": 136,
+            "Drama": 91,
+            "Comedy": 85
           },
           "top_decades": {
-            "2010": 135,
-            "2000": 134
+            "2010": 142,
+            "2000": 137
           }
         },
         "1": {
-          "count": 643,
-          "pct": 59.5,
+          "count": 631,
+          "pct": 58.4,
           "top_features": [
             {
               "feature": "c_running_mean",
-              "mean_z": 0.52,
+              "mean_z": 0.53,
               "direction": "high"
             },
             {
               "feature": "c_gun_mean",
+              "mean_z": 0.48,
+              "direction": "high"
+            },
+            {
+              "feature": "c_scream_mean",
               "mean_z": 0.47,
               "direction": "high"
             },
             {
-              "feature": "c_scream_mean",
-              "mean_z": 0.46,
-              "direction": "high"
-            },
-            {
               "feature": "c_kiss_mean",
-              "mean_z": 0.46,
+              "mean_z": 0.47,
               "direction": "high"
             }
           ],
           "top_genres": {
-            "Action": 177,
-            "Comedy": 130,
-            "Drama": 130
+            "Action": 174,
+            "Comedy": 129,
+            "Drama": 129
           },
           "top_decades": {
-            "2010": 204,
-            "2000": 197
+            "2010": 197,
+            "2000": 194
           }
         }
       }
     },
     {
       "modality": "talk",
-      "n_features": 2,
+      "n_features": 8,
       "best_k": 2,
       "silhouette": {
-        "2": 0.4603406089209657,
-        "3": 0.4186002666200397,
-        "4": 0.3760025985133129,
-        "5": 0.38554692504183286,
-        "6": 0.3638372721439463,
-        "7": 0.35806419117773625,
-        "8": 0.3473182385305519
+        "2": 0.16245126918758815,
+        "3": 0.16477197574568705,
+        "4": 0.1410123962095136,
+        "5": 0.15295570341322018,
+        "6": 0.13833875062477202,
+        "7": 0.12063529821967293,
+        "8": 0.12909954826805795
       },
-      "stability_ari_mean": 0.9478839842904773,
-      "stability_ari_std": 0.04109900841148087,
-      "stability_jaccard_mean": 0.9725619099387417,
-      "stability_jaccard_std": 0.021340435523012322,
+      "stability_ari_mean": 0.8745293824121819,
+      "stability_ari_std": 0.08826445249082632,
+      "stability_jaccard_mean": 0.9337296614351392,
+      "stability_jaccard_std": 0.04741370883163559,
       "stability_jaccard_per_cluster": [
-        0.9663,
-        0.9789
+        0.9491,
+        0.9183
       ],
       "hdbscan_n_clusters": 0,
       "hdbscan_noise_frac": 1.0,
       "hdbscan_ari_vs_km": 0.0,
       "genre": {
-        "nmi": 0.002181834573570459,
-        "null_p95": 0.007381342675299227,
-        "p": 0.89
+        "nmi": 0.0010013256626362457,
+        "null_p95": 0.007066034336574508,
+        "p": 1.0
       },
       "decade": {
-        "nmi": 0.0026695670101333745,
-        "null_p95": 0.006044687833030295,
-        "p": 0.68
+        "nmi": 0.0021605966467975637,
+        "null_p95": 0.006174824703626277,
+        "p": 0.82
       },
       "profiles": {
         "0": {
-          "count": 672,
-          "pct": 62.2,
+          "count": 652,
+          "pct": 60.4,
           "top_features": [
             {
               "feature": "speech_share",
@@ -1205,43 +1225,63 @@
             },
             {
               "feature": "words_per_min",
-              "mean_z": 0.5,
+              "mean_z": 0.49,
+              "direction": "high"
+            },
+            {
+              "feature": "talk_front",
+              "mean_z": -0.28,
+              "direction": "low"
+            },
+            {
+              "feature": "line_words",
+              "mean_z": 0.23,
               "direction": "high"
             }
           ],
           "top_genres": {
-            "Action": 193,
-            "Comedy": 143,
-            "Drama": 132
+            "Action": 185,
+            "Comedy": 133,
+            "Drama": 129
           },
           "top_decades": {
-            "2000": 208,
-            "2010": 203
+            "2000": 196,
+            "2010": 196
           }
         },
         "1": {
-          "count": 408,
-          "pct": 37.8,
+          "count": 428,
+          "pct": 39.6,
           "top_features": [
             {
               "feature": "speech_share",
-              "mean_z": -0.93,
+              "mean_z": -0.88,
               "direction": "low"
             },
             {
               "feature": "words_per_min",
-              "mean_z": -0.83,
+              "mean_z": -0.75,
+              "direction": "low"
+            },
+            {
+              "feature": "talk_front",
+              "mean_z": 0.43,
+              "direction": "high"
+            },
+            {
+              "feature": "line_words",
+              "mean_z": -0.35,
               "direction": "low"
             }
           ],
           "top_genres": {
-            "Action": 117,
-            "Drama": 88,
-            "Comedy": 71
+            "Action": 125,
+            "Drama": 91,
+            "Comedy": 81
           },
           "top_decades": {
-            "2010": 136,
-            "2000": 123
+            "2010": 143,
+            "2000": 135
           }
         }
       }
@@ -1259,243 +1299,243 @@
     "ari_matrix": [
       [
         1.0,
-        -0.0,
-        0.0008,
-        0.0391,
-        0.7669,
-        0.0136
+        0.0016,
+        0.003,
+        0.0453,
+        0.7222,
+        0.0177
       ],
       [
-        -0.0,
+        0.0016,
         1.0,
-        -0.0008,
-        0.0127,
-        -0.0007,
-        0.0351
+        0.0001,
+        0.0145,
+        -0.0002,
+        0.02
       ],
       [
-        0.0008,
-        -0.0008,
+        0.003,
+        0.0001,
         1.0,
-        0.0003,
-        0.002,
-        0.0184
+        0.0005,
+        0.0018,
+        0.0147
       ],
       [
-        0.0391,
-        0.0127,
-        0.0003,
+        0.0453,
+        0.0145,
+        0.0005,
         1.0,
         0.0184,
         0.0174
       ],
       [
-        0.7669,
-        -0.0007,
-        0.002,
+        0.7222,
+        -0.0002,
+        0.0018,
         0.0184,
         1.0,
-        0.0018
+        0.001
       ],
       [
-        0.0136,
-        0.0351,
-        0.0184,
+        0.0177,
+        0.02,
+        0.0147,
         0.0174,
-        0.0018,
+        0.001,
         1.0
       ]
     ],
     "nmi_matrix": [
       [
         1.0,
-        0.0002,
-        0.0004,
-        0.0288,
-        0.6617,
-        0.0195
-      ],
-      [
-        0.0002,
-        1.0,
-        0.0,
-        0.0108,
-        0.0,
-        0.0199
-      ],
-      [
-        0.0004,
-        0.0,
-        1.0,
-        0.0007,
         0.0009,
-        0.0088
+        0.0014,
+        0.0335,
+        0.6122,
+        0.022
       ],
       [
-        0.0288,
-        0.0108,
-        0.0007,
-        1.0,
-        0.0137,
-        0.0156
-      ],
-      [
-        0.6617,
-        0.0,
         0.0009,
-        0.0137,
         1.0,
-        0.0079
+        0.0001,
+        0.0121,
+        0.0001,
+        0.0105
       ],
       [
-        0.0195,
-        0.0199,
-        0.0088,
-        0.0156,
-        0.0079,
+        0.0014,
+        0.0001,
+        1.0,
+        0.0008,
+        0.0008,
+        0.0064
+      ],
+      [
+        0.0335,
+        0.0121,
+        0.0008,
+        1.0,
+        0.0138,
+        0.0151
+      ],
+      [
+        0.6122,
+        0.0001,
+        0.0008,
+        0.0138,
+        1.0,
+        0.0052
+      ],
+      [
+        0.022,
+        0.0105,
+        0.0064,
+        0.0151,
+        0.0052,
         1.0
       ]
     ],
     "cramers_v_matrix": [
       [
         1.0,
-        0.0,
-        0.0,
-        0.1945,
-        0.8716,
-        0.1564
+        0.0144,
+        0.0287,
+        0.21,
+        0.8455,
+        0.1668
       ],
       [
-        0.0,
+        0.0144,
         1.0,
         0.0,
-        0.1159,
+        0.1232,
         0.0,
-        0.1592
+        0.1133
       ],
       [
-        0.0,
+        0.0287,
         0.0,
         1.0,
-        0.0,
-        0.011,
-        0.1024
+        0.0093,
+        0.0015,
+        0.0858
       ],
       [
-        0.1945,
-        0.1159,
-        0.0,
+        0.21,
+        0.1232,
+        0.0093,
         1.0,
-        0.1316,
-        0.14
+        0.1322,
+        0.138
       ],
       [
-        0.8716,
+        0.8455,
         0.0,
-        0.011,
-        0.1316,
+        0.0015,
+        0.1322,
         1.0,
-        0.0965
+        0.076
       ],
       [
-        0.1564,
-        0.1592,
-        0.1024,
-        0.14,
-        0.0965,
+        0.1668,
+        0.1133,
+        0.0858,
+        0.138,
+        0.076,
         1.0
       ]
     ],
     "pairs": {
       "all_vs_pacing": {
-        "ari": -0.0,
-        "nmi": 0.0002,
-        "cramers_v": 0.0,
-        "chi2_p": 0.6423
+        "ari": 0.0016,
+        "nmi": 0.0009,
+        "cramers_v": 0.0144,
+        "chi2_p": 0.2687
       },
       "all_vs_audio": {
-        "ari": 0.0008,
-        "nmi": 0.0004,
-        "cramers_v": 0.0,
-        "chi2_p": 0.4583
+        "ari": 0.003,
+        "nmi": 0.0014,
+        "cramers_v": 0.0287,
+        "chi2_p": 0.1695
       },
       "all_vs_story": {
-        "ari": 0.0391,
-        "nmi": 0.0288,
-        "cramers_v": 0.1945,
+        "ari": 0.0453,
+        "nmi": 0.0335,
+        "cramers_v": 0.21,
         "chi2_p": 0.0
       },
       "all_vs_visual": {
-        "ari": 0.7669,
-        "nmi": 0.6617,
-        "cramers_v": 0.8716,
+        "ari": 0.7222,
+        "nmi": 0.6122,
+        "cramers_v": 0.8455,
         "chi2_p": 0.0
       },
       "all_vs_talk": {
-        "ari": 0.0136,
-        "nmi": 0.0195,
-        "cramers_v": 0.1564,
+        "ari": 0.0177,
+        "nmi": 0.022,
+        "cramers_v": 0.1668,
         "chi2_p": 0.0
       },
       "pacing_vs_audio": {
-        "ari": -0.0008,
-        "nmi": 0.0,
+        "ari": 0.0001,
+        "nmi": 0.0001,
         "cramers_v": 0.0,
-        "chi2_p": 1.0
+        "chi2_p": 0.7039
       },
       "pacing_vs_story": {
-        "ari": 0.0127,
-        "nmi": 0.0108,
-        "cramers_v": 0.1159,
-        "chi2_p": 0.0001
-      },
-      "pacing_vs_visual": {
-        "ari": -0.0007,
-        "nmi": 0.0,
-        "cramers_v": 0.0,
-        "chi2_p": 0.9577
-      },
-      "pacing_vs_talk": {
-        "ari": 0.0351,
-        "nmi": 0.0199,
-        "cramers_v": 0.1592,
+        "ari": 0.0145,
+        "nmi": 0.0121,
+        "cramers_v": 0.1232,
         "chi2_p": 0.0
       },
-      "audio_vs_story": {
-        "ari": 0.0003,
-        "nmi": 0.0007,
+      "pacing_vs_visual": {
+        "ari": -0.0002,
+        "nmi": 0.0001,
         "cramers_v": 0.0,
-        "chi2_p": 0.3295
+        "chi2_p": 0.7062
+      },
+      "pacing_vs_talk": {
+        "ari": 0.02,
+        "nmi": 0.0105,
+        "cramers_v": 0.1133,
+        "chi2_p": 0.0001
+      },
+      "audio_vs_story": {
+        "ari": 0.0005,
+        "nmi": 0.0008,
+        "cramers_v": 0.0093,
+        "chi2_p": 0.2954
       },
       "audio_vs_visual": {
-        "ari": 0.002,
-        "nmi": 0.0009,
-        "cramers_v": 0.011,
-        "chi2_p": 0.2873
+        "ari": 0.0018,
+        "nmi": 0.0008,
+        "cramers_v": 0.0015,
+        "chi2_p": 0.3165
       },
       "audio_vs_talk": {
-        "ari": 0.0184,
-        "nmi": 0.0088,
-        "cramers_v": 0.1024,
-        "chi2_p": 0.0005
+        "ari": 0.0147,
+        "nmi": 0.0064,
+        "cramers_v": 0.0858,
+        "chi2_p": 0.0028
       },
       "story_vs_visual": {
         "ari": 0.0184,
-        "nmi": 0.0137,
-        "cramers_v": 0.1316,
+        "nmi": 0.0138,
+        "cramers_v": 0.1322,
         "chi2_p": 0.0
       },
       "story_vs_talk": {
         "ari": 0.0174,
-        "nmi": 0.0156,
-        "cramers_v": 0.14,
+        "nmi": 0.0151,
+        "cramers_v": 0.138,
         "chi2_p": 0.0
       },
       "visual_vs_talk": {
-        "ari": 0.0018,
-        "nmi": 0.0079,
-        "cramers_v": 0.0965,
-        "chi2_p": 0.0009
+        "ari": 0.001,
+        "nmi": 0.0052,
+        "cramers_v": 0.076,
+        "chi2_p": 0.0072
       }
     }
   },
@@ -1511,390 +1551,1236 @@
     "ari_matrix": [
       [
         1.0,
-        0.0279,
-        0.0166,
-        0.0123,
-        0.7347,
-        0.0032
+        0.0107,
+        0.0122,
+        0.0119,
+        0.813,
+        -0.002
       ],
       [
-        0.0279,
+        0.0107,
         1.0,
-        0.0151,
-        0.0026,
-        0.0029,
-        0.0677
+        0.0141,
+        0.004,
+        0.0019,
+        0.0489
       ],
       [
-        0.0166,
-        0.0151,
+        0.0122,
+        0.0141,
         1.0,
         -0.0009,
-        0.0065,
-        0.022
+        0.0051,
+        0.0197
       ],
       [
-        0.0123,
-        0.0026,
+        0.0119,
+        0.004,
         -0.0009,
         1.0,
-        0.0049,
-        0.0052
+        0.0041,
+        0.0095
       ],
       [
-        0.7347,
-        0.0029,
-        0.0065,
-        0.0049,
+        0.813,
+        0.0019,
+        0.0051,
+        0.0041,
         1.0,
-        -0.0015
+        -0.0018
       ],
       [
-        0.0032,
-        0.0677,
-        0.022,
-        0.0052,
-        -0.0015,
+        -0.002,
+        0.0489,
+        0.0197,
+        0.0095,
+        -0.0018,
         1.0
       ]
     ],
     "nmi_matrix": [
       [
         1.0,
-        0.018,
-        0.0089,
-        0.0101,
-        0.6257,
-        0.0011
+        0.0064,
+        0.006,
+        0.0099,
+        0.7128,
+        0.0006
       ],
       [
-        0.018,
+        0.0064,
         1.0,
-        0.0091,
-        0.0025,
-        0.0016,
-        0.0451
-      ],
-      [
-        0.0089,
-        0.0091,
-        1.0,
-        0.0,
-        0.0026,
-        0.0104
-      ],
-      [
-        0.0101,
-        0.0025,
-        0.0,
-        1.0,
-        0.0045,
-        0.0045
-      ],
-      [
-        0.6257,
-        0.0016,
-        0.0026,
-        0.0045,
-        1.0,
-        0.0
-      ],
-      [
+        0.0084,
+        0.0035,
         0.0011,
-        0.0451,
-        0.0104,
-        0.0045,
+        0.0319
+      ],
+      [
+        0.006,
+        0.0084,
+        1.0,
         0.0,
+        0.0021,
+        0.0096
+      ],
+      [
+        0.0099,
+        0.0035,
+        0.0,
+        1.0,
+        0.0039,
+        0.0077
+      ],
+      [
+        0.7128,
+        0.0011,
+        0.0021,
+        0.0039,
+        1.0,
+        0.0003
+      ],
+      [
+        0.0006,
+        0.0319,
+        0.0096,
+        0.0077,
+        0.0003,
         1.0
       ]
     ],
     "cramers_v_matrix": [
       [
         1.0,
-        0.1522,
-        0.1036,
-        0.1115,
-        0.8515,
-        0.0187
+        0.0864,
+        0.0832,
+        0.1102,
+        0.897,
+        0.0
       ],
       [
-        0.1522,
+        0.0864,
         1.0,
-        0.1051,
-        0.0481,
-        0.0321,
-        0.2427
+        0.1006,
+        0.0607,
+        0.0204,
+        0.2038
       ],
       [
-        0.1036,
-        0.1051,
+        0.0832,
+        0.1006,
         1.0,
         0.0,
-        0.0491,
-        0.1122
+        0.0421,
+        0.1081
       ],
       [
-        0.1115,
-        0.0481,
+        0.1102,
+        0.0607,
         0.0,
         1.0,
-        0.0707,
-        0.0701
+        0.0643,
+        0.0956
       ],
       [
-        0.8515,
-        0.0321,
-        0.0491,
-        0.0707,
+        0.897,
+        0.0204,
+        0.0421,
+        0.0643,
         1.0,
         0.0
       ],
       [
-        0.0187,
-        0.2427,
-        0.1122,
-        0.0701,
+        0.0,
+        0.2038,
+        0.1081,
+        0.0956,
         0.0,
         1.0
       ]
     ],
     "pairs": {
       "all_vs_pacing": {
-        "ari": 0.0279,
-        "nmi": 0.018,
-        "cramers_v": 0.1522,
-        "chi2_p": 0.0
+        "ari": 0.0107,
+        "nmi": 0.0064,
+        "cramers_v": 0.0864,
+        "chi2_p": 0.0026
       },
       "all_vs_audio": {
-        "ari": 0.0166,
-        "nmi": 0.0089,
-        "cramers_v": 0.1036,
-        "chi2_p": 0.0004
+        "ari": 0.0122,
+        "nmi": 0.006,
+        "cramers_v": 0.0832,
+        "chi2_p": 0.0036
       },
       "all_vs_story": {
-        "ari": 0.0123,
-        "nmi": 0.0101,
-        "cramers_v": 0.1115,
-        "chi2_p": 0.0001
+        "ari": 0.0119,
+        "nmi": 0.0099,
+        "cramers_v": 0.1102,
+        "chi2_p": 0.0002
       },
       "all_vs_visual": {
-        "ari": 0.7347,
-        "nmi": 0.6257,
-        "cramers_v": 0.8515,
+        "ari": 0.813,
+        "nmi": 0.7128,
+        "cramers_v": 0.897,
         "chi2_p": 0.0
       },
       "all_vs_talk": {
-        "ari": 0.0032,
-        "nmi": 0.0011,
-        "cramers_v": 0.0187,
-        "chi2_p": 0.2407
+        "ari": -0.002,
+        "nmi": 0.0006,
+        "cramers_v": 0.0,
+        "chi2_p": 0.3885
       },
       "pacing_vs_audio": {
-        "ari": 0.0151,
-        "nmi": 0.0091,
-        "cramers_v": 0.1051,
-        "chi2_p": 0.0003
+        "ari": 0.0141,
+        "nmi": 0.0084,
+        "cramers_v": 0.1006,
+        "chi2_p": 0.0006
       },
       "pacing_vs_story": {
-        "ari": 0.0026,
-        "nmi": 0.0025,
-        "cramers_v": 0.0481,
-        "chi2_p": 0.0613
+        "ari": 0.004,
+        "nmi": 0.0035,
+        "cramers_v": 0.0607,
+        "chi2_p": 0.0256
       },
       "pacing_vs_visual": {
-        "ari": 0.0029,
-        "nmi": 0.0016,
-        "cramers_v": 0.0321,
-        "chi2_p": 0.1461
+        "ari": 0.0019,
+        "nmi": 0.0011,
+        "cramers_v": 0.0204,
+        "chi2_p": 0.2285
       },
       "pacing_vs_talk": {
-        "ari": 0.0677,
-        "nmi": 0.0451,
-        "cramers_v": 0.2427,
+        "ari": 0.0489,
+        "nmi": 0.0319,
+        "cramers_v": 0.2038,
         "chi2_p": 0.0
       },
       "audio_vs_story": {
         "ari": -0.0009,
         "nmi": 0.0,
         "cramers_v": 0.0,
-        "chi2_p": 1.0
+        "chi2_p": 0.947
       },
       "audio_vs_visual": {
-        "ari": 0.0065,
-        "nmi": 0.0026,
-        "cramers_v": 0.0491,
-        "chi2_p": 0.0575
+        "ari": 0.0051,
+        "nmi": 0.0021,
+        "cramers_v": 0.0421,
+        "chi2_p": 0.0881
       },
       "audio_vs_talk": {
-        "ari": 0.022,
-        "nmi": 0.0104,
-        "cramers_v": 0.1122,
-        "chi2_p": 0.0001
+        "ari": 0.0197,
+        "nmi": 0.0096,
+        "cramers_v": 0.1081,
+        "chi2_p": 0.0002
       },
       "story_vs_visual": {
-        "ari": 0.0049,
-        "nmi": 0.0045,
-        "cramers_v": 0.0707,
-        "chi2_p": 0.0115
+        "ari": 0.0041,
+        "nmi": 0.0039,
+        "cramers_v": 0.0643,
+        "chi2_p": 0.0195
       },
       "story_vs_talk": {
-        "ari": 0.0052,
-        "nmi": 0.0045,
-        "cramers_v": 0.0701,
-        "chi2_p": 0.012
+        "ari": 0.0095,
+        "nmi": 0.0077,
+        "cramers_v": 0.0956,
+        "chi2_p": 0.001
       },
       "visual_vs_talk": {
-        "ari": -0.0015,
-        "nmi": 0.0,
+        "ari": -0.0018,
+        "nmi": 0.0003,
         "cramers_v": 0.0,
-        "chi2_p": 0.839
+        "chi2_p": 0.5754
       }
     }
   },
   "baseline_vs_residual": {
     "all": {
-      "base_vs_res_ari": 0.4217,
-      "ari_null_p95": 0.0034,
+      "base_vs_res_ari": 0.398,
+      "ari_null_p95": 0.0029,
       "ari_p": 0.0,
-      "base_vs_res_nmi": 0.3245,
-      "nmi_null_p95": 0.0024,
+      "base_vs_res_nmi": 0.3048,
+      "nmi_null_p95": 0.0027,
       "nmi_p": 0.0,
       "confound_reduction": {
         "primary_genre": {
-          "nmi_baseline": 0.0564,
-          "nmi_residual": 0.0016,
-          "nmi_drop": 0.0548,
-          "drop_null_p95": 0.0132,
+          "nmi_baseline": 0.0641,
+          "nmi_residual": 0.0025,
+          "nmi_drop": 0.0616,
+          "drop_null_p95": 0.0141,
           "drop_p": 0.0
         },
         "decade": {
-          "nmi_baseline": 0.0114,
+          "nmi_baseline": 0.0094,
           "nmi_residual": 0.0017,
-          "nmi_drop": 0.0097,
-          "drop_null_p95": 0.0056,
+          "nmi_drop": 0.0077,
+          "drop_null_p95": 0.0047,
           "drop_p": 0.002
         }
       }
     },
     "pacing": {
-      "base_vs_res_ari": 0.3417,
-      "ari_null_p95": 0.0028,
+      "base_vs_res_ari": 0.3352,
+      "ari_null_p95": 0.0031,
       "ari_p": 0.0,
-      "base_vs_res_nmi": 0.2591,
-      "nmi_null_p95": 0.0026,
+      "base_vs_res_nmi": 0.2536,
+      "nmi_null_p95": 0.0024,
       "nmi_p": 0.0,
       "confound_reduction": {
         "primary_genre": {
-          "nmi_baseline": 0.0303,
+          "nmi_baseline": 0.0313,
           "nmi_residual": 0.0025,
-          "nmi_drop": 0.0278,
-          "drop_null_p95": 0.0091,
+          "nmi_drop": 0.0288,
+          "drop_null_p95": 0.0092,
           "drop_p": 0.0
         },
         "decade": {
           "nmi_baseline": 0.1148,
-          "nmi_residual": 0.0043,
-          "nmi_drop": 0.1105,
-          "drop_null_p95": 0.0169,
+          "nmi_residual": 0.0044,
+          "nmi_drop": 0.1104,
+          "drop_null_p95": 0.0164,
           "drop_p": 0.0
         }
       }
     },
     "audio": {
-      "base_vs_res_ari": 0.8063,
-      "ari_null_p95": 0.0045,
+      "base_vs_res_ari": 0.8264,
+      "ari_null_p95": 0.0061,
       "ari_p": 0.0,
-      "base_vs_res_nmi": 0.7048,
-      "nmi_null_p95": 0.0028,
-      "nmi_p": 0.0,
-      "confound_reduction": {
-        "primary_genre": {
-          "nmi_baseline": 0.0078,
-          "nmi_residual": 0.0023,
-          "nmi_drop": 0.0055,
-          "drop_null_p95": 0.0045,
-          "drop_p": 0.016
-        },
-        "decade": {
-          "nmi_baseline": 0.0087,
-          "nmi_residual": 0.0039,
-          "nmi_drop": 0.0048,
-          "drop_null_p95": 0.0038,
-          "drop_p": 0.02
-        }
-      }
-    },
-    "story": {
-      "base_vs_res_ari": 0.551,
-      "ari_null_p95": 0.0028,
-      "ari_p": 0.0,
-      "base_vs_res_nmi": 0.4472,
+      "base_vs_res_nmi": 0.7281,
       "nmi_null_p95": 0.0027,
       "nmi_p": 0.0,
       "confound_reduction": {
         "primary_genre": {
-          "nmi_baseline": 0.0233,
-          "nmi_residual": 0.0012,
-          "nmi_drop": 0.0221,
-          "drop_null_p95": 0.0087,
+          "nmi_baseline": 0.0061,
+          "nmi_residual": 0.0023,
+          "nmi_drop": 0.0038,
+          "drop_null_p95": 0.004,
+          "drop_p": 0.07
+        },
+        "decade": {
+          "nmi_baseline": 0.0085,
+          "nmi_residual": 0.0038,
+          "nmi_drop": 0.0047,
+          "drop_null_p95": 0.0035,
+          "drop_p": 0.01
+        }
+      }
+    },
+    "story": {
+      "base_vs_res_ari": 0.5483,
+      "ari_null_p95": 0.0026,
+      "ari_p": 0.0,
+      "base_vs_res_nmi": 0.4445,
+      "nmi_null_p95": 0.0026,
+      "nmi_p": 0.0,
+      "confound_reduction": {
+        "primary_genre": {
+          "nmi_baseline": 0.0238,
+          "nmi_residual": 0.0013,
+          "nmi_drop": 0.0225,
+          "drop_null_p95": 0.0086,
           "drop_p": 0.0
         },
         "decade": {
-          "nmi_baseline": 0.0205,
-          "nmi_residual": 0.0021,
-          "nmi_drop": 0.0184,
-          "drop_null_p95": 0.0095,
+          "nmi_baseline": 0.0212,
+          "nmi_residual": 0.002,
+          "nmi_drop": 0.0192,
+          "drop_null_p95": 0.0094,
           "drop_p": 0.0
         }
       }
     },
     "visual": {
-      "base_vs_res_ari": 0.5022,
-      "ari_null_p95": 0.0046,
+      "base_vs_res_ari": 0.4919,
+      "ari_null_p95": 0.0044,
       "ari_p": 0.0,
-      "base_vs_res_nmi": 0.3941,
-      "nmi_null_p95": 0.0026,
+      "base_vs_res_nmi": 0.3864,
+      "nmi_null_p95": 0.0028,
       "nmi_p": 0.0,
       "confound_reduction": {
         "primary_genre": {
-          "nmi_baseline": 0.0422,
-          "nmi_residual": 0.0023,
-          "nmi_drop": 0.0399,
-          "drop_null_p95": 0.0065,
+          "nmi_baseline": 0.0416,
+          "nmi_residual": 0.0027,
+          "nmi_drop": 0.0389,
+          "drop_null_p95": 0.0064,
           "drop_p": 0.0
         },
         "decade": {
-          "nmi_baseline": 0.0125,
-          "nmi_residual": 0.0016,
-          "nmi_drop": 0.0109,
-          "drop_null_p95": 0.0033,
+          "nmi_baseline": 0.0114,
+          "nmi_residual": 0.0015,
+          "nmi_drop": 0.0098,
+          "drop_null_p95": 0.0032,
           "drop_p": 0.0
         }
       }
     },
     "talk": {
-      "base_vs_res_ari": 0.5747,
-      "ari_null_p95": 0.0066,
+      "base_vs_res_ari": 0.5809,
+      "ari_null_p95": 0.0064,
       "ari_p": 0.0,
-      "base_vs_res_nmi": 0.4524,
-      "nmi_null_p95": 0.0029,
+      "base_vs_res_nmi": 0.4618,
+      "nmi_null_p95": 0.0032,
       "nmi_p": 0.0,
       "confound_reduction": {
         "primary_genre": {
-          "nmi_baseline": 0.0458,
-          "nmi_residual": 0.0022,
-          "nmi_drop": 0.0437,
-          "drop_null_p95": 0.0099,
+          "nmi_baseline": 0.042,
+          "nmi_residual": 0.001,
+          "nmi_drop": 0.041,
+          "drop_null_p95": 0.0103,
           "drop_p": 0.0
         },
         "decade": {
-          "nmi_baseline": 0.0079,
-          "nmi_residual": 0.0027,
-          "nmi_drop": 0.0052,
-          "drop_null_p95": 0.0047,
-          "drop_p": 0.032
+          "nmi_baseline": 0.0069,
+          "nmi_residual": 0.0022,
+          "nmi_drop": 0.0048,
+          "drop_null_p95": 0.0033,
+          "drop_p": 0.012
         }
       }
     }
+  },
+  "feature_groups": {
+    "views": [
+      {
+        "key": "all",
+        "name": "All",
+        "features": [
+          "n_shots",
+          "duration",
+          "cuts_per_min",
+          "shot_len_median",
+          "shot_len_cv",
+          "pace_q1",
+          "pace_q2",
+          "pace_q3",
+          "pace_q4",
+          "pace_accel",
+          "rms_mean_db",
+          "rms_dynamic_range",
+          "quiet_frac",
+          "onset_rate",
+          "centroid_mean",
+          "rms_q1",
+          "rms_q2",
+          "rms_q3",
+          "rms_q4",
+          "match_rate",
+          "story_mean",
+          "story_median",
+          "story_max",
+          "story_std",
+          "first_act_share",
+          "final_act_share",
+          "order_corr",
+          "dlg_words_per_shot",
+          "dlg_sentiment_mean",
+          "dlg_sentiment_std",
+          "dlg_neg_share",
+          "scale_width_mean",
+          "c_explosion_mean",
+          "c_gun_mean",
+          "c_fight_mean",
+          "c_chase_mean",
+          "c_running_mean",
+          "c_kiss_mean",
+          "c_crying_mean",
+          "c_scream_mean",
+          "c_laugh_mean",
+          "c_crowd_mean",
+          "c_night_mean",
+          "c_day_outdoor_mean",
+          "c_creature_mean",
+          "c_space_mean",
+          "c_water_mean",
+          "c_city_mean",
+          "c_interior_mean",
+          "c_text_card_mean",
+          "c_logo_mean",
+          "c_blood_mean",
+          "speech_share",
+          "words_per_min",
+          "lines_found",
+          "sync_rate",
+          "line_words",
+          "question_share",
+          "talk_front",
+          "talk_mood",
+          "quoted_share"
+        ],
+        "k": 2,
+        "silhouette": {
+          "base": 0.093,
+          "res": 0.095
+        }
+      },
+      {
+        "key": "pacing",
+        "name": "Pacing",
+        "features": [
+          "n_shots",
+          "duration",
+          "cuts_per_min",
+          "shot_len_median",
+          "shot_len_cv",
+          "pace_q1",
+          "pace_q2",
+          "pace_q3",
+          "pace_q4",
+          "pace_accel"
+        ],
+        "k": 2,
+        "silhouette": {
+          "base": 0.293,
+          "res": 0.25
+        }
+      },
+      {
+        "key": "audio",
+        "name": "Sound",
+        "features": [
+          "rms_mean_db",
+          "rms_dynamic_range",
+          "quiet_frac",
+          "onset_rate",
+          "centroid_mean",
+          "rms_q1",
+          "rms_q2",
+          "rms_q3",
+          "rms_q4"
+        ],
+        "k": 2,
+        "silhouette": {
+          "base": 0.253,
+          "res": 0.25
+        }
+      },
+      {
+        "key": "story",
+        "name": "Story",
+        "features": [
+          "match_rate",
+          "story_mean",
+          "story_median",
+          "story_max",
+          "story_std",
+          "first_act_share",
+          "final_act_share",
+          "order_corr"
+        ],
+        "k": 2,
+        "silhouette": {
+          "base": 0.234,
+          "res": 0.221
+        }
+      },
+      {
+        "key": "visual",
+        "name": "Visuals",
+        "features": [
+          "scale_width_mean",
+          "c_explosion_mean",
+          "c_gun_mean",
+          "c_fight_mean",
+          "c_chase_mean",
+          "c_running_mean",
+          "c_kiss_mean",
+          "c_crying_mean",
+          "c_scream_mean",
+          "c_laugh_mean",
+          "c_crowd_mean",
+          "c_night_mean",
+          "c_day_outdoor_mean",
+          "c_creature_mean",
+          "c_space_mean",
+          "c_water_mean",
+          "c_city_mean",
+          "c_interior_mean",
+          "c_text_card_mean",
+          "c_logo_mean",
+          "c_blood_mean"
+        ],
+        "k": 2,
+        "silhouette": {
+          "base": 0.222,
+          "res": 0.231
+        }
+      },
+      {
+        "key": "talk",
+        "name": "Dialogue",
+        "features": [
+          "speech_share",
+          "words_per_min",
+          "line_words",
+          "question_share",
+          "talk_front",
+          "talk_mood",
+          "quoted_share",
+          "sync_rate"
+        ],
+        "k": 2,
+        "silhouette": {
+          "base": 0.177,
+          "res": 0.162
+        },
+        "styles": {
+          "base": {
+            "0": "Sparse",
+            "1": "Dialogue-heavy"
+          },
+          "res": {
+            "0": "Dialogue-heavy",
+            "1": "Sparse"
+          }
+        },
+        "names_considered": [
+          "Dialogue",
+          "Talk",
+          "Spoken lines",
+          "Voice and lines"
+        ]
+      }
+    ],
+    "families": [
+      {
+        "key": "pacing",
+        "name": "Pacing",
+        "features": [
+          {
+            "key": "n_shots",
+            "label": "shots",
+            "desc": "number of shots in the trailer",
+            "family": "pacing",
+            "views": [
+              "all",
+              "pacing"
+            ]
+          },
+          {
+            "key": "duration",
+            "label": "length",
+            "desc": "trailer length in seconds",
+            "family": "pacing",
+            "views": [
+              "all",
+              "pacing"
+            ]
+          },
+          {
+            "key": "cuts_per_min",
+            "label": "cuts per minute",
+            "desc": "shots per minute over the whole trailer",
+            "family": "pacing",
+            "views": [
+              "all",
+              "pacing"
+            ]
+          },
+          {
+            "key": "shot_len_median",
+            "label": "typical shot length",
+            "desc": "median shot length in seconds",
+            "family": "pacing",
+            "views": [
+              "all",
+              "pacing"
+            ]
+          },
+          {
+            "key": "shot_len_cv",
+            "label": "shot length spread",
+            "desc": "how much shot lengths vary (spread divided by the average)",
+            "family": "pacing",
+            "views": [
+              "all",
+              "pacing"
+            ]
+          },
+          {
+            "key": "pace_q1",
+            "label": "cuts per minute, first quarter",
+            "desc": "shots per minute in the first quarter of the trailer",
+            "family": "pacing",
+            "views": [
+              "all",
+              "pacing"
+            ]
+          },
+          {
+            "key": "pace_q2",
+            "label": "cuts per minute, second quarter",
+            "desc": "shots per minute in the second quarter of the trailer",
+            "family": "pacing",
+            "views": [
+              "all",
+              "pacing"
+            ]
+          },
+          {
+            "key": "pace_q3",
+            "label": "cuts per minute, third quarter",
+            "desc": "shots per minute in the third quarter of the trailer",
+            "family": "pacing",
+            "views": [
+              "all",
+              "pacing"
+            ]
+          },
+          {
+            "key": "pace_q4",
+            "label": "cuts per minute, last quarter",
+            "desc": "shots per minute in the last quarter of the trailer",
+            "family": "pacing",
+            "views": [
+              "all",
+              "pacing"
+            ]
+          },
+          {
+            "key": "pace_accel",
+            "label": "speed-up",
+            "desc": "how shot length changes over the trailer; negative means shots get shorter toward the end",
+            "family": "pacing",
+            "views": [
+              "all",
+              "pacing"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "audio",
+        "name": "Sound",
+        "features": [
+          {
+            "key": "rms_mean_db",
+            "label": "average loudness",
+            "desc": "mean loudness in dB below the trailer's loudest moment (0 = loudest)",
+            "family": "audio",
+            "views": [
+              "all",
+              "audio"
+            ]
+          },
+          {
+            "key": "rms_dynamic_range",
+            "label": "loudness range",
+            "desc": "gap in dB between the loud and the quiet parts (95th minus 5th percentile)",
+            "family": "audio",
+            "views": [
+              "all",
+              "audio"
+            ]
+          },
+          {
+            "key": "quiet_frac",
+            "label": "quiet time",
+            "desc": "share of the trailer more than 40 dB below its loudest moment",
+            "family": "audio",
+            "views": [
+              "all",
+              "audio"
+            ]
+          },
+          {
+            "key": "onset_rate",
+            "label": "hits per minute",
+            "desc": "sound onsets (beats, hits, impacts) per minute",
+            "family": "audio",
+            "views": [
+              "all",
+              "audio"
+            ]
+          },
+          {
+            "key": "centroid_mean",
+            "label": "brightness",
+            "desc": "average spectral centroid in Hz; higher means a brighter, sharper sound",
+            "family": "audio",
+            "views": [
+              "all",
+              "audio"
+            ]
+          },
+          {
+            "key": "rms_q1",
+            "label": "loudness, first quarter",
+            "desc": "mean loudness (dB) in the first quarter of the trailer",
+            "family": "audio",
+            "views": [
+              "all",
+              "audio"
+            ]
+          },
+          {
+            "key": "rms_q2",
+            "label": "loudness, second quarter",
+            "desc": "mean loudness (dB) in the second quarter of the trailer",
+            "family": "audio",
+            "views": [
+              "all",
+              "audio"
+            ]
+          },
+          {
+            "key": "rms_q3",
+            "label": "loudness, third quarter",
+            "desc": "mean loudness (dB) in the third quarter of the trailer",
+            "family": "audio",
+            "views": [
+              "all",
+              "audio"
+            ]
+          },
+          {
+            "key": "rms_q4",
+            "label": "loudness, last quarter",
+            "desc": "mean loudness (dB) in the last quarter of the trailer",
+            "family": "audio",
+            "views": [
+              "all",
+              "audio"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "story",
+        "name": "Story",
+        "features": [
+          {
+            "key": "match_rate",
+            "label": "shots found in the film",
+            "desc": "share of trailer shots matched to a shot of the film",
+            "family": "story",
+            "views": [
+              "all",
+              "story"
+            ]
+          },
+          {
+            "key": "story_mean",
+            "label": "average story point",
+            "desc": "mean position in the film (0 = start, 1 = end) of the matched shots",
+            "family": "story",
+            "views": [
+              "all",
+              "story"
+            ]
+          },
+          {
+            "key": "story_median",
+            "label": "median story point",
+            "desc": "median position in the film of the matched shots",
+            "family": "story",
+            "views": [
+              "all",
+              "story"
+            ]
+          },
+          {
+            "key": "story_max",
+            "label": "deepest shot",
+            "desc": "latest point in the film the trailer shows",
+            "family": "story",
+            "views": [
+              "all",
+              "story"
+            ]
+          },
+          {
+            "key": "story_std",
+            "label": "story spread",
+            "desc": "how widely the matched shots range over the film",
+            "family": "story",
+            "views": [
+              "all",
+              "story"
+            ]
+          },
+          {
+            "key": "first_act_share",
+            "label": "first-quarter shots",
+            "desc": "share of matched shots from the film's first quarter",
+            "family": "story",
+            "views": [
+              "all",
+              "story"
+            ]
+          },
+          {
+            "key": "final_act_share",
+            "label": "last-quarter shots",
+            "desc": "share of matched shots from the film's last quarter",
+            "family": "story",
+            "views": [
+              "all",
+              "story"
+            ]
+          },
+          {
+            "key": "order_corr",
+            "label": "in film order",
+            "desc": "how closely the trailer keeps the film's order (-1 reversed, 1 same order)",
+            "family": "story",
+            "views": [
+              "all",
+              "story"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "visual",
+        "name": "Visuals",
+        "features": [
+          {
+            "key": "scale_width_mean",
+            "label": "shot width",
+            "desc": "how wide the framing is on average, from close-up to long shot",
+            "family": "visual",
+            "views": [
+              "all",
+              "visual"
+            ]
+          },
+          {
+            "key": "c_explosion_mean",
+            "label": "explosion",
+            "desc": "how much the shots look like \"an explosion with fire and smoke\" (CLIP, mean over shots)",
+            "family": "visual",
+            "views": [
+              "all",
+              "visual"
+            ]
+          },
+          {
+            "key": "c_gun_mean",
+            "label": "gun",
+            "desc": "how much the shots look like \"a person firing a gun\" (CLIP, mean over shots)",
+            "family": "visual",
+            "views": [
+              "all",
+              "visual"
+            ]
+          },
+          {
+            "key": "c_fight_mean",
+            "label": "fight",
+            "desc": "how much the shots look like \"people fighting\" (CLIP, mean over shots)",
+            "family": "visual",
+            "views": [
+              "all",
+              "visual"
+            ]
+          },
+          {
+            "key": "c_chase_mean",
+            "label": "chase",
+            "desc": "how much the shots look like \"a car chase\" (CLIP, mean over shots)",
+            "family": "visual",
+            "views": [
+              "all",
+              "visual"
+            ]
+          },
+          {
+            "key": "c_running_mean",
+            "label": "running",
+            "desc": "how much the shots look like \"a person running\" (CLIP, mean over shots)",
+            "family": "visual",
+            "views": [
+              "all",
+              "visual"
+            ]
+          },
+          {
+            "key": "c_kiss_mean",
+            "label": "kiss",
+            "desc": "how much the shots look like \"two people kissing\" (CLIP, mean over shots)",
+            "family": "visual",
+            "views": [
+              "all",
+              "visual"
+            ]
+          },
+          {
+            "key": "c_crying_mean",
+            "label": "crying",
+            "desc": "how much the shots look like \"a person crying\" (CLIP, mean over shots)",
+            "family": "visual",
+            "views": [
+              "all",
+              "visual"
+            ]
+          },
+          {
+            "key": "c_scream_mean",
+            "label": "scream",
+            "desc": "how much the shots look like \"a person screaming in fear\" (CLIP, mean over shots)",
+            "family": "visual",
+            "views": [
+              "all",
+              "visual"
+            ]
+          },
+          {
+            "key": "c_laugh_mean",
+            "label": "laugh",
+            "desc": "how much the shots look like \"a person laughing\" (CLIP, mean over shots)",
+            "family": "visual",
+            "views": [
+              "all",
+              "visual"
+            ]
+          },
+          {
+            "key": "c_crowd_mean",
+            "label": "crowd",
+            "desc": "how much the shots look like \"a large crowd of people\" (CLIP, mean over shots)",
+            "family": "visual",
+            "views": [
+              "all",
+              "visual"
+            ]
+          },
+          {
+            "key": "c_night_mean",
+            "label": "night",
+            "desc": "how much the shots look like \"a dark scene at night\" (CLIP, mean over shots)",
+            "family": "visual",
+            "views": [
+              "all",
+              "visual"
+            ]
+          },
+          {
+            "key": "c_day_outdoor_mean",
+            "label": "day outdoor",
+            "desc": "how much the shots look like \"a bright sunny outdoor scene\" (CLIP, mean over shots)",
+            "family": "visual",
+            "views": [
+              "all",
+              "visual"
+            ]
+          },
+          {
+            "key": "c_creature_mean",
+            "label": "creature",
+            "desc": "how much the shots look like \"a monster or creature\" (CLIP, mean over shots)",
+            "family": "visual",
+            "views": [
+              "all",
+              "visual"
+            ]
+          },
+          {
+            "key": "c_space_mean",
+            "label": "space",
+            "desc": "how much the shots look like \"a spaceship in outer space\" (CLIP, mean over shots)",
+            "family": "visual",
+            "views": [
+              "all",
+              "visual"
+            ]
+          },
+          {
+            "key": "c_water_mean",
+            "label": "water",
+            "desc": "how much the shots look like \"the ocean or water\" (CLIP, mean over shots)",
+            "family": "visual",
+            "views": [
+              "all",
+              "visual"
+            ]
+          },
+          {
+            "key": "c_city_mean",
+            "label": "city",
+            "desc": "how much the shots look like \"a city skyline\" (CLIP, mean over shots)",
+            "family": "visual",
+            "views": [
+              "all",
+              "visual"
+            ]
+          },
+          {
+            "key": "c_interior_mean",
+            "label": "interior",
+            "desc": "how much the shots look like \"people talking in a room\" (CLIP, mean over shots)",
+            "family": "visual",
+            "views": [
+              "all",
+              "visual"
+            ]
+          },
+          {
+            "key": "c_text_card_mean",
+            "label": "text card",
+            "desc": "how much the shots look like \"white text on a black screen\" (CLIP, mean over shots)",
+            "family": "visual",
+            "views": [
+              "all",
+              "visual"
+            ]
+          },
+          {
+            "key": "c_logo_mean",
+            "label": "logo",
+            "desc": "how much the shots look like \"a movie studio logo\" (CLIP, mean over shots)",
+            "family": "visual",
+            "views": [
+              "all",
+              "visual"
+            ]
+          },
+          {
+            "key": "c_blood_mean",
+            "label": "blood",
+            "desc": "how much the shots look like \"blood and violence\" (CLIP, mean over shots)",
+            "family": "visual",
+            "views": [
+              "all",
+              "visual"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "talk",
+        "name": "Dialogue",
+        "features": [
+          {
+            "key": "speech_share",
+            "label": "time with talking",
+            "desc": "share of the trailer with someone speaking (Whisper transcript)",
+            "family": "talk",
+            "views": [
+              "all",
+              "talk"
+            ]
+          },
+          {
+            "key": "words_per_min",
+            "label": "words per minute",
+            "desc": "spoken words per minute of trailer",
+            "family": "talk",
+            "views": [
+              "all",
+              "talk"
+            ]
+          },
+          {
+            "key": "line_words",
+            "label": "words per line",
+            "desc": "mean words per spoken line: long sentences or short punchy lines",
+            "family": "talk",
+            "views": [
+              "all",
+              "talk"
+            ]
+          },
+          {
+            "key": "question_share",
+            "label": "questions",
+            "desc": "share of spoken lines that are questions",
+            "family": "talk",
+            "views": [
+              "all",
+              "talk"
+            ]
+          },
+          {
+            "key": "talk_front",
+            "label": "talk in the first half",
+            "desc": "share of the talking that happens in the trailer's first half",
+            "family": "talk",
+            "views": [
+              "all",
+              "talk"
+            ]
+          },
+          {
+            "key": "talk_mood",
+            "label": "mood of the words",
+            "desc": "average mood of the spoken lines, -1 grim to +1 upbeat (English trailers only)",
+            "family": "talk",
+            "views": [
+              "all",
+              "talk"
+            ]
+          },
+          {
+            "key": "quoted_share",
+            "label": "lines from the film",
+            "desc": "share of spoken lines found in the film's subtitles; the rest are new lines (narration, voice-over, other takes); blank when the film has no subtitles",
+            "family": "talk",
+            "views": [
+              "all",
+              "talk"
+            ]
+          },
+          {
+            "key": "sync_rate",
+            "label": "lines over their own scene",
+            "desc": "of the lines from the film, the share heard over a shot from the same scene (within 30 s) rather than laid over other footage",
+            "family": "talk",
+            "views": [
+              "all",
+              "talk"
+            ]
+          },
+          {
+            "key": "lines_found",
+            "label": "lines from the film (All)",
+            "desc": "as \"lines from the film\", but 0 when the film has no subtitles",
+            "family": "talk",
+            "views": [
+              "all"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "film_dialogue",
+        "name": "Film dialogue",
+        "features": [
+          {
+            "key": "dlg_words_per_shot",
+            "label": "film words per shot",
+            "desc": "subtitle words in the film under the shots the trailer uses, per shot (blank when the film has no subtitles)",
+            "family": "film_dialogue",
+            "views": [
+              "all"
+            ]
+          },
+          {
+            "key": "dlg_sentiment_mean",
+            "label": "film dialogue mood",
+            "desc": "average mood of that film dialogue, -1 grim to +1 upbeat",
+            "family": "film_dialogue",
+            "views": [
+              "all"
+            ]
+          },
+          {
+            "key": "dlg_sentiment_std",
+            "label": "film dialogue mood spread",
+            "desc": "how much the mood of that film dialogue varies",
+            "family": "film_dialogue",
+            "views": [
+              "all"
+            ]
+          },
+          {
+            "key": "dlg_neg_share",
+            "label": "negative film dialogue",
+            "desc": "share of those shots whose dialogue reads negative",
+            "family": "film_dialogue",
+            "views": [
+              "all"
+            ]
+          }
+        ]
+      }
+    ]
   }
 }

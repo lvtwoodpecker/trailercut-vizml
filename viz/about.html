@@ -45,20 +45,18 @@
       </figure>
       <div class="intro-cols">
         <div class="intro-main">
-          <h2 id="intro-h" class="headline">Every trailer is a pile of decisions.</h2>
+          <h2 id="intro-h" class="headline">Ever wonder how a two hour film becomes a two minute trailer?</h2>
           <p id="kicker"><b>What Makes the Cut?</b> is an interactive look at how movie trailers are assembled, by
             Cedric Lam and Estee Ng for Data Visualization for Machine Learning at NYU.</p>
-          <p class="ask">Somebody sat through a two-hour film, around 1,400 shots, and kept about 70 of them. The
-            other 1,300 never stood a chance. We ask <b>which shots make the cut, and why</b>: the ending, the
-            explosions, the close-ups, or the best lines? And do trailers fall into a few distinct styles, or does it
-            all come down to genre and era?</p>
+          <p class="ask">Somebody sat through a film with around 1,400 shots and kept about 70 of them. Doesn't sound
+            like an easy job. We ask <b>which shots make the cut, and why</b>: the ending, the explosions, the
+            close-ups, or the best one-liners? And do trailers fall into a few distinct styles, or does it all come
+            down to genre and era?</p>
         </div>
         <div class="intro-why">
-          <h3>Why it matters</h3>
-          <p>Trailer editors still pick these shots by hand, out of hours of footage. Knowing what tends to make
-            the cut is a first step toward tools that suggest shots.</p>
-          <p>And because we have trailers from the 1940s to the 2010s, it's also a record of how trailer cutting
-            changed.</p>
+          <h3>Why should someone care?</h3>
+          <p>Trailer editors manually pick these shots out of hours of footage. Knowing what tends to make the cut is a first step toward better tools that suggest shots.</p>
+          <p>And just because we can, why not look into how trailer cutting changed over the years, and what shared characteristics they might have!</p>
         </div>
       </div>
     </section>
@@ -66,51 +64,44 @@
     <!-- the whole project in one picture, left to right; each stage is a tab that opens its detail below -->
     <section class="card flow" id="flow" aria-labelledby="flow-h">
       <div class="flow-head">
-        <h2 id="flow-h">Two models, one after the other</h2>
-        <p id="flow-h-sub" class="sub">Model 1 finds every trailer shot inside its film (CLIP embeddings). Model 2
-          guesses which film shots the trailer will use (LightGBM). Then the fun part: we crack open model 2 to see
-          what it had to learn.</p>
+        <h2 id="flow-h">The pipeline</h2>
+        <p id="flow-h-sub" class="sub">The Shot-matching Model (CLIP embeddings) finds every trailer shot inside its film. The Shot-selection Model (LightGBM) ranks a film's shots by how likely the trailer is to use them. Then we graph it all out to see what the models learned.</p>
       </div>
       <ol class="flow-row">
         <li><a class="stage" id="tab-0" href="#step-0">
             <span class="stage-k">The data</span>
             <span class="stage-rail" aria-hidden="true"></span>
             <span class="stage-num" data-to="1080" data-dp="0" data-unit=" films">1,080 films</span>
-            <span class="stage-lbl">1.57 million film shots, 1939 to 2018</span>
+            <span class="stage-lbl">1.58 million film shots, 1939 to 2018</span>
             <span class="stage-viz" id="fv-0"></span>
-            <span class="stage-note viz-note">films per year</span>
           </a></li>
         <li><a class="stage" id="tab-1" href="#step-1">
-            <span class="stage-k">Model 1, matching</span>
+            <span class="stage-k">Shot-matching Model</span>
             <span class="stage-rail" aria-hidden="true"></span>
             <span class="stage-num" data-to="91" data-dp="0" data-unit="%">91%</span>
             <span class="stage-lbl">of a typical trailer's shots found in the film</span>
             <span class="stage-viz" id="fv-1"></span>
-            <span class="stage-note viz-note">of every 100 trailer shots</span>
           </a></li>
         <li><a class="stage" id="tab-2" href="#step-2">
-            <span class="stage-k">The cut</span>
+            <span class="stage-k">Feature engineering</span>
             <span class="stage-rail" aria-hidden="true"></span>
-            <span class="stage-num" data-to="20" data-dp="0" data-pre="About 1 in ">About 1 in 20</span>
-            <span class="stage-lbl">film shots make the trailer</span>
+            <span class="stage-num" id="fnum-2" data-to="160" data-dp="0" data-unit=" features">160 features</span>
+            <span class="stage-lbl">99 per film shot, 61 per trailer</span>
             <span class="stage-viz" id="fv-2"></span>
-            <span class="stage-note">so a random guess is right about 5% of the time</span>
           </a></li>
         <li><a class="stage" id="tab-3" href="#step-3">
-            <span class="stage-k">Model 2, prediction</span>
+            <span class="stage-k">Shot-selection Model</span>
             <span class="stage-rail" aria-hidden="true"></span>
-            <span class="stage-num" data-to="15" data-dp="0" data-unit="%">15%</span>
-            <span class="stage-lbl">of the model's picks really are trailer shots</span>
+            <span class="stage-lbl"><b>15%</b> of the model's picks really are trailer shots, about 2.8x a random
+              guess</span>
             <span class="stage-viz" id="fv-3"></span>
-            <span class="stage-note">about 2.8x a random guess (5.4%)</span>
           </a></li>
         <li><a class="stage" id="tab-4" href="#step-4">
-            <span class="stage-k">What it learned</span>
+            <span class="stage-k">What makes the cut?</span>
             <span class="stage-rail" aria-hidden="true"></span>
-            <span class="stage-num" id="fnum-4">1.5x</span>
-            <span class="stage-lbl">as often as average: shots from the start of the film</span>
+            <span class="stage-lbl">Shots from the start of the film get picked <b id="fnum-4">1.5x</b> as often as
+              average</span>
             <span class="stage-viz" id="fv-4"></span>
-            <span class="stage-note" id="fn-4">opening shots get picked most</span>
           </a></li>
       </ol>
 
@@ -118,14 +109,18 @@
       <div class="panels" id="how">
         <article class="step" id="step-0" aria-labelledby="tab-0">
           <div class="step-text">
-            <h3>Films and trailers</h3>
-            <p>1,080 MovieNet films (1939 to 2018), each paired with a YouTube trailer. MovieNet hands us every film
-              already cut into shots, with 3 keyframes per shot: <b>1.57 million</b> film shots. No video, no sound.
-              Just stills!</p>
-            <p>The trailers we cut ourselves, with TransNetV2 (a model that finds the cuts), and keep 3 keyframes per
-              shot the same way.</p>
-            <p>Each trailer is MovieNet's own link when it still works and is the real thing (about 4 in 10).
-              Otherwise it's one we found by search and kept only if its shots match the film.</p>
+            <h3>The Data</h3>
+            <p>1,080 films from 1939 to 2018, each paired with its trailer. MovieNet, the dataset we used, cuts each movie shot into 3 stills. No video, no sound. Just stills!</p>
+            <ul class="sources">
+              <li>
+                <svg class="src-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>
+                <span><b>MovieNet</b> 1.58 million film shots, their stills and subtitles</span>
+              </li>
+              <li>
+                <svg class="src-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path class="fill" d="M10 9l5 3-5 3z"/></svg>
+                <span><b>YouTube</b> one trailer per film. MovieNet's links covered<br>455. We added and replaced 625 ourselves.</span>
+              </li>
+            </ul>
           </div>
           <figure class="step-fig">
             <div class="fig" id="fig-0"></div>
@@ -134,16 +129,13 @@
 
         <article class="step" id="step-1" aria-labelledby="tab-1">
           <div class="step-text">
-            <h3>Model 1, matching: find every trailer shot in its film</h3>
+            <h3>Shot-matching Model</h3>
             <p>A trailer doesn't come with a list saying "this shot is from minute 47". So we build that list.</p>
-            <p>CLIP (ViT-B/32) turns every keyframe into an embedding, a vector where look-alike pictures land close
-              together. Each trailer shot gets scored against every film shot by cosine similarity. Closest film shot
-              wins.</p>
-            <p>Winning isn't enough, though: the score has to clear <b>0.515</b>. Below that it's "no match" (title
-              cards, text, footage cut from the final film). We tuned that cutoff on hand-labeled shots, by best
-              F1.</p>
-            <p>How good is it? <b>87 to 89%</b> of matches are right, depending on which of us did the labels (we
-              agree with each other at kappa 0.81). A typical trailer gets <b>91%</b> of its shots matched.</p>
+            <p>CLIP (ViT-B/32) turns every keyframe into an embedding where similarly looking pictures/sounds are close together. Each trailer shot is mapped to every shot of its film, by cosine similarity. Closest film shot wins, if it clears the cutoff.</p><p><b>91%</b> of a typical trailer's shots match one from its film!</p>
+            <figure class="scores">
+              <div class="scores-fig" id="fig-scores"></div>
+              <figcaption></figcaption>
+            </figure>
           </div>
           <figure class="step-fig">
             <div class="fig" id="fig-1"></div>
@@ -151,69 +143,75 @@
           </figure>
         </article>
 
-        <article class="step" id="step-2" aria-labelledby="tab-2">
+        <article class="step step-pipe" id="step-2" aria-labelledby="tab-2">
           <div class="step-text">
-            <h3>Which film shots made the cut</h3>
-            <p>Flip it around and every film shot gets a label: in the trailer, or not. Only <b>4.6%</b> are. Very
-              imbalanced. Very fun.</p>
-            <p>That's the bar to beat: pick shots at random and about 5% of your picks land.</p>
-            <p>Each shot becomes a row of features you can read: where it sits in the film, how long it lasts,
-              whether someone is talking (from the subtitles), and what's in it. That last one is zero-shot CLIP: we
-              compare each shot to text prompts like "an explosion with fire and smoke", for 20 content tags and 5
-              shot scales.</p>
-            <p>Plus the raw CLIP embedding, squashed to 64 numbers with PCA, for whatever the tags miss.</p>
+            <h3>Feature engineering: 160 features, 99 per film shot and 61 per trailer</h3>
+            <p>Shot-selection Model: <b>99</b> features per film shot, to rank every shot.<br>
+              TrailerScope: <b>61</b> features per trailer, to map trailer styles.</p>
+            <p></p>
           </div>
-          <figure class="step-fig">
+          <figure class="step-fig pipe" id="pipe">
             <div class="fig" id="fig-2"></div>
-            <figcaption id="cap-2"></figcaption>
+            <figcaption></figcaption>
           </figure>
+          <div class="feat-sums">
+            <p class="feat-t"><span class="feat-bar" aria-hidden="true"><i style="--n:10"></i><i style="--n:21"></i><i
+                  style="--n:9"></i><i style="--n:13"></i><i style="--n:8"></i></span><b>Per trailer (61 features):</b>
+              pacing, visuals, sound, dialogue and story, summed up over the whole trailer.</p>
+            <p class="feat-s"><span class="feat-bar" aria-hidden="true"><i style="--n:3"></i><i style="--n:4"></i><i
+                  style="--n:6"></i><i style="--n:20"></i><i style="--n:2"></i><i style="--n:64"></i></span><b>Per film shot (99 features):</b> location on the film's timeline, dialogue, length, what's on screen (CLIP tags), editing style, and a 64-feature CLIP embedding.</p>
+            <p class="feat-end">Want to learn more about our features? <a href="features.html" target="_blank" rel="noopener">Click here</a>.</p>
+          </div>
         </article>
 
-        <article class="step" id="step-3" aria-labelledby="tab-3">
+        <article class="step step-model" id="step-3" aria-labelledby="tab-3">
           <div class="step-text">
-            <h3>Model 2, prediction: can a model pick them?</h3>
-            <p>Now we play editor. LightGBM (gradient-boosted trees) learns from those rows.</p>
-            <p>Cross-validation is 5-fold and grouped by film, so a film is never in its own training set. Every shot
-              gets an out-of-fold score.</p>
-            <p>Scoring: for each film, take the top k shots, where k is how many the trailer really used. That's
-              precision at trailer length (with k fixed, it's also recall and F1).</p>
-            <p>Out of fold, <b>15.0%</b> of picks made the trailer, against 5.4% for random: about <b>2.8x</b>. On 217
-              films we locked away until the very end, <b>14.5%</b> vs 5.1%.</p>
-            <p>Is 15% good? Honestly, we hoped for more. But published models that watch the full video land around
-              18% on the same exact-match score. We have three stills per shot. We'll take it.</p>
+            <h3>Shot-selection Model</h3>
+            <p>The Shot-selection Model is LightGBM, a gradient-boosted tree model that scores every shot of a film based on its 99 features, predicting the likelihood of it appearing in the trailer.</p><p>The model then picks its top k shots, k being how many the real trailer used, and we check how many of them actually made the cut. Only <b>15%</b> are (random picks land 5.4% of the time). Doesn't look that big, but published models that get to watch the full films can only get about 18%. We get three stills per shot. We'll take it.</p><p>It's a much harder prediction task than you'd expect!</p>
+            <p></p>
           </div>
           <figure class="step-fig">
             <div class="fig" id="fig-3"></div>
             <figcaption>Out of fold, all 1,080 films. The dashed line is where published models land.</figcaption>
           </figure>
+          <ul class="tiles">
+            <li>
+              <h4>The label</h4>
+              <div class="tile-fig" id="tile-label"></div>
+              <p></p>
+            </li>
+            <li>
+              <h4>99 inputs per shot</h4>
+              <div class="tile-fig" id="tile-inputs"></div>
+              <p>From step 3: position, dialogue, shot size, content tags and editing you can read, plus 64 CLIP
+                components. <a href="features.html#shot-features" target="_blank" rel="noopener">The groups</a></p>
+            </li>
+            <li>
+              <h4>Folds split by film</h4>
+              <div class="tile-fig" id="tile-folds"></div>
+              <p>5-fold cross-validation, grouped by film.</p>
+            </li>
+            <li>
+              <h4>Scored at trailer length</h4>
+              <div class="tile-fig" id="tile-topk"></div>
+              <p>Take top k, where k is how many shots the real trailer used. Hits over k is the score.</p>
+            </li>
+          </ul>
         </article>
 
         <article class="step step-wide" id="step-4" aria-labelledby="tab-4">
           <div class="step-text">
-            <h3>What it learned</h3>
-            <p>The score was never the point. What the model leans on is, because that's what trailer shots have in
-              common.</p>
-            <p>Shots from the start of the film make the trailer <b id="learn-x">1.5x</b> as often as average! It
-              slides downhill from there, with a little bump for the very last shots. Wide shots get picked more
-              often, close-ups less.</p>
-            <p>To read the model itself, SHAP splits each shot's score into pushes from each feature. And an EBM, a
-              glass-box twin you can read one curve per feature, draws the Findings curves (it gets 12.8% instead of
-              15.0%). <a href="findings.html">See all the findings</a></p>
+            <h3>So, what makes the cut?</h3>
+            <p>Shots from the start of the film make the trailer <b id="learn-x">1.5 times</b> more often than average! Wide shots get picked more, close-ups less. <a href="findings.html">Explore more findings</a>.</p>
+            <p>Next, we look at all trailers through TrailerScope, a tool that maps out the nearest neighbors of each film. In terms of pacing, The Godfather Part II and Dances with Wolves are next door neighbors (both about 29 cuts a minute), but by dialogue they're far apart! The Godfather's trailer is 50% talking, Dances with Wolves' only 9%.</p><p>Fight Club and Black Swan, mapped by cuts, are neighbors too, but if you change the grouping to dialogue, Black Swan and Fight Club are basically on different continents, as it spends three times as long in near silence.</p>
           </div>
-          <figure class="step-fig">
-            <div class="fig learnfig" id="fig-4a"></div>
-          </figure>
-          <div class="step-text styles-text">
-            <h4>And trailers come in styles</h4>
-            <p>No prediction here, more of a sorting hat. Each trailer gets measured on pacing, sound, dialogue and
-              which parts of the story it shows. k-means groups the ones that are alike, and UMAP flattens them into
-              a map.</p>
-            <p>Fast-cut went from 10% of 1970s trailers to 78% of 2010s ones. <a href="trailerScope.html">Explore
-                TrailerScope</a></p>
-          </div>
-          <figure class="step-fig styles-fig">
+          <div class="triplet">
+            <div class="fig" id="fig-4a"></div>
             <div class="fig" id="fig-4"></div>
-          </figure>
+          </div>
+          <div class="more">
+            <p><a href="trailerScope.html">Explore TrailerScope</a></p>
+          </div>
         </article>
       </div>
 
@@ -237,12 +235,11 @@
           <a href="https://arxiv.org/abs/2112.02500">recognizing characters</a>.</p>
         <p>We only have access to three small still frames per shot, instead of the films themselves,
           presumably for copyright reasons.</p>
-        <p>MovieNet's trailer links needed work, so we expanded and cleaned them up: from the 293 films we started
-          with to 1,080. Dead links, dubs, scene clips and foreign uploads with burned-in subtitles were swapped for
-          the original trailer, found by search and kept only if its shots really match the film.</p>
+        <p>MovieNet's trailer links needed work, so we expanded and cleaned them up, from 293 trailer links the original dataset to 1,080 in our project. Dead links, dubs, scene clips, and uploads with burned-in subtitles were swapped for the original trailer, to the best of our abilities.</p>
         <p>The matches are out as <a href="https://huggingface.co/datasets/lvtwoodpecker/movienet-trailer-match">a
             dataset on Hugging Face</a>: links and annotations only, no video.</p>
-        <p>We're not building a trailer machine. We're after an explanation you can look at.</p>
+        <p>Learn more about our features here: <a href="features.html" target="_blank" rel="noopener">the feature appendix</a>.</p>
+        <p></p>
       </section>
 
       <section class="card">
@@ -251,21 +248,15 @@
         <dl class="limits">
           <div>
             <dt>Not Causal!</dt>
-            <dd>Explosion shots show up in trailers 53% more often than the average, but that doesn't mean adding
-              an explosion gets a shot into the trailer. Don't overdo it!</dd>
+            <dd>Explosion shots show up in trailers 53% more often than the average, but that doesn't mean if you have to put in an explosion when cutting a trailer!</dd>
           </div>
           <div>
             <dt>Matching isn't perfect.</dt>
-            <dd>Against our hand labels, 11 to 13 of every 100 matches are wrong: a look-alike shot, or footage
-              that isn't in the film.</dd>
-          </div>
-          <div>
-            <dt>The model misses a lot.</dt>
-            <dd>It beats random picks by a wide margin, and 85 of every 100 of its picks are still wrong.</dd>
+            <dd>Against our hand labels, 11 to 13 of every 100 matches are wrong. Most of these were because trailers use footage that aren't in the film, or custom title cards.</dd>
           </div>
           <div>
             <dt>No movies after 2018.</dt>
-            <dd>The set leans toward well-known films.</dd>
+            <dd>The set skews toward relatively well-known, older films.</dd>
           </div>
         </dl>
       </section>
@@ -290,6 +281,7 @@
     </div> -->
 
   </main>
+  <div id="tip"></div>
   <script src="js/about.js"></script>
   <script src="js/toggle-system.js"></script>
 </body>

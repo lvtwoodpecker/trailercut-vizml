@@ -22,117 +22,133 @@
 <body>
     <main>
         <header>
-            <div class="page-header">
-                <h1>TrailerScope</h1>
-                <p class="lede">Each dot is one trailer. Similar trailers sit close together, and the colors split them into two styles. Click a dot to see that trailer, or a name in the legend to see its group.</p>
+            <div class="page-header scope-head">
+                <h1 class="scope-title">
+                    <!-- the mark: a viewfinder over trailers of both styles, one picked (orange); colors follow the theme -->
+                    <svg class="scope-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                        <path d="M3 10.5V6a3 3 0 0 1 3-3h4.5M21.5 3H26a3 3 0 0 1 3 3v4.5M29 21.5V26a3 3 0 0 1-3 3h-4.5M10.5 29H6a3 3 0 0 1-3-3v-4.5"
+                            stroke="var(--ink)" stroke-width="2.25" stroke-linecap="round" />
+                        <circle cx="10.5" cy="11.5" r="3" fill="var(--c1)" />
+                        <circle cx="11.5" cy="20.5" r="3" fill="var(--c1)" />
+                        <circle cx="21" cy="11" r="3" fill="var(--c2)" />
+                        <circle cx="21.5" cy="20.5" r="3" fill="var(--c2)" />
+                        <circle cx="16.25" cy="16" r="2.5" fill="var(--used)" />
+                    </svg>
+                    TrailerScope
+                </h1>
+                <button type="button" id="howto-btn" class="howto-btn" popovertarget="howto">How to use</button>
             </div>
-            <details class="scope-inputs">
-                <summary>What goes in</summary>
-                <div class="inputs-body">
-                    <p class="inputs-lead">MovieNet gives us three still frames per film shot and the film's subtitles.
-                        For each trailer we have the video and its audio. From those, every trailer becomes 56 numbers in
-                        five groups, each rescaled to the same spread so no single number dominates. Each view uses one
-                        group (All uses all five, Dialogue just two). A dot's place and color come from these numbers
-                        only, never from genre or year.</p>
-                    <dl class="inputs-grid">
-                        <div>
-                            <dt>Pacing <span>10</span></dt>
-                            <dd>Number of shots and length, cuts per minute, typical shot length and how much it varies,
-                                the cut rate in each quarter, and whether shots get shorter toward the end.</dd>
-                        </div>
-                        <div>
-                            <dt>Sound <span>9</span></dt>
-                            <dd>How loud overall and in each quarter, the gap between loud and quiet, time spent quiet,
-                                hits and beats per minute, and how bright the sound is.</dd>
-                        </div>
-                        <div>
-                            <dt>Story <span>8</span></dt>
-                            <dd>How much of the trailer we found in the film, which part of the film it comes from
-                                (average, middle, latest, spread), the share from the first and last quarter, and whether
-                                it keeps the film's order.</dd>
-                        </div>
-                        <div>
-                            <dt>Visuals <span>21</span></dt>
-                            <dd>How wide the shots are, and how much they look like 20 scenes an image model checks for:
-                                explosions, guns, fights, chases, running, kisses, crying, screams, laughs, crowds, night,
-                                sunny outdoors, creatures, space, water, city, interiors, title cards, logos and blood.</dd>
-                        </div>
-                        <div>
-                            <dt>Dialogue <span>8</span></dt>
-                            <dd>Time with someone talking and words per minute (the Dialogue view uses just these two),
-                                how many spoken lines we found in the subtitles and how often they play over their own
-                                scene, subtitle words per shot, and the mood of those lines.</dd>
-                        </div>
-                    </dl>
-                </div>
-            </details>
         </header>
 
+        <!-- the how-to: a small native popover under the title (Esc or a click outside closes it), centered where the
+             browser can't anchor it. A lead line, then one row each for reading, clicking and zooming. Numbers are
+             plain text so the copy editor can change every sentence. The toggles have their own "?" notes. -->
+        <div id="howto" class="howto" popover>
+            <h2>How to use TrailerScope</h2>
+            <p class="howto-lead">Every trailer is a dot. TrailerScope lays out all 1,080 by how they're cut, how they
+                sound, how they tell their story, how they look, and how they talk.</p>
+            <ul class="howto-steps">
+                <li>
+                    <svg class="howto-icon" viewBox="0 0 16 16" aria-hidden="true">
+                        <circle cx="3.8" cy="10.8" r="2.5" fill="var(--c1)" />
+                        <circle cx="8.8" cy="12.4" r="2.5" fill="var(--c1)" />
+                        <circle cx="12.2" cy="4.2" r="2.5" fill="var(--c2)" />
+                    </svg>
+                    <p>Close dots are similar trailers. UMAP puts each trailer next to its 15 most similar ones, so it
+                        keeps neighbors, not distances: how far apart two clumps sit doesn't mean much.</p>
+                </li>
+                <li>
+                    <svg class="howto-icon" viewBox="0 0 16 16" aria-hidden="true">
+                        <circle cx="4" cy="4" r="2.6" fill="var(--used)" />
+                        <path d="M6.8 6.8v8l2.2-2.1 1.5 3.2 1.6-.75-1.5-3.2h3.1z" fill="var(--ink-2)" />
+                    </svg>
+                    <p>Click a dot to open that trailer, or a style in the legend to see what defines it. Cmd/Ctrl+click
+                        a few to pin them, then switch maps to follow them.</p>
+                </li>
+                <li>
+                    <svg class="howto-icon" viewBox="0 0 16 16" fill="none" stroke="var(--ink-2)" stroke-width="1.6"
+                        stroke-linecap="round" aria-hidden="true">
+                        <circle cx="6.8" cy="6.8" r="5" />
+                        <path d="M10.6 10.6 14.6 14.6M6.8 4.6v4.4M4.6 6.8H9" />
+                    </svg>
+                    <p>Pinch or Ctrl+scroll to zoom, drag to pan. Every feature, and where it comes from:
+                        <a href="features.html#trailer-features" target="_blank" rel="noopener">feature appendix</a>.</p>
+                </li>
+            </ul>
+        </div>
+
+        <!-- controls in reading order: the layout (UMAP on), the group, how it's colored, filters, reset -->
         <div id="controls">
-            <div class="control-group">
-                <label style="display: flex; align-items: center; gap: 5px;">
-                    Map
-                </label>
-                <select id="map-mode-select" autocomplete="off">
-                    <option value="fixed">Same map (recolor)</option>
-                    <option value="remap">New map (remap)</option>
-                </select>
-            </div>
-            <div class="control-group">
-                <label style="display: flex; align-items: center; gap: 5px;">
-                    Features
-                </label>
-                <select id="modality-select" autocomplete="off">
-                    <option value="all">All</option>
-                    <option value="pacing">Pacing</option>
-                    <option value="audio">Sound</option>
-                    <option value="story">Story</option>
-                    <option value="visual">Visuals</option>
-                    <option value="talk">Dialogue density</option>
-                </select>
-            </div>
-            <div class="control-group">
-                <label>&nbsp;</label>
-                <button id="map-help-btn" type="button" popovertarget="map-help">How to read the map</button>
-            </div>
-            <div id="map-help" popover>
-                <h2>How to read the map</h2>
-                <p><b>Place.</b> UMAP squeezes each trailer's numbers (56 for All) down to 2 while keeping
-                    neighbors together. Close dots are similar trailers. The axes have no units, and long distances
-                    and the cloud's shape mean little; only who sits next to whom counts.</p>
-                <p><b>Colors.</b> k-means (split into k groups around k centers) runs on the chosen numbers, not
-                    on this picture, with k = 2 in every view. The split is weak. Silhouette (how clean a split is, 0
-                    to 1) is 0.10 for All, 0.22 to 0.29 for the single sets and 0.48 for Dialogue, and a density check
-                    (HDBSCAN) finds no real clumps outside Dialogue. So the two styles are the two ends of a spectrum,
-                    and dots near the border are close calls.</p>
-                <p><b>Same map or new map.</b> Same map keeps every dot where All puts it and only recolors, so
-                    you see where, say, fast-cut trailers fall in the overall picture. New map runs UMAP again on just
-                    the chosen features. A trailer moves because its pacing neighbors aren't its sound neighbors:
-                    Cmd/Ctrl+click a few dots, then change Features to follow them.</p>
+            <div class="control-set">
+                <div class="control-group positions-group">
+                    <div class="control-label">
+                        <label for="map-mode-select">UMAP on</label>
+                        <button type="button" class="hint-btn" popovertarget="hint-umap" aria-label="About UMAP on">?</button>
+                    </div>
+                    <select id="map-mode-select" autocomplete="off">
+                        <option value="fixed">All features</option>
+                        <option value="remap">This group only</option>
+                    </select>
+                    <div id="hint-umap" class="hint" popover>
+                        <p><i>All features:</i> one shared map built from all <span data-fill="total">61</span> features.
+                            Changing the feature group only recolors the dots; they stay put.</p>
+                        <p><i>This group only:</i> a new map built from just that group's features, so the dots move and<br>trailers that are alike on, say, pacing end up together.</p>
+                    </div>
+                </div>
+                <div class="control-group modality-group">
+                    <div class="control-label">
+                        <label for="modality-select">Feature group</label>
+                        <button type="button" class="hint-btn" popovertarget="hint-group" aria-label="About Feature group">?</button>
+                    </div>
+                    <select id="modality-select" autocomplete="off">
+                        <option value="all">All</option>
+                        <option value="pacing">Pacing</option>
+                        <option value="audio">Sound</option>
+                        <option value="story">Story</option>
+                        <option value="visual">Visuals</option>
+                        <option value="talk">Dialogue</option>
+                    </select>
+                    <div id="hint-group" class="hint" popover>
+                        <p>Which features the colors come from. With <i>This group only</i>, the dots too. The line
+                            under the legend lists them.</p>
+                    </div>
+                </div>
             </div>
 
-            <div class="control-group">
-                <label for="color-by-select">Color</label>
-                <select id="color-by-select" autocomplete="off">
-                    <option value="cluster">Style</option>
-                    <option value="decade">Decade</option>
-                </select>
+            <div class="control-set">
+                <div class="control-group color-group">
+                    <div class="control-label">
+                        <label for="color-by-select">Color</label>
+                        <button type="button" class="hint-btn" popovertarget="hint-color" aria-label="About Color">?</button>
+                    </div>
+                    <select id="color-by-select" autocomplete="off">
+                        <option value="cluster">Style</option>
+                        <option value="decade">Decade</option>
+                    </select>
+                    <div id="hint-color" class="hint" popover>
+                        <p><i>Style:</i> k-means with k&nbsp;=&nbsp;2 on the chosen features. The split is weak
+                            (silhouette <span data-fill="sil-range">0.09 to 0.29</span>), so the two styles are ends of a
+                            spectrum, not islands.</p>
+                        <p><i>Decade:</i> release decade.</p>
+                    </div>
+                </div>
             </div>
 
-            <div class="control-group">
-                <label for="genre-select">Genre</label>
-                <select id="genre-select" autocomplete="off">
-                    <option value="all">All</option>
-                </select>
+            <div class="control-set">
+                <div class="control-group">
+                    <label for="genre-select">Genre</label>
+                    <select id="genre-select" autocomplete="off">
+                        <option value="all">All</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="search-input">Search</label>
+                    <input type="text" id="search-input" placeholder="Movie title">
+                </div>
             </div>
 
-            <div class="control-group">
-                <label for="search-input">Search</label>
-                <input type="text" id="search-input" placeholder="Movie title">
-            </div>
-
-            <div class="control-group" style="margin-left: auto;">
-                <label>&nbsp;</label>
+            <div class="control-group reset-group">
+                <label aria-hidden="true">&nbsp;</label>
                 <button id="reset-btn" type="button">Reset</button>
             </div>
         </div>
@@ -144,24 +160,15 @@
                         style="display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
                         <div>
                             <div id="legend-items" class="legend-items" style="margin: 0;"></div>
+                            <!-- what the current group is made of: scopeFeatures.js writes each span, trailerScope.js
+                                 shows the one for the current group -->
                             <p id="view-note" class="view-note">
-                                <span data-view="all"><b>All</b> (56 numbers) uses every feature at once, so close dots
-                                    are trailers alike overall, not on every count.</span>
-                                <span data-view="pacing" hidden><b>Pacing</b> (10 numbers): cuts per minute, shot lengths,
-                                    and whether the cutting speeds up toward the end.</span>
-                                <span data-view="audio" hidden><b>Sound</b> (9 numbers): how loud, how often it drops to
-                                    quiet, how wide the swings are, and how many hits and beats.</span>
-                                <span data-view="story" hidden><b>Story</b> (8 numbers): how much of the trailer comes from
-                                    the film, from which part, and in what order.</span>
-                                <span data-view="visual" hidden><b>Visuals</b> (21 numbers): what is on screen (guns,
-                                    chases, kisses, crowds, night) and how wide the shots are.</span>
-                                <span data-view="talk" hidden><b>Dialogue</b> is just 2 numbers: how much of the trailer
-                                    has someone talking, and words per minute. So its new map is close to plotting those
-                                    two directly (the far-off specks barely talk), and it's the one view where the two
-                                    groups really split (silhouette 0.48).</span>
-                                <span id="view-note-fixed" hidden>Same map: dots stay where All puts them, only the
-                                    colors come from these features. Set Map → New map to place them by these features
-                                    alone.</span>
+                                <span data-view="all"><b>All</b></span>
+                                <span data-view="pacing" hidden><b>Pacing</b></span>
+                                <span data-view="audio" hidden><b>Sound</b></span>
+                                <span data-view="story" hidden><b>Story</b></span>
+                                <span data-view="visual" hidden><b>Visuals</b></span>
+                                <span data-view="talk" hidden><b>Dialogue</b></span>
                             </p>
                             <div id="legend-hint" style="font-size: 0.75rem; color: var(--muted); margin-top: 4px;">
                                 Click a group to see its profile. Cmd/Ctrl+click to pin multiple trailers.
@@ -211,6 +218,7 @@
     </main>
 
     <script src="js/trailerScope.js"></script>
+    <script src="js/scopeFeatures.js"></script>
     <script src="js/toggle-system.js"></script>
 </body>
 

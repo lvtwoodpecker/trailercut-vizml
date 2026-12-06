@@ -110,7 +110,7 @@ DECADE_SERIES = [  # key, label, column, kind (median | share), unit (x: number,
     ("cuts", "cuts per minute", "cuts_per_min", "median", "x"),
     ("fast", "in the fast-cut style", "fast_style", "share", "%"),
     ("ending", "shots from the film's last quarter", "final_act_share", "median", "%"),
-    ("found", "trailer shots found in the film", "match_rate", "median", "%"),
+    ("opening", "shots from the film's first quarter", "first_act_share", "median", "%"),
     # sound (trailer_sound.py)
     ("music", "time with music", "music_share", "median", "%"),
     ("dark", "dark music (scary or angry)", "dark_mood", "share", "%"),
@@ -158,7 +158,7 @@ GENRE_MEASURES = [  # key, label, rule on the trailer table (clusters.csv + trai
     ("boom", "booms, whooshes", lambda t: t.boom_whoosh.astype(float) == 1),
     ("late", "late-film shots", lambda t: t.cluster_story == 1),    # Story: Late-act / climax-leaning
     ("quiet", "little dialogue", lambda t: t.cluster_talk == 0),                # Dialogue density: Quiet
-    ("dynamic", "quiet-to-loud", lambda t: t.cluster_audio == 0),         # Sound: Dynamic / Quiet-to-Loud
+    ("dynamic", "quiet-to-loud", lambda t: t.cluster_audio == 0),         # Sound: Dynamic (quiet-to-loud)
     ("fast", "fast cuts", lambda t: t.cluster_pacing == 1),                     # Pacing: Fast-cut
 ]
 
@@ -193,26 +193,47 @@ def genres(rng=None, boot=1000):
                              lo=float(np.percentile(d, 2.5)), hi=float(np.percentile(d, 97.5))))
         groups.append(dict(genre=g, n=len(idx), vals=rows))
     groups.sort(key=lambda gr: -np.mean([v["d"] for v in gr["vals"]]))
-    return dict(measures=measures, groups=groups, trailers=len(tr), min_n=GENRE_MIN,
-                shape=shape([gr["genre"] for gr in groups], rng, boot))
+    return dict(measures=measures, groups=groups, trailers=len(tr), min_n=GENRE_MIN, shape=shape(), card=genre_card(tr))
+
+
+# the Findings genre card (`genres.card`, added next to the older keys so the production page still reads this
+# file): eight genres, two charts. Cuts per minute per trailer (10/25/50/75/90th percentiles plus every trailer,
+# rounded) and each trailer's strongest music mood (trailer_sound.py: AudioSet tagger, ranked against all
+# trailers) as shares of the genre's trailers. One order for both charts: most scary or angry music first.
+CARD_GENRES = ["Comedy", "Drama", "Action", "Adventure", "Family", "Romance", "Sci-Fi", "Horror"]
+CARD_MOODS = ["scary", "angry", "sad", "tender", "happy", "funny"]
+
+
+def genre_card(tr):
+    if "mood" not in tr or "cuts_per_min" not in tr:
+        return None
+    q = lambda v: [round(float(p), 2) for p in np.percentile(v, [10, 25, 50, 75, 90])]
+    share = lambda m: {k: round(float((m == k).mean()), 4) for k in CARD_MOODS}
+    cut, mood = tr.cuts_per_min.astype(float), tr.mood
+    rows = []
+    for g in CARD_GENRES:
+        has = genre_has(tr, g).values & cut.notna().values
+        rows.append(dict(genre=g, n=int(has.sum()), q=q(cut[has]), cuts=[round(float(v), 1) for v in cut[has]],
+                         mood=share(mood[has])))
+    rows.sort(key=lambda r: -(r["mood"]["scary"] + r["mood"]["angry"]))
+    ok = cut.notna().values
+    return dict(order=[r["genre"] for r in rows], moods=CARD_MOODS, rows=rows,
+                all=dict(n=int(ok.sum()), q=q(cut[ok]), mood=share(mood[ok])))
 
 
 # the shape of a trailer: the video model (av_judge --mode craft) judged each 10 s piece of each trailer: its job
 # (setup, conflict, title cards, montage). Each piece sits at its middle as a share of the trailer's length;
-# SHAPE_BINS bins from start to end, and in each the share of all trailers' pieces with each job. Genres barely
-# differ in that shape except in how much conflict fills the middle (SHAPE_MID), so per genre that one number:
-# the mean over its trailers of the share of their middle pieces judged conflict, 95% from resampling trailers.
+# SHAPE_BINS bins from start to end, and in each the share of all trailers' pieces with each job.
 # STALE: trailers whose video was swapped after the craft run (their judgments describe the old video).
 # (empty since the 16 swapped trailers were rerun on 2026-12-04)
 CRAFT_STALE = set()
 SHAPE_BINS = 10
-SHAPE_MID = (2, 8)   # bins 2..7: 20 to 80% of the way through the trailer
 ROLE_GROUP = {"setup": "setup", "conflict": "conflict", "climax": "conflict", "montage": "montage",
               "title": "cards", "credits": "cards", "logo": "cards", "button": "cards", "other": "setup"}
 
 
-def shape(genre_names, rng, boot=1000):
-    """The typical shape of a trailer and each genre's conflict in the middle; None without craft data."""
+def shape():
+    """The typical shape of a trailer; None without craft data."""
     path = FEATURES / "av_judge_craft.csv"
     if not path.exists():
         return None
@@ -228,18 +249,7 @@ def shape(genre_names, rng, boot=1000):
         share = x.grp.value_counts(normalize=True)
         pts.append(dict(x=round((b + 0.5) / SHAPE_BINS, 3), n=len(x),
                         role={k: round(float(share.get(k, 0)), 3) for k in ["conflict", "montage", "setup", "cards"]}))
-    m = d[(d.bin >= SHAPE_MID[0]) & (d.bin < SHAPE_MID[1])]
-    per = m.assign(c=(m.grp == "conflict").astype(float)).groupby("imdb_id").agg(c=("c", "mean"), genres=("genres", "first"))
-
-    def mean_ci(v):
-        v = np.asarray(v, dtype=float)
-        draws = v[rng.integers(0, len(v), (boot, len(v)))].mean(1)
-        return dict(v=float(v.mean()), lo=float(np.percentile(draws, 2.5)), hi=float(np.percentile(draws, 97.5)), n=len(v))
-
-    middle = sorted([dict(genre=g, **mean_ci(per.c[genre_has(per, g)])) for g in genre_names], key=lambda r: -r["v"])
-    return dict(trailers=int(d.imdb_id.nunique()), pieces=len(d), left_out=len(CRAFT_STALE), bins=SHAPE_BINS,
-                mid=[SHAPE_MID[0] / SHAPE_BINS, SHAPE_MID[1] / SHAPE_BINS], pts=pts, middle_all=mean_ci(per.c),
-                middle=middle)
+    return dict(trailers=int(d.imdb_id.nunique()), pieces=len(d), left_out=len(CRAFT_STALE), bins=SHAPE_BINS, pts=pts)
 
 
 # spoilers: the video model watched each 30 s piece of the trailer next to the film's plot points

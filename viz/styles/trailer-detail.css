@@ -562,134 +562,124 @@ svg text,
     stroke: var(--grid);
 }
 
-/* ---------- "Sound & Dialogue" tab: lanes over the trailer's time, the key beside them (under them when narrow) ---------- */
-#tab-snd {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 17rem;
-    gap: 0 24px;
-}
-
-.snd-group {
-    fill: var(--ink-2);
-    font-size: 0.6875rem;
-    font-weight: 600;
-}
-
-/* a run's word inside its lane (job, music mood, picture mood) */
+/* ---------- "Sound & Dialogue" tab: four lanes over the trailer's time, the key and fine print under them ---------- */
+/* a run's word inside its mood lane */
 .snd-cell {
     fill: var(--ink);
     font-size: 0.625rem;
     pointer-events: none;
 }
 
-.snd-cell.on-dark {
+/* the two deepest indigo moods are dark on the light theme, so their words go light there (on the dark theme the
+   indigo is lighter and keeps ink words; the system setting, when no theme was picked, is under screen sizes) */
+.snd-cell.on-deep {
     fill: var(--surface);
 }
 
-.snd-cell.faint {
-    fill: var(--muted);
+:root[data-theme="dark"] .snd-cell.on-deep {
+    fill: var(--ink);
 }
 
-/* the music goes against the picture (dashed: a bit off) */
-.clash {
+/* moods on one diverging scale by valence: indigo for grim moods, deeper the darker; amber for bright ones, deeper
+   the bigger; neutral picture and no music outlined. Each step is the theme color mixed into the surface */
+.m-dark {
+    fill: var(--c8);
+    background: var(--c8);
+}
+
+.m-tense {
+    fill: color-mix(in srgb, var(--c8) 72%, var(--surface));
+    background: color-mix(in srgb, var(--c8) 72%, var(--surface));
+}
+
+.m-sad {
+    fill: color-mix(in srgb, var(--c8) 38%, var(--surface));
+    background: color-mix(in srgb, var(--c8) 38%, var(--surface));
+}
+
+.m-romantic {
+    fill: color-mix(in srgb, var(--c3) 38%, var(--surface));
+    background: color-mix(in srgb, var(--c3) 38%, var(--surface));
+}
+
+.m-happy,
+.m-playful {
+    fill: color-mix(in srgb, var(--c3) 68%, var(--surface));
+    background: color-mix(in srgb, var(--c3) 68%, var(--surface));
+}
+
+.m-epic {
+    fill: var(--c3);
+    background: var(--c3);
+}
+
+.m-neutral,
+.m-none {
     fill: none;
-    stroke: var(--neg);
-    stroke-width: 1.5;
+    stroke: var(--axis);
+}
+
+.legend .k-mood.m-neutral,
+.legend .k-mood.m-none {
+    background: none;
+    border: 1px solid var(--axis);
+}
+
+.loud {
+    fill: var(--grid);
+    stroke: var(--ink-2);
+    stroke-width: 1.2;
+}
+
+/* dialogue mood: a lollipop per spoken line, amber up for positive words, indigo down for negative, grey on the
+   midline for neutral (the same valence colors as the moods) */
+.stem {
+    stroke-width: 1.25;
     pointer-events: none;
 }
 
-.clash.some {
-    stroke-dasharray: 3 2;
+.stem.line-positive {
+    stroke: var(--c3);
 }
 
-.feel-bg {
-    fill: var(--grid);
-    opacity: 0.4;
+.stem.line-negative {
+    stroke: var(--c8);
 }
 
-.snd-key {
-    min-height: 0;
-    overflow-y: auto;
+.dot.line-positive {
+    fill: var(--c3);
+    stroke: var(--surface);
+    stroke-width: 1;
 }
 
-.snd-key .legend {
+.dot.line-negative {
+    fill: var(--c8);
+    stroke: var(--surface);
+    stroke-width: 1;
+}
+
+.dot.line-neutral {
+    fill: var(--muted);
+}
+
+.snd-sign {
+    fill: var(--muted);
+}
+
+/* under the lanes: the mood key (only the moods this trailer has), then the fine print */
+.snd-foot {
+    margin-top: 6px;
     row-gap: 2px;
-    margin: 0 0 4px;
 }
 
-.snd-key .legend b {
-    color: var(--ink);
-    font-weight: 600;
-}
-
-.snd-key [hidden] {
+.snd-foot[hidden] {
     display: none;
 }
 
-.k-music,
-.k-feel {
-    background: linear-gradient(90deg, color-mix(in srgb, var(--ink-2) 10%, transparent), var(--ink-2));
-}
-
-.legend .k-music,
-.legend .k-feel,
-.legend .k-spoil {
-    width: 18px;
-}
-
-.k-pos {
-    background: var(--pos);
-}
-
-.k-neg {
-    background: var(--neg);
-}
-
-.k-neutral {
-    background: var(--muted);
-}
-
-/* the mood colors as the lanes draw them (45% over the card) */
-.k-mood-tense {
-    background: color-mix(in srgb, var(--c3) 45%, transparent);
-}
-
-.k-mood-dark {
-    background: color-mix(in srgb, var(--c11) 45%, transparent);
-}
-
-.k-mood-epic {
-    background: color-mix(in srgb, var(--c1) 45%, transparent);
-}
-
-.k-mood-sad {
-    background: color-mix(in srgb, var(--c8) 45%, transparent);
-}
-
-.k-mood-happy {
-    background: color-mix(in srgb, var(--c4) 45%, transparent);
-}
-
-.k-mood-romantic {
-    background: color-mix(in srgb, var(--c6) 45%, transparent);
-}
-
-.k-mood-playful {
-    background: color-mix(in srgb, var(--c9) 45%, transparent);
-}
-
-.legend .k-clash {
-    border: 1.5px solid var(--neg);
-}
-
-.k-spoil {
-    background: linear-gradient(90deg, color-mix(in srgb, var(--neg) 18%, transparent), var(--neg));
-}
-
-.snd-note {
-    margin: 2px 0 0;
+/* the fine print wraps (legend items don't) */
+.snd-foot .snd-note {
+    white-space: normal;
     font-size: 0.6875rem;
-    line-height: 1.4;
     color: var(--muted);
 }
 
@@ -1238,14 +1228,6 @@ svg text,
         height: 300px;
     }
 
-    /* the Sound & Dialogue key goes under the lanes */
-    #tab-snd {
-        display: block;
-    }
-
-    .snd-key {
-        margin-top: 10px;
-    }
 }
 
 /* phones */
@@ -1286,6 +1268,10 @@ svg text,
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) .link:not(.hi) {
         stroke-opacity: 0.35;
+    }
+
+    :root:not([data-theme="light"]) .snd-cell.on-deep {
+        fill: var(--ink);
     }
 }
 
