@@ -1,0 +1,122 @@
+{
+ "place_base": {
+  "score": {
+   "rows": 1721,
+   "trailers": 100,
+   "real_exposure": {
+    "0": 114,
+    "1": 299,
+    "2": 788
+   },
+   "spoiler_share": 0.2714,
+   "teased_share": 0.249,
+   "trailers_with_a_spoiler": 0.98,
+   "decoy_yes": 0.0,
+   "mismatch_yes": 0.0,
+   "by_level": {
+    "0": {
+     "0": 0.0446,
+     "1": 0.2366,
+     "2": 0.7188
+    },
+    "1": {
+     "0": 0.0722,
+     "1": 0.2691,
+     "2": 0.6586
+    },
+    "2": {
+     "0": 0.1214,
+     "1": 0.2312,
+     "2": 0.6474
+    },
+    "3": {
+     "0": 0.1667,
+     "1": 0.2471,
+     "2": 0.5862
+    }
+   }
+  },
+  "check": {
+   "films": 100,
+   "points": 1201,
+   "scene_width_s": 606.0,
+   "payoff_width_s": 202.0,
+   "order": {
+    "films": 100,
+    "median_rho": 1.0,
+    "share_rho_over_0.8": 1.0
+   },
+   "with_paras": {
+    "films": 50,
+    "points": 601,
+    "in_para": 0.789,
+    "in_para_chance": 0.763,
+    "level_exact": 0.513,
+    "level_exact_chance": 0.359,
+    "level_kappa_quadratic": 0.504,
+    "by_point_level": {
+     "0": {
+      "n": 98,
+      "same_level": 0.276,
+      "same_level_chance": 0.072,
+      "landed": {
+       "0": 27,
+       "1": 61,
+       "2": 10
+      }
+     },
+     "1": {
+      "n": 181,
+      "same_level": 0.823,
+      "same_level_chance": 0.716,
+      "landed": {
+       "0": 5,
+       "1": 149,
+       "2": 26,
+       "3": 1
+      }
+     },
+     "2": {
+      "n": 138,
+      "same_level": 0.283,
+      "same_level_chance": 0.204,
+      "landed": {
+       "1": 90,
+       "2": 39,
+       "3": 9
+      }
+     },
+     "3": {
+      "n": 57,
+      "same_level": 0.491,
+      "same_level_chance": 0.095,
+      "landed": {
+       "0": 1,
+       "1": 17,
+       "2": 11,
+       "3": 28
+      }
+     }
+    },
+    "text_para": {
+     "points": 354,
+     "in_its_para": 0.41,
+     "in_its_para_or_neighbor": 0.712,
+     "chance": 0.107,
+     "median_miss_min": 2.48,
+     "share_within_5_min": 0.607
+    }
+   },
+   "shifted": {
+    "draws": 20,
+    "any_ge1": 0.8785,
+    "shown_ge2": 0.6386
+   }
+  }
+ },
+ "pads_s": {
+  "scene": 15.0,
+  "payoff": 5.0,
+  "said": 1.0
+ }
+}
