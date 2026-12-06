@@ -70,6 +70,7 @@ const flashEdgePill = (direction) => {
     if (direction === "up") {
         const prev = visible[idx - 1];
         if (!prev) return;
+        edgeArmedDir = "up";
         edgeUp.href = "#" + prev.id;
         edgeUp.textContent = `↑ ${SECTION_META[prev.id].label}`;
         edgeUp.hidden = false;
@@ -77,6 +78,7 @@ const flashEdgePill = (direction) => {
         clearTimeout(upTimer);
         upTimer = setTimeout(() => {
             edgeUp.classList.remove("is-shown");
+            if (edgeArmedDir === "up") edgeArmedDir = null;
             setTimeout(() => { if (!edgeUp.classList.contains("is-shown")) edgeUp.hidden = true; }, 260);
         }, 1800);
     } else if (direction === "down") {
@@ -90,11 +92,13 @@ const flashEdgePill = (direction) => {
         } else {
             return;
         }
+        edgeArmedDir = "down";
         edgeDown.hidden = false;
         requestAnimationFrame(() => edgeDown.classList.add("is-shown"));
         clearTimeout(downTimer);
         downTimer = setTimeout(() => {
             edgeDown.classList.remove("is-shown");
+            if (edgeArmedDir === "down") edgeArmedDir = null;
             setTimeout(() => { if (!edgeDown.classList.contains("is-shown")) edgeDown.hidden = true; }, 260);
         }, 1800);
     }
@@ -182,10 +186,6 @@ const innerScroller = (el, doc, dir) => {
 const KEY_DIR = { PageDown: 1, ArrowDown: 1, " ": 1, End: 1, PageUp: -1, ArrowUp: -1, Home: -1 };
 
 // --- Wheel gestures ---
-// A wheel has no "fingers down / fingers up", so a gesture is read off its events, on one clock for the home
-// page and every embedded page (the momentum of a gesture runs on into whichever page it lands in). A new gesture
-// starts after a pause, when the push swells again inside the last one's momentum (a second flick), or when the
-// wheel turns round for real (not the small bounce some trackpads send as the fingers lift).
 const GESTURE_GAP = 140;   // ms without an event
 const STEP_PUSH = 40;      // px of push at a page's edge (or on the home screen) that moves one section
 const EDGE_STOP = 0.2;     // a gesture that scrolled more than this share of a page stops at its edge
@@ -222,8 +222,6 @@ const readGesture = (e, win) => {
 const onWheel = (e, win, doc, isIframe) => {
     if (e.ctrlKey) return; // pinch zoom
     const cancel = () => { if (e.cancelable) e.preventDefault(); };
-    // The home page has nothing of its own to scroll but the sections, so it takes every wheel event. It has to
-    // cancel the first one of a gesture: Chrome won't let the rest be cancelled if the first went through.
     if (!isIframe) cancel();
 
     const g = readGesture(e, win);
@@ -233,6 +231,10 @@ const onWheel = (e, win, doc, isIframe) => {
 
     if (isIframe) {
         const t = e.target instanceof win.Element ? e.target : null;
+        if (t?.closest(".detail-drawer, [data-no-snap]")) {
+            disarmEdge();
+            return;
+        }
         const se = doc.scrollingElement || doc.documentElement;
         const pageCan = g.dir > 0 ? se.scrollTop + se.clientHeight < se.scrollHeight - 1 : se.scrollTop > 1;
         if (pageCan || (t && innerScroller(t, doc, g.dir))) {
@@ -241,10 +243,15 @@ const onWheel = (e, win, doc, isIframe) => {
             return;
         }
         cancel();
-        if (G.inner > se.clientHeight * EDGE_STOP) {
+
+        // Pill-first gate: if the pill is hidden or not armed in this direction, show it first and stop
+        const dir = g.dir > 0 ? "down" : "up";
+        const pillEl = dir === "up" ? edgeUp : edgeDown;
+        const isPillVisible = pillEl && !pillEl.hidden && pillEl.classList.contains("is-shown");
+
+        if (!isPillVisible || edgeArmedDir !== dir) {
             G.done = true;
-            edgeArmedDir = g.dir > 0 ? "down" : "up";
-            flashEdgePill(edgeArmedDir);
+            flashEdgePill(dir);
             return;
         }
     }
@@ -252,6 +259,7 @@ const onWheel = (e, win, doc, isIframe) => {
     G.push += g.abs;
     if (G.push < STEP_PUSH) return;
     G.done = true;
+    disarmEdge();
     stepSection(g.dir);
 };
 
@@ -285,11 +293,11 @@ const attachSnapController = (win, doc = win.document, isIframe = false, nativeT
         if (t?.closest(".detail-drawer, [data-no-snap]")) return;
         if (t && innerScroller(t, doc, dir)) return;
         const se = doc.scrollingElement || doc.documentElement;
-        // a page key with only a sliver of page left that way moves on, like the wheel
         const rest = dir > 0 ? se.scrollHeight - se.clientHeight - se.scrollTop : se.scrollTop;
         const atEdge = rest <= 2 || (e.key !== "ArrowDown" && e.key !== "ArrowUp" && rest < se.clientHeight * EDGE_STOP);
         if (!atEdge) return;
         e.preventDefault();
+        disarmEdge();
         stepSection(dir);
     });
 
@@ -308,8 +316,6 @@ const attachSnapController = (win, doc = win.document, isIframe = false, nativeT
         if (Math.abs(dy) < 55) return;
 
         const beforeY = win.scrollY;
-        // in an embedded page: a swipe that scrolled a good stretch of the page to its edge stops there; one that
-        // started there, or had only a few px left (the same rule as the wheel), moves on
         const scrolledToEdge = isIframe && Math.abs(beforeY - touchStartScrollY) > win.innerHeight * EDGE_STOP;
         setTimeout(() => {
             if (isIframe && Math.abs(win.scrollY - beforeY) > 1) {
@@ -317,11 +323,14 @@ const attachSnapController = (win, doc = win.document, isIframe = false, nativeT
                 return;
             }
             const dir = dy > 0 ? "down" : "up";
-            if (scrolledToEdge || (!isIframe && edgeArmedDir !== dir)) {
-                edgeArmedDir = dir;
+            const pillEl = dir === "up" ? edgeUp : edgeDown;
+            const isPillVisible = pillEl && !pillEl.hidden && pillEl.classList.contains("is-shown");
+
+            if (scrolledToEdge || !isPillVisible || edgeArmedDir !== dir) {
                 flashEdgePill(dir);
                 return;
             }
+            disarmEdge();
             stepSection(dir === "down" ? 1 : -1);
         }, 60);
     }, { passive: true });
