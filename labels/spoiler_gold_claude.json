@@ -1,0 +1,1626 @@
+{
+ "labeler": "claude",
+ "note": "labeled by Claude (Opus) agents from the blurb, the trailer transcript and one still per shot, blind to the video judge",
+ "labels": {
+  "tt0082198:2": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 2,
+   "note": "Blurb says he was enslaved on the Wheel of Pain for years, then released and taught to fight; the gladiator sale is a minor detail of that.",
+   "time": ""
+  },
+  "tt1441953:5": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "shown",
+   "conf": 2,
+   "note": "Vera says \"I need to be there\" (72.0), then tent field hospital (72.7), nurses with wounded on the ground (82.4); German patients not identifiable.",
+   "time": "72.7"
+  },
+  "tt0800369:12": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "none",
+   "conf": 2,
+   "note": "No post-credits Fury/Selvig/Loki footage; Loki only appears in Asgard throne-room shots (78-80s, 115.6s).",
+   "time": ""
+  },
+  "tt0120902:10": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "scene",
+   "conf": 2,
+   "note": "Antarctic finale footage: ice collapsing and Mulder hauling Scully across the snow (114.6-116.5s), but no ship rising or Scully seeing it.",
+   "time": "115.8"
+  },
+  "tt0079116:7": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "shown",
+   "conf": 2,
+   "note": "Painted dummy head being made at 66.8, perforated vent grille at 69.7, dummy in bed at 100.7.",
+   "time": "66.8"
+  },
+  "tt0038650:1": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "scene",
+   "conf": 2,
+   "note": "Opens on George with Clarence at night in the snow, 'I'm your guardian angel' (1.3-6.1s), from right after the bridge, but nothing says or shows he meant to kill himself.",
+   "time": "4.1"
+  },
+  "tt0061722:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "scene",
+   "conf": 2,
+   "note": "Wedding climax footage: Ben at the church glass (130.5s), Elaine in her veil reacting (127.8-137.8s), but she never runs to him and there's no bus.",
+   "time": "130.5"
+  },
+  "tt0077651:2": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 3,
+   "note": "Blurb says he was institutionalized for murdering his sister; trailer opens on that night (15-44s, clown kid at 44.0s).",
+   "time": "44.0"
+  },
+  "tt0095956:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "scene",
+   "conf": 1,
+   "note": "Climax helicopter/tank battle shots (87.7-101.2, Rambo in a vehicle at 95.1) but Zaysen's death and the escape aren't clear.",
+   "time": "95.1"
+  },
+  "tt0099487:11": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 2,
+   "note": "No old woman, granddaughter or bedtime framing anywhere; only Kim dancing in falling snow (82.0-84.6) with no hint of the frame story.",
+   "time": ""
+  },
+  "tt0099487:7": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "hint",
+   "conf": 1,
+   "note": "Joyce's flirting (\"you take my very breath away\", 73.2) then neighbors turning (\"something wrong with him\", 94.4) and police (90.6) hint at a scandal, but the false accusation is never shown or said.",
+   "time": "94.4"
+  },
+  "tt1210166:2": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 2,
+   "note": "Blurb says he builds the team on a budget, which implies the money struggle.",
+   "time": ""
+  },
+  "tt0079470:9": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "scene",
+   "conf": 1,
+   "note": "Pilate's palace and a balcony crowd appear (41.7s, 59.1s) but nothing of the pardon or the name joke is shown or said.",
+   "time": "41.7"
+  },
+  "tt0116922:1": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "none",
+   "conf": 2,
+   "note": "No intercom or \"Dick Laurent is dead\" line; the house exterior (10.5) is shown only in the Mystery Man phone exchange.",
+   "time": ""
+  },
+  "tt0455824:5": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "scene",
+   "conf": 1,
+   "note": "Nullah's hand pressed to a wet surface (73.6s) may be the water-tank hiding scene, and Nullah appears frightened later, but no death or mission is shown or said.",
+   "time": "73.6"
+  },
+  "tt0118689:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 2,
+   "note": "Trailer shows Bean ruining the painting (95.5-97.3s, 110.8s) but nothing of the ending: no middle-finger gag, no original hanging in his bedroom.",
+   "time": ""
+  },
+  "tt0139134:6": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "none",
+   "conf": 2,
+   "note": "Cecile appears (93.0, 97.1) but Ronald and the breakup scheme never do.",
+   "time": ""
+  },
+  "tt0088170:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 2,
+   "note": "Spock never appears and nothing says he lives; only the title 'search for Spock' and the blurb's 'recover Spock's body'.",
+   "time": ""
+  },
+  "tt0114746:3": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "hint",
+   "conf": 2,
+   "note": "Railly says 'You had a bullet from World War I in your leg, James' (73.6), hinting he was sent to WWI; no trench footage seen.",
+   "time": "73.6"
+  },
+  "tt0088170:6": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "none",
+   "conf": 3,
+   "note": "Trailer is all Kirk's crew stealing the Enterprise and a Klingon fight; no Genesis surface, David, Saavik or young Spock.",
+   "time": ""
+  },
+  "tt0061811:9": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "hint",
+   "conf": 1,
+   "note": "Gillespie says he has 'the motive which is money' and Tibbs says 'You're holding the wrong man' (67.6-72.9s), but the trailer never says the man held is Sam.",
+   "time": "67.6"
+  },
+  "tt1659337:11": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "none",
+   "conf": 1,
+   "note": "Only a vague shot of Charlie clutching his head (120.0); no breakdown at home or Aunt Helen abuse reveal, blurb just says 'loss, fear'.",
+   "time": ""
+  },
+  "tt0079116:1": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "said",
+   "conf": 3,
+   "note": "Morris marched in at night (9.4), warden says escapees are recaptured or killed (64.3) and \"No one has ever escaped from Alcatraz\" (73.7).",
+   "time": "64.3"
+  },
+  "tt0133093:10": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 2,
+   "note": "Trailer shows fights and bullet dodging but no Neo death or revival; last line just teases 'when you're ready'.",
+   "time": ""
+  },
+  "tt0089218:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 2,
+   "note": "Only the sheriff at his desk (117.8) from the phone-prank bit; no arrest or Sloth/Chunk ending.",
+   "time": ""
+  },
+  "tt0079470:1": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 2,
+   "note": "Blurb says Brian is the boy born next door to the manger; trailer opens with the manger line and wise-men stable shots (12.3-25.2s).",
+   "time": "20.6"
+  },
+  "tt0052357:11": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "hint",
+   "conf": 1,
+   "note": "Narration about 'the tawdry redhead he tried to remake in her image' (86-91.6s) and the 'Kim Novak playing two amazing roles' card (111.4s) hint at a double, but not that Madeleine was fake.",
+   "time": "111.4"
+  },
+  "tt0440963:1": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "none",
+   "conf": 2,
+   "note": "Blurb only implies he was in hiding; trailer has no Moscow or Kirill footage and no line about a wound.",
+   "time": ""
+  },
+  "tt0450259:8": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "shown",
+   "conf": 2,
+   "note": "Solomon embraces a boy (123.4-124.9) so the reunion is on screen, though the son's brainwashed refusal is not.",
+   "time": "124.9"
+  },
+  "tt0371724:4": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "said",
+   "conf": 3,
+   "note": "Aboard a white starship: 'Arthur, this is Zaphod Beeblebrox, President of the Galaxy. He shares three of the same mothers as me' (78.9-83.5s).",
+   "time": "78.9"
+  },
+  "tt0100405:11": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "hint",
+   "conf": 1,
+   "note": "Blurb says she mellows him and VO says 'she rescues him right back' (139.3s), and Edward sits with Stuckey in the office (112.6s), so you could guess he goes soft on business, but the dropped deal isn't shown or said.",
+   "time": "112.6"
+  },
+  "tt0096463:9": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "hint",
+   "conf": 2,
+   "note": "Jack carries Tess and says 'Last night was special' (72.1-77.9s), so you can guess something happened, but his tie to Katherine is never said.",
+   "time": "76.0"
+  },
+  "tt0089907:1": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 3,
+   "note": "Blurb says the two employees release a gas that raises the dead; trailer shows the Army canister (37.7-41.2s).",
+   "time": "41.2"
+  },
+  "tt1186367:9": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "scene",
+   "conf": 1,
+   "note": "A close dark shot of Raizo and Mika (95.4s) and the torch-lit compound (103.7s), but no tracker or capture you could read.",
+   "time": "95.4"
+  },
+  "tt1586752:1": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 2,
+   "note": "Blurb says ex drug-dealing biker who finds God; trailer shows the baptism and church with his wife (32.3-34.6s).",
+   "time": "33.6"
+  },
+  "tt0073629:10": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 2,
+   "note": "Trailer stops at arrival, Time Warp and floor show; no Riff Raff ray gun or Frank's death.",
+   "time": ""
+  },
+  "tt1124037:12": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "none",
+   "conf": 2,
+   "note": "Nothing about land deeds or Rachel owning land; the trailer stays on the war and the uprising.",
+   "time": ""
+  },
+  "tt0101889:6": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "scene",
+   "conf": 2,
+   "note": "Parry walking alone at night in his white suit (121.6s) is the lead-in, and a hospital ward shot follows (123.0s), but no attack or catatonia is shown or said.",
+   "time": "121.6"
+  },
+  "tt0063442:5": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "hint",
+   "conf": 2,
+   "note": "Narration \"the superior beings are apes\" (38.4) and talk of brain surgery on humans (77.9) imply apes see humans as animals; no caste system or soul belief.",
+   "time": "38.4"
+  },
+  "tt0060522:10": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 2,
+   "note": "Trailer sets up the heist and Bonnet's forging (126-135s) but never shows or says how the Venus ends up or any retirement deal.",
+   "time": ""
+  },
+  "tt0167260:6": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "scene",
+   "conf": 2,
+   "note": "Gollum lurking on the dark stairs (32.2-36.4, 70.5) and Frodo with the glowing phial in a black tunnel (87.1), but no Shelob and no betrayal shown.",
+   "time": "87.1"
+  },
+  "tt0094291:1": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 3,
+   "note": "Blurb says the raider takes the young broker under his wing; trailer shows them in Gekko's limo (20.0s).",
+   "time": "20.0"
+  },
+  "tt0079417:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 2,
+   "note": "Trailer stops at the custody fight and 'I love you, Billy' (77.7s); no verdict, no move-out morning, no Joanna changing her mind.",
+   "time": ""
+  },
+  "tt0379786:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 2,
+   "note": "No repair/rebuild of Serenity or River in the co-pilot seat; cockpit shots (123.6s, 126.0s) are mid-battle flying.",
+   "time": ""
+  },
+  "tt0086250:2": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 3,
+   "note": "Blurb opens with Tony getting a green card for assassinating a Cuban official; trailer just has the refugee-camp interview (4.7-42.4s).",
+   "time": "4.7"
+  },
+  "tt0169547:4": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "shown",
+   "conf": 2,
+   "note": "Lester in a Mr. Smiley's uniform at the drive-thru (130.7, 133.2s) with 'You're at Mr. Smiley's'; the weed part isn't clearly shown.",
+   "time": "130.7"
+  },
+  "tt0091042:2": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "shown",
+   "conf": 3,
+   "note": "\"My father spent three years restoring this car\" (33.2) then the three cruising the city in the red Ferrari (42.9, 44.1).",
+   "time": "42.9"
+  },
+  "tt1210166:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 3,
+   "note": "No Red Sox, Fenway or job offer anywhere; trailer stops at the win streak.",
+   "time": ""
+  },
+  "tt1038919:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 1,
+   "note": "No jail-cell ending; trailer only has 'I'm still bringing her ass to jail' (108.5) and a hotel make-out (121.5-130.2), so at most a genre guess.",
+   "time": ""
+  },
+  "tt0094737:5": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "said",
+   "conf": 3,
+   "note": "'I play with all this stuff... and I tell him what I think' and 'Vice President, he's only been here a week' (47.5-55.8s), with toy store and office shots.",
+   "time": "54.1"
+  },
+  "tt1029234:5": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "scene",
+   "conf": 2,
+   "note": "Anna in her beanie looking distraught inside the bloody house with a body on the floor (29.5-37.8s), but no sign the mother is still alive.",
+   "time": "32.8"
+  },
+  "tt0361748:1": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "none",
+   "conf": 2,
+   "note": "No farmhouse interrogation or hidden-family massacre in the trailer; it covers the Basterds, the premiere plan and the fire.",
+   "time": ""
+  },
+  "tt0056869:1": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 3,
+   "note": "Blurb states she follows him to his hometown with a gift of lovebirds.",
+   "time": ""
+  },
+  "tt1659337:8": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "scene",
+   "conf": 2,
+   "note": "Charlie lying in the snow making a snow angel (110.3) is from the party trip, but no drugs or aunt flashbacks are shown or said.",
+   "time": "110.3"
+  },
+  "tt0077651:5": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 2,
+   "note": "Blurb says he stalks a teenage girl; trailer adds the babysitting line (78.3s) and Laurie at the window.",
+   "time": "78.3"
+  },
+  "tt0109686:3": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 3,
+   "note": "Blurb says they found the suitcase and decide to return it to Mary in Aspen; trailer has the briefcase at 89.2s.",
+   "time": "89.2"
+  },
+  "tt0062622:6": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "shown",
+   "conf": 2,
+   "note": "Astronaut spacewalking at the antenna dish (89.2s), EVA pod (94.9-96.0s) and a 'COMPUTER MALFUNCTION' card (97.0s); the AE-35 unit isn't named.",
+   "time": "89.2"
+  },
+  "tt0100405:2": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "shown",
+   "conf": 3,
+   "note": "Night Hollywood street (4.0s) then Vivian leaning into Edward's Lotus, 'Tell me how to get to Beverly Hills... five bucks' (16.6-30.9s); the car being borrowed isn't explained.",
+   "time": "24.2"
+  },
+  "tt1645170:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 2,
+   "note": "No election, wedding or Zoey reveal; Zoey isn't even clearly in the trailer, which ends on the Wadiya games race.",
+   "time": ""
+  },
+  "tt0073629:11": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "none",
+   "conf": 2,
+   "note": "Rocky only seen flexing (52.0); no pool, ray gun or death in any still.",
+   "time": ""
+  },
+  "tt0399295:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 1,
+   "note": "ATF arrest line at 90.0s sets up custody, but no release or 'necessary evil' officer appears; stills of Yuri in dim rooms are too ambiguous to place.",
+   "time": ""
+  },
+  "tt0079417:9": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "scene",
+   "conf": 1,
+   "note": "Custody hearing footage with Joanna and Ted on the stand (54.4-64.8s), but Margaret's testimony isn't visible or heard.",
+   "time": "54.4"
+  },
+  "tt0379786:1": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 2,
+   "note": "Blurb says the crew hides a fugitive girl the regime wants back; trailer adds 'I'm taking your sister under my protection' (44.4s).",
+   "time": "44.4"
+  },
+  "tt1877832:8": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "none",
+   "conf": 1,
+   "note": "Stadium and Sentinel climax shots (129-137) but nothing clearly shows Magneto throwing Logan into the river.",
+   "time": ""
+  },
+  "tt0077416:8": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "shown",
+   "conf": 1,
+   "note": "Crowded Saigon den with an overhead shot of a roulette table where a red-headband player sits (145.7s) and a hand on a revolver (158.2s); likely the later game, so the luring itself isn't shown.",
+   "time": "145.7"
+  },
+  "tt0180093:11": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 3,
+   "note": "No hospital or arm footage; the trailer is almost all Sara's TV and diet-pill thread.",
+   "time": ""
+  },
+  "tt0065214:4": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "none",
+   "conf": 2,
+   "note": "No shot of a blinded Buck or Pike shooting him; trailer is character intros and train/bridge action.",
+   "time": ""
+  },
+  "tt0120902:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 2,
+   "note": "Nothing about the X-Files being reopened; trailer ends on the ice sequence and title cards.",
+   "time": ""
+  },
+  "tt0387564:3": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "said",
+   "conf": 3,
+   "note": "'He doesn't want us to cut through our chains. He wants us to cut through our feet' over shots of sawing at the chains (71.1-74.9).",
+   "time": "71.1"
+  },
+  "tt0056869:10": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "scene",
+   "conf": 1,
+   "note": "Dark night-interior attack shots 92.2-99.8 (Melanie with flashlight 95.8) look like the house siege but boarding up is not clearly visible.",
+   "time": "92.2"
+  },
+  "tt0477347:1": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 3,
+   "note": "Blurb calls Larry the night watchman; trailer also opens on his job interview (9.6s).",
+   "time": "9.6"
+  },
+  "tt0082198:10": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "scene",
+   "conf": 1,
+   "note": "Standing-stones battle and Rexor's hammer fight with Conan appear (57.8-59.5s, 77.1-79.3s), but no Valkyrie Valeria or Rexor's defeat is clearly visible.",
+   "time": "77.1"
+  },
+  "tt0139134:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 2,
+   "note": "Jaguar shots (55.6, 72.8-75.8) show Sebastian and Annette riding together, not Annette driving off alone with the journal.",
+   "time": ""
+  },
+  "tt0440963:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 2,
+   "note": "Italian teaser shows Tangier/London chase and rooftop footage only; no Vosen confrontation, New York building or river jump.",
+   "time": ""
+  },
+  "tt1524137:1": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 3,
+   "note": "Blurb says the brother-in-law crosses a drug lord and Chris goes back to smuggling; trailer covers it at 26.9-51.6s.",
+   "time": "28.4"
+  },
+  "tt0073195:11": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "scene",
+   "conf": 2,
+   "note": "Final-hunt footage of the sinking Orca and Brody with a rifle (165.1-175.0), but no explosion or shark death.",
+   "time": "165.1"
+  },
+  "tt0993846:11": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "hint",
+   "conf": 2,
+   "note": "FBI agent on the yacht (54.8s) and 'Was all this legal? Absolutely not' (39.3s) hint at a reckoning, but no arrest of Jordan or sentence is shown; 100.9s police shot is a different moment.",
+   "time": "54.8"
+  },
+  "tt0048545:7": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "hint",
+   "conf": 2,
+   "note": "Jim tells his parents 'a kid was killed tonight' (78.0s); with the blurb's drag-race challenge from Buzz you could guess Buzz died, but the race, cliff and jacket are never shown.",
+   "time": "78.0"
+  },
+  "tt0038650:4": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "none",
+   "conf": 2,
+   "note": "No Pottersville footage; the only nearby shot is George running past the 'Bedford Falls' sign after it's over (42.5s), which doesn't show the bleak town.",
+   "time": ""
+  },
+  "tt0480025:1": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "hint",
+   "conf": 2,
+   "note": "Blurb has the fight but not the cause; Falklands flag (29.2), scuffle (32.4), soldier photo (36.7) and \"Dad's gone now\" (37.7) let you guess the dead-father link.",
+   "time": "36.7"
+  },
+  "tt0137494:4": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "said",
+   "conf": 2,
+   "note": "'Did he take the bait? Big time.' over Cruz on the phone (61.4-66.6s), plus 'she has a plan... bait for the perfect trap', so her reporting is out; Mac overhearing it isn't shown.",
+   "time": "66.6"
+  },
+  "tt0073440:9": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "scene",
+   "conf": 2,
+   "note": "Gala stage shown at 119.0s and VO teases that David Hayward's boy 'has a big surprise in store for everyone' (75.4s), but no gun or shooting is shown or said.",
+   "time": "75.4"
+  },
+  "tt0947798:11": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "scene",
+   "conf": 2,
+   "note": "Nina in Black Swan makeup on stage (100.5s) and in the dressing room (98.6s), but no stabbing, no Lily 'death', no bloodied costume; 112.2s is a feather pulled from skin, not a wound.",
+   "time": "100.5"
+  },
+  "tt1645170:4": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "scene",
+   "conf": 1,
+   "note": "A UN podium shot with Tamir behind Aladeen (49.3s) may come from that hearing, but no double or democracy announcement is shown or said.",
+   "time": "49.3"
+  },
+  "tt0117731:1": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 3,
+   "note": "Blurb says the Borg head for Earth and Picard violates orders to stay away from the battle.",
+   "time": ""
+  },
+  "tt1343092:2": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "shown",
+   "conf": 2,
+   "note": "Daisy lounging on the couch in the Buchanan mansion (30.6) and Tom's 'born different' line (25.1) show Nick's East Egg visits.",
+   "time": "30.6"
+  },
+  "tt3960412:1": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 3,
+   "note": "Blurb opens with his new album failing to sell.",
+   "time": ""
+  },
+  "tt1524137:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 2,
+   "note": "Trailer stops at the job going bad ('You will never find that money', 136.8s); the counterfeit sale, the painting and the clean exit never show.",
+   "time": ""
+  },
+  "tt0094291:4": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "scene",
+   "conf": 1,
+   "note": "Gekko says 'Something big is going down... fill out the missing picture' and there are night shots of Bud (44.5-47.7s), but Wildman and the steel company never come up.",
+   "time": "17.9"
+  },
+  "tt0049833:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 3,
+   "note": "Trailer covers Egypt, the plagues and the Exodus; nothing about Moses being barred from the Promised Land or Joshua succeeding him.",
+   "time": ""
+  },
+  "tt0209958:11": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "scene",
+   "conf": 1,
+   "note": "King-Stargher's throne realm and a scaly creature appear (122.2s, 129.5-131.4s), but no battle won by Catherine and no child-self consequence.",
+   "time": "131.4"
+  },
+  "tt1124037:1": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "said",
+   "conf": 2,
+   "note": "Battle and dying boy shots (14-31s), then 'I'm tired of it... rich man's war' (37.9-44.1s) spell out his disillusion.",
+   "time": "39.5"
+  },
+  "tt3960412:5": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "scene",
+   "conf": 2,
+   "note": "'Conner's paparazzo' card then a CMZ-style newsroom with Conner on the TV (99.1-99.9), but the proposal and onstage mishaps are not shown.",
+   "time": "99.9"
+  },
+  "tt0116922:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "scene",
+   "conf": 1,
+   "note": "Highway centre-line footage opens the trailer (0.0, 17.6) and a night car chase shot appears (73.6), but nothing tells you it is the ending or that it stays unresolved.",
+   "time": "73.6"
+  },
+  "tt0048545:4": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 2,
+   "note": "Blurb says Jim falls for Judy, Buzz's girlfriend; her unhappy home and first coolness are just detail (trailer has her dad fight at 49.2s).",
+   "time": ""
+  },
+  "tt0073195:1": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "scene",
+   "conf": 2,
+   "note": "Opening underwater shark-POV shots of a lone night swimmer (34.4) come from Chrissie's swim, but no bonfire party shown.",
+   "time": "34.4"
+  },
+  "tt0375063:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "scene",
+   "conf": 1,
+   "note": "Miles alone in a diner booth (87.7s) might be the fast-food scene, but no wine, cup or Maya's invite.",
+   "time": "87.7"
+  },
+  "tt0338751:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "scene",
+   "conf": 1,
+   "note": "A large plane low over water (129.8) may be the Hercules flight, but no mirror 'way of the future' moment or final state shown.",
+   "time": "129.8"
+  },
+  "tt0145487:3": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "none",
+   "conf": 2,
+   "note": "No wrestling ring or promoter in any still or line.",
+   "time": ""
+  },
+  "tt0361748:9": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "hint",
+   "conf": 2,
+   "note": "Plan line 'punch those goons out, take their machine guns' (84.9s) over a white-tux Basterd fighting guards in a theater hallway (85.7s), then the cinema ablaze over the crowd (115.7s, 133.2s); shooting into the crowd itself isn't shown.",
+   "time": "85.7"
+  },
+  "tt1877832:11": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 2,
+   "note": "No waking-up-in-a-peaceful-future scene; trailer stays on 1973 and the dark Sentinel future.",
+   "time": ""
+  },
+  "tt0096463:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "hint",
+   "conf": 1,
+   "note": "The Trask meeting standoff ('This woman is my secretary', 79.6-85.5s) and 'she's your man' (97.4s) hint she wins, but no job offer or new life shown.",
+   "time": "97.4"
+  },
+  "tt0060522:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 2,
+   "note": "Nothing from the epilogue with the South American 'cousin'; only Bonnet's forger lines at 126-135s.",
+   "time": ""
+  },
+  "tt0053221:3": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 3,
+   "note": "Blurb states a friend is killed trying to muster support for the sheriff.",
+   "time": ""
+  },
+  "tt0066249:2": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "said",
+   "conf": 2,
+   "note": "Holmes complains Watson described him as six foot four (60.3) and narration calls him a man of curious habits (52.8); cocaine itself is not named.",
+   "time": "60.3"
+  },
+  "tt0993846:2": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "hint",
+   "conf": 2,
+   "note": "Jordan and Donnie are shown running a booming firm ('We're making a name for ourselves', 20.3s) that's 'absolutely not' legal (40.9s), but no garage founding or Stratton Oakmont start.",
+   "time": "20.3"
+  },
+  "tt0032138:10": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 2,
+   "note": "Witch appears in her castle with the crystal ball (89.0s) and in silhouette (119.3s), but no bucket or melting.",
+   "time": ""
+  },
+  "tt0086250:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "hint",
+   "conf": 2,
+   "note": "Mansion foyer with the globe fountain (181.1s), Tony shocked on the balcony (186.1-186.6s) and VO 'for one brief moment, the world was his' (76.2s) plus the blurb's 'downfall' hint at it; his death in the pool isn't shown.",
+   "time": "181.1"
+  },
+  "tt0118689:4": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "shown",
+   "conf": 1,
+   "note": "Bean seated with a cop behind him and questioned by an official (98.1-100.3s), then the motion-sim ride going haywire with riders thrown (106.3-109.1s); the gun gag itself isn't shown.",
+   "time": "107.9"
+  },
+  "tt1343092:11": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 2,
+   "note": "No funeral or Daisy/Tom departure in the trailer; blurb only says tragedy awaits.",
+   "time": ""
+  },
+  "tt0207201:3": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 2,
+   "note": "Blurb states an accident gives him the power; trailer also shows the hairdryer-in-the-tub mishap (22.7-25.3).",
+   "time": "23.1"
+  },
+  "tt0169547:12": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "none",
+   "conf": 2,
+   "note": "Angela shows up in flirty shots (108.8, 156.9s) but no seduction scene or virgin reveal; nothing hints his feelings flip.",
+   "time": ""
+  },
+  "tt1029234:11": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 3,
+   "note": "Nothing of Mademoiselle, the cult or the final gathering; trailer stays on the house and Lucie's past.",
+   "time": ""
+  },
+  "tt0090022:6": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "scene",
+   "conf": 2,
+   "note": "Canyon shootout shots among wagons and rocks (77.0-84.1), but recovering the money isn't shown or said.",
+   "time": "78.6"
+  },
+  "tt2582846:11": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "scene",
+   "conf": 1,
+   "note": "No funeral, Van Houten or letter; the closing shot of Hazel on the grass saying 'Okay' (122.7s) is from the letter-reading ending but gives nothing away.",
+   "time": "122.7"
+  },
+  "tt0090022:11": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "scene",
+   "conf": 1,
+   "note": "Brief shots of a boy being grabbed and a fight at a ranch house (89.5-90.7) may be the Augie rescue, but McKendrick's death is not shown.",
+   "time": "90.2"
+  },
+  "tt0089907:5": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "scene",
+   "conf": 1,
+   "note": "Burt and the cut-up corpse show up (97.5-111.5s) and the dead rise in a rainy cemetery (43.1s), but no crematorium or link from ashes to rain.",
+   "time": "97.5"
+  },
+  "tt0073440:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "scene",
+   "conf": 2,
+   "note": "Last story shot (119.0s) shows a blonde singer with a robed choir on the Parthenon rally stage, but no audience reaction or sense of the ending.",
+   "time": "119.0"
+  },
+  "tt0098635:9": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "hint",
+   "conf": 2,
+   "note": "Trailer says they slept together ('we did it', 85-88) and frames it as 'ingredients of a great relationship', hinting they end up together; no wedding shown.",
+   "time": "85.0"
+  },
+  "tt0057115:4": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 2,
+   "note": "Blurb already says the prisoners plan a huge escape; trailer adds 'meanwhile, we dig' and '250' (31.8-38.2s).",
+   "time": "36.3"
+  },
+  "tt0053221:7": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "none",
+   "conf": 1,
+   "note": "Gunfight shots (37.6-50.2, Stumpy firing at 41.7) can't be tied to a Carlos/Consuela kidnapping; no hostage scene visible.",
+   "time": ""
+  },
+  "tt0070511:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 2,
+   "note": "No Devil's Island cliff, wave or raft; trailer only promises escape and even says his chances are 'very poor' (157.9).",
+   "time": ""
+  },
+  "tt1285016:9": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "hint",
+   "conf": 2,
+   "note": "Eduardo storming the office (105.0s) under 'Your actions could have permanently destroyed everything I've been working on' (102.9s) hints at sabotage, but the frozen account and share dilution are never named.",
+   "time": "102.9"
+  },
+  "tt0167260:5": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "said",
+   "conf": 2,
+   "note": "\"Give him the sword of the king\" (59.2) over Elrond presenting the reforged blade (61.7-62.5); Dead Army and Corsairs only possibly glimpsed as a misty ship shot (123.5).",
+   "time": "59.2"
+  },
+  "tt0032138:3": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "scene",
+   "conf": 2,
+   "note": "Blurb covers reaching Oz but not the Witch of the East's death; trailer shows sepia farm (46.0s), Munchkinland (39.8-42.9s) and Glinda's wand at the ruby slippers (117.1s), but no house landing on a witch.",
+   "time": "117.1"
+  },
+  "tt0089218:4": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "scene",
+   "conf": 1,
+   "note": "Kids poke around inside the dark restaurant (72.0-74.6) and narration says \"the hidden clues\" (101.8), but nothing ties it to the Fratellis leaving or a found clue.",
+   "time": "73.4"
+  },
+  "tt1186367:1": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 3,
+   "note": "Blurb says the Ozunu Clan took him as a kid and made him a killer; trailer shows child training (21.4-31.5s).",
+   "time": "29.8"
+  },
+  "tt0078841:6": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "said",
+   "conf": 2,
+   "note": "Chance meets the President (49.0 handshake, 'you look much smaller', 49.3) and his garden line 'all will be well in the garden' (58.5-68.0) is followed by press praising his 'peculiar brand of optimism'.",
+   "time": "49.3"
+  },
+  "tt0101889:2": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "said",
+   "conf": 3,
+   "note": "VO: 'just when he was about to give up on his own life, he stumbled into Parry' (37.1-43.0s) over Jack under the bridge, the thugs and Parry charging in (48.8s).",
+   "time": "37.1"
+  },
+  "tt0209958:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 2,
+   "note": "No dream-pool drowning of Stargher or Edward's recovery; the water-tank shots (95.0s) are the real-world victim cell.",
+   "time": ""
+  },
+  "tt0063442:1": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 3,
+   "note": "Blurb states the astronauts wake from hibernation to find the ship crashed.",
+   "time": ""
+  },
+  "tt0061811:8": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "none",
+   "conf": 2,
+   "note": "Sam Wood appears early (4.6-5.0s) but nothing about retracing his patrol or holes in his story; the night drive shots don't show it.",
+   "time": ""
+  },
+  "tt0450259:11": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "scene",
+   "conf": 1,
+   "note": "Late-chase shots of Archer crawling under fire and reaching out (101.7-103.0) may be the final escape, but no wound, diamond handoff or sacrifice shown.",
+   "time": "101.7"
+  },
+  "tt0207201:5": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "said",
+   "conf": 2,
+   "note": "Nick on a couch with a dark-haired woman (56.5) while she says he's the luckiest man on the planet and asks if he realizes what he can do (56.2-64.2).",
+   "time": "56.2"
+  },
+  "tt0114746:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "scene",
+   "conf": 2,
+   "note": "Airport-climax shots of the young boy (59.9, 92.6, 116.5) and Railly running/screaming (95.3, 98.8), but Cole's death and the boy's identity are not shown.",
+   "time": "95.3"
+  },
+  "tt0049730:1": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "scene",
+   "conf": 2,
+   "note": "Homecoming footage at the ranch (23.6, Martha with Ethan at 52.4) and Ethan snapping at Martin (75.4), but the return/tension setup isn't spelled out.",
+   "time": "52.4"
+  },
+  "tt0047396:11": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 3,
+   "note": "Trailer is a neighbor tour that stops at 'a horrifying secret' (121s); no confrontation, fall, police or confession.",
+   "time": ""
+  },
+  "tt0070511:9": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "scene",
+   "conf": 1,
+   "note": "Jungle shots of soldiers firing and a man falling (116.2-127.5) look like a capture sequence, but Papillon's wounding isn't clear.",
+   "time": "116.2"
+  },
+  "tt0119094:4": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "hint",
+   "conf": 2,
+   "note": "Blurb implies custody; trailer shows the jet/hangar takedown (89.9-104.1s) and two men side by side on surgery tables (48.8s), so you could guess Castor is alive but out cold; 'coma' and the Walsh Institute are never said.",
+   "time": "48.8"
+  },
+  "tt0800369:8": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "hint",
+   "conf": 2,
+   "note": "Destroyer attacks the town (117-119s) and Thor appears back in armor on Earth (127.6s) with 'I will end this', so you could guess he wins, but no defeat or return to Asgard shown.",
+   "time": "127.6"
+  },
+  "tt0371724:1": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 2,
+   "note": "Blurb says Ford sweeps Arthur off seconds before Earth's demolition; the bulldozer is extra detail, also seen with Ford and Arthur at 41.3s.",
+   "time": "41.3"
+  },
+  "tt0145487:9": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "shown",
+   "conf": 2,
+   "note": "Goblin holding Mary Jane on the bridge at 129.5 and Spider-Man straining on a web line at night (131.0); the outcome of the choice is not shown.",
+   "time": "129.5"
+  },
+  "tt0062622:5": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 2,
+   "note": "Blurb says they set off with HAL 9000's help; trailer VO also spells out the Discovery's Jupiter voyage with HAL as sixth crew member (69.4-79.8s).",
+   "time": "69.4"
+  },
+  "tt0065214:1": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 2,
+   "note": "Blurb covers the 'one final robbery' heist; trailer shows the San Rafael sign and uniformed gang in town (25.4-30.5s), cavalry disguise is just extra detail.",
+   "time": "27.0"
+  },
+  "tt0057115:10": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "none",
+   "conf": 2,
+   "note": "Town and motorcycle chase shots (116.7-126.7s) but no train station shooting or Ashley-Pitt death.",
+   "time": ""
+  },
+  "tt0047396:5": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "none",
+   "conf": 2,
+   "note": "Only the neighbors' dog basket being lowered (70.2s), a setup shot; no dead dog or garden digging shown or said.",
+   "time": ""
+  },
+  "tt0119094:10": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "scene",
+   "conf": 1,
+   "note": "Eve aiming a gun (112.6s) and a man in a suit among flying doves (130.6s) look like the funeral shootout, but nothing shows Eve learning the truth.",
+   "time": "130.6"
+  },
+  "tt0056923:10": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "none",
+   "conf": 2,
+   "note": "No stamps, stamp market or child shown or mentioned; trailer only covers the chase and threats.",
+   "time": ""
+  },
+  "tt0180093:4": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "none",
+   "conf": 1,
+   "note": "Harry at a table under a lamp (63.3s) might be the money scene but no shoebox or cash is visible.",
+   "time": ""
+  },
+  "tt0137494:3": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "shown",
+   "conf": 1,
+   "note": "Gin and Mac rehearse a heist together, laser practice with Thibadeaux in a stone room (52.8-55.6s); the castle and mask aren't really clear.",
+   "time": "54.3"
+  },
+  "tt0066249:9": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "said",
+   "conf": 2,
+   "note": "\"Your client isn't Madame Valladon... it's the Imperial German government\" (119.3-127.6) gives away the spy; metal hull in a shed (91.1) and \"an engine for a heart\" (89.3) hint the monster is a machine.",
+   "time": "125.5"
+  },
+  "tt0061722:5": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "scene",
+   "conf": 2,
+   "note": "Blurb covers falling for Elaine (and he says 'I love your daughter' at 72.7s), but the strip-club date isn't shown; only a night car shot of the two (53.4s).",
+   "time": "53.4"
+  },
+  "tt0049833:8": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "said",
+   "conf": 2,
+   "note": "\"Let my people go\" (49.3) and \"Come to me no more, Moses\" (52.1) over Moses facing Rameses (57.1); miracles shown with the Red Sea (26.9) and pillar of fire (76.5).",
+   "time": "49.3"
+  },
+  "tt0077416:10": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "said",
+   "conf": 2,
+   "note": "Michael in the Saigon crowd asks 'How do I know you know where he is?' (102.6s), then faces red-headband Nick: 'Don't do it... Don't you recognize me?' (138.8-141.3s); heroin isn't mentioned.",
+   "time": "140.4"
+  },
+  "tt0098635:1": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 3,
+   "note": "Blurb states they debate sex and friendship on the Chicago-to-New York trip; car scene also opens the trailer (11.6).",
+   "time": "11.6"
+  },
+  "tt0133093:7": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "scene",
+   "conf": 1,
+   "note": "Brief still of Cypher in a restaurant booth (62.9) may be the deal scene, but nothing signals betrayal.",
+   "time": "62.9"
+  },
+  "tt0387564:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 2,
+   "note": "Nothing reveals John in the room or the 'Game Over' ending; trailer ends on bathroom panic and title.",
+   "time": ""
+  },
+  "tt0947798:1": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 3,
+   "note": "Blurb says a ballet dancer wins the lead in Swan Lake; trailer also announces 'our new swan queen' (31.6s).",
+   "time": "31.6"
+  },
+  "tt0421715:6": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "none",
+   "conf": 1,
+   "note": "No recognizable father reveal, reconciliation or deathbed; the German VO only covers his odd birth and aging backwards (2.8-14.3s).",
+   "time": ""
+  },
+  "tt0480025:7": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "hint",
+   "conf": 1,
+   "note": "Late flat shots (111.5-113.0) show Combo turning violent on someone, but nothing about Milky's family or the jealousy behind it.",
+   "time": "113.0"
+  },
+  "tt0338751:11": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "hint",
+   "conf": 2,
+   "note": "Federal agents serve a warrant at Hughes Productions (93.7-97.8) and Brewster's dinner plus 'You wanna go to war with me?' (59.6-62.0) hint at pressure, but the sell-TWA deal is never said.",
+   "time": "93.7"
+  },
+  "tt0056923:7": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 3,
+   "note": "Blurb already says Bartholomew tells her Charles was one of five men who stole the gold and double-crossed his partners.",
+   "time": "150.8"
+  },
+  "tt0399295:10": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "scene",
+   "conf": 1,
+   "note": "Late montage has a man sprinting across the desert and villagers fleeing gunfire (113.3-115.7s), likely the massacre scene, but Vitaly's act and death aren't shown or said.",
+   "time": "113.3"
+  },
+  "tt0095956:2": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 2,
+   "note": "Blurb says Trautman asks Rambo to help on a secret mission to Afghanistan; trailer opens with that ask (7.6).",
+   "time": "7.6"
+  },
+  "tt1038919:1": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 3,
+   "note": "Blurb says the bail-skipper Milo must chase is his ex-wife Nicole.",
+   "time": ""
+  },
+  "tt0477347:10": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "scene",
+   "conf": 1,
+   "note": "Cecil only appears as the friendly old guard (25-56s); a snowy-park night shot (133.1s) may be the chase, but no tablet theft, villain reveal or team-up outcome.",
+   "time": "133.1"
+  },
+  "tt0117731:8": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "said",
+   "conf": 2,
+   "note": "\"Perhaps today is a good day to die\" (123.1), Lily's \"blow up the damn ship\" (125.1), Picard's \"not while I'm in command\" (127.3), and the destruct-sequence line (89.2) gives away that he comes around.",
+   "time": "123.1"
+  },
+  "tt1285016:1": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "scene",
+   "conf": 2,
+   "note": "Harvard fall 2003 night coding, a student photo directory on screen (63.6s) and '22,000 hits within two hours' (73.3s), but nothing says the site rates women's looks.",
+   "time": "63.6"
+  },
+  "tt0109686:5": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "none",
+   "conf": 1,
+   "note": "No clear cop traffic stop; the dark car shot at 115.1s might be it but you can't tell.",
+   "time": ""
+  },
+  "tt0375063:10": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "scene",
+   "conf": 1,
+   "note": "Jack with a taped broken nose in the car (112.4, 117.2s) and empty road shots (113.8s), but no staged crash; you can't tell how the nose gets explained.",
+   "time": "112.4"
+  },
+  "tt0091042:10": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "scene",
+   "conf": 2,
+   "note": "Ferrari flies out the garage window (62.5) and lies wrecked (69.3), but Cameron's choice to own up is not shown or hinted.",
+   "time": "62.5"
+  },
+  "tt1441953:9": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "none",
+   "conf": 2,
+   "note": "Grief and a Fallen in Combat list (88.4) appear, but no sign of Roland's sister or her death.",
+   "time": ""
+  },
+  "tt0421715:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "hint",
+   "conf": 2,
+   "note": "Old Daisy in a hospital bed (78.0s) and the title shot of a small child walking hand in hand with an old woman (87.1s) hint he ends as a child in her care; the infant death, Katrina and hummingbird aren't shown.",
+   "time": "87.1"
+  },
+  "tt0455824:6": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "said",
+   "conf": 3,
+   "note": "Title cards 'THEIR BOND' / 'THEIR LOVE' (61.3s, 78.4s) plus close-faced near-kiss shots of Sarah and Drover (58.7-60.2s, 81.4s).",
+   "time": "78.4"
+  },
+  "tt0049730:12": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "none",
+   "conf": 2,
+   "note": "Debbie appears (90.1) and Ethan draws on her (93.1 'Stand aside Martin'), but nothing of bringing her home or the closing door.",
+   "time": ""
+  },
+  "tt2582846:1": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 3,
+   "note": "Blurb says Augustus shows up at Cancer Kid Support Group; trailer shows it at 32.7s.",
+   "time": "32.7"
+  },
+  "tt0094737:11": {
+   "blurb": false,
+   "end": true,
+   "turn": null,
+   "q4": "hint",
+   "conf": 2,
+   "note": "Josh says 'I miss my family, Susan, and I want to go home' (113.3s), so you can guess he goes back, but no reversal shown.",
+   "time": "113.3"
+  },
+  "tt1586752:11": {
+   "blurb": false,
+   "end": false,
+   "turn": false,
+   "q4": "shown",
+   "conf": 2,
+   "note": "Armed convoy and firefight shots with Sam shooting (122.7-129.2s) plus 'take as many as we can' (75.9s); the title says the rest.",
+   "time": "126.2"
+  },
+  "tt0078841:2": {
+   "blurb": true,
+   "end": null,
+   "turn": null,
+   "q4": null,
+   "conf": 3,
+   "note": "Blurb says the old man dies and Chance is put out on the street knowing only TV.",
+   "time": ""
+  },
+  "tt0052357:8": {
+   "blurb": false,
+   "end": false,
+   "turn": true,
+   "q4": "hint",
+   "conf": 1,
+   "note": "'Playing two amazing roles' (111.4s) and the makeover dialogue (92.7-104.5s) hint Judy and Madeleine are linked; Gavin's murder plot never comes up.",
+   "time": "111.4"
+  }
+ }
+}

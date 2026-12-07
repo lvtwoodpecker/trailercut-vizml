@@ -1,0 +1,1545 @@
+{
+ "pairs": 180,
+ "pairs_hash": "ee7a7b183390",
+ "labelers": {
+  "claude": 180
+ },
+ "agreement": [],
+ "consensus_pairs": 180,
+ "arms": {
+  "video-nokeyframes": {
+   "rows": 71308,
+   "controls": {
+    "decoy": {
+     "rate": 0.0163,
+     "n": 3252,
+     "bar": 0.05,
+     "pass": true
+    },
+    "mismatch": {
+     "rate": 0.0298,
+     "n": 972,
+     "bar": 0.05,
+     "pass": true
+    },
+    "no_footage": {
+     "rate": 0.0645,
+     "n": 155,
+     "rate_with_footage": 0.8503,
+     "n_with_footage": 3882,
+     "bar": 0.1,
+     "pass": true
+    }
+   },
+   "gold": {
+    "n_pairs": 180,
+    "n_trailers": 90,
+    "n_gold": 180,
+    "exposure_accuracy": {
+     "value": 0.4324,
+     "ci": [
+      0.3469,
+      0.5141
+     ]
+    },
+    "exposure_qwk": {
+     "value": 0.436,
+     "ci": [
+      0.2832,
+      0.5711
+     ]
+    },
+    "spoiler_precision": {
+     "value": 0.05,
+     "ci": [
+      0.0,
+      0.1667
+     ]
+    },
+    "spoiler_recall": {
+     "value": 0.2,
+     "ci": [
+      0.0,
+      1.0
+     ]
+    },
+    "any_precision": {
+     "value": 0.8545,
+     "ci": [
+      0.7608,
+      0.9362
+     ]
+    },
+    "any_recall": {
+     "value": 0.4896,
+     "ci": [
+      0.3939,
+      0.5866
+     ]
+    },
+    "spoiler_precision_gold_level": {
+     "value": 0.1111,
+     "ci": [
+      0.0,
+      0.2857
+     ]
+    },
+    "spoiler_recall_gold_level": {
+     "value": 0.4,
+     "ci": [
+      0.0,
+      1.0
+     ]
+    }
+   }
+  }
+ },
+ "flagged": [],
+ "consensus": [
+  {
+   "key": "tt0079470:9",
+   "level": 1,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0079470:1",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0073440:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0073440:9",
+   "level": 2,
+   "severity": 2,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0061811:8",
+   "level": 1,
+   "severity": 1,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0061811:9",
+   "level": 2,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt1343092:11",
+   "level": 3,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt1343092:2",
+   "level": 0,
+   "severity": 1,
+   "exposure": 2.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0049833:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0049833:8",
+   "level": 1,
+   "severity": 1,
+   "exposure": 3.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0947798:11",
+   "level": 2,
+   "severity": 3,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0947798:1",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0440963:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0440963:1",
+   "level": 0,
+   "severity": 1,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0169547:12",
+   "level": 2,
+   "severity": 2,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0169547:4",
+   "level": 1,
+   "severity": 1,
+   "exposure": 2.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0133093:7",
+   "level": 2,
+   "severity": 2,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0133093:10",
+   "level": 3,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0079116:7",
+   "level": 1,
+   "severity": 1,
+   "exposure": 2.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0079116:1",
+   "level": 0,
+   "severity": 1,
+   "exposure": 3.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0065214:4",
+   "level": 1,
+   "severity": 2,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0065214:1",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0060522:10",
+   "level": 2,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0060522:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0057115:4",
+   "level": 1,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0057115:10",
+   "level": 2,
+   "severity": 2,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0073195:1",
+   "level": 0,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0073195:11",
+   "level": 3,
+   "severity": 3,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0056869:1",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0056869:10",
+   "level": 1,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0399295:10",
+   "level": 2,
+   "severity": 2,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0399295:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0056923:7",
+   "level": 1,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0056923:10",
+   "level": 2,
+   "severity": 1,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt2582846:11",
+   "level": 3,
+   "severity": 3,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt2582846:1",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0114746:3",
+   "level": 1,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0114746:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0480025:1",
+   "level": 0,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0480025:7",
+   "level": 2,
+   "severity": 2,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0101889:6",
+   "level": 2,
+   "severity": 2,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0101889:2",
+   "level": 0,
+   "severity": 1,
+   "exposure": 3.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0800369:12",
+   "level": 3,
+   "severity": 2,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0800369:8",
+   "level": 1,
+   "severity": 2,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0094737:11",
+   "level": 2,
+   "severity": 3,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0094737:5",
+   "level": 1,
+   "severity": 1,
+   "exposure": 3.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0049730:1",
+   "level": 0,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0049730:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0145487:3",
+   "level": 1,
+   "severity": 1,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0145487:9",
+   "level": 2,
+   "severity": 1,
+   "exposure": 2.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0993846:11",
+   "level": 3,
+   "severity": 3,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0993846:2",
+   "level": 0,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt1645170:4",
+   "level": 2,
+   "severity": 2,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt1645170:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0077651:2",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0077651:5",
+   "level": 1,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0098635:9",
+   "level": 3,
+   "severity": 3,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0098635:1",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0091042:2",
+   "level": 1,
+   "severity": 1,
+   "exposure": 2.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0091042:10",
+   "level": 2,
+   "severity": 2,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0361748:9",
+   "level": 2,
+   "severity": 3,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0361748:1",
+   "level": 0,
+   "severity": 2,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt1029234:5",
+   "level": 1,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt1029234:11",
+   "level": 3,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt1586752:11",
+   "level": 1,
+   "severity": 1,
+   "exposure": 2.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt1586752:1",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0450259:11",
+   "level": 3,
+   "severity": 3,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0450259:8",
+   "level": 2,
+   "severity": 2,
+   "exposure": 2.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0063442:5",
+   "level": 1,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0063442:1",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0088170:6",
+   "level": 2,
+   "severity": 2,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0088170:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0047396:5",
+   "level": 2,
+   "severity": 1,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0047396:11",
+   "level": 3,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0094291:4",
+   "level": 1,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0094291:1",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0387564:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0387564:3",
+   "level": 1,
+   "severity": 1,
+   "exposure": 3.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0066249:2",
+   "level": 0,
+   "severity": 1,
+   "exposure": 3.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0066249:9",
+   "level": 2,
+   "severity": 3,
+   "exposure": 3.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0421715:6",
+   "level": 1,
+   "severity": 2,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0421715:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0082198:2",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0082198:10",
+   "level": 2,
+   "severity": 2,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0109686:3",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0109686:5",
+   "level": 1,
+   "severity": 1,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0070511:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0070511:9",
+   "level": 2,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0139134:6",
+   "level": 1,
+   "severity": 1,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0139134:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0048545:7",
+   "level": 2,
+   "severity": 2,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0048545:4",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0038650:1",
+   "level": 0,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0038650:4",
+   "level": 1,
+   "severity": 1,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0375063:10",
+   "level": 2,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0375063:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0078841:2",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0078841:6",
+   "level": 1,
+   "severity": 1,
+   "exposure": 3.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0073629:10",
+   "level": 2,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0073629:11",
+   "level": 3,
+   "severity": 2,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0118689:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0118689:4",
+   "level": 1,
+   "severity": 1,
+   "exposure": 2.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0032138:3",
+   "level": 0,
+   "severity": 2,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0032138:10",
+   "level": 2,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0052357:11",
+   "level": 3,
+   "severity": 2,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0052357:8",
+   "level": 2,
+   "severity": 2,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0207201:5",
+   "level": 1,
+   "severity": 1,
+   "exposure": 3.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0207201:3",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0116922:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0116922:1",
+   "level": 0,
+   "severity": 1,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0077416:8",
+   "level": 1,
+   "severity": 2,
+   "exposure": 2.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0077416:10",
+   "level": 2,
+   "severity": 2,
+   "exposure": 3.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0079417:9",
+   "level": 2,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0079417:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0137494:3",
+   "level": 0,
+   "severity": 1,
+   "exposure": 2.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0137494:4",
+   "level": 1,
+   "severity": 2,
+   "exposure": 3.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0095956:2",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0095956:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt1441953:5",
+   "level": 1,
+   "severity": 1,
+   "exposure": 2.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt1441953:9",
+   "level": 2,
+   "severity": 2,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0120902:10",
+   "level": 2,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0120902:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0477347:1",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0477347:10",
+   "level": 1,
+   "severity": 3,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt1524137:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt1524137:1",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt1659337:8",
+   "level": 1,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt1659337:11",
+   "level": 2,
+   "severity": 2,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0099487:11",
+   "level": 3,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0099487:7",
+   "level": 2,
+   "severity": 2,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0371724:1",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0371724:4",
+   "level": 1,
+   "severity": 1,
+   "exposure": 3.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0061722:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0061722:5",
+   "level": 1,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0089907:5",
+   "level": 2,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0089907:1",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt1877832:11",
+   "level": 3,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt1877832:8",
+   "level": 2,
+   "severity": 1,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0117731:8",
+   "level": 1,
+   "severity": 1,
+   "exposure": 3.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0117731:1",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0209958:11",
+   "level": 2,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0209958:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0062622:5",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0062622:6",
+   "level": 1,
+   "severity": 1,
+   "exposure": 2.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0096463:9",
+   "level": 2,
+   "severity": 2,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0096463:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt3960412:5",
+   "level": 1,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt3960412:1",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0089218:4",
+   "level": 1,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0089218:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt1285016:9",
+   "level": 2,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt1285016:1",
+   "level": 0,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0119094:4",
+   "level": 1,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0119094:10",
+   "level": 2,
+   "severity": 2,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt1124037:12",
+   "level": 3,
+   "severity": 1,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt1124037:1",
+   "level": 0,
+   "severity": 1,
+   "exposure": 3.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt1038919:1",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt1038919:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0053221:3",
+   "level": 1,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0053221:7",
+   "level": 2,
+   "severity": 1,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0379786:1",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0379786:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0455824:6",
+   "level": 1,
+   "severity": 1,
+   "exposure": 3.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0455824:5",
+   "level": 2,
+   "severity": 2,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt1186367:1",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt1186367:9",
+   "level": 1,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0338751:11",
+   "level": 2,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0338751:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0167260:6",
+   "level": 2,
+   "severity": 2,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0167260:5",
+   "level": 1,
+   "severity": 1,
+   "exposure": 3.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0086250:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0086250:2",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0100405:11",
+   "level": 2,
+   "severity": 2,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0100405:2",
+   "level": 0,
+   "severity": 1,
+   "exposure": 2.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0180093:11",
+   "level": 3,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0180093:4",
+   "level": 1,
+   "severity": 1,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0090022:11",
+   "level": 2,
+   "severity": 2,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt0090022:6",
+   "level": 1,
+   "severity": 1,
+   "exposure": 1.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt1210166:12",
+   "level": 3,
+   "severity": 3,
+   "exposure": 0.0,
+   "flag_severity": false,
+   "flag_exposure": false
+  },
+  {
+   "key": "tt1210166:2",
+   "level": 0,
+   "severity": 0,
+   "exposure": null,
+   "flag_severity": false,
+   "flag_exposure": false
+  }
+ ],
+ "plot_level_vs_gold": {
+  "n": 180,
+  "qwk": 0.8519,
+  "agree": 128
+ }
+}

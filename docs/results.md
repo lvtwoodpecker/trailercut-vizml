@@ -3,6 +3,70 @@
 Numbers as of each run, newest first. Source files in brackets. Old entries stay, so we can see how
 numbers moved as the data and methods changed.
 
+## 2026-12-07: the spoiler redo passes its controls (video judge, full run)
+
+**Run** (`spoiler_video`, Qwen3.6-35B-A3B-FP8 in vLLM on the GPU cluster, arm `qwen36-nokeyframes`,
+`data/features/spoiler_video-nokeyframes.csv`): every 30 s piece of all 813 trailers with plot points, the
+piece's video plus its Whisper transcript, rates each of the film's plot points 0 to 3 (absent, glimpse,
+shown, stated) with a line of evidence. No film stills: the MovieNet keyframes were purged from the
+cluster's scratch, so the run leaves that input out on purpose (`--without keyframes`) instead of
+dropping it trailer by trailer. 4,462 pieces, 71,308 rows; 96 point answers missing (0.1%). Two GPUs,
+about 75 minutes each.
+
+**Controls** (share of answers claiming anything, exposure >= 1; in brackets exposure >= 2):
+
+| | answers | claim anything | clear (>= 2) |
+|---|---|---|---|
+| real plot points | 48,456 | 19.8% | 11.4% |
+| decoys (4 points from another film of the same genre) | 17,824 | 0.34% | 0.21% |
+| mismatch (81 trailers given another film's points) | 5,028 | 0.62% | 0.28% |
+
+All far under the 5% bars, and the real points get a claim about 58 times as often as a decoy: unlike the
+2026-12-05 judge, this one isn't answering from memory of famous plots. Evidence that contradicts its own
+score (phrases like "not shown", "no mention"): 0.5% at exposure 2, 1.1% at 3, 26% at 1, where "not
+explicitly shown, but hinted" is what a 1 means.
+
+**How much story trailers show, as the judge rates it** (the gold check below says this overstates it), per (trailer, plot point), the highest exposure over the pieces, by the
+plot judge's level:
+
+| level | clearly shown or stated (>= 2) |
+|---|---|
+| 0, premise | 60.4% |
+| 1, development | 38.3% |
+| 2, major turn | 26.1% |
+| 3, ending | 16.3% |
+
+Per trailer (810 with an ending point): 25.1% clearly show at least one ending point, 4.8% state or show
+one outright (exposure 3). Trailers show less the deeper into the story a point is (the gold labels agree on the
+ordering, more steeply: clearly shown 41%, 44%, 9% and 0% of their pairs at levels 0 to 3, so none of the
+labeled ending points is clearly shown).
+
+**Gold check** (`spoiler_eval --score`, `data/features/spoiler_scores.json`): 180 (trailer, point) pairs over
+the 90 pilot trailers (45 per plot-judge level), labeled with the labeling page's rubric by Claude (Opus)
+agents, blind to the video judge, from the blurb, the trailer's Whisper transcript and one still per shot.
+A second model, not a human: it can miss motion and on-screen action that the video judge saw. Per pair,
+the judge's highest exposure over the pieces against the label:
+
+| | value (95% interval, resampling trailers) |
+|---|---|
+| per-pair controls (any exposure >= 1): decoy, mismatch, no-footage pieces | 1.6%, 3.0%, 6.5% (bars 5%, 5%, 10%) |
+| exposure, exact agreement | 43% (35 to 51%) |
+| exposure, quadratic-weighted kappa | 0.44 (0.28 to 0.57) |
+| "anything from this point" (>= 1): precision, recall | 85% (76 to 94%), 49% (39 to 59%) |
+| spoiler (severity >= 2 and exposure >= 2): precision, recall | 5% (0 to 17%), 20% (0 to 100%) |
+| plot judge's level vs the labels' severity, weighted kappa | 0.85 |
+
+Read: the judge is right that a trailer has *something* from a plot point (85%), but it calls far more
+outcomes "shown" than the labels do. Of its spoiler calls only 1 in 20 is a spoiler in the labels. Its
+evidence on those reads like the film's known plot filled in from nearby footage: "the Witch melting in a
+bucket" (Wizard of Oz), "Neo lying on the ground, then getting up" (The Matrix), "a massive explosion
+kills the shark" (Jaws); the labels see the scene's setting but not the outcome. The decoy and mismatch
+controls can't catch this: the footage really is from that film. So the plot points and their levels are
+sound (0.85), "is this scene in the trailer" is usable, and the per-level shares above overstate how much
+trailers reveal: the "25% show an ending" number is not reliable. A human pass on the 21 spoiler-level
+disagreements, with the video, would settle which side the stills or the judge got wrong. Inception's row
+is from its old teaser and needs a rerun. Not on the site.
+
 ## 2026-12-06: TrailerScope refit, the Findings genre card, every subtitle file read
 
 **Subtitles** [`av_sync.json`, `trailers.parquet`, `rq1.json` `dialogue_films`]: 18 UTF-16 and 3 MicroDVD
