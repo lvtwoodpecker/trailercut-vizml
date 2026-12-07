@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What Makes the Cut</title>
+  <!-- site-config -->
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
+
+  <!-- Poppins Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/base.css" />
+  <link rel="stylesheet" href="styles/findings.css">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+</head>
+
+<body>
+  <main>
+    <header>
+      <div class="page-header">
+        <h1>Findings</h1>
+        <p class="lede" id="lede"></p>
+      </div>
+    </header>
+
+    <div class="card hero-card">
+      <div class="hero-copy">
+        <h2>Can we predict which shots from a film will be in the trailer?</h2>
+        <p class="sub" id="models-sub">For each film the model picks as many shots as the trailer used. How many of its
+          picks really made the trailer, on films it never saw.</p>
+        <p class="sub" id="heldout-sub"></p>
+      </div>
+      <svg id="models"></svg>
+      <p class="note model-inputs">What each model sees: <a href="features.html#shot-features" target="_blank" rel="noopener">feature appendix</a></p>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="card-top">
+          <div class="section-head">
+            <h2>Where in the film do trailers take their shots from?</h2>
+            <p class="sub" id="story-sub"></p>
+            <p class="sub" id="depth-sub"></p>
+          </div>
+          <svg id="story"></svg>
+        </div>
+      </div>
+
+      <div class="card" id="ebm-card">
+        <div class="card-top">
+          <div class="section-head">
+            <h2>Effect of each feature</h2>
+            <p class="sub" id="ebm-sub"></p>
+          </div>
+          <div id="ebm" class="ebm-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-4">
+      <div class="card">
+        <div class="card-top">
+          <div class="section-head">
+            <h2>Shot scale</h2>
+            <p class="sub" id="scale-sub"></p>
+          </div>
+          <svg id="scale"></svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="section-head">
+            <h2>Shot length, within its film</h2>
+            <p class="sub" id="length-sub"></p>
+          </div>
+          <svg id="length"></svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="section-head">
+            <h2>Dialogue</h2>
+            <p class="sub" id="dialogue-sub"></p>
+          </div>
+          <svg id="dialogue"></svg>
+        </div>
+      </div>
+
+      <div class="card" id="stars-sec">
+        <div class="card-top">
+          <div class="section-head">
+            <h2>Star Power</h2>
+            <p class="sub" id="stars-sub"></p>
+          </div>
+          <svg id="stars"></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <h2>Which components get picked vs. average?</h2>
+        <p class="sub" id="content-sub"></p>
+      </div>
+      <svg id="content"></svg>
+    </div>
+    <div class="card" id="decades-sec">
+      <div class="section-head">
+        <div>
+          <h2 style="display:inline">Over the decades</h2>
+        </div>
+        <p class="sub"></p>
+      </div>
+      <div id="decades" class="ebm-grid"></div>
+    </div>
+    <div class="card" id="genres-sec">
+      <div class="section-head">
+        <h2>Across genres</h2>
+        <p class="sub" id="genres-sub"></p>
+      </div>
+      <div id="genres" class="ebm-grid"></div>
+    </div>
+    <div class="card" id="spoil-sec" hidden>
+      <div class="section-head">
+        <h2>How much of the story do trailers give away?</h2>
+        <p class="sub" id="spoil-sub"></p>
+      </div>
+      <div id="spoil" class="ebm-grid"></div>
+    </div>
+  </main>
+  <div id="tip"></div>
+
+  <script src="js/findings.js"></script>
+  <script src="js/toggle-system.js"></script>
+</body>
+
+</html>

@@ -144,7 +144,7 @@ For us
 
 For us
 - ✅ Every method choice has its "why" in design.md and viz_design.md.
-- ⬜ Abstract numbers (lift 2.85x over random on 1,080 films; alignment P 0.87 / R 0.92), contribution bullets,
+- ⬜ Abstract numbers (lift 2.83x over random on 217 held-out films; alignment P 0.87 / R 0.92), contribution bullets,
   design goals mapped to views, annotated figures (`?t=` links make Trailer View shots reproducible).
 
 ---

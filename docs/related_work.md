@@ -1,19 +1,20 @@
 # Related work
 
-What the literature says about picking trailer shots, how it scores them, and what we could borrow before the demo. "(abstract only)" in the references means we didn't read past the abstract.
+What the literature says about picking trailer shots, how it scores them, and what we could borrow before the demo. "(abstract only)" in the references means we didn't read past the abstract. Numbers for the trailer papers in section 1 were checked against their full texts on 2026-12-04.
 
 ## 1. Trailer shot selection and generation
 
 - **Smeaton et al. 2006** is the oldest real attempt: 6 action films, an SVM on 8 audio and motion features (shot length, % speech, % music, motion), scored with **R-Precision**, which is precision at R = the trailer's shot count. That is literally our metric. They report 0.92, but with 6 films, full audio, and a shot counts if any sub-shot of it is in the trailer, so it isn't comparable.
-- **CCANet (Wang et al., ECCV 2020)** is the "trailer moments" paper. 150 film and trailer pairs (TMDD), labels from visual matching plus manual checks, S3D video features, no audio. Trained only from trailers as weak labels. Scored with per-film AP: 0.242 global AP vs 0.151 for a supervised baseline. AP, not precision at trailer length.
-- **Papalampidi et al. (TPAMI 2024)** builds a shot graph using screenplays and turning points (story beats), then picks shots unsupervised. Labels: trailer shot matched to film shot if visual similarity > 0.85. Metric: % of 10 picked shots that are in the trailer. Random 5.6, CCANet 15.1, theirs 16.4 to 17.8. Same ballpark as our 14.7%, on a different dataset and with a 10-shot budget.
-- **TGT (Argaw et al., CVPR 2024)** treats trailers as sequence to sequence: a transformer encoder over the film's CLIP H/14 shot embeddings, then a decoder that predicts the next trailer shot's embedding, matched back by nearest neighbour. No audio. Trained on 23,304 pairs, with a MovieNet benchmark (989 films). On MovieNet it reports P 49.7, R 44.3, F1 46.8 (random F1 5.3). **But the paper never says how a predicted shot is matched to a ground-truth shot** (exact, tolerance, threshold: nothing). Code and data aren't public, according to the SSMP authors.
-- **IPOT (ACM MM 2024)** and **MMSC (IJCAI 2025)** are music-guided: pick shots to fit the trailer's music bars. IPOT introduced CMTD (208 films, ImageBind features) and scores with P@K where a pick counts if within K-1 shots of a true one. Exact P@1 for IPOT is 0.11.
-- **SSMP (Zhu et al., arXiv 2025)**: masked-prediction transformer over ImageBind shot features, 500 films. They reimplemented TGT under **exact shot match**: TGT F1 0.115 to 0.160, SSMP 0.16 to 0.24. With a ±2 shot tolerance SSMP jumps from 0.16 to 0.63 F1.
-- **BEAT (arXiv 2026)**: newest, music plus agents. Exact shot-set F1 0.19 to 0.23 (best published), SoftF1@5 0.37 to 0.40.
+- **CCANet (Wang et al., ECCV 2020)** is the "trailer moments" paper. 150 film and trailer pairs (TMDD), labels from visual matching plus manual checks, S3D video features, no audio. Trained only from trailers as weak labels. Scored with AP: 0.242 "Rank@Global" AP vs 0.151 for a supervised baseline, averaged over 3 genre splits with 5 test films each (Table 1). AP, not precision at trailer length.
+- **Papalampidi et al. (TPAMI 2024)** builds a shot graph using screenplays and turning points (story beats), then picks shots unsupervised. Labels: trailer shot matched to film shot if visual similarity > 0.85. Metric: % of 10 picked shots that are in the trailer, 41 test films (Table III). Random 5.61, CCANet 15.1, theirs 16.4 to 17.8. Random 5.61 and GraphTrailer 16.44 are each the best of 10 proposals, so random is flattered. Our precision at 10 picks is 24.3% vs 5.6% for random, on a different dataset.
+- **TGT (Argaw et al., CVPR 2024)** treats trailers as sequence to sequence: a transformer encoder over the film's CLIP H/14 shot embeddings, then a decoder that predicts the next trailer shot's embedding, matched back by nearest neighbour. No audio. Trained on 23,304 pairs, with a MovieNet benchmark (989 films). On MovieNet it reports P 49.7, R 44.3, F1 46.8 (random F1 5.28, Table 1). **But the paper never says how a predicted shot is matched to a ground-truth shot** (exact, tolerance, threshold: nothing), and there's no supplement or code to check. Its only relaxation is counting a hit among the top 5 or 10 nearest-neighbour candidates (Table 5: F1 56.1 and 59.6). Code and data aren't public, according to the SSMP authors.
+- **IPOT (ACM MM 2024)** and **MMSC (IJCAI 2025)** are music-guided: pick shots to fit the trailer's music bars. IPOT introduced CMTD (208 films, ImageBind features, test set of 8 films) and scores with P@K: the i-th generated shot is paired with the i-th ground-truth shot and counts if |a_i - b_i| <= K-1, so it is order-sensitive. P@1/3/5 = 0.110/0.225/0.306, F1 0.116/0.238/0.324 (Table 2).
+- **MMSC** reports F1 at tolerance R = 0/1/2: Test-8 0.139/0.298/0.407, Test-74 0.199/0.299/0.379 (Table 2). TGT reimplemented with trailer length capped at 150: 0.079 and 0.071 (Table 1).
+- **SSMP (Zhu et al., CVPR 2026)**: masked-prediction transformer over ImageBind shot features, 500 films. They reimplemented TGT under **exact shot match**: TGT F1 0.115 to 0.160, SSMP 0.16 to 0.24. F1 at R = 0/1/2 (Table 7): Test-8 0.162/0.389/0.631, Test-74 0.237/0.442/0.622, so ±2 shots takes SSMP from 0.16 to 0.63. Table 10's "deviation=3" is the same as Table 7's R=2.
+- **BEAT (arXiv 2026)**: newest, music plus agents. Exact shot-set F1 0.193 and 0.233 (best published). SoftF1@K is described only as "linearly decreasing credit" with no written formula, and only reported at K = 5 (0.373 and 0.403, Tables 2 and 8). F1@K is defined but no values are given. Table 7 shows how much a window buys: bar-to-shot R@10 is 0.151 at ±1 vs 0.0072 exact.
 - Skipped: TRAILDREAMS (LLM picks scenes, human ratings only), Trailers12K (genre labels, no film side). MovieNet has no trailer benchmark of its own; TGT built one. I couldn't find the original Movie2Trailer paper, only citations.
 
-**Are the numbers comparable to ours?** Partly, and it's good news. We pick k = number of film shots the trailer used, so our precision equals our recall equals our exact F1. Our 14.7% exact F1 (held-out, keyframes only, no audio) sits in the same range as the exact-match numbers people report with full video: TGT reimplemented 0.12 to 0.16, SSMP 0.16 to 0.24, BEAT 0.19 to 0.23 (CMTD splits, not MovieNet). TGT's 46.8 on MovieNet is the outlier, with an undefined protocol; don't put it next to ours. Different data, so say "same ballpark", not "we match SOTA".
+**Are the numbers comparable to ours?** Partly, and it's good news. We pick k = number of film shots the trailer used, so our precision equals our recall equals our exact F1. Our 15.0% exact F1 (out-of-fold, all 1,082 films, keyframes only, no audio) sits in the same range as the exact-match numbers people report with full video: TGT reimplemented 0.12 to 0.16 (by SSMP) or 0.07 to 0.08 (by MMSC, length capped at 150), MMSC 0.14 to 0.20, SSMP 0.16 to 0.24, BEAT 0.19 to 0.23 (CMTD splits, not MovieNet). TGT's 46.8 on MovieNet is the outlier, with an undefined protocol; don't put it next to ours. Different data, so say "same ballpark", not "we match SOTA".
 
 ## 2. Neighbouring tasks
 
@@ -32,14 +33,38 @@ What the literature says about picking trailer shots, how it scores them, and wh
 
 ## 4. How people score shot selection
 
-- Exact shot-set P/R/F1: TGT (undefined matching), SSMP and BEAT (exact).
-- Index tolerance: IPOT's P@K (hit if within K-1 shots), SSMP's ±R ablation, BEAT's F1@K and **SoftF1@K** (linearly decreasing credit for nearby shots).
+- Exact shot-set P/R/F1: TGT (undefined matching), MMSC, SSMP and BEAT (exact).
+- Index tolerance: IPOT's P@K (i-th pick vs i-th true shot, within K-1, order-sensitive), MMSC's and SSMP's ±R, BEAT's F1@K (defined, no values) and SoftF1@K (no written formula, K = 5 only). TGT's only relaxation is top-5/10 nearest-neighbour candidates.
 - Precision at a budget: Smeaton (R-Precision), Papalampidi (10 shots).
 - Ranking: per-film AP (CCANet), mAP and HIT@1 (QVHighlights).
 - Summarization: frame F1, which Otani et al. (CVPR 2019) showed random summaries nearly match; LLMVS reports Kendall τ / Spearman ρ instead.
 - Content-level: BEAT's Fréchet Shot Distance (are the picks the same *kind* of shot).
 
-We already report ±1/3/5 binary tolerance with lift. **Recommendation: add SoftF1@5 (BEAT)** at trailer length. It's a defined formula with published numbers (0.32 to 0.40), so it gives a second literature anchor next to exact F1, and partial credit is fairer than a hard ±k window. Report it as lift over random like the rest, since tolerance inflates the base rate.
+Every tolerance in these papers is a fixed shot count; none scales it to film length, and **none reports a random baseline under tolerance**. That matters, because a window raises random almost as much as the model.
+
+**Ours vs published, by metric.** Ours is out of fold on all 1,082 films unless noted. Theirs are from the papers' tables (section 1).
+
+| metric | ours | random (ours) | published |
+|---|---|---|---|
+| exact shot match at trailer length (precision = recall = F1 for us) | 15.0% (`model_eval.json`); held-out locked test 14.5% | 5.4% | SSMP 0.16 to 0.24, BEAT 0.19 to 0.23, MMSC 0.14 to 0.20, TGT reimplemented by others 0.07 to 0.16. TGT's own 46.8 F1 on MovieNet has an undefined matching protocol (random 5.3) |
+| precision at 10 picks per film | 24.3% (in-session) | 5.6% | Papalampidi TPAMI 2024 Table III: 16.4 to 17.8, CCANet 15.1, random 5.61 (random and GraphTrailer are best of 10 proposals) |
+| ±1 shot (a pick counts if within 1 shot of any trailer shot) | 26.8% (in-session) | 14.2% | MMSC 0.298 / 0.299 (R=1), SSMP 0.389 / 0.442 |
+| ±2 | 35.2% (in-session) | 21.0% | MMSC 0.407 (Test-8) / 0.379 (Test-74); SSMP 0.631 (Test-8) / 0.622 (Test-74), CVPR 2026 Table 7, the highest tolerant number published; IPOT P@3 0.225, F1 0.238 (order-sensitive i-th to i-th pairing, 8 films) |
+| ±4 | 47.0% (in-session) | 31.8% | IPOT P@5 0.306, F1 0.324 |
+| SoftF1@5 | not computed (BEAT gives no formula) | | BEAT 0.373 / 0.403 |
+| per-film AP | 0.121, held-out locked test, full model (`model_heldout.json`) | 0.057 | CCANet 0.242 (Rank@Global, 3 genres, 5 test films per split) |
+
+- No paper reports random under tolerance; ours does, and the window lifts random almost as much as the model.
+- Different datasets (CMTD, TMDD, MovieNet) and features: they use full video and some use audio; ours is keyframes only, no film audio. So "same ballpark", not "beats SOTA".
+- The "in-session" numbers come from the Trailer View page data, not yet saved as a script (TODO). On that data exact match is 15.3% vs 5.7%, a bit off `model_eval.json`'s 15.0% vs 5.4%.
+
+Other window rules we checked, same page data, model vs random:
+- *one-to-one* (each trailer shot can credit only one pick): ±1 22.5% vs 13.5%, ±2 27.3% vs 19.1%, ±3 30.9% vs 23.6%, ±5 36.2% vs 30.8%.
+- one-to-one, scaled to film length: ±0.25% / ±0.5% / ±1% of the film's shots 32.5% / 40.5% / 49.8% vs 26.1% / 36.8% / 49.1%.
+- one-to-one, time: ±10 s / ±30 s / ±60 s 24.8% / 37.0% / 46.8% vs 19.8% / 35.8% / 47.4%.
+- forcing the model's picks apart lowered exact match (15.3% to 11.8% with picks at least 11 shots apart), and the model's picks don't cluster more than the trailer's (27% vs 26% sit within 2 shots of the next pick).
+
+**Conclusion.** Wider or length-scaled windows inflate random as much as the model: at ±1% of the film or ±60 s random catches up completely. So exact match stays the headline. As the literature anchor we report ±1 and ±2 under the any-trailer-shot rule, since that's how the papers count, and always next to random. We dropped the earlier plan to add BEAT's SoftF1@5: it has no written formula, so we can't reproduce it.
 
 ## 5. Multimodal LLMs as raters
 
@@ -50,12 +75,25 @@ We already report ±1/3/5 binary tolerance with lift. **Recommendation: add Soft
 
 For us: LLM ratings shouldn't replace our matched labels (those are the ground truth). As **features** they could work: readable tags per shot ("main character close-up", "action peak") from Qwen2.5-VL-7B on the 3 keyframes. 1.57M shots is too many for a week, so only rerank LightGBM's top 100 per film (~108K shots). Extra pitfalls: famous films' iconic frames may be memorized, no film audio (an Omni model buys nothing on the film side), and stochastic outputs. Effort ~2 days, high risk.
 
+## 6. What counts as a spoiler
+
+Background for the spoiler redo (`design.md`, Model judges). Added 2026-12-05.
+
+- **Definition.** Johnson & Rosenbaum 2015: a spoiler is premature, unwanted information about how a story's arc ends. Boyd-Graber et al. 2013 (TV Tropes): important, about the fiction, and not widely known.
+- **Do spoilers hurt?** Mixed. Leavitt & Christenfeld 2011 (N = 819): spoiled short stories were enjoyed slightly *more* (d 0.18 to 0.34). Johnson & Rosenbaum 2015 (N = 412): consistently a bit less. Levine, Betzner & Autry 2016: a spoiler before the story lowers enjoyment. Daniel & Katz 2019: spoilers hurt TV episodes but not short stories.
+- **Severity.** Johnson, Udvardi, Eden & Rosenbaum 2020: minor spoilers (scares) vs major ones (outcomes, twists), tied to where in the story (act) they fall. Yan & Tsang 2016: outcome spoilers vs process spoilers, and people predict spoilers will hurt more than they do (misforecasting).
+- **Labels in spoiler detection.** Wan et al. 2019 (Goodreads): self-reported spoiler tags, no agreement between raters reported. Guo & Ramakrishnan 2010 (IMDb): IMDb's spoiler flags agree with the authors' labels 77% of the time, kappa about 0.28 (our calculation from their numbers). So even humans agree only weakly on what is a spoiler.
+- **Trailers.** YouGov 2013 poll (US adults): 49% say trailers show too many of the best scenes, 32% that they give away too much of the plot.
+- **Why a reveal could matter.** Zillmann 1991: suspense (we know what may happen and fear it) differs from mystery (we don't know what happened); a spoiler kills mystery more than suspense. Loewenstein 1994: curiosity comes from an information gap, which a reveal closes.
+
+**Takeaways for us.** There is no validated spoiler severity scale, and no study separates a glimpse of a scene from showing its outcome outright (a gap; our exposure levels E1 vs E2 would be the first such split we know of). The effects on enjoyment are small and contested. So we claim how much story a trailer reveals, never that it harms the viewer.
+
 ## What we could do in a week
 
 | rank | method | needs | effort | expected gain | risk |
 |---|---|---|---|---|---|
 | 1 | Literature framing: exact F1 = our precision, next to SSMP/BEAT/Papalampidi | this doc | 1 to 2 h | none to the model, big for the story | low (say "different datasets") |
-| 2 | SoftF1@5 at trailer length, as lift | eval code | 2 to 3 h | fairer metric, second anchor | low |
+| 2 | ±1 and ±2 (any trailer shot) next to random, as the literature anchor | eval code | 1 to 2 h (done in-session, needs a script) | second anchor | low |
 | 3 | Shot-sequence transformer, its score stacked into LightGBM | CLIP + readable features, 1 GPU | 1 to 1.5 days | unknown, likely small | medium |
 | 4 | CLIP H/14 as the CLIP block | GPU, keyframes | half day | small | low |
 | 5 | VLM tags on top-100 candidates | Qwen2.5-VL-7B, vLLM, H200 | 2 days | unknown | high |
@@ -75,11 +113,11 @@ Honestly, 1 and 2 are the only ones I'd bet the demo on. 3 is the one to try if 
 
 1. Smeaton, Lehane, O'Connor, Brady, Craig. Automatically Selecting Shots for Action Movie Trailers. ACM MIR 2006. https://www.ismll.uni-hildesheim.de/lehre/semML-09s/script/p231-smeaton.pdf (full text)
 2. Wang, Liu, Puri, Metaxas. Learning Trailer Moments in Full-Length Movies with Co-Contrastive Attention. ECCV 2020. https://arxiv.org/abs/2008.08502 (full text)
-3. Papalampidi, Keller, Lapata. Finding the Right Moment: Human-Assisted Trailer Creation via Task Composition. IEEE TPAMI 46(1), 2024 (arXiv 2021). https://arxiv.org/abs/2111.08774 (full text, first ~80%)
+3. Papalampidi, Keller, Lapata. Finding the Right Moment: Human-Assisted Trailer Creation via Task Composition. IEEE TPAMI 46(1), 2024 (arXiv 2021). https://arxiv.org/abs/2111.08774 (full text)
 4. Argaw, Soldan, Pardo, Zhao, Caba Heilbron, Chung, Ghanem. Towards Automated Movie Trailer Generation. CVPR 2024. https://arxiv.org/abs/2404.03477 (full text)
 5. Wang, Zhu, Xu, Luo. An Inverse Partial Optimal Transport Framework for Music-guided Movie Trailer Generation. ACM MM 2024. https://arxiv.org/abs/2407.19456 (full text)
-6. Zhu, Wang, Xu, Luo. Weakly-Supervised Movie Trailer Generation Driven by Multi-Modal Semantic Consistency. IJCAI 2025. https://www.ijcai.org/proceedings/2025/1137 (abstract only)
-7. Zhu, Xu, Luo. Self-Paced and Self-Corrective Masked Prediction for Movie Trailer Generation. arXiv 2025. https://arxiv.org/abs/2512.04426 (full text)
+6. Zhu, Wang, Xu, Luo. Weakly-Supervised Movie Trailer Generation Driven by Multi-Modal Semantic Consistency. IJCAI 2025. https://www.ijcai.org/proceedings/2025/1137 (full text)
+7. Zhu, Xu, Luo. Self-Paced and Self-Corrective Masked Prediction for Movie Trailer Generation. CVPR 2026 (arXiv 2025). https://arxiv.org/abs/2512.04426 (full text)
 8. Wang, Wang, Chen, Xu. BEAT: Rhythm-Elastic Alignment for Agentic Music-guided Movie Trailer Generation. arXiv 2026. https://arxiv.org/abs/2605.27067 (full text)
 9. Balestri, Cascarano, Degli Esposti, Pescatore. Trailer Reimagined: An Innovative, LLM-Driven, Expressive Automated Movie Summary Framework (TRAILDREAMS). OJCMT 15(3), 2025. https://arxiv.org/abs/2602.02630 (abstract only)
 10. Dharmaratnakar, Ranganathan, Das, Sinha. Generative AI for Video Trailer Synthesis: From Extractive Heuristics to Autoregressive Creativity. WSDM 2026. https://arxiv.org/abs/2604.04953 (abstract only)
@@ -100,3 +138,20 @@ Honestly, 1 and 2 are the only ones I'd bet the demo on. 3 is the one to try if 
 25. Liu, Zhang. Is Your Video Language Model a Reliable Judge? arXiv 2025. https://arxiv.org/abs/2503.05977 (abstract only)
 26. Waheed, Wu, Alharthi, Kim, Raj. VideoJudge: Bootstrapping Enables Scalable Supervision of MLLM-as-a-Judge for Video Understanding. arXiv 2025. https://arxiv.org/abs/2509.21451 (abstract only)
 27. Bai et al. Qwen2.5-VL Technical Report. arXiv 2025. https://arxiv.org/abs/2502.13923 (abstract only)
+28. Chen et al. Shot Contrastive Self-Supervised Learning for Scene Boundary Detection (ShotCoL). CVPR 2021. https://arxiv.org/abs/2104.13537 (abstract only). Scene boundaries on MovieNet; the About page links it as the example use.
+29. Qin et al. MovieNet-PS: A Large-Scale Person Search Dataset in the Wild. ICASSP 2023. https://arxiv.org/abs/2112.02500 (abstract only). Finding a given person across MovieNet frames; the About page links it for recognizing characters.
+
+Section 6 (spoilers). Details as collected in our 2026-12-05 review; titles, pages and URLs not re-checked here.
+
+30. Johnson, Rosenbaum. Spoiler Alert: Consequences of Narrative Spoilers for Dimensions of Enjoyment, Appreciation, and Transportation. Communication Research 42(8), 2015.
+31. Leavitt, Christenfeld. Story Spoilers Don't Spoil Stories. Psychological Science 22(9), 2011.
+32. Levine, Betzner, Autry. The Effect of Spoilers on the Enjoyment of Short Stories. Discourse Processes, 2016.
+33. Daniel, Katz. Spoilers Affect the Enjoyment of Television Episodes but Not Short Stories. Psychological Reports, 2019.
+34. Johnson, Udvardi, Eden, Rosenbaum. Journal of Media Psychology, 2020 (minor vs major spoilers).
+35. Yan, Tsang. The Misforecasted Spoiler Effect: Underlying Mechanism and Boundary Conditions. Journal of Consumer Psychology, 2016.
+36. Boyd-Graber, Glasgow, Zajac. Spoiler Alert: Machine Learning Approaches to Detect Social Media Posts with Revelatory Information. ASIS&T 2013.
+37. Wan, Misra, Nakashole, McAuley. Fine-Grained Spoiler Detection from Large-Scale Review Corpora. ACL 2019.
+38. Guo, Ramakrishnan. Finding the Storyteller: Automatic Spoiler Tagging Using Linguistic Cues. COLING 2010.
+39. YouGov. Poll on movie trailers (US adults), 2013.
+40. Zillmann. The Logic of Suspense and Mystery. In Bryant, Zillmann (eds.), Responding to the Screen, 1991.
+41. Loewenstein. The Psychology of Curiosity: A Review and Reinterpretation. Psychological Bulletin 116(1), 1994.

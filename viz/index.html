@@ -2,144 +2,276 @@
 <html lang="en">
 
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>What Makes the Cut</title>
-  <!-- site-config -->
-  <link rel="icon"
-    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>What Makes the Cut</title>
+    <!-- site-config -->
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
 
-  <!-- Poppins Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles/base.css" />
-  <link rel="stylesheet" href="styles/landing-page.css">
+    <!-- Poppins Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/index.css">
+    <link rel="stylesheet" href="styles/hero-fx.css">
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 </head>
 
 <body>
-  <nav class="site-nav" aria-label="Primary">
-    <a href="/" class="brand">
-      <svg width="20" height="20" viewBox="0 0 24 26" fill="none" aria-hidden="true">
-        <!-- Reels -->
-        <circle cx="6.5" cy="6.5" r="2.35" fill="var(--muted)" />
-        <circle cx="13.25" cy="5.5" r="3.25" fill="var(--muted)" />
-        <!-- Body & Lens -->
-        <rect x="4" y="10" width="12.5" height="8" rx="1.8" fill="var(--ink)" />
-        <path d="M16.5 12.2L21 10.4V17.6L16.5 15.8V12.2Z" fill="var(--ink)" />
-        <!-- Tripod Legs -->
-        <path d="M10.25 18L6 24.5M10.25 18V24.5M10.25 18L14.5 24.5" stroke="var(--ink)" stroke-width="1.65"
-          stroke-linecap="round" />
-      </svg>
-      <span>What makes the cut?</span>
-    </a>
-
-    <div class="nav-links">
-      <a href="about.html">About</a>
-      <a href="index.html" class="is-active">Findings</a>
-      <a href="trailerScope.html">TrailerScope</a>
-      <button type="button" id="theme-toggle" class="theme-btn">☾</button>
-    </div>
-  </nav>
-  <main>
-    <header>
-      <div class="page-header">
-        <h1>Findings</h1>
-        <p class="lede" id="lede"></p>
-      </div>
-    </header>
-
-    <div class="card hero-card">
-      <div class="hero-copy">
-        <h2>Can we predict which shots from a film will be in the trailer?</h2>
-        <p class="sub" id="models-sub">For each film the model picks as many shots as the trailer used. How many of its
-          picks really made the trailer, on films it never saw.</p>
-        <p class="sub" id="heldout-sub"></p>
-      </div>
-      <svg id="models"></svg>
+    <div class="ambient-bg" aria-hidden="true">
+        <span class="orb orb-1"></span>
+        <span class="orb orb-2"></span>
     </div>
 
-    <div class="grid grid-2">
-      <div class="card">
-        <div class="card-top">
-          <div class="section-head">
-            <h2>Where in the film do trailers take their shots from?</h2>
-            <p class="sub" id="story-sub"></p>
-            <p class="sub" id="depth-sub"></p>
-          </div>
-          <svg id="story"></svg>
-        </div>
-      </div>
+    <nav class="site-nav home-nav" aria-label="Primary">
+        <a href="#top" class="brand">
+            <svg width="20" height="20" viewBox="0 0 24 26" fill="none" aria-hidden="true">
+                <!-- Reels -->
+                <circle cx="6.5" cy="6.5" r="2.35" fill="var(--muted)" />
+                <circle cx="13.25" cy="5.5" r="3.25" fill="var(--muted)" />
+                <!-- Body & Lens -->
+                <rect x="4" y="10" width="12.5" height="8" rx="1.8" fill="var(--ink)" />
+                <path d="M16.5 12.2L21 10.4V17.6L16.5 15.8V12.2Z" fill="var(--ink)" />
+                <!-- Tripod Legs -->
+                <path d="M10.25 18L6 24.5M10.25 18V24.5M10.25 18L14.5 24.5" stroke="var(--ink)" stroke-width="1.65"
+                    stroke-linecap="round" />
+            </svg>
+            <span>What makes the cut?</span>
+        </a>
 
-      <div class="card" id="ebm-card">
-        <div class="card-top">
-          <div class="section-head">
-            <h2>Effect of each feature</h2>
-            <p class="sub" id="ebm-sub"></p>
-          </div>
-          <div id="ebm" class="ebm-grid"></div>
+        <div class="nav-links">
+            <a href="#sec-about">About</a>
+            <a href="#sec-findings">Findings</a>
+            <a href="#sec-scope">TrailerScope</a>
+            <a href="#sec-view" id="nav-trailer-view">Explore a trailer</a>
+            <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle theme">☾</button>
         </div>
-      </div>
-    </div>
+    </nav>
 
-    <div class="grid grid-3">
-      <div class="card">
-        <div class="card-top">
-          <div class="section-head">
-            <h2>Shot scale</h2>
-            <p class="sub" id="scale-sub"></p>
-          </div>
-          <svg id="scale"></svg>
-        </div>
-      </div>
+    <aside class="section-rail" id="section-rail" aria-label="Page sections">
+        <a class="rail-item is-active" href="#top" data-label="Home">
+            <span class="rail-label">Home</span>
+            <span class="rail-bar"></span>
+        </a>
+        <a class="rail-item" href="#sec-about" data-label="About">
+            <span class="rail-label">About</span>
+            <span class="rail-bar"></span>
+        </a>
+        <a class="rail-item" href="#sec-findings" data-label="Findings">
+            <span class="rail-label">Findings</span>
+            <span class="rail-bar"></span>
+        </a>
+        <a class="rail-item" href="#sec-scope" data-label="TrailerScope">
+            <span class="rail-label">TrailerScope</span>
+            <span class="rail-bar"></span>
+        </a>
+        <a class="rail-item" href="#sec-view" id="rail-view" data-label="Trailer View">
+            <span class="rail-label">Trailer View</span>
+            <span class="rail-bar"></span>
+        </a>
+    </aside>
 
-      <div class="card">
-        <div class="card-top">
-          <div class="section-head">
-            <h2>Shot length, within its film</h2>
-            <p class="sub" id="length-sub"></p>
-          </div>
-          <svg id="length"></svg>
-        </div>
-      </div>
+    <!-- Floating directional pills (appear briefly on scroll up / scroll down) -->
+    <a class="edge-pill edge-up" id="edge-up" href="#top" hidden>↑ Home</a>
+    <a class="edge-pill edge-down" id="edge-down" href="#sec-about" hidden>About ↓</a>
 
-      <div class="card">
-        <div class="card-top">
-          <div class="section-head">
-            <h2>Dialogue</h2>
-            <p class="sub" id="dialogue-sub"></p>
-          </div>
-          <svg id="dialogue"></svg>
-        </div>
-      </div>
-    </div>
+    <main class="snap-container" id="snap-root">
+        <!-- Screen 1: Hero + 3 Jump Cards + About cue -->
+        <section class="snap-section hero-section" id="top">
+            <div class="home-center">
+                <header class="home-title">
+                    <h1>What makes the cut?</h1>
+                    <p>Which shots from a film make it into the trailer, and why?</p>
+                </header>
 
-    <div class="card">
-      <div class="section-head">
-        <h2>Which components get picked vs. average?</h2>
-        <p class="sub" id="content-sub"></p>
-      </div>
-      <svg id="content"></svg>
-    </div>
-    <div class="card" id="decades-sec">
-      <div class="section-head">
-        <div>
-          <h2 style="display:inline">Over the decades</h2><a href="trailerScope.html" class="inline-cta">Explore
-            trailer
-            styles in TrailerScope
-            →</a>
-        </div>
-        <p class="sub"></p>
-      </div>
-      <div id="decades" class="ebm-grid"></div>
-    </div>
-  </main>
-  <div id="tip"></div>
+                <div class="home-cards">
+                    <!-- Card 1: About -->
+                    <a class="page-card" href="#sec-about" style="--i: 0">
+                        <div class="card-preview" aria-hidden="true">
+                            <svg viewBox="0 0 240 64" fill="none">
+                                <!-- a film strip runs into a funnel and comes out as a short trailer of the orange shots -->
+                                <clipPath id="about-film-clip">
+                                    <rect x="10" y="14" width="142" height="36" rx="3" />
+                                </clipPath>
+                                <rect x="10" y="14" width="142" height="36" rx="3" fill="var(--ink)" fill-opacity="0.06" />
+                                <g clip-path="url(#about-film-clip)">
+                                    <!-- dashed lines draw the holes and frames; one repeat is 42 wide and the paths start a full repeat early,
+                                         so the strip covers the window through the whole loop and the reset is invisible -->
+                                    <g class="preview-film">
+                                        <path d="M-71.25 18.1 H160 M-71.25 45.9 H160" stroke="var(--ink)" stroke-opacity="0.26"
+                                            stroke-width="2.6" stroke-dasharray="3.5 3.5" />
+                                        <path d="M-72 32 H160" stroke="var(--ink)" stroke-opacity="0.16" stroke-width="20"
+                                            stroke-dasharray="12 16 12 2" />
+                                        <path d="M-58 32 H160" stroke="var(--used)" stroke-width="20" stroke-dasharray="12 30" />
+                                    </g>
+                                </g>
+                                <rect x="10" y="14" width="142" height="36" rx="3" stroke="var(--ink)" stroke-opacity="0.3"
+                                    stroke-width="1" />
 
-  <script src="js/index.js"></script>
-  <script src="js/toggle-system.js"></script>
+                                <path d="M152 14 L182 23 V41 L152 50 Z" fill="var(--ink)" fill-opacity="0.05" />
+                                <path d="M152 14 L182 23 M152 50 L182 41" stroke="var(--ink)" stroke-opacity="0.35"
+                                    stroke-width="1" stroke-dasharray="2 2" />
+
+                                <rect x="182" y="23" width="48" height="18" rx="2.5" fill="var(--ink)" opacity="0.85" />
+                                <path d="M185 32 H227" stroke="var(--used)" stroke-width="10" stroke-dasharray="12 3" />
+                            </svg>
+                        </div>
+
+                        <h2>About</h2>
+                        <p class="sub">What is this project about? Why are we even doing this?!</p>
+                    </a>
+
+                    <!-- Card 2: Findings -->
+                    <a class="page-card" href="#sec-findings" style="--i: 1">
+                        <div class="card-preview" aria-hidden="true">
+                            <svg viewBox="0 0 240 64" fill="none">
+                                <!-- two Findings charts in small: where in the film the picks come from (high at the start, under
+                                     the dashed average after, back up for the final shot) and more/less-than-average bars -->
+                                <g>
+                                    <path d="M10 34 H142" stroke="var(--ink)" stroke-opacity="0.35" stroke-width="1"
+                                        stroke-dasharray="2 2" />
+                                    <path
+                                        d="M14 14 C16 15 22 18.8 26 20 C30 21.2 34 20.3 38 21 C42 21.7 46 22.5 50 24 C54 25.5 58 27.7 62 30 C66 32.3 70 37 74 38 C78 39 82 35.3 86 36 C90 36.7 94 41.3 98 42 C102 42.7 106 39.5 110 40 C114 40.5 118.7 44.2 122 45 C125.3 45.8 127.5 49 130 45 C132.5 41 135.8 25 137 21"
+                                        stroke="var(--pos)" stroke-opacity="0.16" stroke-width="7" stroke-linecap="round"
+                                        stroke-linejoin="round" />
+                                    <path class="preview-trend-line" pathLength="1"
+                                        d="M14 14 C16 15 22 18.8 26 20 C30 21.2 34 20.3 38 21 C42 21.7 46 22.5 50 24 C54 25.5 58 27.7 62 30 C66 32.3 70 37 74 38 C78 39 82 35.3 86 36 C90 36.7 94 41.3 98 42 C102 42.7 106 39.5 110 40 C114 40.5 118.7 44.2 122 45 C125.3 45.8 127.5 49 130 45 C132.5 41 135.8 25 137 21"
+                                        stroke="var(--pos)" stroke-width="1.75" stroke-linecap="round" />
+                                    <g stroke="var(--surface)" stroke-width="1">
+                                        <circle cx="26" cy="20" r="2.6" fill="var(--pos)" />
+                                        <circle cx="38" cy="21" r="2.6" fill="var(--pos)" />
+                                        <circle cx="50" cy="24" r="2.6" fill="var(--pos)" />
+                                        <circle cx="62" cy="30" r="2.6" fill="var(--pos)" />
+                                        <circle cx="74" cy="38" r="2.6" fill="var(--neg)" />
+                                        <circle cx="86" cy="36" r="2.6" fill="var(--neg)" />
+                                        <circle cx="98" cy="42" r="2.6" fill="var(--neg)" />
+                                        <circle cx="110" cy="40" r="2.6" fill="var(--neg)" />
+                                        <circle cx="122" cy="45" r="2.6" fill="var(--neg)" />
+                                        <circle cx="130" cy="45" r="2.6" fill="var(--neg)" />
+                                        <circle cx="137" cy="21" r="2.6" fill="var(--pos)" />
+                                        <circle cx="14" cy="14" r="3.6" fill="var(--used)" />
+                                    </g>
+                                </g>
+                                <g class="preview-diverge">
+                                    <rect class="grow-right" x="190" y="11" width="34" height="6" rx="2" fill="var(--pos)" />
+                                    <rect class="grow-right" x="190" y="21" width="22" height="6" rx="2" fill="var(--pos)" />
+                                    <rect class="grow-right" x="190" y="31" width="10" height="6" rx="2" fill="var(--pos)" />
+                                    <rect class="grow-left" x="176" y="41" width="14" height="6" rx="2" fill="var(--neg)" />
+                                    <rect class="grow-left" x="162" y="51" width="28" height="6" rx="2" fill="var(--neg)" />
+                                </g>
+                                <path d="M190 7 V60" stroke="var(--ink)" stroke-opacity="0.35" stroke-width="1"
+                                    stroke-dasharray="2 2" />
+                            </svg>
+                        </div>
+
+                        <h2>Findings</h2>
+                        <p class="sub">Some analysis results: which shots make the trailer, from where, and how.</p>
+                    </a>
+
+                    <!-- Card 3: TrailerScope -->
+                    <a class="page-card" href="#sec-scope" style="--i: 2">
+                        <div class="card-preview" aria-hidden="true">
+                            <svg viewBox="0 0 240 64" fill="none">
+                                <!-- the TrailerScope mark, wide: the two styles as dots, one picked trailer (orange) and the
+                                     viewfinder brackets, which glide from the pick to each style and back (index.css) -->
+                                <g class="preview-dots">
+                                    <circle cx="34" cy="24" r="3.2" fill="var(--c1)" opacity="0.85" />
+                                    <circle cx="48" cy="18" r="3.2" fill="var(--c1)" opacity="0.75" />
+                                    <circle cx="44" cy="34" r="3.2" fill="var(--c1)" opacity="0.9" />
+                                    <circle cx="60" cy="28" r="3.2" fill="var(--c1)" opacity="0.8" />
+                                    <circle cx="56" cy="44" r="3.2" fill="var(--c1)" opacity="0.7" />
+                                    <circle cx="72" cy="20" r="3.2" fill="var(--c1)" opacity="0.85" />
+                                    <circle cx="76" cy="36" r="3.2" fill="var(--c1)" opacity="0.65" />
+                                    <circle cx="68" cy="49" r="3.2" fill="var(--c1)" opacity="0.8" />
+                                    <circle cx="88" cy="27" r="3.2" fill="var(--c1)" opacity="0.75" />
+                                    <circle cx="94" cy="42" r="3.2" fill="var(--c1)" opacity="0.55" />
+
+                                    <circle cx="122" cy="23" r="3.2" fill="var(--c2)" opacity="0.65" />
+                                    <circle cx="118" cy="44" r="3.2" fill="var(--c2)" opacity="0.7" />
+
+                                    <circle cx="138" cy="28" r="3.2" fill="var(--c2)" opacity="0.85" />
+                                    <circle cx="146" cy="16" r="3.2" fill="var(--c2)" opacity="0.75" />
+                                    <circle cx="152" cy="38" r="3.2" fill="var(--c2)" opacity="0.9" />
+                                    <circle cx="164" cy="24" r="3.2" fill="var(--c2)" opacity="0.8" />
+                                    <circle cx="168" cy="47" r="3.2" fill="var(--c2)" opacity="0.85" />
+                                    <circle cx="179" cy="31" r="3.2" fill="var(--c2)" opacity="0.9" />
+                                    <circle cx="186" cy="18" r="3.2" fill="var(--c2)" opacity="0.7" />
+                                    <circle cx="194" cy="41" r="3.2" fill="var(--c2)" opacity="0.85" />
+                                    <circle cx="204" cy="26" r="3.2" fill="var(--c2)" opacity="0.75" />
+                                </g>
+                                <circle class="preview-pick" cx="112" cy="32" r="3.6" fill="var(--used)" />
+                                <path class="preview-scope" d="M89 18v-6a3 3 0 0 1 3-3h6M126 9h6a3 3 0 0 1 3 3v6M135 46v6a3 3 0 0 1-3 3h-6M98 55h-6a3 3 0 0 1-3-3v-6"
+                                    stroke="var(--ink)" stroke-opacity="0.75" stroke-width="1.75" stroke-linecap="round" />
+                            </svg>
+                        </div>
+
+                        <h2>TrailerScope</h2>
+                        <p class="sub">A map of all 1,080 trailers. Play around with it and see how the trailers relate. It's fun, we promise!</p>
+                    </a>
+
+                    <!-- Card 4: Case Study -->
+                    <a class="page-card" href="#sec-view" data-trailer-id="tt0468569" style="--i: 3">
+                        <div class="card-preview" aria-hidden="true">
+                            <svg viewBox="0 0 240 64" fill="none">
+                                <!-- the Shot Alignment chart, simplified: four trailer shots (top) linked down to where each sits in the
+                                     film (bottom); the selected one lands on an orange (used) film shot. On hover its link redraws -->
+                                <g fill="var(--matched)">
+                                    <rect x="62" y="7" width="26" height="15" rx="3" fill-opacity="0.4" />
+                                    <rect x="92" y="7" width="26" height="15" rx="3" />
+                                    <rect x="122" y="7" width="26" height="15" rx="3" fill-opacity="0.4" />
+                                    <rect x="152" y="7" width="26" height="15" rx="3" fill-opacity="0.4" />
+                                </g>
+                                <g class="preview-links" stroke="var(--matched)" stroke-width="2" stroke-linecap="round" opacity="0.5">
+                                    <path d="M75 25.5 C75 35, 30 32, 30 41" />
+                                    <path d="M135 25.5 C135 35, 90 32, 90 41" />
+                                    <path d="M165 25.5 C165 35, 208 32, 208 41" />
+                                </g>
+                                <rect x="10" y="44" width="220" height="13" rx="3" fill="var(--ink)" fill-opacity="0.08" />
+                                <g fill="var(--matched)" fill-opacity="0.4">
+                                    <rect x="25" y="44" width="10" height="13" rx="1.5" />
+                                    <rect x="85" y="44" width="10" height="13" rx="1.5" />
+                                    <rect x="203" y="44" width="10" height="13" rx="1.5" />
+                                </g>
+                                <rect x="145" y="44" width="10" height="13" rx="1.5" fill="var(--used)" />
+                                <path class="preview-link-on" pathLength="1" d="M105 25.5 C105 35, 150 32, 150 41" stroke="var(--matched)"
+                                    stroke-width="2.25" stroke-linecap="round" />
+                            </svg>
+                        </div>
+
+                        <h2>Explore a trailer</h2>
+                        <p class="sub">Dive straight in: watch every shot find its place in the film, plus a few fun extras. Confused? Start with About :)</p>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Screen 2: Full About Page -->
+        <section class="snap-section app-section" id="sec-about">
+            <iframe class="app-frame" src="about.html?embed=1" title="About"></iframe>
+        </section>
+
+        <!-- Screen 3: Full Findings Page -->
+        <section class="snap-section app-section" id="sec-findings">
+            <iframe class="app-frame" src="findings.html?embed=1" title="Findings"></iframe>
+        </section>
+
+        <!-- Screen 4: Full TrailerScope Page -->
+        <section class="snap-section app-section" id="sec-scope">
+            <iframe class="app-frame" src="trailerScope.html?embed=1" title="TrailerScope"></iframe>
+        </section>
+
+        <!-- Screen 5 (Wizard of Oz card or a film in Findings/TrailerScope is clicked) -->
+        <section class="snap-section app-section" id="sec-view">
+            <iframe class="app-frame" id="trailer-view-frame" src="trailerView.html?id=tt0468569&embed=1"
+                title="Trailer View"></iframe>
+        </section>
+    </main>
+
+    <script src="js/index.js"></script>
+    <script src="js/hero-fx.js"></script>
 </body>
 
 </html>

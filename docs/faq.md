@@ -8,8 +8,8 @@ Plain answers to the questions a grader, a reader or the Q&A crowd will ask. "Li
 
 **No. It's about 2.8 times random, and in the same ballpark as published work that uses full video.**
 
-- On 217 films the model never saw, it picks as many film shots as the trailer used. 14.7% of those picks were really in the trailer; random picks got 5.2%. Lift 2.85x.
-- (Sidenote: lift divides by the expected random rate, about 5.2%, which this random run landed on.)
+- On 217 films the model never saw, it picks as many film shots as the trailer used. 14.5% of those picks were really in the trailer; random picks got 5.1%. Lift 2.83x.
+- (Sidenote: lift divides by the expected random rate, about 5.1%, which this random run landed on.)
 - Because we pick exactly as many shots as the trailer used, our precision = recall = exact F1 (F1 is the usual mix of the two). So we can sit next to F1 papers.
 - Published exact-match numbers, with full video, on a different dataset (CMTD): TGT reimplemented 0.12 to 0.16 F1, SSMP 0.16 to 0.24, BEAT 0.19 to 0.23 (best published). SSMP and BEAT are preprints.
 - Papalampidi et al. (TPAMI 2024), share of 10 picked shots that are in the trailer: random 5.6, CCANet 15.1, theirs 16.4 to 17.8. Smeaton et al. 2006 used our exact metric (R-Precision: precision at the trailer's shot count).
@@ -33,7 +33,7 @@ Source: `docs/related_work.md` section 1.
 
 - Tolerance: a pick counts as right if it lands within N shots of a real trailer shot. Editors pick moments, so the shot next door is almost right.
 - We tried ±1, ±3 and ±5 shots on 2026-10-28. Our picks score higher, but random picks get the same boost.
-- Lift over random fell from 3.6x exact to 2.4x at ±1 and 1.9x at ±3 (an older model run, so the exact lift isn't today's 2.85x).
+- Lift over random fell from 3.6x exact to 2.4x at ±1 and 1.9x at ±3 (an older model run, so the exact lift isn't today's 2.83x).
 - Papers that use tolerance can't go next to exact numbers: SSMP jumps from 0.16 to 0.63 F1 at ±2 shots.
 
 Source: `docs/experiments.md` (2026-10-28), `docs/related_work.md` section 1.
@@ -57,18 +57,18 @@ Source: `docs/experiments.md` (2026-10-28), `docs/related_work.md` sections 2 an
 - TransNetV2 (finds cuts in the trailer), Whisper (speech to text), AST AudioSet tagger (tags trailer sounds), VADER (scores how positive or negative a line is).
 - LightGBM (a tree model) for prediction. SHAP (splits a score into per-feature pushes) and an EBM (a glass-box model you can read one curve per feature) for explanations.
 - UMAP (squashes many features into a 2D map) and k-means clustering for styles.
-- Vision-language model trials (Qwen2.5-VL), and a picture+sound judge (Qwen2.5-Omni) running now.
+- Vision-language model trials (Qwen2.5-VL), and a picture+sound judge (Qwen2.5-Omni) for each trailer piece's job and mood (its spoiler answers failed validation, see results.md).
 - The fair critique is "the predictor is a tree model on readable features". That was the point: the Trailer View has to show why.
 
 Source: `docs/design.md`, `docs/experiments.md`.
 
 ### Does where in the film matter once you know everything else?
 
-**A little. Clear across all 1,080 films, too small to see on the 217 held-out ones alone.**
+**A little. Clear across all 1,080 films, too noisy to call on the 217 held-out ones alone.**
 
-- Across all 1,080 films (each scored by a model that didn't train on it): adding position on top of everything else raises lift by 0.09 (95% interval 0.05 to 0.13, p < 0.0001), better on 454 films, worse on 367.
-- On the 217 held-out films: +0.01 (interval -0.10 to 0.10), no clear gain. 217 films is too few to see a gain this small. (Before the December trailer swaps this came out +0.10, p 0.025, so it bounces around.)
-- Position alone is 1.35x random, on both.
+- Across all 1,080 films (each scored by a model that didn't train on it): adding position on top of everything else raises lift by 0.08 (95% interval 0.04 to 0.12, p < 0.0001), better on 490 films, worse on 361.
+- On the 217 held-out films: +0.08 (interval 0.00 to 0.16, p 0.048), borderline. Not settled though: it was +0.01 (p 0.90) before the 2026-12-04 swap of 16 trailers and +0.10 (p 0.025) before the 2026-12-02 swaps. On 217 films a handful of trailers flips it.
+- Position alone is about 1.35x random, on both.
 
 Source: `data/features/model_heldout.json` (`position_locked_test`, `position_all_films`).
 
@@ -82,7 +82,9 @@ Source: `data/features/model_heldout.json` (`position_locked_test`, `position_al
 - 57% of trailers still show at least one shot from an ending paragraph (64% if the same number of shots were picked at random).
 - Caveats: paragraphs are coarse (about 11 per film), the levels come from a model, and almost all ending shots are in the last quarter, so position and spoiler level overlap heavily. Still, anything much below 0.94x beyond position is ruled out.
 
-Source: `data/features/spoiler_paras.json` (`trailercut.spoiler_paras`), `data/features/plot_paras.csv`.
+- Why not ask a video model directly? We did (Qwen2.5-Omni, which plot points each 30 s piece shows). It claimed trailers show 55% of the plot and 42% show an ending point, but it failed the checks: pieces it says show the ending use no more late-film footage than other pieces (10.8% vs 10.6%), pieces with no film footage still "show" a point 66.5% of the time, and it disagrees with the paragraph measure (kappa -0.08). So it's not on the site; a redo with controls and a human-labeled set is planned.
+
+Source: `data/features/spoiler_paras.json` (`trailercut.spoiler_paras`), `data/features/plot_paras.csv`. Video judge: `results.md` 2026-12-05.
 
 ## Method
 
@@ -146,13 +148,14 @@ Source: `viz/data/rq1.json` (`content`), `data/features/film_shots.parquet`, `do
 
 **Each feature group splits trailers into groups. The clearest splits are what's on screen and how fast it's cut.**
 
-- All features: "Intense" (611 trailers) vs "Light-hearted" (469).
+- All features (61): "Intense" (607 trailers) vs "Light-hearted" (473).
 - Raw, Intense is higher on all 20 picture tags, because the tags move together (mean correlation 0.38). Take out each trailer's overall tag level and Intense leans night, scream, explosion, creature, space and gun; Light-hearted leans laugh, interior, daytime outdoor and crowd (fight and kiss too).
 - Intense also has fewer words per minute, less upbeat dialogue and fewer first-act shots.
-- They barely differ in cutting speed: median 40 vs 38 cuts/min.
-- Pacing: "Fast-cut" (median 46 cuts/min, 620 trailers) vs "Slow-cut" (29 cuts/min, 460 trailers).
-- Dialogue density: "Talky" (668) vs "Quiet" (412). Talky has someone talking 58% of the time and 105 words/min; Quiet 31% and 45. Both numbers come from the trailer's own audio, so every trailer has them.
-- (Sidenote: there used to be separate Dialogue and Speech maps with 8 and 5 groups. Neither had real groups, so they became this one 2-group map.)
+- They barely differ in cutting speed: median 41 vs 38 cuts/min.
+- Pacing: "Fast-cut" (median 46 cuts/min, 622 trailers) vs "Slow-cut" (29 cuts/min, 458 trailers).
+- Dialogue: "Dialogue-heavy" (658) vs "Sparse" (422). Dialogue-heavy has someone talking 59% of the time and 105 words/min; Sparse 32% and 48. The map uses 8 features of how the trailer talks (line length, questions, when the talking happens, mood of the words, lines quoted from the film), all from the trailer's own transcript and its line matching.
+- Sound: "Loud" vs "Dynamic". Story: "Climax-heavy" vs "Setup-heavy". Visuals: "Action-heavy" vs "Grounded".
+- (Sidenote: there used to be separate Dialogue and Speech maps with 8 and 5 groups. Neither had real groups, so they became one 2-group map.)
 
 Source: `data/features/clusters.csv` (`cluster_all`, `cluster_pacing`, `cluster_talk`); the tag leanings are in-session.
 
@@ -160,8 +163,8 @@ Source: `data/features/clusters.csv` (`cluster_all`, `cluster_pacing`, `cluster_
 
 **Stable, yes. Separate, no: more a gradient than islands.**
 
-- Redo the clustering on resampled trailers and the groups come back nearly the same: ARI 0.88 for all features (an agreement score, 1 = identical groups, 0 = chance), 0.97 for pacing, 0.98 for dialogue density.
-- But the groups overlap a lot: silhouette about 0.10 for all features (1 = clean separate blobs, 0 = touching), 0.29 for pacing. Dialogue density is the clearest split at 0.48.
+- Redo the clustering on resampled trailers and the groups come back nearly the same: ARI 0.90 for all features (an agreement score, 1 = identical groups, 0 = chance), 0.97 for pacing, 0.94 for dialogue.
+- But the groups overlap a lot: silhouette 0.09 for all features (1 = clean separate blobs, 0 = touching), 0.18 to 0.29 for the single groups, pacing the clearest. A density check (HDBSCAN) finds no clumps in any of them.
 
 Source: `data/features/rq2_summary_table.md`.
 
@@ -173,11 +176,11 @@ Source: `data/features/rq2_summary_table.md`.
 - Test: guess a trailer's style from its genre tags and decade with a logistic regression, cross-validated. AUC 0.5 = coin flip, 1 = perfect.
 - All features: 0.73 from genre tags, 0.58 from decade, 0.75 from both. Pacing: 0.64 from genre, 0.75 from decade, 0.78 from both. Sound: about 0.55, nothing predicts it.
 - Plain accuracy with both: 72% for all features (58% by always guessing the bigger group), 74% for pacing (57%).
-- Intense: 27% of comedies vs 67% of the rest, 82% of horror vs 54%, 75% of thrillers vs 47%.
-- Fast-cut: 74% of action films vs 51%; comedy and horror exactly average (57%). Decade predicts pacing better than genre does: Fast-cut goes from 10% of 1970s trailers to 78% of 2010s.
-- So genre matters, but 27% of comedies are still Intense. The styles aren't just genre.
-- (Sidenote: the AUCs and accuracies above ran on the All labels before the last rerun. 95.7% of trailers kept their group, so they shouldn't move much, but they weren't redone.)
-- (Sidenote: the "genre NMI 0.056" in the cluster report undersells this. It uses the alphabetical primary genre, and NMI comes out tiny for a 2-group split anyway.)
+- Intense: 26% of comedies, 83% of horror, 76% of thrillers (56% of all trailers).
+- Fast-cut: 75% of action films; comedy and horror about average (58% vs 58% overall). Decade predicts pacing better than genre does: Fast-cut goes from 10% of 1970s trailers to 78% of 2010s.
+- So genre matters, but 26% of comedies are still Intense. The styles aren't just genre.
+- (Sidenote: the AUCs and accuracies above ran on older All labels, before the talk rerun and the 2026-12-06 refit. Few trailers changed group, so they shouldn't move much, but they weren't redone.)
+- (Sidenote: the "genre NMI 0.064" in the cluster report undersells this. It uses the alphabetical primary genre, and NMI comes out tiny for a 2-group split anyway.)
 
 Source: `docs/results.md` (2026-12-03 genre check), `data/features/clusters.csv`.
 

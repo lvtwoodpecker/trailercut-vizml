@@ -1,6 +1,10 @@
 """Export what gets picked across all films, for the RQ1 page (viz/rq1.html).
 
-Every number is a lift: the pick rate of a kind of shot divided by the pick rate of the average shot.
+The shot tables are lifts: the pick rate of a kind of shot divided by the pick rate of the average shot.
+It also exports per-trailer measures by decade (`decades`, line charts only), every genre with enough trailers
+against all trailers (`genres`, with the typical shape of a trailer from the video model's 10 s craft judgments in
+`genres.shape`), and, once the cluster run has written data/cache/av_judge/spoiler/, how much of the story trailers
+give away (`spoilers`; left out while that folder is missing or empty).
 Intervals are 95% from resampling films (not shots), so one film can't carry a result.
 Uses the same shots as the model (logos/credits at the film's edges excluded, see model.EDGE).
 
@@ -10,6 +14,10 @@ page links to the Trailer View.
 Writes viz/data/rq1.json (gitignored, rebuilt in under a minute)
 
   python -m trailercut.rq1_export [--boot 300]
+  python -m trailercut.rq1_export --only-genres   # recompute just `genres` into the existing rq1.json
+  python -m trailercut.rq1_export --only-trailers # recompute decades, genres and spoilers (no shot table)
+  python -m trailercut.rq1_export --only-models   # refresh the model chart (cross-validated precision)
+  python -m trailercut.rq1_export --only-stars    # refresh just `stars` from star_experiment.json
 """
 import argparse
 import json
@@ -102,7 +110,7 @@ DECADE_SERIES = [  # key, label, column, kind (median | share), unit (x: number,
     ("cuts", "cuts per minute", "cuts_per_min", "median", "x"),
     ("fast", "in the fast-cut style", "fast_style", "share", "%"),
     ("ending", "shots from the film's last quarter", "final_act_share", "median", "%"),
-    ("found", "trailer shots found in the film", "match_rate", "median", "%"),
+    ("opening", "shots from the film's first quarter", "first_act_share", "median", "%"),
     # sound (trailer_sound.py)
     ("music", "time with music", "music_share", "median", "%"),
     ("dark", "dark music (scary or angry)", "dark_mood", "share", "%"),
@@ -137,10 +145,253 @@ def decades(rng, boot=500):
     return out
 
 
+# genres: every genre with at least GENRE_MIN trailers, each against all trailers. Every measure is a share of
+# trailers (TrailerScope's style groups and the sound tags), so a difference reads in percentage points; the
+# interval is 95% from resampling that genre's trailers. A film counts in each of its genres. Genres are sorted by
+# their mean difference over the measures (most of these traits first); measures are ordered so related ones sit
+# together (fast cuts, the least related to the rest, last).
+GENRE_MIN = 50   # 15 genres; the next one down (Music) has 25
+GENRE_MEASURES = [  # key, label, rule on the trailer table (clusters.csv + trailer_sound.csv)
+    ("intense", "intense", lambda t: t.cluster_all == 1),               # TrailerScope All: Intense
+    ("action", "action on screen", lambda t: t.cluster_visual == 1),            # Visuals: Action & intensity cues
+    ("dark", "dark music", lambda t: t.dark_mood.astype(float) == 1),
+    ("boom", "booms, whooshes", lambda t: t.boom_whoosh.astype(float) == 1),
+    ("late", "late-film shots", lambda t: t.cluster_story == 1),    # Story: Late-act / climax-leaning
+    ("quiet", "little dialogue", lambda t: t.cluster_talk == 0),                # Dialogue density: Quiet
+    ("dynamic", "quiet-to-loud", lambda t: t.cluster_audio == 0),         # Sound: Dynamic (quiet-to-loud)
+    ("fast", "fast cuts", lambda t: t.cluster_pacing == 1),                     # Pacing: Fast-cut
+]
+
+
+def genre_has(frame, g):
+    return frame.genres.fillna("").str.split("|").apply(lambda l: g in l)
+
+
+def genres(rng=None, boot=1000):
+    rng = rng if rng is not None else np.random.default_rng(0)
+    tr = pd.read_csv(FEATURES / "clusters.csv")
+    snd = FEATURES / "trailer_sound.csv"
+    tr = tr.merge(pd.read_csv(snd), on="imdb_id", how="left") if snd.exists() else tr
+    measures, vals = [], {}
+    for key, label, rule in GENRE_MEASURES:
+        try:
+            v = rule(tr).astype(float).values
+        except AttributeError:   # a source table is missing
+            continue
+        vals[key] = v
+        measures.append(dict(key=key, label=label, all=float(v.mean())))
+    names = tr.genres.fillna("").str.split("|").explode().value_counts()
+    groups = []
+    for g in names[names >= GENRE_MIN].index:
+        idx = np.flatnonzero(genre_has(tr, g).values)
+        draws = rng.integers(0, len(idx), (boot, len(idx)))
+        rows = []
+        for m in measures:
+            v = vals[m["key"]][idx]
+            d = v[draws].mean(1) - m["all"]
+            rows.append(dict(key=m["key"], v=float(v.mean()), d=float(v.mean() - m["all"]),
+                             lo=float(np.percentile(d, 2.5)), hi=float(np.percentile(d, 97.5))))
+        groups.append(dict(genre=g, n=len(idx), vals=rows))
+    groups.sort(key=lambda gr: -np.mean([v["d"] for v in gr["vals"]]))
+    return dict(measures=measures, groups=groups, trailers=len(tr), min_n=GENRE_MIN, shape=shape(), card=genre_card(tr))
+
+
+# the Findings genre card (`genres.card`, added next to the older keys so the production page still reads this
+# file): eight genres, two charts. Cuts per minute per trailer (10/25/50/75/90th percentiles plus every trailer,
+# rounded) and each trailer's strongest music mood (trailer_sound.py: AudioSet tagger, ranked against all
+# trailers) as shares of the genre's trailers. One order for both charts: most scary or angry music first.
+CARD_GENRES = ["Comedy", "Drama", "Action", "Adventure", "Family", "Romance", "Sci-Fi", "Horror"]
+CARD_MOODS = ["scary", "angry", "sad", "tender", "happy", "funny"]
+
+
+def genre_card(tr):
+    if "mood" not in tr or "cuts_per_min" not in tr:
+        return None
+    q = lambda v: [round(float(p), 2) for p in np.percentile(v, [10, 25, 50, 75, 90])]
+    share = lambda m: {k: round(float((m == k).mean()), 4) for k in CARD_MOODS}
+    cut, mood = tr.cuts_per_min.astype(float), tr.mood
+    rows = []
+    for g in CARD_GENRES:
+        has = genre_has(tr, g).values & cut.notna().values
+        rows.append(dict(genre=g, n=int(has.sum()), q=q(cut[has]), cuts=[round(float(v), 1) for v in cut[has]],
+                         mood=share(mood[has])))
+    rows.sort(key=lambda r: -(r["mood"]["scary"] + r["mood"]["angry"]))
+    ok = cut.notna().values
+    return dict(order=[r["genre"] for r in rows], moods=CARD_MOODS, rows=rows,
+                all=dict(n=int(ok.sum()), q=q(cut[ok]), mood=share(mood[ok])))
+
+
+# the shape of a trailer: the video model (av_judge --mode craft) judged each 10 s piece of each trailer: its job
+# (setup, conflict, title cards, montage). Each piece sits at its middle as a share of the trailer's length;
+# SHAPE_BINS bins from start to end, and in each the share of all trailers' pieces with each job.
+# STALE: trailers whose video was swapped after the craft run (their judgments describe the old video).
+# (empty since the 16 swapped trailers were rerun on 2026-12-04)
+CRAFT_STALE = set()
+SHAPE_BINS = 10
+ROLE_GROUP = {"setup": "setup", "conflict": "conflict", "climax": "conflict", "montage": "montage",
+              "title": "cards", "credits": "cards", "logo": "cards", "button": "cards", "other": "setup"}
+
+
+def shape():
+    """The typical shape of a trailer; None without craft data."""
+    path = FEATURES / "av_judge_craft.csv"
+    if not path.exists():
+        return None
+    d = pd.read_csv(path).drop(columns="genres")   # the model's own genre guesses; IMDb genres come from clusters
+    d = d[~d.imdb_id.isin(CRAFT_STALE)]
+    d = d.merge(pd.read_csv(FEATURES / "clusters.csv", usecols=["imdb_id", "duration", "genres"]), on="imdb_id")
+    mid = d.t0 + np.minimum(10, d.duration - d.t0).clip(lower=0) / 2
+    d["bin"] = (np.clip(mid / d.duration, 0, 0.9999) * SHAPE_BINS).astype(int)
+    d["grp"] = d.role.map(ROLE_GROUP).fillna("setup")
+    pts = []
+    for b in range(SHAPE_BINS):
+        x = d[d.bin == b]
+        share = x.grp.value_counts(normalize=True)
+        pts.append(dict(x=round((b + 0.5) / SHAPE_BINS, 3), n=len(x),
+                        role={k: round(float(share.get(k, 0)), 3) for k in ["conflict", "montage", "setup", "cards"]}))
+    return dict(trailers=int(d.imdb_id.nunique()), pieces=len(d), left_out=len(CRAFT_STALE), bins=SHAPE_BINS, pts=pts)
+
+
+# spoilers: the video model watched each 30 s piece of the trailer next to the film's plot points
+# (plot_points.csv, level 0 setup to 3 ending) and said which points the piece shows (av_judge --mode spoiler).
+# Per trailer: the share of each level's points shown anywhere in it, and whether it shows any ending point.
+# None while the cluster run hasn't written its cache.
+SPOILER_JUDGE_ON = False   # see the note where spoilers() is called
+SPOILER_LEVELS = ["setup", "how it develops", "a major turn", "the ending"]
+SPOILER_MIN = 10   # trailers a decade or genre needs to get a bar
+SPOILER_GENRES = 8   # the genres with the most judged trailers
+
+
+def spoilers(rng=None, boot=1000):
+    from .av_judge import MODES, parse_spoiler
+    from .paths import CACHE, dropped
+    folder = CACHE / "av_judge" / "spoiler"
+    files = sorted(folder.glob("*.json")) if folder.exists() else []
+    pp = FEATURES / "plot_points.csv"
+    if not files or not pp.exists():
+        return None
+    rng = rng if rng is not None else np.random.default_rng(0)
+    points = {i: dict(zip(g.point, g.level)) for i, g in pd.read_csv(pp).groupby("imdb_id")}
+    gone, rows = dropped(), []
+    for f in files:
+        if f.stem in gone or f.stem not in points:
+            continue
+        rec = json.loads(f.read_text())
+        if rec.get("prompt_version") != MODES["spoiler"]["version"]:
+            continue
+        parsed = [r for r in (parse_spoiler(c["raw"]) for c in rec.get("pieces", [])) if r]
+        if not parsed:
+            continue
+        lv = points[f.stem]
+        shown = {s for r in parsed for s in r["shows"] if s in lv}
+        row = dict(imdb_id=f.stem, shown=len(shown) / len(lv), end=float(any(lv[s] == 3 for s in shown)))
+        for L in range(4):
+            have = [p for p, l in lv.items() if l == L]
+            row[f"l{L}"] = len([p for p in have if p in shown]) / len(have) if have else np.nan
+        rows.append(row)
+    if not rows:
+        return None
+    t = pd.DataFrame(rows).merge(pd.read_csv(FEATURES / "clusters.csv", usecols=["imdb_id", "year", "genres"]),
+                                 on="imdb_id", how="left")
+
+    def mean_ci(v):
+        v = np.asarray(v, dtype=float)
+        v = v[~np.isnan(v)]
+        draws = v[rng.integers(0, len(v), (boot, len(v)))].mean(1)
+        return dict(v=float(v.mean()), lo=float(np.percentile(draws, 2.5)), hi=float(np.percentile(draws, 97.5)), n=len(v))
+
+    levels = [dict(level=L, label=SPOILER_LEVELS[L], **mean_ci(t[f"l{L}"])) for L in range(4) if t[f"l{L}"].notna().any()]
+    t["dec"] = t.year // 10 * 10
+    decs = [dict(dec=int(k), label=f"{str(int(k))[2:]}s", **mean_ci(g.end), shown=float(g.shown.mean()))
+            for k, g in t[t.dec >= DECADE_FROM].groupby("dec") if len(g) >= SPOILER_MIN]
+    names = t.genres.str.split("|").explode().value_counts()
+    gens = [dict(label=g, **mean_ci(t.end[genre_has(t, g)]), shown=float(t.shown[genre_has(t, g)].mean()))
+            for g in names[names >= SPOILER_MIN].head(SPOILER_GENRES).index]
+    return dict(trailers=len(t), shown=mean_ci(t.shown), ending=mean_ci(t.end), levels=levels, decades=decs,
+                genres=sorted(gens, key=lambda r: -r["v"]))
+
+
+# star power (negative result): pick rates with vs without billed actors on screen, and what the star
+# features add to the model. Reads star_experiment.json (star_experiment.py); None if it hasn't been run.
+STAR_ROWS = [("lead_on", "lead actor on screen"), ("top3_on", "a top-3 billed actor on screen"), ("person_on", "anyone on screen")]
+
+
+def stars():
+    path = FEATURES / "star_experiment.json"
+    if not path.exists():
+        return None
+    d = json.loads(path.read_text())
+    rows = [dict(level=label, rate_with=u["p_trailer_on"], rate_without=u["p_trailer_off"],
+                 ratio=u["p_trailer_on"] / u["p_trailer_off"], share=u["share_on"])
+            for key, label in STAR_ROWS if (u := d["univariate"].get(key))]
+    dl = d["paired_delta"]["full+star vs full"]["r_prec"]
+    return dict(films=d["n_films"], shots=d["n_shots"], rows=rows,
+                model=dict(delta=dl["mean"], lo=dl["ci95"][0], hi=dl["ci95"][1]))
+
+
+def trailer_sections(out):
+    """The trailer-level sections: decades (every entry a line chart with `pts`, which the older production page
+    also reads), genres (with the shape of a trailer) and spoilers (left out when its data isn't there). Keys from
+    older exports (the top-level `shape`, `decades_arc`) are dropped."""
+    out["decades"] = decades(np.random.default_rng(0))   # own seed: same intervals with or without --only-trailers
+    out["genres"] = genres()
+    for key in ("shape", "decades_arc"):
+        out.pop(key, None)
+    # the spoiler judge's answers failed their validity checks (docs/results.md, 2026-12-05), so they stay off the site
+    sp = spoilers() if SPOILER_JUDGE_ON else None
+    if sp is None:
+        out.pop("spoilers", None)
+    else:
+        out["spoilers"] = sp
+
+
+def model_sections(out):
+    """The model chart: cross-validated precision per set of inputs (model_eval.json, model_report.json)."""
+    ev = FEATURES / "model_eval.json"
+    if ev.exists():
+        k0 = json.loads(ev.read_text())["k0"]
+        # the model chart: 5-fold cross-validation over all films (folds grouped by film), the headline number;
+        # prec = share of the model's picks (as many as the trailer used) that were in the trailer
+        out["models"] = [dict(name=n, lift=k0[n]["lift"], prec=k0[n]["prec_at_k"])
+                         for n in ["random", "position_only", "length_only", "clip_only", "readable", "full"]]
+        rep = FEATURES / "model_report.json"
+        if rep.exists():
+            r = json.loads(rep.read_text())
+            out["models_cv"] = dict(folds=r["folds"], clip_pcs=r["clip_pcs"])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--boot", type=int, default=300)
+    ap.add_argument("--only-genres", action="store_true", help="recompute only the genre section of an existing rq1.json")
+    ap.add_argument("--only-stars", action="store_true", help="refresh only the star section of an existing rq1.json (no shot table load)")
+    ap.add_argument("--only-models", action="store_true", help="refresh only the model chart of an existing rq1.json")
+    ap.add_argument("--only-trailers", action="store_true",
+                    help="recompute only the trailer-level sections (decades, genres, spoilers) of an existing rq1.json")
     a = ap.parse_args()
+    if a.only_genres or a.only_trailers:   # trailer tables only, no shot table
+        out = json.loads(OUT.read_text())
+        if a.only_trailers:
+            trailer_sections(out)
+        else:
+            out["genres"] = genres()
+        OUT.write_text(json.dumps(out, allow_nan=False))
+        print("->", OUT)
+        return
+    if a.only_models:
+        out = json.loads(OUT.read_text())
+        model_sections(out)
+        OUT.write_text(json.dumps(out, allow_nan=False))
+        print("->", OUT)
+        return
+    if a.only_stars:
+        out = json.loads(OUT.read_text())
+        out["stars"] = stars()
+        if out["stars"] is None:
+            out.pop("stars")
+        OUT.write_text(json.dumps(out, allow_nan=False))
+        print("->", OUT)
+        return
     rng = np.random.default_rng(0)
     df = load(pcs=2)  # only need the context/relative features here
     out = dict(n_shots=len(df), n_films=int(df.imdb_id.nunique()), positive_rate=float(df.in_trailer.mean()))
@@ -172,10 +423,7 @@ def main():
                  "dialogue": ["no dialogue", "has dialogue"]}[k]
         out[k] = sorted(out[k], key=lambda r: order.index(r["level"]))
 
-    ev = FEATURES / "model_eval.json"
-    if ev.exists():
-        k0 = json.loads(ev.read_text())["k0"]
-        out["models"] = [dict(name=n, lift=k0[n]["lift"]) for n in ["random", "position_only", "length_only", "clip_only", "readable", "full"]]
+    model_sections(out)
     ebm = FEATURES / "model_ebm.json"
     if ebm.exists():  # glass-box curves: odds of making the trailer as each feature changes
         e = json.loads(ebm.read_text())
@@ -223,7 +471,9 @@ def main():
     deep = np.array(deep)
     out["depth"] = dict(trailers=len(deep), median_deepest=float(np.median(deep[:, 0])),
                         reach_last_10=float((deep[:, 0] > 0.9).mean()), median_p90=float(np.median(deep[:, 1])))
-    out["decades"] = decades(rng)
+    trailer_sections(out)
+    if (st := stars()) is not None:
+        out["stars"] = st
     OUT.write_text(json.dumps(out, allow_nan=False))
     print("->", OUT)
 

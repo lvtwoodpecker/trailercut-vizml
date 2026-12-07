@@ -1,0 +1,633 @@
+/* Home page: a full-screen hero with four page cards, then each page embedded full screen (scroll-snap) */
+
+/* ---------- page frame: the snap container scrolls, not the page ---------- */
+html,
+body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--page);
+}
+
+body {
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- soft color glow behind the hero ---------- */
+.ambient-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.ambient-bg .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.44;
+    animation: orbFloat 14s ease-in-out infinite alternate;
+}
+
+.ambient-bg .orb-1 {
+    width: 540px;
+    height: 540px;
+    top: 8%;
+    left: 14%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--matched) 32%, transparent), transparent 70%);
+}
+
+.ambient-bg .orb-2 {
+    width: 580px;
+    height: 580px;
+    bottom: 6%;
+    right: 12%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--used) 28%, transparent), transparent 70%);
+    animation-delay: -7s;
+}
+
+/* ---------- nav: the shared .site-nav, fixed and frosted ---------- */
+.home-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    margin-bottom: 0;
+    padding: 12px 24px;
+    background: color-mix(in srgb, var(--page) 80%, transparent);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+
+.nav-links a[hidden] {
+    display: none;
+}
+
+/* ---------- edge pills: back to the top, on to the next screen ---------- */
+.edge-pill {
+    position: fixed;
+    left: 50%;
+    z-index: 30;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 15px;
+    border-radius: 999px;
+    font-size: 0.78125rem;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+    background: color-mix(in srgb, var(--surface) 78%, transparent);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.14);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+        opacity 0.24s ease,
+        transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.edge-pill[hidden] {
+    display: none;
+}
+
+.edge-up {
+    top: 64px;
+    transform: translate(-50%, -8px) scale(0.96);
+}
+
+.edge-down {
+    bottom: 18px;
+    transform: translate(-50%, 8px) scale(0.96);
+}
+
+.edge-pill.is-shown {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, 0) scale(1);
+}
+
+.edge-pill:hover {
+    color: var(--matched);
+    border-color: color-mix(in srgb, var(--matched) 50%, var(--border));
+}
+
+/* ---------- full-screen sections that snap ---------- */
+.snap-container {
+    position: relative;
+    z-index: 1;
+    height: 100dvh;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+    overscroll-behavior-y: contain;
+}
+
+/* padding-top clears the fixed nav */
+.snap-section {
+    height: 100dvh;
+    min-height: 100dvh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    padding-top: 53px;
+}
+
+.snap-section[hidden] {
+    display: none;
+}
+
+/* ---------- screen 1: the hero with the four page cards ---------- */
+.hero-section {
+    display: grid;
+    place-items: center;
+    padding-inline: 24px;
+    padding-bottom: 32px;
+}
+
+.home-center {
+    width: 100%;
+    max-width: 1260px;
+}
+
+.home-title {
+    text-align: center;
+    margin-bottom: 36px;
+    opacity: 0;
+    animation: appleReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.home-title h1 {
+    font-size: clamp(1.75rem, 3.8vw, 2.625rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    margin: 0 0 8px;
+    color: var(--ink);
+}
+
+.home-title p {
+    font-size: 0.9375rem;
+    color: var(--ink-2);
+    margin: 0;
+}
+
+.home-cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+/* a page card: frosted glass, rises in on load, lifts on hover */
+.page-card {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    padding: 20px 20px 18px;
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--surface) 72%, transparent);
+    backdrop-filter: blur(24px) saturate(135%);
+    -webkit-backdrop-filter: blur(24px) saturate(135%);
+    border: 1px solid var(--border);
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.04),
+        0 14px 34px -12px rgba(0, 0, 0, 0.10);
+    opacity: 0;
+    animation: appleReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation-delay: calc(0.12s + var(--i) * 0.09s);
+    transition:
+        transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+        background-color 0.28s ease,
+        box-shadow 0.28s ease,
+        border-color 0.28s ease;
+}
+
+/* the whole card is the link: it lifts on hover and on keyboard focus */
+.page-card:hover,
+.page-card:focus-visible {
+    transform: translateY(-4px) scale(1.01);
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    border-color: color-mix(in srgb, var(--matched) 45%, var(--border));
+    box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.05),
+        0 22px 42px -14px rgba(0, 0, 0, 0.16);
+}
+
+/* the small preview drawing at the top of each card */
+.card-preview {
+    width: 100%;
+    height: 76px;
+    margin-bottom: 16px;
+    padding: 8px 10px;
+    border-radius: 11px;
+    background: color-mix(in srgb, var(--ink) 3.5%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: background-color 0.24s ease, border-color 0.24s ease;
+}
+
+.card-preview svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.page-card:hover .card-preview,
+.page-card:focus-visible .card-preview {
+    background: color-mix(in srgb, var(--ink) 5.5%, transparent);
+    border-color: color-mix(in srgb, var(--matched) 30%, var(--border));
+}
+
+.page-card .preview-dots circle,
+.page-card .preview-links {
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
+}
+
+/* Findings and Explore a trailer sit still; on hover the line and the selected link redraw and the bars
+   grow out from the average */
+.page-card .preview-trend-line,
+.page-card .preview-link-on {
+    stroke-dasharray: 1;
+    animation: 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.page-card .preview-diverge rect {
+    transform-box: fill-box;
+    animation: 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.page-card .preview-diverge .grow-right {
+    transform-origin: left;
+}
+
+.page-card .preview-diverge .grow-left {
+    transform-origin: right;
+}
+
+.page-card:hover .preview-trend-line,
+.page-card:focus-visible .preview-trend-line,
+.page-card:hover .preview-link-on,
+.page-card:focus-visible .preview-link-on {
+    animation-name: drawIn;
+}
+
+.page-card:hover .preview-diverge rect,
+.page-card:focus-visible .preview-diverge rect {
+    animation-name: barGrow;
+}
+
+.page-card:hover .preview-links,
+.page-card:focus-visible .preview-links {
+    opacity: 0.8;
+}
+
+.page-card:hover .preview-dots circle:nth-child(odd) {
+    transform: translateY(-1.5px);
+}
+
+.page-card:hover .preview-dots circle:nth-child(even) {
+    transform: translateY(1.5px);
+}
+
+/* About: the film strip runs toward the funnel all the time (a seamless loop) */
+.page-card .preview-film {
+    animation: filmRun 2.4s linear infinite;
+}
+
+/* TrailerScope: the viewfinder rests on the picked dot, glides to each style and back, opening a little on the
+   way (a refocus); the picked dot swells while it's framed */
+.page-card .preview-scope,
+.page-card .preview-pick {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: 12s ease-in-out infinite;
+}
+
+.page-card .preview-scope {
+    animation-name: scopeScan;
+}
+
+.page-card .preview-pick {
+    animation-name: scopePick;
+}
+
+.page-card h2 {
+    margin: 0 0 8px;
+    font-size: 1.09375rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    color: var(--ink);
+}
+
+.sub {
+    margin: 0;
+    font-size: 0.859375rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+}
+
+/* ---------- screens 2 to 5: each page embedded full screen ---------- */
+.app-section {
+    display: flex;
+    flex-direction: column;
+    background: var(--page);
+}
+
+.app-frame {
+    display: block;
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    border: 0;
+    background: var(--page);
+}
+
+/* ---------- section rail: right edge, shows while scrolling ---------- */
+.section-rail {
+    position: fixed;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    padding: 8px 4px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+.section-rail.is-scrolling,
+.section-rail:hover {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.rail-item {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    height: 20px;
+    padding-left: 12px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.rail-item[hidden] {
+    display: none;
+}
+
+.rail-bar {
+    display: block;
+    width: 14px;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--muted);
+    opacity: 0.45;
+    transition: width 0.22s ease, opacity 0.22s ease, background-color 0.22s ease;
+}
+
+.rail-item:hover .rail-bar {
+    width: 22px;
+    opacity: 0.85;
+}
+
+.rail-item.is-active .rail-bar {
+    width: 28px;
+    height: 2.5px;
+    background: var(--ink-2);
+    opacity: 1;
+}
+
+.rail-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--ink-2);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+.rail-item.is-active .rail-label,
+.rail-item:hover .rail-label {
+    opacity: 1;
+}
+
+/* ---------- animations ---------- */
+@keyframes appleReveal {
+    0% {
+        opacity: 0;
+        transform: translateY(20px) scale(0.975);
+        filter: blur(6px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+@keyframes orbFloat {
+    0% {
+        transform: translate(0, 0) scale(1);
+    }
+
+    100% {
+        transform: translate(28px, -22px) scale(1.06);
+    }
+}
+
+/* one repeat of the About film strip (3 frames), so the loop has no seam */
+@keyframes filmRun {
+    0% {
+        transform: translateX(0);
+    }
+
+    100% {
+        transform: translateX(42px);
+    }
+}
+
+/* the TrailerScope viewfinder: pick, the right style, pick, the left style, pick (stops in viewBox units) */
+@keyframes scopeScan {
+    0%,
+    12%,
+    50%,
+    62%,
+    100% {
+        transform: translateX(0) scale(1);
+    }
+
+    19%,
+    44% {
+        transform: translateX(29px) scale(1.12);
+    }
+
+    25%,
+    37% {
+        transform: translateX(58px) scale(1);
+    }
+
+    69%,
+    94% {
+        transform: translateX(-25px) scale(1.12);
+    }
+
+    75%,
+    87% {
+        transform: translateX(-50px) scale(1);
+    }
+}
+
+/* Findings line and Explore selected link: the stroke draws itself (paths use pathLength="1") */
+@keyframes drawIn {
+    from {
+        stroke-dashoffset: 1;
+    }
+
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+/* Findings bars grow out from the average line */
+@keyframes barGrow {
+    from {
+        transform: scaleX(0.15);
+    }
+
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@keyframes scopePick {
+    0%,
+    12%,
+    50%,
+    62%,
+    100% {
+        transform: scale(1);
+    }
+
+    6%,
+    56% {
+        transform: scale(1.3);
+    }
+}
+
+/* ---------- screen sizes ---------- */
+/* cards two by two */
+@media (max-width: 1080px) {
+    .home-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        max-width: 720px;
+        margin: 0 auto;
+    }
+}
+
+/* tablets and phones: the rail keeps its bars, drops its labels */
+@media (max-width: 768px) {
+    .section-rail {
+        right: 8px;
+    }
+
+    .rail-label {
+        display: none;
+    }
+}
+
+/* phones: one card a row, without the preview drawings, so the hero fits one screen
+   (and if a very short screen still can't hold it, the hero scrolls inside itself instead of spilling over) */
+@media (max-width: 600px) {
+    .hero-section {
+        place-items: start center;
+        overflow-y: auto;
+    }
+
+    .home-center {
+        margin-block: auto;
+    }
+
+    .home-title {
+        margin-bottom: 20px;
+    }
+
+    .home-cards {
+        grid-template-columns: 1fr;
+        max-width: 440px;
+        gap: 10px;
+    }
+
+    .page-card {
+        padding: 14px 16px 12px;
+        border-radius: 14px;
+    }
+
+    .card-preview {
+        display: none;
+    }
+
+    .page-card h2 {
+        margin-bottom: 4px;
+        font-size: 1rem;
+    }
+
+    .sub {
+        font-size: 0.8125rem;
+        line-height: 1.5;
+    }
+}
+
+/* short phones: tighter cards */
+@media (max-width: 600px) and (max-height: 740px) {
+    .page-card {
+        padding-bottom: 14px;
+    }
+}
+
+/* the nav wraps to two rows here (base.css), so every screen starts below its taller bar */
+@media (max-width: 560px) {
+    .snap-section {
+        padding-top: 84px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .snap-container {
+        scroll-behavior: auto;
+    }
+
+    .home-title,
+    .page-card,
+    .ambient-bg .orb {
+        animation: none;
+        opacity: 1;
+        filter: none;
+    }
+
+    .page-card .preview-film,
+    .page-card .preview-scope,
+    .page-card .preview-pick,
+    .page-card .preview-trend-line,
+    .page-card .preview-link-on,
+    .page-card .preview-diverge rect {
+        animation: none;
+    }
+}

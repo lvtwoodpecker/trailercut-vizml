@@ -32,6 +32,15 @@
         el?.classList.add("ce-hover");
     });
 
+    // which of the page's same-worded elements this one is: [k, n], in page order (the server needs it when
+    // the wording is on the page more than once)
+    const textOf = (e, svg) => (svg ? e.textContent : e.innerHTML).trim();
+    const nthOf = (el, old, svg) => {
+        const same = [...document.querySelectorAll("*")].filter(e => !e.closest(".ce-box, .ce-bar, .ce-toast") &&
+            (e instanceof SVGElement) === svg && editable(e) === e && textOf(e, svg) === old);
+        return [same.indexOf(el), same.length];
+    };
+
     let box = null;
     const close = () => { box?.remove(); box = null; };
 
@@ -68,7 +77,7 @@
             const val = ta.value.trim();
             if (val === start.trim()) return close();
             const res = await fetch("/__edit/save", { method: "POST", headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ old, new: val, template: tpl, tag: el.tagName.toLowerCase(), svg }) })
+                body: JSON.stringify({ old, new: val, template: tpl, tag: el.tagName.toLowerCase(), svg, page: location.pathname, nth: nthOf(el, old, svg) }) })
                 .then(r => r.json()).catch(e => ({ ok: false, reason: String(e) }));
             if (!res.ok) return toast(res.reason, true);
             const unbrace = h => h.replace(/\{([^{}]*)\}/g, "$1");   // braces only mark the computed parts

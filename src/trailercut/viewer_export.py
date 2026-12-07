@@ -12,6 +12,9 @@ shot table changes), so the views don't need the RQ2 step (trailer_features).
 Each speech segment carries its VADER sentiment, and each trailer its sound per 10 s window
 (trailer_sound's cache): music probability and the window's mood when one stands out (above that
 mood's 90th percentile over every window of every trailer), for the Trailer View's sound chart.
+What a video model (Qwen2.5-Omni, av_judge) made of each trailer piece rides along under `judge`: per 10 s
+piece its job in the trailer and the mood of its music and picture, per 30 s piece how strongly it makes a
+viewer feel each emotion and, once that run is in, which of the film's plot points it gives away.
 
 Outputs (gitignored, rebuilt in seconds)
   viz/data/index.json        one entry per trailer: id, title, year, genre, shots, match rate
@@ -145,6 +148,7 @@ def trailer_json(imdb_id, curves, films, preds, shap, n_detail):
     out["film"] = film
     out["speech"] = speech(imdb_id, runtime)
     out["sound"] = sound(imdb_id, MOOD_CUT)
+    out["judge"] = judge(imdb_id)
     return out
 
 
@@ -173,6 +177,40 @@ def sound(imdb_id, cut):
     return dict(win=WIN, music=[r(x[0], 2) for x in w], mood=mood)
 
 
+# the spoiler judge failed its validity checks (docs/results.md, 2026-12-05): no spoil lane, no plot point text
+SPOILER_JUDGE_ON = False
+PLOT_POINTS = {}   # imdb_id -> [[point text, level 0 to 3], ...] in story order (plot_points.csv), filled in main
+
+
+def judge(imdb_id):
+    """The video model's answers per trailer piece (av_judge's cache, re-read with its parsers), or None.
+      craft  {win: 10, pieces: [[t0, role, music mood, picture mood, contrast 0-2, [genres], recognized title]]}
+      feel   {win: 30, names: [8 emotions], pieces: [[t0, [8 scores 0-3]]]}
+      spoil  {win: 30, points: [[text, level]], pieces: [[t0, [plot point numbers, from 1], level 0-3]]}
+    A piece whose answer couldn't be read keeps only its t0. A part is left out when its run has no answer
+    for this trailer (or one from an older prompt)."""
+    from .av_judge import EMOTIONS, MODES, OUT as JUDGE, PARSE
+
+    def pieces(mode):
+        p = JUDGE / mode / f"{imdb_id}.json"
+        rec = json.loads(p.read_text()) if p.exists() else None
+        if not rec or rec.get("prompt_version") != MODES[mode]["version"]:
+            return None
+        return rec["chunk"], [(c["t0"], PARSE[mode](c["raw"])) for c in rec["pieces"]]
+
+    out = {}
+    if c := pieces("craft"):
+        out["craft"] = dict(win=c[0], pieces=[[t0] + ([a["role"], a["music"], a["picture"], a["contrast"], a["genres"],
+                                                         a["recognized"]] if a else []) for t0, a in c[1]])
+    if c := pieces("av"):
+        out["feel"] = dict(win=c[0], names=EMOTIONS, pieces=[[t0] + ([[a[e] for e in EMOTIONS]] if a else []) for t0, a in c[1]])
+    pts = PLOT_POINTS.get(imdb_id)
+    if SPOILER_JUDGE_ON and pts and (c := pieces("spoiler")):
+        out["spoil"] = dict(win=c[0], points=pts,
+                            pieces=[[t0] + ([[k for k in a["shows"] if 1 <= k <= len(pts)], a["level"]] if a else []) for t0, a in c[1]])
+    return out or None
+
+
 def speech(imdb_id, runtime):
     """[t_start, t_end, matched, film position of the matched line (0 to 1) or null, text,
     words as [start, end, word], VADER sentiment of the line] per segment."""
@@ -195,6 +233,10 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     global MOOD_CUT
     MOOD_CUT = mood_cutoffs()
+    pp = FEATURES / "plot_points.csv"
+    if SPOILER_JUDGE_ON and pp.exists():   # the film's plot points, for what the spoiler run says each trailer piece gives away
+        for i, g in pd.read_csv(pp).sort_values(["imdb_id", "point"]).groupby("imdb_id"):
+            PLOT_POINTS[i] = [[t, int(lv)] for t, lv in zip(g.text, g.level)]
     curves = {}  # computed here (cached per trailer), so the views don't depend on the RQ2 feature step
     films = pd.read_parquet(FEATURES / "film_shots.parquet")
     preds, shap = load_model_outputs()

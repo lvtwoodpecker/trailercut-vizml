@@ -11,6 +11,12 @@ Per trailer (data/features/av_sync.csv, committed; also read by trailer_features
   lines_found      share of speech segments found in the film's subtitles
   sync_rate        of found lines over a matched picture, share within SYNC seconds
   n_lines_paired   found lines over a matched picture (sync_rate's denominator)
+The Talk map (cluster.py MAPS["talk"]) also uses these, from the transcript (blank when the trailer has no lines):
+  line_words       mean words per spoken line (Whisper segment): long sentences vs short punchy lines
+  question_share   share of lines that end in a question mark
+  talk_front       share of the talking time that falls in the trailer's first half
+  talk_mood        mean VADER compound of the lines (-1 grim to +1 upbeat); English transcripts only
+  quoted_share     lines_found, but blank when the film has no usable subtitles (unknown, not "all new lines")
 
 Check against the hand labels (data/features/av_sync.json): for labeled shots with a source film shot
 under a found line, how often the labeled shot's film time is within SYNC seconds of the line.
@@ -25,6 +31,7 @@ import numpy as np
 import pandas as pd
 
 from . import movienet_io as mn
+from .film_features import VADER
 from .label_eval import load_gold
 from .paths import CACHE, FEATURES, FIGURES
 from .style import SPEECH
@@ -47,9 +54,25 @@ def trailer(imdb_id):
         if len(row) and row.matched.iloc[0]:
             paired += 1
             sync += abs(film_t[int(row.film_shot.iloc[0])] - (d.film_t_start + d.film_t_end) / 2) <= SYNC
+    lines_found = float(dl.matched.mean()) if len(dl) else 0.0
     return dict(imdb_id=imdb_id, speech_share=float((dl.t_end - dl.t_start).sum() / dur) if len(dl) else 0.0,
-                words_per_min=words / dur * 60, lines_found=float(dl.matched.mean()) if len(dl) else 0.0,
-                sync_rate=sync / paired if paired else np.nan, n_lines_paired=paired)
+                words_per_min=words / dur * 60, lines_found=lines_found,
+                sync_rate=sync / paired if paired else np.nan, n_lines_paired=paired,
+                **talk(asr, dur), quoted_share=lines_found if len(mn.subtitles(imdb_id)) else np.nan)
+
+
+def talk(asr, dur):
+    """How the trailer talks, from its own transcript: line length, questions, when the talking happens, mood."""
+    segs = [s for s in asr["segments"] if s["text"].strip()]
+    if not segs:
+        return dict(line_words=np.nan, question_share=np.nan, talk_front=np.nan, talk_mood=np.nan)
+    st, en = np.array([s["start"] for s in segs]), np.array([s["end"] for s in segs])
+    length = en - st
+    mood = np.mean([VADER.polarity_scores(s["text"])["compound"] for s in segs]) if asr["language"] == "en" else np.nan
+    return dict(line_words=float(np.mean([len(s["words"]) for s in segs])),
+                question_share=float(np.mean([s["text"].strip().endswith("?") for s in segs])),
+                talk_front=float(length[(st + en) / 2 < dur / 2].sum() / length.sum()) if length.sum() > 0 else np.nan,
+                talk_mood=float(mood))
 
 
 def label_check():

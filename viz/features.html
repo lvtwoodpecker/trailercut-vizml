@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feature appendix: What Makes the Cut</title>
+  <!-- site-config -->
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
+
+  <!-- Poppins Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- set the theme before the first paint (toggle-system.js confirms it), so a dark page never starts light -->
+  <script>
+    (function (d) {
+      try { d.dataset.theme = localStorage.getItem("trailer-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch (e) { }
+    })(document.documentElement);
+  </script>
+  <link rel="stylesheet" href="styles/base.css" />
+  <link rel="stylesheet" href="styles/feature-table.css" />
+  <link rel="stylesheet" href="styles/features.css" />
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+</head>
+
+<body>
+  <nav class="site-nav" aria-label="Primary">
+    <a href="/" class="brand">
+      <svg width="20" height="20" viewBox="0 0 24 26" fill="none" aria-hidden="true">
+        <!-- Reels -->
+        <circle cx="6.5" cy="6.5" r="2.35" fill="var(--muted)" />
+        <circle cx="13.25" cy="5.5" r="3.25" fill="var(--muted)" />
+        <!-- Body & Lens -->
+        <rect x="4" y="10" width="12.5" height="8" rx="1.8" fill="var(--ink)" />
+        <path d="M16.5 12.2L21 10.4V17.6L16.5 15.8V12.2Z" fill="var(--ink)" />
+        <!-- Tripod Legs -->
+        <path d="M10.25 18L6 24.5M10.25 18V24.5M10.25 18L14.5 24.5" stroke="var(--ink)" stroke-width="1.65"
+          stroke-linecap="round" />
+      </svg>
+      <span>What makes the cut?</span>
+    </a>
+
+    <div class="nav-links">
+      <a href="about.html">About</a>
+      <a href="findings.html">Findings</a>
+      <a href="trailerScope.html">TrailerScope</a>
+      <button type="button" id="theme-toggle" class="theme-btn">☾</button>
+    </div>
+  </nav>
+
+  <!-- the data appendix: what each part of the site is built on. Not in the top nav; TrailerScope, About and
+       Findings link in (new tab). The trailer table is drawn by scopeFeatures.js (same code as TrailerScope's);
+       the shot table and the video model text are static and mirror src/trailercut (model.py, av_judge.py), so
+       update them with those. -->
+  <main class="fa">
+    <header class="page-header">
+      <div class="header-left">
+        <h1>Feature appendix</h1>
+        <p class="lede">What TrailerScope and the model actually look at.</p>
+      </div>
+    </header>
+
+    <ol class="fa-toc" aria-label="On this page">
+      <li><a href="#trailer-features"><b>1</b>Trailer features (TrailerScope)</a></li>
+      <li><a href="#shot-features"><b>2</b>Film shot features (the model)</a></li>
+      <li><a href="#video-model"><b>3</b>Video model labels</a></li>
+    </ol>
+
+    <!-- 1. one row per trailer: the TrailerScope maps -->
+    <section class="card fa-sec" id="trailer-features" aria-labelledby="tf-h">
+      <h2 id="tf-h">Trailer features (TrailerScope)</h2>
+      <p><span data-fill="trailers">1,080</span> trailers, <span data-fill="total">61</span> features each, from the
+        trailer's video, audio and transcript and the film it was cut from (MovieNet keyframes and subtitles). A
+        missing value gets the median, then each feature is z&#8209;scored before UMAP and k&#8209;means. Genre and
+        year never go in. Grouped by the <a href="trailerScope.html">TrailerScope</a> view that uses them.</p>
+      <p class="fa-note">Typical range = middle 90% of trailers.</p>
+      <div class="fa-scroll">
+        <table id="feature-table" class="feature-table"></table>
+      </div>
+    </section>
+
+    <!-- 2. one row per film shot: the "which film shots make the trailer" model on Findings (model.py GROUPS) -->
+    <section class="card fa-sec" id="shot-features" aria-labelledby="sf-h">
+      <h2 id="sf-h">Film shot features (the model)</h2>
+      <p>The model on <a href="findings.html">Findings</a> guesses which shots of a film made it into its trailer.
+        A film shot counts as picked if the trailer used it, which 4.6% of the 1,568,613 shots are. It's always
+        scored on films it never saw.</p>
+      <p><b>Why not the same list as above?</b> Same ingredients, different unit: a trailer feature sums up a whole
+        trailer (61, for the map), a shot feature describes one film shot (99, to guess if it gets picked).</p>
+      <div class="fa-scroll">
+        <table class="feature-table fa-compact">
+          <thead>
+            <tr>
+              <th scope="col">Group</th>
+              <th scope="col">What it captures</th>
+              <th scope="col" class="ft-num">Size</th>
+              <th scope="col">Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="ft-feat"><span class="ft-name">Position</span></td>
+              <td class="ft-desc">Where the shot sits: share of the running time, act, spot in the plot summary</td>
+              <td class="ft-num">3 features</td>
+              <td class="ft-src">MovieNet</td></tr>
+            <tr><td class="ft-feat"><span class="ft-name">Dialogue</span></td>
+              <td class="ft-desc">Talk during the shot: words, words per second, tone of the lines</td>
+              <td class="ft-num">4 features</td>
+              <td class="ft-src">Subtitles</td></tr>
+            <tr><td class="ft-feat"><span class="ft-name">Shot scale</span></td>
+              <td class="ft-desc">How close the camera is, extreme close&#8209;up to long shot</td>
+              <td class="ft-num">6 features</td>
+              <td class="ft-src">CLIP</td></tr>
+            <tr><td class="ft-feat"><span class="ft-name">Content tags</span></td>
+              <td class="ft-desc">What's on screen: explosion, kiss, crowd, title card, ...</td>
+              <td class="ft-num">20 features</td>
+              <td class="ft-src">CLIP</td></tr>
+            <tr><td class="ft-feat"><span class="ft-name">Editing</span></td>
+              <td class="ft-desc">Shot length, and how much the picture changes within the shot</td>
+              <td class="ft-num">2 features</td>
+              <td class="ft-src">MovieNet, CLIP</td></tr>
+            <tr><td class="ft-feat"><span class="ft-name">CLIP embedding</span></td>
+              <td class="ft-desc">The overall look of the shot, squeezed down to 64 numbers</td>
+              <td class="ft-num">64 features</td>
+              <td class="ft-src">CLIP</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fa-note">The first and last 1% of each film (logos, credits) are left out. 273 films have no
+        subtitles, so their dialogue features are blank.</p>
+    </section>
+
+    <!-- 3. what a video model said about each trailer piece (av_judge.py: craft and av modes) -->
+    <section class="card fa-sec" id="video-model" aria-labelledby="vm-h">
+      <h2 id="vm-h">Video model labels</h2>
+      <ul class="fa-list">
+        <li><b>Who:</b> Qwen2.5&#8209;Omni&#8209;7B, watching and listening to each trailer in pieces.</li>
+        <li><b>Every 10 s:</b> the piece's job (setup, conflict, title, ...), music mood, picture mood, whether
+          they clash, a genre guess, and whether it recognizes the film.</li>
+        <li><b>Every 30 s:</b> how much it makes you feel fear, tension, excitement, sadness, joy, humor, romance
+          and awe, 0 to 3.</li>
+        <li><b>How:</b> one sentence about what happens first, then fixed multiple&#8209;choice answers.</li>
+      </ul>
+      <p class="fa-note">Model judgments, not measurements: most 10 s pieces come back "setup" with tense music.
+        A spoiler run failed its checks and isn't used.</p>
+    </section>
+  </main>
+
+  <script src="js/scopeFeatures.js"></script>
+  <script src="js/toggle-system.js"></script>
+</body>
+
+</html>

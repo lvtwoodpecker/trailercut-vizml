@@ -11,13 +11,23 @@ What the current data and methods can't tell us, so we don't overclaim in the re
   were checked by eye and are all the right film (`trailer_review.csv`). Six working links were also
   replaced: Scarface's TV spot, four scene clips and Mulholland Drive's German dub. Then 77 trailers
   the audit flagged were swapped for official theatrical ones (6 flagged films kept theirs), and 12
-  more in a retry, so 144 of 293 core trailers are search picks now (`trailer_status.csv`). Of the 765
-  new films with a trailer, 434 are search picks. Swaps were checked by alignment only; the eye check
-  on the review page (`curate.sh swap-review`: all core swaps, 30 sampled new films) is pending, and
-  the new films' trailers haven't been through the audit yet.
-- **42 of the 1,100 films have no trailer.** All new films (none of the core): 26 ran out of
-  candidates and 16 have untried ones. They lean toward films whose trailer is hard to find on
-  YouTube, so the 1,058 are not a random sample of MovieNet.
+  more in a retry and more after the 2026-12-02 review, so 150 of 293 core trailers are search picks
+  now (`trailer_status.csv`). Of the 789 new films with a trailer, 477 are search picks. The audit and
+  swap review verdicts for the core swaps came in on 2026-12-02. **The eye check of the new films'
+  trailers is still pending**: they have been checked by alignment only. On 2026-12-04, 16 more were
+  swapped for studio uploads (13 foreign-market copies with burned-in subtitles or local branding, 2
+  videos holding several trailers, 1 Japanese trailer with burned-in English subtitles), checked on
+  contact sheets and matched shot pairs, not watched. Two known-bad copies stay: Love Contractually
+  (logo and subtitles on every frame, no clean copy found) and No Strings Attached (Hungarian
+  subtitles; it is a hand-labeled trailer, and a swap would drop its 104 labels).
+- **18 of the 1,100 films have no trailer, and 2 more were dropped.** MovieNet has a trailer link for
+  993 of the 1,100 films; we ended with a trailer for 1,082 (455 on MovieNet's link, 627 found by
+  search). The 18 without one are all new films (none of the core): 13 had candidates that all failed
+  the match check and 5 have none left. They lean toward films whose trailer is hard to find on
+  YouTube, so the films we use are not a random sample of MovieNet.
+- **1,080 or 1,082 films.** 1,082 films have a trailer; 2 were dropped on purpose on 2026-12-02
+  (`dropped.csv`: no theatrical trailer), so current numbers are on 1,080. Entries dated before that
+  say 1,082.
 - **YouTube rate limits and region locks.** Bulk downloads trip YouTube's bot check, so swaps run one
   video at a time with pauses and can take several sessions. Some candidates are unavailable in one
   region and fine in another, so which trailer a film ends up with can depend on where the download
@@ -88,12 +98,14 @@ What the current data and methods can't tell us, so we don't overclaim in the re
   validation set for the 20 concepts. Treat them as soft descriptors.
 - **Subtitle dialogue is a proxy.** The `dialogue` group reads the film's subtitles under matched
   shots, not what the trailer plays. The `speech` group uses the trailer's own audio instead, and so
-  does the Dialogue density map (`talk`: `speech_share`, `words_per_min`).
-- **274 films have no MovieNet subtitles.** Their `dialogue` features and sync rates are missing, not
-  zero; the models treat them as missing. 808 films have a subtitle file and 787 of them give usable
-  dialogue features; the RQ1 dialogue row uses those 787 (the landing page's count). In
-  `trailers.parquet` the other 293 trailers have empty dialogue features, `dlg_words_per_shot`
-  included (it was 0 until 2026-12-03, which pushed them toward Quiet); clustering fills the median,
+  does the Dialogue map (`talk`), except for `quoted_share` and `sync_rate`, which need the film's
+  subtitles and are blank without them. `talk_mood` is VADER on English transcripts only.
+- **272 films have no MovieNet subtitles.** Their `dialogue` features and sync rates are missing, not
+  zero; the models treat them as missing. 808 films have a subtitle file and 807 of them give usable
+  dialogue features (787 before UTF-16 and MicroDVD files were read, 2026-12-06); the RQ1 dialogue row
+  uses those 807 (the Findings page's count). In
+  `trailers.parquet` the other 273 trailers have empty dialogue features, `dlg_words_per_shot`
+  included (it was 0 until 2026-12-03, which pushed them toward the quiet talk group); clustering fills the median,
   so in "all" these trailers look average on dialogue, not silent.
 - **Whisper errors.** It can merge up to ~30 s of speech into one segment and adds stray words. A
   merged segment is matched as one line; only 29% of speech segments are found in the subtitles.
@@ -107,9 +119,18 @@ What the current data and methods can't tell us, so we don't overclaim in the re
 ## Analysis
 
 - **The RQ1 signal is weak.** The full model's AP is 0.099 against 0.046 for random, and at trailer
-  length about 15 in 100 top-ranked shots are in the trailer (lift 2.75x over random). It ranks better
+  length about 15 in 100 top-ranked shots are in the trailer (lift 2.77x over random). It ranks better
   than chance, not well enough to say which shots an editor will pick. Readable features carry most of
-  what the model finds (lift 2.59x). Allowing ±k shots of slack doesn't rescue it (lift 1.56x at ±3), and extra features or a ranker don't move it (`model_tune.json`).
+  what the model finds (lift 2.58x). Allowing ±k shots of slack doesn't rescue it (lift 1.56x at ±3), and extra features or a ranker don't move it (`model_tune.json`).
+- **Why about 15%: is it a data problem?** Mostly not. Label noise caps us near 85%, not 15% (matching
+  is 87 to 89% right on hand labels, labelers agree at kappa 0.81). Published models with full video and up
+  to about 20x more films reach only 16% to 24% exact. Our guess (not measured) is the task itself: a scene
+  has several near-interchangeable shots, and the model's gap over random grows from 9.6 points exact to
+  14.2 at ±2, so it finds the right stretch more than the exact shot. Inputs editors use that we lack: film
+  audio (not in MovieNet), spoiler awareness, marketing choices, motion. Stars were tested and did not
+  help (+0.0007, -0.0019 to +0.0032, on the 565 films with cast boxes, `star_experiment.json`). That test
+  is coarse, so it rules out an easy gain, not every way stars could matter. Details in `results.md`
+  2026-12-04.
 - **The third reason is shaky.** Retrained on different films, the model keeps a shot's top reason
   76% of the time but its top-3 set only 55% (`shap_stability.json`); read the first reason, not the order of the rest.
 - **Uneven across films.** Lift is 2.2x on the quarter of films with the fewest shots and 3.7x on the
@@ -118,13 +139,20 @@ What the current data and methods can't tell us, so we don't overclaim in the re
   from before 1990 (0.036 lower); romance and action don't differ clearly once length is controlled (`error_slices.json`, results.md 2026-11-06).
 - **Slice tests mix length and quality.** `error_slices` lift is a ratio of means, and its permutation
   test rejects when a slice's films differ in length; read it with the length-adjusted numbers.
-- **Clusters are weakly separated** (silhouette 0.10 to 0.48; all features 0.10). We report them as reproducible splits,
-  not as distinct trailer types.
+- **Clusters are weakly separated** (silhouette 0.09 for all features, 0.18 to 0.29 for the maps; HDBSCAN
+  finds no clumps in any map). We report them as reproducible splits, not as distinct trailer types.
 - **Correlated features share credit.** CLIP and the content concepts (both from the same embedding), and story position and act, overlap, so SHAP and EBM split their effect between them; read a group's attribution together with its partner, and as association, not cause.
 - **Genre and decade shape the styles.** Pacing follows decade, and decade correlates with almost
   everything; genre tags and decade together guess the all-features style at AUC 0.75 (results.md
   2026-12-03, on the earlier labels). The styles don't reduce to them (27% of comedies are Intense), but a style is partly a
   genre and era signal. The residualized clustering in `cluster.py` only takes out the alphabetically
   first genre and decade, so it is not a full genre control.
+- **Genre gaps are partly era gaps.** The Findings page's genre charts compare raw genre values, and
+  genres differ in decade mix (Action and Sci-Fi skew newer). Booms or whooshes loses about half its
+  genre effect once decade is taken out; dark music and words per minute barely move.
 - **Spoilers.** Final-act share is a proxy for spoilers, not a measure: a final-act shot can be harmless
-  and an early shot can reveal a twist.
+  and an early shot can reveal a twist. The plot-paragraph levels (`spoiler_paras`, 297 films) are the measure we use. A
+  video model asked which plot points each trailer piece shows (`av_judge --mode spoiler`) failed its
+  checks against the matched footage (it claims endings with no late footage, and points for title
+  cards), so it is not used (`results.md` 2026-12-05). Neither says whether a reveal hurts the viewer;
+  the literature can't settle that either (`related_work.md` section 6).

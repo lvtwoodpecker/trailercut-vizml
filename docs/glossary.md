@@ -16,12 +16,17 @@
 | FPR | false positive rate: share of impostor scores (best match in a different film) at or above the threshold |
 | blank shot | a shot that looks like a solid black, white or grey frame (fades, black frames) |
 | margin | best score minus the best score outside ±3 neighboring film shots; low margin = ambiguous |
+| Shot-matching Model | the About page's name for the alignment step (was "Model 1"): CLIP ViT-B/32 compares every trailer shot with every shot of its film and keeps the closest one if it clears 0.515; its output is the answer key (`in_trailer`) |
+| Shot-selection Model | the About page's name for the RQ1 model (was "Model 2"; LightGBM on 99 features per film shot): scores every film shot, and the top k, as many as the trailer used, are its picks; its simpler readable twin is the EBM |
+| feature appendix | `viz/features.html`: every trailer feature (61) and film shot feature group (99), and the video model labels |
+| star features | `lead_on`, `top3_on`, `n_named`, `star_area`, `star_share`: who is on screen, from MovieNet cast boxes and billing order (565 films); tested, not in the model (`star_experiment.json`) |
 | trailerness | the RQ1 model's predicted probability that a film shot appears in the trailer |
 | `in_trailer` | label: at least one matched trailer shot points at this film shot |
 | readable features | features with names people understand (position, dialogue, scale, content, editing) |
 | CLIP block | the shot embedding (PCA'd) as one feature group; SHAP shown as one "other appearance" value |
 | AP / PR-AUC | average precision, area under the precision/recall curve; used because only about 4% of shots are positive |
-| precision at trailer length | per film, precision of the top-k shots where k is how many shots the trailer used (R-precision, `r_prec`); the landing page and the Trailer View header call it the share of the model's picks that made the trailer |
+| precision at trailer length | per film, precision of the top-k shots where k is how many shots the trailer used (R-precision, `r_prec`); the Findings and About pages and the Trailer View header call it the share of the model's picks that made the trailer |
+| model's picks | in the Trailer View, the film's top-scored shots by `film.trailerness`, as many as the trailer used; the header line counts how many made the trailer, and the Trailer vs Model Picks tab shows them next to the trailer's shots |
 | tolerance (±k shots) | in `model_eval`, a top-ranked film shot counts as a hit if a used shot is within k film shots of it; random gets the same tolerance |
 | lift | a rate over the rate you'd get by chance. Model: precision at trailer length over the films' mean base rate, at the same tolerance (random = 1x). RQ1 page: pick rate of a kind of shot over the average shot's pick rate (1x = no difference) |
 | edge shots | film shots in the first and last 1% of a film (studio logos, credits); left out of the RQ1 model and page |
@@ -37,7 +42,7 @@
 | genre tags | every IMDb genre a film has (`genres`, pipe-separated); a film counts for each one |
 | primary genre | `primary_genre`: the alphabetically first genre tag, not a main genre (IMDb doesn't rank them) |
 | map (TrailerScope) | one clustering and its UMAP: All, or one of `cluster.py`'s `MAPS` (pacing, audio, story, visual, talk) |
-| Dialogue density | the `talk` map: share of time with talking and words per minute, both from the trailer's own audio; 2 groups, Talky / Quiet |
+| Dialogue (map) | the `talk` map: 8 features of how the trailer talks, from its own transcript and the line matching (`trailer_features.TALK`); 2 groups, Dialogue-heavy / Sparse. Called Dialogue density, on 2 features, until 2026-12-06 |
 | residualized clusters | `cluster_res_*`: clusters after regressing primary genre and decade out of the features; not shown on TrailerScope |
 | final-act share | share of a trailer's matched shots from the last quarter of the film; our spoiler proxy |
 | order correlation | rank correlation between trailer order and film order of matched shots |

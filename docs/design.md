@@ -361,6 +361,11 @@ segment counts as found only with at least 3 words (short lines like "Get in her
 film), a score of at least 90, and a margin of at least 10 over the best match more than 30 s away
 from it. These were set by reading matches on a few trailers, not tuned: real lines score 90 or more, while a line like "That's right, there's more" scored 84 against an unrelated subtitle; narration scores around 55 to 65.
 
+**Every subtitle file is read** (`movienet_io.subtitles`, 2026-12-06). 18 of the films' MovieNet subtitle
+files are UTF-16 and 3 are MicroDVD (frame numbers instead of times, converted with the film's frame rate);
+read as UTF-8 SRT they came out empty, so those films looked like they had no subtitles. With them, 717
+trailers have a line found in the film (was 700).
+
 **Sync rate.** For each found line over a matched picture, is the picture's film shot within 30 s of
 the line's film time? Yes means the line plays over its own scene; no means it was laid over other
 footage (voice-over, montage). Lines over unmatched pictures (title cards, new footage) aren't
@@ -464,6 +469,17 @@ means different things in different films. `model_tune.py` tried them, plus a la
 LightGBM settings, on the same folds: all within 0.003 precision at trailer length of the plain full
 model, so `model.py` keeps the original groups. The RQ1 page still uses the relative ranks to bin shots.
 
+**Star features aren't in the model** (`star_features.py`, `star_experiment.py`, 2026-12-04). "Who the
+stars are" was one of the inputs an editor has and the model lacked, and MovieNet has cast boxes with
+IMDb person ids for 565 of the films, so we tested it: lead on screen, top-3 on screen, number of named
+people, the star's box area and a main-character share, added to the full and readable models on the same
+folds and settings. Precision at trailer length moved by +0.0007 (95% interval -0.0019 to +0.0032, paired
+by film), and a plain "a person is on screen" control did the same. Adding them would also cut the model
+to about half the films, so they stay out and the run is kept as a negative result
+(`star_experiment.json`). The Findings page shows it as its own card (`rq1_export.stars`,
+`viz_design.md`): a negative result is still a result. What the test can't say: the boxes are body boxes on 3 keyframes per shot, an
+unannotated shot and an empty one both read 0, and billing order stands in for stardom.
+
 **Tolerance eval (`model_eval.py`).** The aligner can land one or two shots off the true source
 (shot/reverse-shot, continuous coverage), which at shot level is a full miss. `model_eval` rescores the
 saved out-of-fold predictions counting a pick as a hit if a used shot is within ±k film shots, to see
@@ -474,8 +490,11 @@ that base rate is the fair comparison. Result: lift drops as k grows, so near mi
 **EBM for the report's feature curves** (`model_ebm.py`). An explainable boosting machine learns one
 curve per feature and adds them up, so the curves are the model, not an approximation of it after the
 fact like SHAP on LightGBM. No pairwise interactions, so each effect is one curve. Same readable
-features, folds and metrics as LightGBM: lift 2.74 vs 2.82 (`model_ebm.json`), close enough that we
-use its curves to explain trailerness. LightGBM stays the main model (it also takes the CLIP block);
+features, folds and metrics as LightGBM. Out of fold, the EBM gets precision at trailer length 12.9%,
+lift 2.38x, per-film AP 0.107 (`model_ebm.json`); LightGBM on the same readable features gets 14.0%,
+lift 2.58x, and the full LightGBM with CLIP 15.0%, lift 2.77x (`model_eval.json`). So the glass box gives
+up about 1 point of precision for curves you can read, close enough that we use them to explain
+trailerness. LightGBM stays the main model (it also takes the CLIP block);
 `figures/model_shapes.png` shows its binned SHAP for the same features. Curves
 are drawn as odds multipliers on one shared log scale, clipped to where 98% of shots fall, since the
 outermost bins hold a handful of shots and swing. It takes ~30 min, so it is an opt-in stage.
@@ -492,53 +511,60 @@ rates and count once each). Changed 2026-11-06; older logged lifts use the poole
 were picked by `model_tune` on those same folds. So 20% of films (grouped by film) are set aside before
 anything is fit; each model trains once on the rest and is scored once on them. The test films are
 pinned in `data/features/locked_test_films.csv` (written by the first run, 20% of films, seed 0), so a
-swapped trailer or a dropped film doesn't redraw them: the 2026-12-02 rerun used the same 217. The landing page charts
-these models, as the share of picks that made the trailer (precision at trailer length; the lift over
-random stays in its table). The leak left is that `PARAMS` were still tuned on all films (9 settings,
-small spread). Story position's gain is tested paired by film (t-test, Wilcoxon, film-bootstrap
+swapped trailer or a dropped film doesn't redraw them: the 2026-12-02 rerun used the same 217. Until 2026-12-05 the
+Findings page charted these models; it now charts the 5-fold cross-validation over all films and
+quotes the locked test (14.5%) in a note. Both are the share of picks that made the trailer (precision at trailer length; the lift over
+random stays in the table). The leak left is that the variants in `model_tune.json` (7 besides random,
+all close) were compared on all films; `PARAMS` stayed the plain settings. Story position's gain is tested paired by film (t-test, Wilcoxon, film-bootstrap
 interval on the lift difference), since a lift gap alone doesn't say whether it holds across films.
 The page quoted the test on the same held-out films as its chart (+0.096, CI 0.013 to 0.181), not the
-all-films one (+0.049), so the line and the bars agreed. After the 2026-12-02 swaps and drops the two
-flipped: the held-out test is +0.006 (CI -0.10 to 0.10, p 0.90) and all films +0.09 (CI 0.05 to
-0.13, p 2.5e-6). 217 films are too few for a gain this small, and the held-out number swings with a
-handful of trailers. `rq1_export` still exports the held-out test; the page's line ("helps a little:
+all-films one (+0.049), so the line and the bars agreed. Since then the held-out test has flipped
+twice: +0.006 (p 0.90) after the 2026-12-02 swaps and drops, then +0.084 (CI 0.002 to 0.164, p 0.048)
+after 16 more trailers were swapped on 2026-12-04. So the locked-test position result is fragile, not
+settled: on 217 films a handful of trailers moves it. All films is the steady one: +0.082 (CI 0.043 to
+0.121, p 6e-5). `rq1_export` still exports the held-out test; the page's line ("helps a little:
 real, but small") is fixed text, so it now rests on the all-films test.
 
 ## RQ2 clustering (`cluster.py`)
 
 **Features per trailer in 6 groups:** pacing, audio, story sampling, dialogue, visual, speech (from
-`av_sync.csv`; dropped when that file is missing). Clustered on all features and on 5 maps alone
-(`MAPS`): pacing, audio, story, visual, and talk (Dialogue density), so we can tell which modality
-drives any structure.
+`av_sync.csv`; dropped when that file is missing), plus the talk features (`TALK`, also from `av_sync.csv`).
+Clustered on all of them (`ALL_COLS`, 61) and on 5 maps alone (`MAPS`): pacing, audio, story, visual, and
+talk (shown as Dialogue), so we can tell which modality drives any structure. `cluster.py` also writes
+`feature_groups.json`, every map's features with a label and a plain description, so the page lists the
+same features the clustering used.
 
 **k-means with k = 2..8 by silhouette, checked against HDBSCAN.** k-means for interpretable centroids;
 HDBSCAN as a check on whether density-based structure exists at all. Talk is fixed at k = 2
-(`FIXED_K`).
+(`FIXED_K`), but since 2026-12-06 the silhouette picks 2 for every map anyway (talk's residual space is a
+tie, 3 ahead by 0.002).
 
-**One talk map instead of separate dialogue and speech maps** (2026-12-03). The talk map clusters
-`speech_share` and `words_per_min` into 2 groups, talky vs quiet. Why: neither
-old map had real groups. Their silhouette was flat from k = 2 to 8 (dialogue 0.36 to 0.40, speech 0.28
-to 0.30), so dialogue took k = 8 only because 8 is the top of the range, and speech took 5. They also
-partly measured the same thing, how much the trailer talks (words per shot vs words per minute:
-Spearman 0.40), and the two maps agreed only at ARI 0.16. With k fixed at 2, talk's own silhouette
-still peaks at 2 (0.48, next best 0.42 at k = 3). What we give up: dialogue mood (`dlg_sentiment_*`,
-`dlg_neg_share`), subtitle words per shot, `lines_found` and `sync_rate` get no map of their own;
-they still count in "all".
+**One talk map instead of separate dialogue and speech maps** (2026-12-03). Neither old map had real
+groups. Their silhouette was flat from k = 2 to 8 (dialogue 0.36 to 0.40, speech 0.28 to 0.30), so
+dialogue took k = 8 only because 8 is the top of the range, and speech took 5. They also partly measured
+the same thing, how much the trailer talks (words per shot vs words per minute: Spearman 0.40), and the
+two maps agreed only at ARI 0.16.
 
-**Talk uses the trailer's own audio only** (later on 2026-12-03). The first talk map also had
-`dlg_words_per_shot`, which comes from the film's subtitles. 293 trailers have no usable subtitles,
-and they got 0 words per shot, which read as "no dialogue": 60% of them were Quiet vs 34% of the rest.
-Now `dlg_words_per_shot` is NaN when the film has no subtitles (unknown, not zero; `cluster.prep`
-fills the median, so it pushes neither way in "all"), and the talk map uses only `speech_share` and
-`words_per_min`, which every trailer has. 93% of trailers kept their talk group. Films without
-subtitles are still Quiet more often (49% vs 34%), but now that comes from their trailers' audio.
+**Talk is how the trailer talks, from its own transcript** (2026-12-06). 8 features (`TALK`, computed
+in `av_sync.py`): `speech_share`, `words_per_min`, words per line (`line_words`), share of lines that
+are questions (`question_share`), share of the talking in the first half (`talk_front`), mood of the
+words (`talk_mood`, VADER, English transcripts only), share of lines quoted from the film
+(`quoted_share`) and `sync_rate`. Before this the map was `speech_share` and `words_per_min` only: it
+split cleanly (silhouette 0.48) but was close to a scatter of those two numbers. Widened because UMAP on
+two features does nothing a plain scatter doesn't. What it costs: silhouette 0.48 to 0.18, so Dialogue is no
+longer the clearest split. Two rules carry over from the 2-feature map. Film-side numbers that are
+unknown stay unknown: `dlg_words_per_shot` is NaN when the film has no usable subtitles (it was 0
+until 2026-12-03, which read as "no dialogue" and pushed those trailers toward the quiet group), and
+`quoted_share` is `lines_found` but blank when the film has no subtitles; `cluster.prep` fills the
+median, so missing pushes neither way. The film-subtitle mood numbers (`dlg_*`) and `lines_found` stay
+in "all" only.
 
 **Stability:** refit on 50 bootstrap 80% subsamples and compare to the full-data labels with ARI.
 
 **Genre/era with a baseline:** NMI with primary genre and decade, compared against the 95th percentile
 of NMI with shuffled labels. Without the null, any NMI looks like agreement. Two catches found later:
 `primary_genre` is the alphabetically first genre, not a main one, and NMI comes out tiny for a
-2-group split even when genre matters (all features: NMI 0.056, yet 27% of comedies vs 82% of horror
+2-group split even when genre matters (all features: NMI 0.064, yet 26% of comedies vs 83% of horror
 films are Intense). So the genre question is answered by the genre check below, not by NMI.
 
 **Residualized clustering is computed but not shown** (`cluster_res_*`, `umap_res_*`). `cluster.py`
@@ -553,7 +579,8 @@ style from its genre tags (every IMDb genre with 30+ films, as flags), its decad
 cross-validated AUC (macro for the old 5 and 8 group dialogue and speech views). AUC is on the same 0.5 to 1 scale for any
 number of groups, unlike NMI, and the flags use every genre instead of the alphabetical first. Plain
 accuracy against always guessing the bigger group is reported beside it. Numbers in `results.md`
-(2026-12-03; run on the All labels before the talk rerun, 95.7% the same). Read: genre and decade
+(2026-12-03; run on the All labels before the talk rerun, 95.7% the same; not rerun after the 2026-12-06
+refit, which moved 18 trailers' All style). Read: genre and decade
 shape the styles but don't reduce to them.
 
 **Style names from what is left after the overall tag level** (TrailerScope). The 20 picture-tag scores
@@ -568,10 +595,11 @@ arbitrarily, and TrailerScope names them by number ("cluster 1 = fast cuts"), so
 the names onto the wrong groups. Each new labeling is matched to the previous `clusters.csv` with a
 Hungarian assignment on the films they share; new clusters beyond the old count get fresh numbers.
 
-**Current read** (1,080 trailers, `cluster_report.json`): every map has 2 groups. Clusters are
-stable (ARI 0.88 to 0.98) but weakly separated (silhouette 0.10 to 0.48, talk the highest). Primary-genre NMI beats the
-null in every map (audio barely, 0.008 vs 0.007) and stays small (largest 0.056, all); pacing follows
-decade (NMI 0.115). For how much genre and decade shape the styles, see the genre check above.
+**Current read** (1,080 trailers, `cluster_report.json`, full refit 2026-12-06): every map has 2
+groups. Clusters are stable (ARI 0.90 to 0.97) but weakly separated (silhouette 0.09 for all, 0.18 to
+0.29 for the maps), and HDBSCAN finds no clumps in any map. Primary-genre NMI beats the null in every map
+but audio (0.006 vs 0.007) and stays small (largest 0.064, all); pacing follows decade (NMI 0.115). For
+how much genre and decade shape the styles, see the genre check above.
 
 ## Model judges (`av_judge.py`, `plot_judge.py`)
 
@@ -595,10 +623,62 @@ and `parse_craft` also reads the prose forms ('the contrast is 0', 'the genres s
 role). Each mode has its own prompt version (`MODES`); answers from an older version are redone and
 left out of the csv.
 
+**The video spoiler judge is off the site** (2026-12-05, `SPOILER_JUDGE_ON = False` in `rq1_export` and
+`viewer_export`). It failed the checks against matched footage (`results.md`, 2026-12-05): pieces that
+claim an ending point use no more late-film footage than other pieces, pieces with no film footage at all
+still claim a point two thirds of the time, and it disagrees with the shot-based paragraph measure (kappa
+-0.08). It reads the plot list, not the picture. The flag keeps the code so a redo can switch it back on;
+the shot-based measure (`spoiler_paras`) stays the site's answer.
+
+**Planned redo: how much story a trailer reveals, not how much harm.** The literature has no validated
+spoiler severity scale and the enjoyment effects are small and contested (`related_work.md`, section 6),
+so the claim is about revealed story. Each plot point gets two separate scores:
+- severity: L0 premise (implied by the blurb), L1 development, L2 major turn (an irreversible change, or a
+  hidden identity or motive revealed), L3 ending (resolves the central question)
+- exposure: E0 absent, E1 glimpse (footage from the scene, outcome can't be inferred), E2 shown (the outcome
+  is on screen), E3 stated (in dialogue or a title card)
+
+A spoiler is L2 or higher with E2 or higher; E1 is reported separately as "teased". Footage seconds are not
+the score. Controls, each with a bar to pass: decoy points from another film (under 5% yes), pieces with no
+film footage (under 10% yes; the old run said yes 67% of the time), mismatched film and trailer pairs (under
+5% yes; catches answering from memory), and a human gold set of 60 to 100 (trailer, point) pairs, stratified,
+labeled by both teammates with a 5-question rubric (blurb check, severity tree, does the footage come from this
+moment, could someone who only saw the trailer answer the plot question, confidence). Agreement target 0.6+:
+quadratic-weighted kappa for severity, Cohen's kappa for exposure.
+
+Candidate setups, compared on a 100-trailer pilot:
+- timeline grounding: a text LLM places each point on the film (its scene span and its payoff span) from the
+  subtitles (707 of 814 films have them), then exposure comes from the trailer's shot matches and dialogue
+  alignment
+- Qwen3.6-35B-A3B in vLLM with the transcript and the matched keyframes, a yes/no per point with decoys
+  mixed in (about 0.3 GPU-h for the pilot, 1 to 2 GPU-h for all)
+- Qwen3-Omni-30B-A3B for audio (optional)
+- Gemini through Google's API on the public YouTube links, clipped to the pieces (Flash free tier for the
+  pilot, Gemini 4 Neon about $9 to $12; the whole run $16 to $75 depending on setup)
+
+The old run was slow mostly because of batch-1 Hugging Face `generate` and re-encoding every piece, not the
+model size, so a vLLM setup should be much faster.
+
 ## Viz pages
 
 The Trailer View and RQ1 page decisions moved to [viz_design.md](viz_design.md), with the shared
 viz design system.
+
+**Across genres on the Findings page** (`rq1_export.genre_card`, `rq1.json` `genres.card`, 2026-12-06).
+Eight big genres (Comedy, Drama, Action, Adventure, Family, Romance, Sci-Fi, Horror; `CARD_GENRES`), a film
+counted in each of its genres, and two measures in their own units: cuts per minute (every trailer as a dot
+over a box of the middle half, whiskers 10th to 90th percentile, all trailers' median as a dashed line) and
+music mood (each trailer's strongest AudioSet mood from `trailer_sound.py`, as 100% stacked bars). Not one
+primary genre per film: `primary_genre` is just the first IMDb tag (listed A to Z), so it says nothing
+about the film. Why this replaced the 2026-12-05 version (a 15-genre heatmap of 8 trait shares, the shape
+of a trailer and conflict in the middle by genre): two heatmap columns ("intense" and "action on screen")
+were 0.99 correlated, and the shape charts rested on video-model answers that barely vary (`results.md`
+2026-12-05).
+The two charts were picked from a since-deleted gallery of about 50 genre charts. The eight genres are the
+most common, best-loved ones. The older `genres` keys (`measures`, `groups`,
+`shape`) are still written, so a page reading the old format keeps working; no page draws them now.
+Caveat, still true: genres differ in decade mix (Action and Sci-Fi skew newer), so a genre gap is partly
+an era gap (booms or whooshes keeps about half its genre effect once decade is taken out; in-session).
 
 ## Pipeline structure
 
@@ -649,6 +729,7 @@ folder to a dataset repo, private unless `--public`, so a push can be looked at 
 
 - **0.9 alignment accuracy on augmented film shots.** It measured robustness to crops and color
   grading, not correctness on real trailers. Replaced by hand labels.
-- **Spoiler stretch goals.** Final-act share is the only spoiler measure in the results so far and
-  is labeled as a proxy. `plot_judge` and `av_judge --mode spoiler` are set up to check it; their
-  cluster runs are pending.
+- **Spoiler stretch goals.** Final-act share started as the only spoiler measure, labeled as a proxy.
+  The plot judge's leveled paragraphs (`spoiler_paras`) now test it: the raw avoidance of ending shots
+  is all position. The video judge (`av_judge --mode spoiler`) ran but failed its validity checks and is
+  off the site; a redo is planned (Model judges, above).

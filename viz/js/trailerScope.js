@@ -57,17 +57,11 @@ let currentTransform = d3.zoomIdentity;
 let currentColorBy = "cluster";
 // Genre: every IMDb genre a film has (not primary_genre, which is just the alphabetically first one, so
 // Thriller, Romance and Sci-Fi were never anyone's). A film has several genres, so a dot can't wear one
-// genre color: Color "Genre" lists every genre in the legend like Decade does; click one and its films
-// turn blue (the rest dim), with the same profile as a style or a decade. Until then dots are neutral.
+// genres: the Genre filter and the genre bars in a group's profile (dots are never colored by genre)
 const N_GENRES = 11;   // menus and bars show the 11 genres with the most films (11th is Horror, 110)
 let GENRES = [];   // [genre, n films], most films first, top N_GENRES
 const genreList = d => d.genreList || [];
 const genreText = d => genreList(d).join(", ");
-const genreMode = () => currentColorBy === "genre";
-const genreNeutral = () => d3.interpolateRgb(cssVar("--surface"), cssVar("--muted"))(0.55);
-const inActiveGenre = d => activeLegendKey !== null && genreList(d).includes(activeLegendKey);
-// each genre its own color (--c1 to --c11, in GENRES order); the clicked genre's dots light up in it
-const genreColor = g => { const i = GENRES.findIndex(([k]) => k === g); return cssVar(`--c${(i < 0 ? 0 : i % 11) + 1}`); };
 // Decade is ordered, so one hue from light to dark (newer = more contrast in both themes), not 9 hues
 let DECADES = [];
 const decadeColorScale = k => {
@@ -100,7 +94,6 @@ function getDecadeLabel(d) {
 }
 
 function getColorCategory(d) {
-    if (genreMode()) return { key: null, label: "" };
     if (currentColorBy === "decade") {
         const dec = getDecadeLabel(d);
         return { key: dec, label: dec };
@@ -114,23 +107,63 @@ function getColorCategory(d) {
 
 function getDotColor(d) {
     const { key } = getColorCategory(d);
-    if (genreMode()) return inActiveGenre(d) ? genreColor(activeLegendKey) : genreNeutral();
     if (currentColorBy === "decade") return decadeColorScale(key);
     return colorScale(key);
 }
 
-// Attach zoom directly to the full SVG so pan/zoom works everywhere without blocking dot clicks
+// Zoom only on a pinch, so the map never traps a page scroll (the home page embeds this page full screen).
+// A trackpad pinch arrives as a wheel event with ctrlKey (Chrome, Firefox, Edge); Ctrl or Cmd + mouse wheel
+// does the same. Plain wheel and one-finger swipes scroll the page (touch-action pan-y); two fingers pinch.
+// Mouse drag still pans.
+const SVG_W = width + margin.left + margin.right, SVG_H = height + margin.top + margin.bottom;
+const isZoomWheel = e => e.ctrlKey || e.metaKey;
 const zoomBehavior = d3.zoom()
     .scaleExtent([1, 12])
-    .extent([[0, 0], [width + margin.left + margin.right, height + margin.top + margin.bottom]])
-    .on("start", () => svg.style("cursor", "grabbing"))
+    .extent([[0, 0], [SVG_W, SVG_H]])
+    .translateExtent([[0, 0], [SVG_W, SVG_H]])   // can't pan the map out of its frame
+    .filter(event => {
+        if (event.type === "wheel") return isZoomWheel(event);
+        if (event.type.startsWith("touch")) return event.touches.length >= 2;
+        return !event.ctrlKey && !event.button;   // Ctrl/Cmd+click pins trailers, so it doesn't start a pan
+    })
+    // pinch deltas are small and many, a mouse notch is ~100: cap a notch at about 1.4x
+    .wheelDelta(e => -Math.max(-50, Math.min(50, e.deltaY * (e.deltaMode === 1 ? 20 : 1))) * 0.01)
+    .on("start", event => { if (event.sourceEvent?.type === "mousedown") svg.style("cursor", "grabbing"); })
     .on("zoom", (event) => {
         currentTransform = event.transform;
         applySemanticZoom();
     })
     .on("end", () => svg.style("cursor", "grab"));
 
-svg.call(zoomBehavior);
+svg.call(zoomBehavior)
+    .style("touch-action", "pan-y")
+    // at the zoom limit d3 lets the wheel through: keep a pinch from zooming the whole page or, embedded,
+    // from reading as a scroll to the next section
+    .on("wheel.pinchguard", event => {
+        if (!isZoomWheel(event)) return;
+        event.preventDefault();
+        event.stopPropagation();
+    }, { passive: false });
+
+// Safari on a Mac sends a trackpad pinch as gesture events, not ctrl+wheel. Use them only there: on touch
+// screens d3 already handles the two fingers.
+(function safariPinch() {
+    const node = svg.node();
+    let k0 = 1, touching = false;
+    node.addEventListener("touchstart", () => { touching = true; }, { passive: true });
+    node.addEventListener("touchend", e => { touching = e.touches.length > 0; }, { passive: true });
+    node.addEventListener("gesturestart", e => { e.preventDefault(); k0 = currentTransform.k; });
+    node.addEventListener("gesturechange", e => {
+        e.preventDefault();
+        if (touching) return;
+        const [px, py] = d3.pointer(e, node);
+        svg.call(zoomBehavior.scaleTo, k0 * e.scale, [px, py]);
+    });
+    node.addEventListener("gestureend", e => e.preventDefault());
+})();
+
+// small "Reset zoom" button on the map, shown only while zoomed or panned
+d3.select("#zoom-reset").on("click", () => svg.transition().duration(400).call(zoomBehavior.transform, d3.zoomIdentity));
 
 function zoomToTrailerNeighborhood(d, targetScale = 2.4) {
     if (!d) return;
@@ -159,10 +192,10 @@ const FEATURE_GROUPS = {
     audio: ["rms_mean_db", "rms_dynamic_range", "quiet_frac", "onset_rate", "centroid_mean", "rms_q1", "rms_q2", "rms_q3", "rms_q4"],
     story: ["match_rate", "story_mean", "story_median", "story_max", "story_std", "first_act_share", "final_act_share", "order_corr"],
     visual: ["scale_width_mean", ...CONCEPTS.map(c => `c_${c}_mean`)],
-    // Dialogue density (cluster.py MAPS["talk"]): how much the trailer talks, 2 groups
-    talk: ["speech_share", "words_per_min"]
+    // Dialogue (cluster.py MAPS["talk"]): how much, how and when the trailer talks; all eight are in All
+    talk: ["speech_share", "words_per_min", "line_words", "question_share", "talk_front", "talk_mood", "quoted_share", "sync_rate"]
 };
-// "all" clusters every feature, including dialogue mood and the line matching that no single map shows
+// "all" clusters every feature (61): all five groups plus the film-dialogue numbers that no single map shows
 FEATURE_GROUPS.all = [...new Set([...Object.values(FEATURE_GROUPS).flat(),
     "dlg_words_per_shot", "dlg_sentiment_mean", "dlg_sentiment_std", "dlg_neg_share", "lines_found", "sync_rate"])];
 
@@ -265,7 +298,6 @@ const colorScale = d3.scaleOrdinal();
 const modalityDocs = {
     all: {
         title: "All",
-        desc: "Combines all features across modalities to capture overall trailer archetypes.",
         labels: {
             base: { 0: "Light-hearted", 1: "Intense" },
             res: { 0: "Intense", 1: "Light-hearted" }
@@ -273,7 +305,6 @@ const modalityDocs = {
     },
     pacing: {
         title: "Pacing",
-        desc: "Captures editing tempo from shot cut rate, shot counts, and pacing across segments.",
         labels: {
             base: { 0: "Slow-cut", 1: "Fast-cut" },
             res: { 0: "Fast-cut", 1: "Slow-cut" }
@@ -281,34 +312,30 @@ const modalityDocs = {
     },
     audio: {
         title: "Sound",
-        desc: "Captures overall loudness (RMS), quiet fraction, and dynamic range swings across the trailer audio track.",
         labels: {
-            base: { 0: "Dynamic / Quiet-to-Loud", 1: "Loud / Steady Mix" },
-            res: { 0: "Loud / Steady Mix", 1: "Dynamic / Quiet-to-Loud" }
+            base: { 0: "Dynamic", 1: "Loud" },
+            res: { 0: "Loud", 1: "Dynamic" }
         }
     },
     story: {
         title: "Story",
-        desc: "Reflects where matched story moments fall across the film's narrative arc (early setup vs. later/final act).",
         labels: {
-            base: { 0: "Early-Act / Setup-Leaning", 1: "Late-Act / Climax-Leaning" },
-            res: { 0: "Late-Act / Climax-Leaning", 1: "Early-Act / Setup-Leaning" }
+            base: { 0: "Setup-heavy", 1: "Climax-heavy" },
+            res: { 0: "Climax-heavy", 1: "Setup-heavy" }
         }
     },
     visual: {
         title: "Visuals",
-        desc: "Captures visual concept activations across action, tension, and setting cues.",
         labels: {
-            base: { 0: "Low-Action / Grounded Cues", 1: "Action & Intensity Cues" },
-            res: { 0: "Low-Action / Grounded Cues", 1: "Action & Intensity Cues" }
+            base: { 0: "Grounded", 1: "Action-heavy" },
+            res: { 0: "Grounded", 1: "Action-heavy" }
         }
     },
     talk: {
-        title: "Dialogue density",
-        desc: "How much the trailer talks, from its own audio: share of the trailer with someone talking, and words per minute.",
+        title: "Dialogue",
         labels: {
-            base: { 0: "Quiet", 1: "Talky" },
-            res: { 0: "Talky", 1: "Quiet" }
+            base: { 0: "Sparse", 1: "Dialogue-heavy" },
+            res: { 0: "Dialogue-heavy", 1: "Sparse" }
         }
     }
 };
@@ -319,7 +346,7 @@ const detailModalities = [
     { key: "audio", label: "Sound" },
     { key: "story", label: "Story" },
     { key: "visual", label: "Visuals" },
-    { key: "talk", label: "Dialogue density" }
+    { key: "talk", label: "Dialogue" }
 ];
 
 const csvPaths = ["/data/features/clusters.csv", "data/features/clusters.csv"];
@@ -455,11 +482,42 @@ function getY(d, modality = currentModality, space = currentSpace) {
     return space === "res" ? d.umap_y_res : d.umap_y_base;
 }
 
+// The zoom transform lives in the whole SVG's coordinates (margins included, where the pointer is measured);
+// the dots live in the plot area, shifted by the margins. Rescale in SVG coordinates and shift back, so the
+// spot under the fingers or cursor stays put while zooming.
 function getZoomedScales() {
-    return {
-        zx: currentTransform.rescaleX(baseXScale),
-        zy: currentTransform.rescaleY(baseYScale)
+    const shift = (scale, off, size, rescale) => {
+        const z = rescale(scale.copy().range(scale.range().map(r => r + off)));
+        return d3.scaleLinear().domain(z.domain()).range(size);
     };
+    return {
+        zx: shift(baseXScale, margin.left, [0, width], s => currentTransform.rescaleX(s)),
+        zy: shift(baseYScale, margin.top, [height, 0], s => currentTransform.rescaleY(s))
+    };
+}
+
+// UMAP axes along the left and bottom of the plot: thin, in the grid color, tick marks without numbers
+// (UMAP units mean nothing); they follow zoom and pan, so they always frame what is on screen
+const axesGroup = plotArea.insert("g", ":first-child").attr("class", "umap-axes").attr("aria-hidden", "true");
+const xAxisG = axesGroup.append("g").attr("transform", `translate(0,${height})`);
+const yAxisG = axesGroup.append("g");
+axesGroup.append("text").attr("class", "umap-label").attr("x", width).attr("y", height + 20)
+    .attr("text-anchor", "end").text("UMAP 1");
+axesGroup.append("text").attr("class", "umap-label").attr("transform", "translate(-12,0) rotate(-90)")
+    .attr("text-anchor", "end").text("UMAP 2");
+
+// dots and trails stay inside the axes when zoomed in
+svg.append("defs").append("clipPath").attr("id", "plot-clip")
+    .append("rect").attr("x", 0).attr("y", 0).attr("width", width).attr("height", height);
+trailsGroup.attr("clip-path", "url(#plot-clip)");
+dotsGroup.attr("clip-path", "url(#plot-clip)");
+
+function drawAxes() {
+    const { zx, zy } = getZoomedScales();
+    xAxisG.call(d3.axisBottom(zx).ticks(10).tickSize(4).tickSizeOuter(0).tickFormat(""));
+    yAxisG.call(d3.axisLeft(zy).ticks(7).tickSize(4).tickSizeOuter(0).tickFormat(""));
+    const zoomed = currentTransform.k !== 1 || currentTransform.x !== 0 || currentTransform.y !== 0;
+    d3.select("#zoom-reset").property("hidden", !zoomed);
 }
 
 // Edge-aware title labels + movement trails for selected trailers
@@ -537,6 +595,7 @@ function applySemanticZoom() {
         .attr("cx", d => zx(getX(d)))
         .attr("cy", d => zy(getY(d)));
 
+    drawAxes();
     prevCoords.clear();
     updateSelectedOverlay(false);
 }
@@ -582,6 +641,8 @@ function renderPlot(animate = true) {
     baseYScale = d3.scaleLinear().domain([yExtent[0] - ySpan * 0.10, yExtent[1] + ySpan * 0.02]).range([height, 0]);
 
     const { zx, zy } = getZoomedScales();
+    drawAxes();
+
     const svgWrapperNode = d3.select(".svg-wrapper").node();
     const t = d3.transition().duration(animate ? 500 : 0).ease(d3.easeCubicInOut);
 
@@ -645,8 +706,7 @@ function filterPasses(d) {
     const searchTerm = d3.select("#search-input").property("value").trim().toLowerCase();
     const matchesGenre = currentGenre === "all" || genreList(d).includes(currentGenre);
     const matchesSearch = !searchTerm || (d.title && d.title.toLowerCase().includes(searchTerm));
-    // a film has several genres, so in genre mode "in the clicked group" means tagged with it
-    const matchesLegend = activeLegendKey === null || (genreMode() ? inActiveGenre(d) : getLegendKey(d) === activeLegendKey);
+    const matchesLegend = activeLegendKey === null || getLegendKey(d) === activeLegendKey;
     return matchesGenre && matchesSearch && matchesLegend;
 }
 
@@ -682,6 +742,9 @@ function syncClusterProfile() {
             mode: currentColorBy,
             key: activeLegendKey
         });
+        svg.transition()
+            .duration(400)
+            .call(zoomBehavior.transform, d3.zoomIdentity);
         return;
     }
 
@@ -691,7 +754,6 @@ function syncClusterProfile() {
 function updateSelectionHighlight() {
     const hasSel = selectedIds.size > 0;
     svg.classed("has-selection", hasSel);
-    if (genreMode()) dotsGroup.selectAll("circle.dot").filter(inActiveGenre).raise();
     dotsGroup.selectAll("circle.dot")
         .classed("selected", d => selectedIds.has(d.imdb_id))
         .filter(d => selectedIds.has(d.imdb_id))
@@ -757,7 +819,10 @@ function resetSelection() {
 
 function updateLegendAndDocs() {
     const doc = modalityDocs[currentModality] || modalityDocs.all;
-    d3.select("#info-tooltip-trigger").attr("title", doc.desc);
+    // the one-line note under the legend for this view (its text lives in the HTML), plus "dots stay on the
+    // All map" while Map is Fixed and the view isn't All
+    d3.selectAll("#view-note [data-view]").property("hidden", function () { return this.dataset.view !== currentModality; });
+    d3.select("#view-note-fixed").property("hidden", currentMapMode !== "fixed" || currentModality === "all");
 
     let entries = [];
     let getItemColor = d => colorScale(d.key);
@@ -774,10 +839,6 @@ function updateLegendAndDocs() {
             label
         }));
         getItemColor = d => colorScale(d.key);
-    } else if (genreMode()) {
-        d3.select("#legend-title").text("Genres");
-        entries = GENRES.map(([g, n]) => ({ key: g, label: `${g} (${n})` }));
-        getItemColor = d => genreColor(d.key);
     } else if (currentColorBy === "decade") {
         d3.select("#legend-title").text("Colored by Decade");
         entries = DECADES.map(dec => ({ key: dec, label: dec }));
@@ -812,10 +873,6 @@ function updateLegendAndDocs() {
                 resetSelection();
             }
             updateLegendAndDocs();
-            if (genreMode()) {   // dot colors depend on the clicked genre
-                dotsGroup.selectAll("circle.dot").attr("fill", getDotColor);
-                updateSelectionHighlight();
-            }
             applyFilters();
             syncClusterProfile();
         });
@@ -911,19 +968,26 @@ function toggleMultiSelectTrailer(item) {
     refreshDrawerFromSelection();
 }
 
+const getVisibleModalities = () => {
+    if (!currentModality || currentModality === "all") {
+        return detailModalities;
+    }
+    return detailModalities.filter(m => m.key === currentModality);
+};
+
 function refreshDrawerFromSelection() {
     if (selectedIds.size === 0) return;
 
     workspace.classed("drawer-open", true);
     const items = Array.from(selectedIds).map(id => trailerMap.get(id)).filter(Boolean);
 
-    // --- MULTI-SELECT VIEW (2+ trailers) ---
+    // --- MULTI-SELECT COMPARISON MATRIX (2+ trailers) ---
     if (items.length > 1) {
         d3.select("#multi-select-list").remove();
         d3.select("#similar-trailers-section").remove();
 
-        d3.select("#detail-title").text(`${items.length} Trailers Selected`);
-        d3.select("#detail-meta").text("Cmd/Ctrl + Click dots to add or remove");
+        d3.select("#detail-title").text(`Comparing ${items.length} Trailers`);
+        d3.select("#detail-meta").text("Highlighted traits show where cuts differ");
         d3.select("#detail-clusters").style("display", "none");
         d3.select("#imdb-link").style("display", "none");
         d3.select("#trailer-player").attr("src", "");
@@ -931,51 +995,54 @@ function refreshDrawerFromSelection() {
         d3.select("#trailer-view-link").style("display", "none");
 
         const host = d3.select("#detail-clusters").node().parentNode;
-        const modTitle = (modalityDocs[currentModality] || modalityDocs.all).title;
 
-        const listDiv = d3.select(host)
+        // Precompute which modalities actually differ across the selected trailers
+        const visibleMods = getVisibleModalities();
+        const differsMap = {};
+        visibleMods.forEach(m => {
+            const vals = items.map(it => getClusterLabel(m.key, getClusterValue(it, m.key, currentSpace), currentSpace));
+            differsMap[m.key] = new Set(vals).size > 1;
+        });
+
+        // 1. Selected Movie Chips (wrap cleanly at top so you can see & remove any film at a glance)
+        const wrap = d3.select(host)
             .append("div")
             .attr("id", "multi-select-list")
             .style("margin-top", "12px")
             .style("display", "flex")
             .style("flex-direction", "column")
-            .style("gap", "8px");
+            .style("gap", "10px");
+
+        const chipStrip = wrap.append("div")
+            .style("display", "flex")
+            .style("flex-wrap", "wrap")
+            .style("gap", "6px");
 
         items.forEach(item => {
-            const cId = getClusterValue(item, currentModality, currentSpace);
-            const cLabel = getClusterLabel(currentModality, cId, currentSpace);
-
-            const card = listDiv.append("div")
-                .style("padding", "8px 10px")
+            const chip = chipStrip.append("div")
+                .style("display", "inline-flex")
+                .style("align-items", "center")
+                .style("gap", "6px")
+                .style("padding", "4px 9px")
+                .style("border-radius", "999px")
                 .style("border", "1px solid var(--border)")
-                .style("border-radius", "8px")
-                .style("display", "flex")
-                .style("justify-content", "space-between")
-                .style("align-items", "flex-start")
-                .style("gap", "8px")
+                .style("background", "var(--surface)")
+                .style("font-size", "0.76rem")
+                .style("font-weight", "600");
+
+            chip.append("span")
                 .style("cursor", "pointer")
+                .text(`${item.title.replace(/\s*\(\d{4}\)$/, "")} (${item.year})`)
                 .on("click", () => selectSingleTrailer(item));
 
-            const info = card.append("div");
-            info.append("div")
-                .style("font-weight", "600")
-                .style("font-size", "0.875rem")
-                .text(item.title.replace(/\s*\(\d{4}\)$/, ""));
-            info.append("div")
-                .style("font-size", "0.75rem")
-                .style("color", "var(--muted)")
-                .text(`${item.year}, ${genreText(item)}`);
-            info.append("div")
-                .style("font-size", "0.75rem")
-                .style("margin-top", "3px")
-                .text(`${modTitle}: ${cLabel}`);
-
-            card.append("button")
+            chip.append("button")
                 .attr("type", "button")
+                .attr("title", "Remove")
                 .style("border", "none")
                 .style("background", "transparent")
                 .style("cursor", "pointer")
-                .style("font-size", "1rem")
+                .style("padding", "0")
+                .style("font-size", "0.9rem")
                 .style("line-height", "1")
                 .style("color", "var(--muted)")
                 .text("×")
@@ -984,18 +1051,97 @@ function refreshDrawerFromSelection() {
                     toggleMultiSelectTrailer(item);
                 });
         });
+
+        // 2. Vertical Modality-by-Modality Breakdown (each movie listed cleanly inside each feature)
+        const diffAccent = "var(--used)";
+        visibleMods.forEach(m => {
+            const isDiff = differsMap[m.key];
+
+            const section = wrap.append("div")
+                .style("padding", "9px 11px")
+                .style("border-radius", "9px")
+                .style("border", isDiff ? `1.5px solid ${diffAccent}` : "1px solid var(--border)")
+                .style("background", isDiff ? "color-mix(in srgb, var(--used) 8%, var(--surface))" : "var(--surface)");
+
+            const header = section.append("div")
+                .style("display", "flex")
+                .style("justify-content", "space-between")
+                .style("align-items", "center")
+                .style("margin-bottom", "6px");
+
+            header.append("span")
+                .style("font-size", "0.7rem")
+                .style("font-weight", "700")
+                .style("text-transform", "uppercase")
+                .style("letter-spacing", "0.04em")
+                .style("color", isDiff ? diffAccent : "var(--muted)")
+                .text(m.label);
+
+            header.append("span")
+                .style("font-size", "0.65rem")
+                .style("font-weight", "700")
+                .style("padding", "1px 6px")
+                .style("border-radius", "999px")
+                .style("background", isDiff ? diffAccent : "var(--page)")
+                .style("color", isDiff ? "#fff" : "var(--muted)")
+                .text(isDiff ? "Differs" : "All match");
+
+            // If all trailers match, show the shared value once instead of repeating it 4 times!
+            if (!isDiff) {
+                const sharedVal = getClusterLabel(m.key, getClusterValue(items[0], m.key, currentSpace), currentSpace);
+                section.append("div")
+                    .style("font-size", "0.8rem")
+                    .style("font-weight", "500")
+                    .style("color", "var(--muted)")
+                    .text(sharedVal);
+                return;
+            }
+
+            // If they differ, list each movie -> its trait on clean aligned lines
+            const rowsBox = section.append("div")
+                .style("display", "flex")
+                .style("flex-direction", "column")
+                .style("gap", "4px");
+
+            items.forEach(item => {
+                const val = getClusterLabel(m.key, getClusterValue(item, m.key, currentSpace), currentSpace);
+                const line = rowsBox.append("div")
+                    .style("display", "flex")
+                    .style("justify-content", "space-between")
+                    .style("align-items", "baseline")
+                    .style("gap", "10px")
+                    .style("font-size", "0.78rem");
+
+                line.append("span")
+                    .style("color", "var(--muted)")
+                    .style("white-space", "nowrap")
+                    .style("overflow", "hidden")
+                    .style("text-overflow", "ellipsis")
+                    .style("max-width", "44%")
+                    .text(item.title.replace(/\s*\(\d{4}\)$/, ""));
+
+                line.append("span")
+                    .style("font-weight", "600")
+                    .style("text-align", "right")
+                    .text(val);
+            });
+        });
+
         return;
     }
 
-    // --- SINGLE TRAILER VIEW (1 trailer) — preserves all details + Top 5 Similar ---
+    // --- SINGLE TRAILER VIEW (1 trailer) ---
     const item = items[0];
     d3.select("#multi-select-list").remove();
     d3.select("#detail-clusters").style("display", null);
 
     d3.select("#detail-title").text(item.title.replace(/\s*\(\d{4}\)$/, ""));
-    d3.select("#detail-meta").text(`${item.year}, ${genreText(item)}`);
+    const meta = d3.select("#detail-meta").text("");
+    meta.append("span").text(item.year);
+    meta.append("span").attr("class", "meta-sep").attr("aria-hidden", "true").text("◆");
+    meta.append("span").text(genreText(item));
 
-    const rowsData = detailModalities.map(m => {
+    const rowsData = getVisibleModalities().map(m => {
         const cluster = getClusterValue(item, m.key, currentSpace);
         const description = getClusterLabel(m.key, cluster, currentSpace);
         return { ...m, description };
@@ -1029,25 +1175,14 @@ function refreshDrawerFromSelection() {
         .style("display", "block")
         .attr("href", `trailerView.html?id=${encodeURIComponent(item.imdb_id)}`);
 
-    // if (item.youtube_id && item.youtube_id !== "" && item.youtube_id !== "undefined") {
-    //     d3.select("#trailer-player")
-    //         .attr("src", `https://www.youtube.com/embed/${item.youtube_id}`);
-    //     d3.select("#trailer-player-container")
-    //         .style("display", "block");
-    // } else {
-    //     d3.select("#trailer-player").attr("src", "");
-    //     d3.select("#trailer-player-container")
-    //         .style("display", "none");
-    // }
     d3.select("#trailer-player").attr("src", "");
     d3.select("#trailer-player-container").style("display", "none");
 
-    // Top 5 Similar Trailers based on currently selected feature/modality
+    // Top 5 Similar Trailers
     d3.select("#similar-trailers-section").remove();
     const similar = getTopSimilarTrailers(item, currentModality, 5);
     const clustersNode = d3.select("#detail-clusters").node();
     if (similar.length && clustersNode && clustersNode.parentNode) {
-        const modTitle = (modalityDocs[currentModality] || modalityDocs.all).title;
         const simBox = d3.select(clustersNode.parentNode)
             .append("div")
             .attr("id", "similar-trailers-section")
@@ -1059,7 +1194,7 @@ function refreshDrawerFromSelection() {
             .style("font-weight", "600")
             .style("font-size", "0.8125rem")
             .style("margin-bottom", "6px")
-            .text(`Top 5 Most Similar`);
+            .text("Top 5 Most Similar");
 
         similar.forEach(({ item: simItem }, idx) => {
             const row = simBox.append("div")
@@ -1124,7 +1259,7 @@ function getTopCounts(items, accessor, limit = 3) {
 // The maps every profile compares against, in a fixed order so nothing jumps between clicks
 const PROFILE_MAPS = [
     { key: "all", name: "All" }, { key: "pacing", name: "Pacing" }, { key: "audio", name: "Sound" },
-    { key: "story", name: "Story" }, { key: "visual", name: "Visuals" }, { key: "talk", name: "Dialogue density" }
+    { key: "story", name: "Story" }, { key: "visual", name: "Visuals" }, { key: "talk", name: "Dialogue" }
 ];
 
 // ---- style profile: the group's own number for each of the map's stats, next to the same number for all trailers ----
@@ -1221,63 +1356,85 @@ function profileHeadHtml(g) {
 // a thin divider between the sets; 3: one chart with the tracks, plus a thin ink line across the bars at the
 // average trailer, named at its right end
 function shareColumns(host, sets, inGroup, color, avg) {
-    const barW = 26, H = 86, top = 16, plot = 52, gap = BARS_LAYOUT === 2 ? 64 : 40, labelW = 104;
-    // each column as wide as its name needs (measured in the panel's font), so 18 columns fit at 1280 px
+    const barW = 24, H = 70, top = 14, plot = 38;
     const ctx = document.createElement("canvas").getContext("2d");
-    ctx.font = `12px ${getComputedStyle(host.node()).fontFamily}`;
-    const charts = sets.map(groups => {
-        const rows = groups.map(([k, g]) => ({ k, v: d3.mean(g, inGroup), n: g.length, w: Math.max(barW + 18, Math.ceil(ctx.measureText(k).width) + 12) }));
+    ctx.font = `11px ${getComputedStyle(host.node()).fontFamily}`;
+
+    const row = host.append("div").attr("class", "pf-barsets");
+
+    sets.forEach(groups => {
+        const isDecade = /^\d{4}s$/.test(groups[0]?.[0] || "");
+        const title = isDecade ? "By decade" : "By genre";
+
         let x = 0;
-        rows.forEach(r => { r.x = x + r.w / 2; x += r.w; });
-        return { rows, width: x };
-    });
-    const drawCols = (sel, chart, x0) => {
-        const col = sel.selectAll(null).data(chart.rows).join("g")
-            .attr("transform", r => `translate(${x0 + r.x},0)`);
-        col.append("title").text(r => `${r.k}: ${fmtP(r.v)} of ${r.n} trailers`);
-        if (BARS_LAYOUT !== 2) col.append("rect").attr("x", -barW / 2).attr("y", top).attr("width", barW).attr("height", plot).attr("rx", 3).attr("fill", "var(--grid)");
-        col.append("rect").attr("x", -barW / 2).attr("y", r => top + plot * (1 - r.v)).attr("width", barW).attr("height", r => plot * r.v)
-            .attr("rx", 3).attr("fill", color);
-        // the percent sits on its bar when there's no grey track (layout 2), else in one row above the tracks
-        col.append("text").attr("y", r => BARS_LAYOUT === 2 ? top + plot * (1 - r.v) - 4 : 11).attr("text-anchor", "middle")
-            .style("font-size", "12px").style("font-weight", "500").style("fill", "var(--ink)").text(r => fmtP(r.v));
-        col.append("text").attr("y", H - 3).attr("text-anchor", "middle").style("font-size", "12px").style("fill", "var(--ink-2)").text(r => r.k);
-    };
-    const label = rows => rows.map(r => `${r.k} ${fmtP(r.v)}`).join(", ");
-    if (BARS_LAYOUT === 1) {
-        const row = host.append("div").attr("class", "pf-barsets");
-        charts.forEach(c => {
-            const svg = row.append("svg").attr("width", c.width).attr("height", H).style("width", `${c.width}px`).style("height", `${H}px`).attr("role", "img").attr("aria-label", label(c.rows));
-            drawCols(svg, c, 0);
+        const rows = groups.map(([k, g]) => {
+            const w = Math.max(barW + 14, Math.ceil(ctx.measureText(k).width) + 12);
+            const r = { k, v: d3.mean(g, inGroup), n: g.length, w, x: x + w / 2 };
+            x += w;
+            return r;
         });
-        return;
-    }
-    const xs = [];
-    let x = 0;
-    charts.forEach(c => { xs.push(x); x += c.width + gap; });
-    const plotW = x - gap, line = BARS_LAYOUT === 3 && Number.isFinite(avg);
-    const svgW = plotW + (line ? labelW : 0);
-    const svg = host.append("svg").attr("width", svgW).attr("height", H).style("width", `${svgW}px`).style("height", `${H}px`).attr("role", "img")
-        .attr("aria-label", charts.map(c => label(c.rows)).join("; ") + (line ? `; all trailers ${fmtP(avg)}` : ""));
-    if (BARS_LAYOUT === 2) {
-        // plain columns, decades and genres each on their own baseline with a wide gap between them
-        charts.forEach((c, i) => svg.append("line").attr("x1", xs[i]).attr("x2", xs[i] + c.width)
-            .attr("y1", top + plot + 0.5).attr("y2", top + plot + 0.5).attr("stroke", "var(--ink-2)").attr("stroke-width", 1));
-    }
-    charts.forEach((c, i) => drawCols(svg, c, xs[i]));
-    if (line) {
-        const y = top + plot * (1 - avg);
-        svg.append("line").attr("x1", 0).attr("x2", plotW + 6).attr("y1", y).attr("y2", y)
-            .attr("stroke", "var(--ink)").attr("stroke-width", 1.5);
-        svg.append("text").attr("x", plotW + 10).attr("y", y + 4).style("font-size", "12px").style("fill", "var(--ink)")
-            .text(`all trailers ${fmtP(avg)}`);
-    }
+
+        const card = row.append("div").attr("class", "pf-chip pf-barcard");
+        const head = card.append("div").attr("class", "pf-top");
+        head.append("span").attr("class", "pf-name").text(title);
+        if (Number.isFinite(avg)) {
+            head.append("span").attr("class", "pf-name");
+        }
+
+        const svg = card.append("svg")
+            .attr("width", x)
+            .attr("height", H)
+            .style("width", `${x}px`)
+            .style("height", `${H}px`)
+            .attr("role", "img")
+            .attr("aria-label", `${title}: ` + rows.map(r => `${r.k} ${fmtP(r.v)}`).join(", "));
+
+        const col = svg.selectAll("g")
+            .data(rows)
+            .join("g")
+            .attr("transform", r => `translate(${r.x}, 0)`);
+
+        col.append("title").text(r => `${r.k}: ${fmtP(r.v)} of ${r.n} trailers`);
+
+        col.append("rect")
+            .attr("x", -barW / 2)
+            .attr("y", top)
+            .attr("width", barW)
+            .attr("height", plot)
+            .attr("rx", 3)
+            .attr("fill", "var(--grid)");
+
+        col.append("rect")
+            .attr("x", -barW / 2)
+            .attr("y", r => top + plot * (1 - r.v))
+            .attr("width", barW)
+            .attr("height", r => Math.max(2, plot * r.v))
+            .attr("rx", 3)
+            .attr("fill", color);
+
+        col.append("text")
+            .attr("y", 10)
+            .attr("text-anchor", "middle")
+            .style("font-size", "11px")
+            .style("font-weight", "500")
+            .style("fill", "var(--ink)")
+            .text(r => fmtP(r.v));
+
+        col.append("text")
+            .attr("y", H - 3)
+            .attr("text-anchor", "middle")
+            .style("font-size", "11px")
+            .style("fill", "var(--ink-2)")
+            .text(r => r.k);
+    });
 }
+
 // decades with at least 10 trailers (the 1930s to 1950s have 1 to 13)
 const decadeGroups = () => d3.groups(globalData, getDecadeLabel).filter(([k, g]) => k && g.length >= 10)
     .sort((a, b) => d3.ascending(a[0], b[0]));
 // every genre a film is tagged with (a film counts for each of its genres), most films first
 const genreGroups = () => GENRES.map(([g]) => [g, globalData.filter(d => genreList(d).includes(g))]);
+
 
 function renderClusterProfile(target) {
     const container = d3.select("#cluster-profile");
@@ -1301,11 +1458,6 @@ function renderClusterProfile(target) {
         inGroup = d => getClusterValue(d, currentModality, currentSpace) === clusterId ? 1 : 0;
         heading = getClusterLabel(currentModality, clusterId, currentSpace);
         phrase = "in this style";
-    } else if (target.mode === "genre") {
-        inGroup = d => genreList(d).includes(target.key) ? 1 : 0;
-        heading = target.key;
-        phrase = `tagged ${target.key}`;
-        bars = { genres: false };
     } else if (target.mode === "decade") {
         inGroup = d => getDecadeLabel(d) === target.key ? 1 : 0;
         heading = target.key;
@@ -1318,7 +1470,7 @@ function renderClusterProfile(target) {
     }
     members = globalData.filter(inGroup);
     const pct = globalData.length ? Math.round((members.length / globalData.length) * 100) : 0;
-    const color = target.mode === "cluster" ? colorScale(+target.key) : target.mode === "genre" ? genreColor(target.key) : decadeColorScale(target.key);
+    const color = target.mode === "cluster" ? colorScale(+target.key) : decadeColorScale(target.key);
     const g = { target, members, heading, inGroup, phrase, bars, pct, color, includeCurrent: target.mode !== "cluster" };
     profileTabs(container, g);
 }
@@ -1329,18 +1481,25 @@ function renderClusterProfile(target) {
 let profileTab = "maps";
 
 // Per map, in PROFILE_MAPS order: the style most of the group falls in, its share, and the 2-way split for the bar
-function mapSplits(members, includeCurrent) {
+function mapSplits(members, includeCurrent, target) {
+    const activeStyle = target?.mode === "cluster" ? +target.key : null;
+
     return PROFILE_MAPS.filter(m => includeCurrent || m.key !== currentModality).map(m => {
         const p0 = Math.round(100 * d3.mean(members, d => getClusterValue(d, m.key, currentSpace) === 0 ? 1 : 0));
         const top = p0 >= 50 ? 0 : 1;
+        const bright = activeStyle !== null ? activeStyle : top;
         return {
-            name: m.name, label: getClusterLabel(m.key, top, currentSpace), pct: top === 0 ? p0 : 100 - p0, p0,
+            name: m.name,
+            label: getClusterLabel(m.key, top, currentSpace),
+            pct: top === 0 ? p0 : 100 - p0,
+            p0,
+            bright,
             tip: `${p0}% ${getClusterLabel(m.key, 0, currentSpace)}, ${100 - p0}% ${getClusterLabel(m.key, 1, currentSpace)}`
         };
     });
 }
-// thin bar split into the map's 2 styles (style 0 --c1, style 1 --c2)
-const splitBarHtml = s => `<span class="pf-split" aria-hidden="true"><span style="width: ${s.p0}%; background: var(--c1);"></span><span style="background: var(--c2);"></span></span>`;
+
+const splitBarHtml = s => `<span class="pf-split" aria-hidden="true"><span style="width: ${s.p0}%; background: var(--c1); opacity: ${s.bright === 0 ? "1" : "0.22"} !important;"></span><span style="background: var(--c2); opacity: ${s.bright === 1 ? "1" : "0.22"} !important;"></span></span>`;
 // one equal column per map: name and share on top, the style below, split bar along the bottom
 const mapChipsHtml = splits => `<div class="pf-chips" style="grid-template-columns: repeat(${splits.length}, minmax(0, 1fr));">${splits.map(s => `
     <div class="pf-chip" title="${s.tip}"><span class="pf-top"><span class="pf-name">${s.name}</span><b>${s.pct}%</b></span>
@@ -1353,7 +1512,7 @@ function profileTabs(container, g) {
     const tabs = [["maps", g.includeCurrent ? "All maps" : "Other maps"], ["mix", mixName]];
     if (!tabs.some(([k]) => k === profileTab)) profileTab = tabs[0][0];
     const titles = {
-        maps: g.includeCurrent ? "Which style most of these trailers have on each map" : "Which style most of these trailers have on the other maps",
+        maps: g.includeCurrent ? "Styles these trailers have on each map" : "Styles these trailers have on the other maps",
         mix: `Share of trailers ${g.phrase}`
     };
     container.html(`
@@ -1370,7 +1529,7 @@ function profileTabs(container, g) {
         container.select(".pf-title").text(titles[profileTab]);
         const view = container.select(".pf-view").html("");
         if (profileTab === "mix") shareColumns(view, sets, g.inGroup, g.color, d3.mean(globalData, g.inGroup));
-        else view.html(mapChipsHtml(mapSplits(g.members, g.includeCurrent)));
+        else view.html(mapChipsHtml(mapSplits(g.members, g.includeCurrent, g.target)));
     };
     buttons.on("click", function () { profileTab = this.dataset.tab; draw(); })
         .on("keydown", function (event) {

@@ -39,7 +39,7 @@ MovieNet (HF mirror)                    YouTube
                   model_ebm (opt-in)    cluster, case_studies (rq2, opt-in)
                            │
             viewer_export: per-trailer JSON for viz/ (Trailer View)
-            rq1_export: lifts, held-out test, decades for viz/index.html
+            rq1_export: lifts, model chart, held-out test, stars, decades, genres for viz/findings.html
 ```
 
 ## Steps (`run_all.sh`)
@@ -66,11 +66,11 @@ MovieNet (HF mirror)                    YouTube
 | rq1 | `trailercut.model_figures` | `model_preds.parquet`, `model_shap.parquet`, `film_shots.parquet`, `model_report.json`, `model_eval.json` | `figures/{model_pr,model_ablation,model_tolerance,model_shapes}.png` | seconds |
 | rq1 | `trailercut.figures` | alignment, status log, trailer shots, impostor null cache | `figures/{data_funnel,alignment_scores,alignment_examples,story_depth,corpus}.png`, `summary.json` | seconds |
 | rq2 (opt-in) | `trailercut.trailer_features` | alignment, trailer shots, audio, subtitles, trailer embeddings, meta, `av_sync.csv` if present | `trailers.parquet`, `trailer_curves.json` | ~1 min |
-| rq2 (opt-in) | `trailercut.cluster` | trailer table | `clusters.csv`, `cluster_report.json`, `rq2_summary_table.md` and `.tex` (pandas `to_markdown`, needs `tabulate`), `figures/rq2_stability_and_permutation.png` | ~1 min |
+| rq2 (opt-in) | `trailercut.cluster` (`--only MAP ...` refits just those maps and keeps the rest) | trailer table | `clusters.csv`, `cluster_report.json`, `feature_groups.json`, `rq2_summary_table.md` and `.tex` (pandas `to_markdown`, needs `tabulate`), `figures/rq2_stability_and_permutation.png` | ~1 min |
 | rq2 (opt-in) | `trailercut.case_studies` | `trailers.parquet`, `av_sync.csv`, `model_preds.parquet` | `case_studies.json` | seconds |
 | viz | `trailercut.viewer_export` | alignment, trailer shots, `cache/trailer_audio/`, `film_shots.parquet`, model preds/SHAP if present, keyframes, dialogue alignment and transcripts if present | `viz/data/index.json`, `viz/data/{id}.json`, `cache/shot_colors/{id}.json`, `cache/curves/{id}.json` | seconds once colors and curves are cached; first color pass ~1 ms per keyframe |
-| viz | `trailercut.rq1_export` | film shot table, film embeddings, alignment, `clusters.csv`, `model_eval.json`; `model_tune.json`, `model_ebm.json`, `model_heldout.json` and `trailer_sound.csv` if present | `viz/data/rq1.json` (the landing page's data) | under a minute |
-| site (opt-in) | `trailercut.site_build`; then `scripts/deploy_assets.sh` puts its thumbs/ and data/ on the assets project (the code deploys itself from GitHub, `trailercut.site_code`) | `viz/`, `viz/data/`, `clusters.csv`, `trailer_status.csv`, trailer frames, film keyframes, `player_box.json` if present | `site/` (gitignored): the public website; trailers play from YouTube, frames from one WebP sheet per trailer and per film (~2.5 GB) | ~15 min, 8 workers |
+| viz | `trailercut.rq1_export` | film shot table, film embeddings, alignment, `clusters.csv`, `model_eval.json`; `model_tune.json`, `model_ebm.json`, `model_heldout.json`, `trailer_sound.csv` and `star_experiment.json` if present | `viz/data/rq1.json` (the Findings page's data; `--only-genres` recomputes just its `genres` key, `--only-trailers` the trailer-level sections (`decades`, `genres` with its `card`, `spoilers` when switched on), `--only-models` the model chart (`models`, `models_cv`), `--only-stars` just `stars`) | under a minute |
+| site (opt-in) | `trailercut.site_build`; then `scripts/deploy_assets.sh` puts its thumbs/ and data/ on the assets project (the code deploys itself from GitHub, `trailercut.site_code`) | `viz/`, `viz/data/`, `clusters.csv`, `feature_groups.json`, `trailer_status.csv`, trailer frames, film keyframes, `player_box.json` if present | `site/` (gitignored): the public website; trailers play from YouTube, frames from one WebP sheet per trailer and per film (~2.5 GB) | ~15 min, 8 workers |
 | site (opt-in) | `trailercut.player_box` | trailer videos (ffprobe), `site/thumbs/{id}_t.webp`, `viz/data/` | `player_box.json`: the video's shape and where the picture sits in it. Needs the sheets, so run it after `site_build`, then `site_build` again (sheets already built are kept, so the rerun is quick) | ~1 min |
 | ebm (opt-in) | `trailercut.model_ebm` (`--plot-only` redraws from the JSON) | film shot table, film embeddings, `model_eval.json` | `model_ebm.json`, `figures/ebm_shapes.png` | ~30 min |
 
@@ -120,6 +120,7 @@ resumed run doesn't overwrite it with a candidate), removed after it is restored
 | locked test | `trailercut.model_heldout [--test 0.2] [--boot 2000]` | film shot table, film embeddings, `model_preds.parquet`, `locked_test_films.csv` (the pinned test films; drawn and written if missing, so `--test` only matters then) | `model_heldout.json` | not timed |
 | trailer sound | `trailercut.trailer_sound [--ids ...]` (needs `pip install -e ".[sound]"`) | `cache/trailer_audio/`, trailer shot tables | `cache/trailer_sound/{id}.json` (per trailer; a rerun resumes), `trailer_sound.csv` | not timed |
 | piece judge | `trailercut.av_judge [--mode av\|video\|craft\|spoiler] [--shard i --shards n] [--limit N]`; `--collect` writes the csv from the cache; `--dry` builds one trailer's first input without the model, to check the setup (needs `pip install -e ".[judge]"`; the full run is on the cluster, see `hpc/README.md`) | trailer videos (dropped films skipped); `spoiler` also reads `cache/plot_judge/points/` and only takes films with plot points | `cache/av_judge/{mode}/{id}.json` (per trailer; a rerun resumes, but answers from an older prompt version of that mode, in `MODES`, are redone and left out of the csv), `av_judge_{mode}.csv` | GPU, not timed |
+| stars experiment | `trailercut.star_experiment [--folds 5] [--pcs 64] [--boot 2000]` (refuses to overwrite its output; move the old file away first) | film shot table, film embeddings, MovieNet `annotation/` and `meta/` | `star_experiment.json` | not timed |
 | spoiler check | `trailercut.spoiler_paras` | `plot_paras.csv`, `film_shots.parquet` | `spoiler_paras.json` | about 1 min |
 | plot judge | `trailercut.plot_judge --inputs` (laptop), then `--job paras\|points [--shard i --shards n] [--limit N] [--ids ...]` (cluster, `hpc/plot_judge.sbatch`); `--collect` writes the csv; `--dry` prints one prompt | `trailers.parquet` (film list), MovieNet meta (blurb, synopsis) and story annotations | `cache/plot_judge/inputs.json`, `cache/plot_judge/{job}/{id}.json` (per film; a rerun resumes), `plot_paras.csv`, `plot_points.csv` | GPU (H200), not timed |
 | release | `trailercut.release [--push USER/NAME [--public]]` | status, film list, YouTube metadata cache and candidate logs, alignment, dialogue alignment, `av_sync.csv`, `labels/gold_*.json`, `alignment_eval.json`, `alignment_diagnostics.json` (card numbers) | `data/release/` (gitignored): see `data_dictionary.md`; then `check()`; `--push` uploads it to a Hugging Face dataset repo (private unless `--public`; uses the cached Hugging Face login) |
@@ -172,6 +173,10 @@ Features, figures and labels always live in the repo checkout, not under `TRAILE
 | trailer audio (swap, re-split) | delete that trailer's `cache/trailer_sound/{id}.json`, then `trailer_sound` and `rq1_export` |
 | tolerance eval only | `model_eval` (reuses saved predictions, no retraining) |
 | EBM figure only | `model_ebm --plot-only` (reads `model_ebm.json`, no retraining) |
+| genre measures only (`GENRE_MEASURES`, `GENRE_MIN`) | `python -m trailercut.rq1_export --only-genres` |
+| decade measures, craft judge answers (`av_judge_craft.csv`) | `python -m trailercut.rq1_export --only-trailers` |
+| model eval only (`model_eval.json`, `model_report.json`) | `python -m trailercut.rq1_export --only-models` |
+| stars experiment rerun | `python -m trailercut.rq1_export --only-stars` (copies the new `star_experiment.json` numbers into `rq1.json`) |
 | a page in `viz/` only | nothing; reload it |
 
 "`align` onward" includes `viewer_export` and `rq1_export`. The `rq2` stage is opt-in: add it to any rebuild that should refresh the RQ2 outputs.

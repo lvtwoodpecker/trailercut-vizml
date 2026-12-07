@@ -1,20 +1,15 @@
 // One source of truth: the video's clock. Every click seeks the video; every highlight follows it.
 // Hovering while paused previews a shot; leaving the mark goes back to the shot under the playhead.
-const PAD = { l: 56, r: 16 };
-const GROUP_LABEL = {
-    position: "position in film", dialogue: "dialogue", scale: "shot scale",
-    content: "content", editing: "editing", clip: "look"
-};
 const vid = document.getElementById("vid"), tip = d3.select("#tip");
 let D = null, starts = [], tx, fx, sndTx, Y, W = 1200;
 let cur = -1;                    // shot under the playhead
 let preview = null;              // hover while paused: {trailer?, film?}
 let focusFilm = null;            // a clicked film shot that isn't in the trailer
 let locked = false;              // a double-clicked shot stays in the panel ("pinned"); hovering only shows the tooltip
-let expanded = null;             // feature group opened in the "why" bars
 let ALL = [];                    // every trailer's order numbers (data/index.json), for the comparison panel
-let allGroups = false;           // the "why" bars show the top 3 groups unless opened
 const API = location.origin;   // the server that serves this page
+// inside the home page (?embed=1) the page hides its own nav (the home page has one), before the first layout
+if (new URLSearchParams(location.search).has("embed")) document.documentElement.dataset.embed = "1";
 
 // --------------------------------------------------
 // Processing overlay
@@ -45,15 +40,6 @@ function hideLoading() {
 
 let filmTitles = new Map();
 
-const FEAT_LABEL = {
-    story_pos: "position in film", act: "act", synopsis_pos: "position in the plot summary",
-    dlg_words: "words spoken", dlg_rate: "words per second", dlg_has: "has dialogue", dlg_sentiment: "dialogue tone",
-    scale_ecu: "extreme close-up", scale_cu: "close-up", scale_ms: "medium shot", scale_fs: "full shot", scale_ls: "long shot",
-    scale_width: "shot width", shot_len: "shot length (s)", visual_change: "visual change"
-};
-// a feature's value in the expanded reasons: yes/no for flags, a short number otherwise
-const detailVal = (n, v) => v == null ? "n/a" : n === "dlg_has" ? (v ? "yes" : "no") : Number.isInteger(v) ? v : d3.format(".2~f")(v);
-const featLabel = n => FEAT_LABEL[n] || n.replace(/^c_/, "").replace(/_/g, " ");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmtT = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 const pad4 = i => String(i).padStart(4, "0");
@@ -122,10 +108,12 @@ const img = src => `
 const shotAt = t => Math.max(0, d3.bisectRight(starts, t) - 1);
 const usersOf = j => D.shots.map((s, i) => [s, i]).filter(d => d[0][3] === j).map(d => d[1]);
 
+// next to the pointer, kept on screen by its own size (a fixed 400 px margin pushed it off a phone's left edge)
 function showTip(ev, html) {
     tip.html(html).style("display", "block");
-    const x = Math.min(ev.clientX + 14, innerWidth - 400), y = Math.min(ev.clientY + 14, innerHeight - 200);
-    tip.style("left", x + "px").style("top", y + "px");
+    const n = tip.node(), x = Math.min(ev.clientX + 14, innerWidth - n.offsetWidth - 8);
+    const y = ev.clientY + 14 + n.offsetHeight > innerHeight - 8 ? ev.clientY - 14 - n.offsetHeight : ev.clientY + 14;
+    tip.style("left", Math.max(8, x) + "px").style("top", Math.max(8, y) + "px");
 }
 const hideTip = () => tip.style("display", "none");
 
@@ -260,7 +248,7 @@ async function load(id) {
         cur = -1;
         preview = null;
         focusFilm = null;
-        expanded = null;
+        locked = false;
 
         history.replaceState(null, "", t0 > 0 ? `?id=${id}&t=${t0}` : `?id=${id}`);
 
@@ -269,7 +257,12 @@ async function load(id) {
         const cleanTitle = D.title.replace(/\s*\(\d{4}\)$/, "");
         const genresText = (D.genres || []).slice(0, 2).join(", ");
         d3.select("#title").text(cleanTitle);
-        d3.select("#sub-title").text([D.year, genresText].filter(Boolean).join(", "));
+        // year and genres split by a small diamond (genres themselves stay comma-separated)
+        const sub = d3.select("#sub-title").text("");
+        [D.year, genresText].filter(Boolean).forEach((t, i) => {
+            if (i) sub.append("span").attr("class", "meta-sep").attr("aria-hidden", "true").text("◆");
+            sub.append("span").text(t);
+        });
 
         const n = d3.format(","), b = v => `<b>${n(v)}</b>`;
 
@@ -297,6 +290,7 @@ async function load(id) {
 
         if (youtubeId) {
             await loadYouTubeVideo(youtubeId, start);
+            fitPlayer();   // the player is reused from film to film; size it to this film's picture
         }
 
     } catch (err) {
@@ -335,21 +329,90 @@ function duration() {
     return Number.isFinite(d) && d > 0 ? d : (D?.duration || 0);
 }
 
-// Size the player to the picture. Many trailers have bars baked into the video (a wide film inside a 16:9 or
-// 4:3 frame), and a fixed 16:9 box added more around them. D.player (player_box.py) has the video's shape and
-// the picture's box inside it as fractions; the player box takes the picture's own shape and the YouTube frame
-// is sized to the video's shape and shifted so the baked-in bars fall outside the box (clipped).
-const PLAYER_MAX_H = 280;
+// On a laptop or bigger the top of the page fills one screen: the title, the player and the matched film shot,
+// and the chart tabs down to the screen's bottom edge (the Model Picks card is below, scrolled to). The two
+// pictures get as tall as the screen allows (up to MEDIA_SHARE of it, and as wide as their cards) while the chart
+// box keeps at least PANE_MIN; the box gets the rest and every chart is drawn to its height (paneH). On a phone,
+// or a window too short for both, the page scrolls as usual and the charts take their own heights (paneH null).
+const PANE_MIN = 300, MEDIA_SHARE = 0.36, MEDIA_MIN = 160, PAGE_GAP = 12;
+let mediaH = 170, paneH = null;
+const fits = matchMedia("(min-width: 1000px)");
+
+// the trailer video's own shape (D.player from player_box.py; a plain 16:9 without it)
+function pictureShape() {
+    return (D && D.player && D.player.aspect) || 16 / 9;
+}
+
+function layout() {
+    const card = vid.parentElement, cs = getComputedStyle(card);
+    const maxW = card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    if (maxW <= 0) return;
+    let h = maxW / Math.max(16 / 9, pictureShape());   // the trailer's picture fits its card's width
+    const tabs = document.querySelector(".tab-bar").parentElement;
+    const pane = tabs.querySelector(".tab-pane:not(.is-hidden)");
+    let fit = fits.matches;
+    if (fit) {
+        // where the chart box would start with no pictures, and where it has to end (the card's bottom padding
+        // and border, then a gap, above the screen's bottom edge)
+        const tcs = getComputedStyle(tabs);
+        const top0 = pane.getBoundingClientRect().top + scrollY - vid.offsetHeight;
+        const end = innerHeight - PAGE_GAP - parseFloat(tcs.paddingBottom) - parseFloat(tcs.borderBottomWidth);
+        // the pictures stay short (at most MEDIA_SHARE of the screen, narrower than their card if need be) so the
+        // charts keep the room; they shrink further before the chart box drops under PANE_MIN
+        h = Math.min(h, innerHeight * MEDIA_SHARE, end - top0 - PANE_MIN);
+        fit = h >= MEDIA_MIN;
+        if (fit) {
+            mediaH = Math.floor(h);
+            paneH = Math.floor(end - top0 - mediaH);
+        }
+    }
+    if (!fit) {
+        mediaH = Math.floor(Math.min(h, Math.max(MEDIA_MIN, innerHeight * MEDIA_SHARE)));
+        paneH = null;
+    }
+    if (paneH) tabs.style.setProperty("--pane-h", `${paneH}px`);
+    else tabs.style.removeProperty("--pane-h");
+    fitPlayer();
+    showNudge();
+}
+
+// The nudge toward the picks card under the one screen: shown while the page fits one screen and the card is out
+// of view, bounces once the first time it shows. A click scrolls this page only (embedded, the home page stays put).
+const nudge = document.querySelector(".picks-nudge"), picksCard = document.getElementById("picks");
+let picksInView = false, nudgeBounced = false;
+function showNudge() {
+    const on = !!paneH && !picksInView;
+    nudge.classList.toggle("on", on);
+    if (on && !nudgeBounced) { nudgeBounced = true; nudge.classList.add("bounce"); }
+}
+nudge.addEventListener("animationend", () => nudge.classList.remove("bounce"));
+nudge.addEventListener("click", ev => {
+    ev.preventDefault();
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    scrollTo({ top: picksCard.getBoundingClientRect().top + scrollY - 12, behavior: smooth ? "smooth" : "auto" });
+});
+// "in view" once its top is a little above the screen's bottom edge (at rest it starts just under it)
+new IntersectionObserver(([e]) => { picksInView = e.isIntersecting; showNudge(); },
+    { root: document, rootMargin: "0px 0px -24px 0px" }).observe(picksCard);
+
+// The player box is the whole trailer video at its own shape, at the height layout() picked (narrower than its
+// card when the video is, centered, the card's color on its sides; never wider than the card). Bars baked into a
+// video stay in it: cropping them clipped YouTube's own title, captions and buttons. The film frame next to it
+// gets the same height (--media-h), at its own shape.
 function fitPlayer() {
-    const p = D && D.player, frame = vid.querySelector("iframe, video");
-    if (!p || !frame) return;
-    const [x0, y0, x1, y1] = p.box, cw = x1 - x0, ch = y1 - y0, shape = p.aspect * cw / ch;
-    const h = Math.min(PLAYER_MAX_H, vid.parentElement.clientWidth / shape), w = h * shape;
-    Object.assign(vid.style, { width: `${w}px`, height: `${h}px`, aspectRatio: "auto" });
-    const fw = w / cw, fh = h / ch;
-    frame.style.setProperty("inset", "auto");   // first: inset would reset left and top
-    for (const [k, v] of Object.entries({ width: fw, height: fh, left: -x0 * fw, top: -y0 * fh }))
-        frame.style.setProperty(k, `${v}px`, "important");
+    const frame = vid.querySelector("iframe, video");
+    const card = vid.parentElement, cs = getComputedStyle(card);
+    const W = Math.max(1, card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+    const a = pictureShape(), pw = Math.min(W, mediaH * a), ph = pw / a;
+    Object.assign(vid.style, { width: `${pw}px`, height: `${ph}px` });
+    const stage = document.querySelector(".stage");
+    stage.style.setProperty("--media-h", `${Math.round(ph)}px`);
+    if (!frame) return;
+
+    frame.style.setProperty("inset", "auto");
+    for (const [k, v] of Object.entries({ width: pw, height: ph, left: 0, top: 0 })) {
+        frame.style.setProperty(k, `${v}px`, "important");   // over the player script's own inline size
+    }
 }
 
 // A trailer whose page data has `video` plays that file in a <video> element; it already has the API the page
@@ -583,11 +646,12 @@ addEventListener("keydown", ev => {
     }
 });
 
-// Resize
+// Resize: the pictures at once, the charts once the size settles. The nav and the title row can change height
+// on their own too (the font loads, the home page hides the nav), which moves everything under them.
 let resizeT;
 
-addEventListener("resize", () => {
-    fitPlayer();
+function relayout() {
+    layout();
     clearTimeout(resizeT);
 
     resizeT = setTimeout(() => {
@@ -596,7 +660,10 @@ addEventListener("resize", () => {
             follow(currentTime());
         }
     }, 150);
-});
+}
+addEventListener("resize", relayout);
+const headRO = new ResizeObserver(relayout);
+document.querySelectorAll(".site-nav, main > header").forEach(el => headRO.observe(el));
 
 // full = false (the per-frame updates while playing): move the playhead and clock, and redraw the panel and
 // highlights only when the shot under the playhead changes
@@ -674,260 +741,202 @@ function highlight(h) {
     else { const a = fx(D.film.start[f]), b = fx(D.film.end[f]); fh.style("display", null).attr("x", a - 2).attr("width", Math.max(5, b - a + 4)); }
 }
 
-// the shot under the playhead (or the one hovered / clicked): its frame next to the film frame it matched
-
+// the film shot matched to the trailer shot under the playhead (or to the one hovered / clicked), or a film shot
+// hovered or clicked on its own. The trailer panel's head says which trailer shot is playing.
+const intoFilm = j => D.film.story_pos[j] == null ? "" : `, ${Math.round(100 * D.film.story_pos[j])}% into the film`;
 function drawNow(h) {
     const box = d3.select("#now");
+    d3.select("#shot-no").text(cur >= 0 ? `shot ${cur + 1} of ${D.shots.length}` : "");
 
     if (!h) {
         box.html("");
-        shapFor = null;
-        drawShap(null);
         return;
     }
 
-    const f = D.film;
     const t = h.trailer !== undefined ? h.trailer : null;
     const j = h.film >= 0 ? h.film : null;
 
     let head;
-
-    if (t !== null) {
-        const s = D.shots[t];
-        const when = fmtT(s[0]) === fmtT(s[1]) ? fmtT(s[0]) : `${fmtT(s[0])} to ${fmtT(s[1])}`;
-        const filmTag = j !== null ? `from film shot ${j + 1}` : "not in the film";
-        const pos = j !== null ? `${Math.round(100 * f.story_pos[j])}% into film` : when;
-
-        head = `<b>Trailer shot ${t + 1}</b>
-            <span class="tag">${filmTag}</span>
-            <span class="pos">${pos}</span>`;
-    } else {
-        const users = usersOf(j);
-        const filmTag = users.length ? "in the trailer" : "not in the trailer";
-
-        head = `<b>Film shot ${j + 1}</b>
-            <span class="tag">${filmTag}</span>
-            <span class="pos">${Math.round(100 * f.story_pos[j])}% into film</span>`;
-    }
+    if (t !== null && j === null) head = `<b>No matched film shot</b>`;
+    else if (t !== null) head = `<b>Matched film shot ${j + 1}<span class="sub">${intoFilm(j)}</span></b>`;
+    else head = `<b>Film shot ${j + 1}<span class="sub">${intoFilm(j)}</span></b>
+            <span class="tag">${usersOf(j).length ? "in the trailer" : "not in the trailer"}</span>`;
+    // a hovered trailer shot that isn't the one playing says which one it is
+    if (t !== null && t !== cur) head += `<span class="tag">trailer shot ${t + 1}</span>`;
+    if (locked) head += `<span class="tag pinned" title="Double-click a shot again or press Esc to unpin">Pinned</span>`;
 
     const frames = j !== null
         ? `<figure>${frame("f", j)}</figure>`
-        : `<div class="trailer-only" role="img" aria-label="Trailer only, not in the film">
-            <div class="static" aria-hidden="true"></div>
-            <div class="to-text"><b>Trailer only</b><span>not in the film</span></div>
-          </div>`;
+        : `<div class="trailer-only"><span>Shot not found in the film</span></div>`;
 
-    const lockBtn = locked
-        ? `<span class="tag pinned" title="Double-click a shot again or press Esc to unpin">Pinned</span>`
-        : "";
-
-    box.html(`
-        <div class="head">${head}${lockBtn}</div>
-        <div class="body">
-            <div class="frames">${frames}</div>
-        </div>
-    `);
-
-    shapFor = j;
-    drawShap(j);
+    box.html(`<div class="head">${head}</div>${frames}`);
 }
 
-// the reasons chart is sized to the panel; redraw it whenever the panel's width settles or changes
-let shapFor = null, panelW = 0;
-
-// the top reason in words, with the shot's own value where we have it
-const UP = "Helped by", DOWN = "Hurt by";   // the push on the model's score, not whether the trailer used the shot
-function reasonText(i, g, v) {
-    const f = D.film, det = f.detail[i], val = n => det ? det[f.detail_features.indexOf(n)][0] : null;
-    const top = n => {   // the group's strongest named feature for this shot
-        if (!det) return null;
-        return f.detail_features.map((x, k) => ({ x, k })).filter(d => groupOf(d.x) === n)
-            .sort((a, b) => Math.abs(det[b.k][1]) - Math.abs(det[a.k][1]))[0];
-    };
-    const p = f.story_pos[i], pct = Math.round(100 * p);
-    const where = p < 0.2 ? "early" : p > 0.8 ? "late" : p < 0.4 ? "first half" : p > 0.6 ? "second half" : "the middle";
-    const lens = f.shot_len.filter(x => x != null).sort(d3.ascending), med = d3.quantileSorted(lens, 0.5);
-    let what;
-    if (g === "position") what = `<b>its place in the film</b>: ${where} (${pct}% in)`;
-    else if (g === "editing") {
-        const t = top("editing");
-        if (t && t.x === "visual_change") what = `<b>its movement</b>: ${val("visual_change") > 0.15 ? "a lot of change within the shot" : "little change within the shot"}`;
-        else what = `<b>its length</b>: ${d3.format(".1f")(f.shot_len[i])} s (${f.shot_len[i] > med ? "longer" : "shorter"} than the film's typical ${d3.format(".1f")(med)} s)`;
-    } else if (g === "scale") {
-        const s = ["scale_ecu", "scale_cu", "scale_ms", "scale_fs", "scale_ls"], name = { scale_ecu: "an extreme close-up", scale_cu: "a close-up", scale_ms: "a medium shot", scale_fs: "a full shot", scale_ls: "a long shot" };
-        what = det ? `<b>its framing</b>: ${name[s.reduce((a, b) => val(a) >= val(b) ? a : b)]}` : `<b>its framing</b>`;
-    } else if (g === "content") {
-        const t = top("content");
-        what = t ? `<b>what's in it</b>: ${featLabel(t.x)}` : `<b>what's in it</b>`;
-    } else if (g === "dialogue") {
-        what = det ? (val("dlg_has") > 0 ? `<b>its dialogue</b>: ${Math.round(val("dlg_words"))} words` : `<b>its dialogue</b>: none`) : `<b>its dialogue</b>`;
-    } else what = v >= 0 ? `<b>its overall look</b>: close to typical trailer shots` : `<b>its overall look</b>: unlike typical trailer shots`;
-    return `${v >= 0 ? UP : DOWN} ${what}`;
+// ---- Trailer vs Model Picks: the trailer's shots vs the model's picks ----
+// Both sides are film shots shown by their film frame: the trailer's are the film shots it used, the model's
+// are its top-scored shots, as many as the trailer used.
+function cutSets() {
+    const f = D.film, { order, k } = modelPicks();
+    const editor = d3.range(f.n).filter(i => f.in_trailer[i]);
+    const model = order.slice(0, k).sort((a, b) => a - b);
+    const mSet = new Set(model);
+    return { editor, model, both: new Set(editor.filter(i => mSet.has(i))), k };
 }
-
-new ResizeObserver(([e]) => {
-    const w = Math.round(e.contentRect.width);
-    if (w !== panelW) { panelW = w; if (D) drawShap(shapFor); }
-}).observe(document.getElementById("now"));
-
-function drawShap(i) {
+// three groups, each shot once, film order inside each: trailer only | both | model only
+function pickGroups() {
+    const { editor, model, both, k } = cutSets();
+    return { k, both, tOnly: editor.filter(i => !both.has(i)), bothL: editor.filter(i => both.has(i)), mOnly: model.filter(i => !both.has(i)), editor, model };
+}
+const pct = i => Math.round(100 * D.film.story_pos[i]);
+const shotsApart = (from, to) => { const d = to - from; return d === 0 ? "same shot" : `Per film shot (99 features)`; };
+const pThumb = (i, g, style = "") => `<div class="pthumb" data-i="${i}" data-g="${g}"${style ? ` style="${style}"` : ""}>${frame("f", i)}</div>`;
+// hover: bigger frame and place; a one-sided shot also outlines the nearest shot from the other side (never counted)
+function wirePicks(root, G, onHover) {
     const f = D.film;
-    const panel = document.getElementById("why-panel");
-    const reason = d3.select("#reason");
-    const svg = d3.select("#shap");
+    root.querySelectorAll(".pthumb").forEach(el => {
+        const i = +el.dataset.i, g = el.dataset.g;
+        const other = g === "t" ? G.model : g === "m" ? G.editor : null;
+        const near = other && other.length ? d3.least(other, j => Math.abs(j - i)) : null;
+        const nearTxt = near == null ? "" : `<br>nearest ${g === "t" ? "model pick" : "trailer shot"}: ${shotsApart(i, near)}`;
+        el.addEventListener("pointermove", ev => {
+            if (near != null) root.querySelectorAll(`.pthumb[data-i="${near}"]`).forEach(t => t.classList.add("near"));
+            if (onHover) onHover(i, true);
+            showTip(ev, frame("f", i) + `<div>Film shot ${i + 1}, ${pct(i)}% in${nearTxt}</div>`);
+        });
+        el.addEventListener("pointerleave", () => {
+            root.querySelectorAll(".pthumb.near").forEach(t => t.classList.remove("near"));
+            if (onHover) onHover(i, false);
+            hideTip();
+        });
+        if (f.in_trailer[i]) {
+            el.classList.add("playable");
+            el.addEventListener("click", () => {
+                const users = usersOf(i);
+                if (users.length) { hideTip(); seek(starts[users.find(u => u > cur) ?? users[0]] + 0.01); }
+            });
+        }
+    });
+}
 
-    // 1. Empty / unselected state
-    if (i === null || i === undefined) {
-        svg.selectAll("*").remove();
-        svg.attr("height", 0).attr("viewBox", null).style("display", "none");
-        reason.text("Select or play a shot to see what moved the model's score.");
-        return;
-    }
-
-    // 2. Shot skipped by the model (logos/credits) or missing SHAP export
-    if (!f.shap || !f.trailerness || f.trailerness[i] == null) {
-        svg.selectAll("*").remove();
-        svg.attr("height", 0).attr("viewBox", null).style("display", "none");
-        reason.text(
-            !f.shap
-                ? "No model scores in this export."
-                : "No model score for this shot: logos and credits at the film's start and end are left out."
-        );
-        return;
-    }
-
-    svg.style("display", "block");
-    svg.selectAll("*").remove();
-
-    // Inner width of #why-panel (card horizontal padding ~28px)
-    const w = Math.max(220, (panel?.clientWidth || 320) - 28);
-
-    // Show all groups sorted by magnitude
-    const rows = f.shap_groups.map((g, k) => ({
-        key: g,
-        label: GROUP_LABEL[g],
-        v: f.shap[i][k],
-        group: true
-    }));
-    rows.sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
-
-    const detail = f.detail?.[i];
-    if (expanded && detail) {
-        const at = rows.findIndex(r => r.key === expanded);
-        if (at !== -1) {
-            const feats = f.detail_features
-                .map((n, k) => ({ n, val: detail[k][0], v: detail[k][1] }))
-                .filter(d => groupOf(d.n) === expanded)
-                .sort((a, b) => Math.abs(b.v) - Math.abs(a.v))
-                .slice(0, 6)
-                .map(d => ({
-                    key: d.n,
-                    label: `  ${featLabel(d.n)}: ${detailVal(d.n, d.val)}`,
-                    v: d.v,
-                    group: false
-                }));
-            rows.splice(at + 1, 0, ...feats);
+// Trailer vs Model Picks: the barcode on top (where each side picks; drag across it to select a stretch of the film) over the
+// three groups of frames. Every group gets the same number of rows, so a group's width is its size. Hover links a
+// frame and its tick both ways
+let comboSel = null;   // the selected stretch [from, to] as fractions of the film, null = none; kept across redraws
+let comboUsed = false; // the drag hint shows until the first selection
+// frame width and columns per group: the biggest frame (96px down) whose rows fit in ~480px; rows shared by all groups.
+// A card too narrow for three groups side by side stacks them instead, each a full-width grid sized in the CSS
+function comboLayout(W, ns, sep) {
+    const gap = 4;
+    if (W < 560) return { stacked: true };
+    for (const tw of [96, 88, 80, 72, 64, 56, 48]) {
+        const C = Math.floor((W - 2 * sep + gap) / (tw + gap)), rowH = Math.round(tw * 9 / 16) + gap;
+        for (let R = 1; R <= 400; R++) {
+            const cols = ns.map(n => Math.max(1, Math.ceil(n / R)));
+            if (d3.sum(cols) > C) continue;
+            if (R * rowH <= 480 || tw === 48) return { tw, gap, cols, R };
+            break;
         }
     }
+}
+function drawCombined() {
+    const box = document.getElementById("combo");
+    const G = pickGroups();
+    box.closest(".card").hidden = !G.k;
+    if (!G.k) { box.innerHTML = ""; return; }
+    const sp = i => D.film.story_pos[i];
+    const W = Math.floor(box.getBoundingClientRect().width);
+    const gut = 92, bc = { t: [16, 40], m: [44, 68] }, H = 72;
+    const x = d3.scaleLinear([0, 1], [gut, W - 2]);
 
-    const rh = 20;
-    const chartH = rows.length * rh + 4;
+    let svg = `<svg class="combo-svg" width="${W}" height="${H}">`;
+    for (let j = 0; j <= 10; j++) svg += `<line class="c-tenth" x1="${x(j / 10)}" x2="${x(j / 10)}" y1="${bc.t[0]}" y2="${bc.m[1]}"/>`;
+    [[0, "start"], [0.5, "middle"], [1, "end"]].forEach(([v, a]) => { svg += `<text class="lbl-2" x="${x(v)}" y="10" text-anchor="${a}">${v * 100}%</text>`; });
+    // row labels carry the same swatch as their group's header (the Shot Alignment legend's square)
+    const lab = (y, t, g) => `<rect class="csw-${g}" x="0" y="${y - 5}" width="9" height="9" rx="2"/><text class="lbl-2" x="14" y="${y + 4}">${t}</text>`;
+    svg += lab((bc.t[0] + bc.t[1]) / 2, "Trailer", "t") + lab((bc.m[0] + bc.m[1]) / 2, "Model Picks", "m");
+    const tick = (i, cls, y1, y2) => `<line class="ctk ${cls}" data-i="${i}" x1="${x(sp(i))}" x2="${x(sp(i))}" y1="${y1}" y2="${y2}"/>`;
+    svg += G.tOnly.map(i => tick(i, "ctk-t", ...bc.t)).join("") + G.mOnly.map(i => tick(i, "ctk-m", ...bc.m)).join("") +
+        G.bothL.map(i => tick(i, "ctk-b", bc.t[0], bc.m[1])).join("");
+    svg += `<g class="brush"></g></svg>`;
 
-    svg
-        .attr("width", w)
-        .attr("height", chartH)
-        .attr("viewBox", `0 0 ${w} ${chartH}`);
+    const groups = [["t", "Trailer only", G.tOnly, ""], ["b", "Both", G.bothL, ""], ["m", "Model Picks", G.mOnly, ""]];
+    const L = comboLayout(W, groups.map(g => g[2].length), 41);
+    const group = ([g, label, ids, desc], q) => `<div class="cgroup" data-g="${g}"><div class="chead"><i class="csw csw-${g}"></i><span>${label}</span>` +
+        `<b></b><small></small>${desc ? `<em class="cdesc">${desc}</em>` : ""}</div>` +
+        (ids.length ? `<div class="cgrid"${L.stacked ? "" : ` style="grid-template-columns:repeat(${L.cols[q]}, ${L.tw}px);gap:${L.gap}px"`}>${ids.map(i => pThumb(i, g)).join("")}</div>`
+            : `<div class="cnone">none</div>`) + `</div>`;
+    box.innerHTML = `<div class="cbar"><span class="cnote">Each group in film order</span><span class="chint">drag across the timeline to pick a stretch of the film</span>` +
+        `<span class="crange"></span><button type="button" class="cclear">clear</button></div>${svg}` +
+        `<div class="cgroups${L.stacked ? " stacked" : ""}">${groups.map(group).join("")}</div>`;
 
-    // Reserve label space on the left, then give negative & positive bars balanced travel
-    const labelW = Math.min(130, w * 0.44);
-    const valPad = 36;
-    const m = d3.max(rows, r => Math.abs(r.v)) || 1;
-    const x = d3.scaleLinear([-m, m], [labelW + valPad, w - valPad]);
+    const hot = (i, on) => box.querySelectorAll(`.ctk[data-i="${i}"]`).forEach(t => t.classList.toggle("hot", on));
+    wirePicks(box, G, hot);
 
-    // Zero baseline
-    svg.append("line")
-        .attr("x1", x(0))
-        .attr("x2", x(0))
-        .attr("y1", 0)
-        .attr("y2", chartH)
-        .attr("stroke", "var(--axis)");
-
-    // Divider below top driver
-    if (rows.length > 1) {
-        svg.append("line")
-            .attr("x1", 0)
-            .attr("x2", w)
-            .attr("y1", rh + 1)
-            .attr("y2", rh + 1)
-            .attr("stroke", "var(--grid)");
-    }
-
-    // Update plain-English summary for the top overall group
-    const topGroup = rows[0];
-    reason.html(reasonText(i, topGroup.key, topGroup.v));
-
-    const g = svg.selectAll("g.shap-row")
-        .data(rows)
-        .join("g")
-        .attr("class", "shap-row")
-        .attr("transform", (_, k) => `translate(0,${k * rh})`)
-        .on("click", (_, r) => {
-            if (r.group && r.key !== "clip" && detail) {
-                expanded = expanded === r.key ? null : r.key;
-                drawShap(i);
-            }
+    // the selection: frames and ticks outside it fade; headers count what is inside
+    const byG = { t: G.tOnly, b: G.bothL, m: G.mOnly };
+    const bar = box.querySelector(".cbar");
+    const apply = () => {
+        const s = comboSel, inSel = i => !s || (sp(i) >= s[0] && sp(i) <= s[1]);
+        box.querySelectorAll(".pthumb, .ctk").forEach(e => e.classList.toggle("out", !inSel(+e.dataset.i)));
+        box.querySelectorAll(".cgroup").forEach(p => {
+            const ids = byG[p.dataset.g];
+            p.querySelector(".chead b").textContent = s ? ids.filter(inSel).length : ids.length;
+            p.querySelector(".chead small").textContent = s ? `of ${ids.length}` : p.dataset.g === "b" ? `of ${G.k}` : "";
         });
-
-    // Factor label
-    g.append("text")
-        .attr("y", 14)
-        .style("font-weight", r => (r === topGroup ? 600 : 400))
-        .style("fill", r => (r === topGroup ? null : "var(--ink-2)"))
-        .text(r =>
-            r.group
-                ? `${r.key === expanded ? "▾" : r.key === "clip" || !detail ? " " : "▸"} ${r.label}`
-                : r.label
-        );
-
-    // Diverging bar
-    g.append("path")
-        .attr("d", r => bar(x(0), x(r.v), 4, 12))
-        .attr("fill", r => (r.v >= 0 ? "var(--pos)" : "var(--neg)"))
-        .attr("opacity", r => (r.group ? 1 : 0.7));
-
-    // Percentage odds change label
-    const pct = v => {
-        const d = Math.round(100 * (Math.exp(v) - 1));
-        return d === 0 ? "0%" : d > 0 ? `+${d}%` : `\u2212${-d}%`;
+        if (s) comboUsed = true;
+        bar.classList.toggle("on", !!s);
+        bar.classList.toggle("used", comboUsed);
+        if (s) box.querySelector(".crange").textContent = `${Math.round(100 * s[0])}% to ${Math.round(100 * s[1])}%`;
     };
+    const svgEl = box.querySelector("svg");
+    const brush = d3.brushX().extent([[gut, bc.t[0] - 4], [W - 2, bc.m[1] + 3]]).on("start brush end", ev => {
+        const s = ev.selection;
+        comboSel = s && s[1] - s[0] >= 2 ? s.map(v => Math.max(0, Math.min(1, x.invert(v)))) : null;
+        apply();
+    });
+    // touch: d3's brush cancels every touchmove, which traps vertical swipes on phones. So the brush ignores touch,
+    // the browser keeps vertical panning (pan-y), and a sideways drag moves the selection here instead
+    const gB = d3.select(svgEl).select("g.brush").call(brush).style("touch-action", "pan-y")
+        .on("touchstart.brush touchmove.brush touchend.brush touchcancel.brush", null);   // d3's own touch handling off
+    let t0 = null;
+    const tx = ev => Math.max(gut, Math.min(W - 2, d3.pointer(ev.touches[0], gB.node())[0]));
+    gB.on("touchstart.side", ev => { t0 = ev.touches.length === 1 ? tx(ev) : null; }, { passive: true })
+        .on("touchmove.side", ev => {
+            if (t0 == null) return;
+            const x1 = tx(ev);
+            if (Math.abs(x1 - t0) >= 2) gB.call(brush.move, [Math.min(t0, x1), Math.max(t0, x1)]);
+        }, { passive: true })
+        .on("touchend.side touchcancel.side", () => { t0 = null; });
+    if (comboSel) gB.call(brush.move, comboSel.map(x)); else apply();
+    box.querySelector(".cclear").addEventListener("click", () => gB.call(brush.move, null));
 
-    g.append("text")
-        .attr("class", "val")
-        .attr("y", 14)
-        .attr("x", r => (r.v >= 0 ? x(r.v) + 4 : x(r.v) - 4))
-        .attr("text-anchor", r => (r.v >= 0 ? "start" : "end"))
-        .text(r => pct(r.v));
+    // hover a tick (nearest one in that row, within 6px): light its frame and show it
+    const rowT = G.tOnly.concat(G.bothL), rowM = G.mOnly.concat(G.bothL);
+    let lit = null;
+    const light = i => {
+        if (lit === i) return;
+        if (lit != null) { hot(lit, false); box.querySelectorAll(".pthumb.lit").forEach(e => e.classList.remove("lit")); }
+        lit = i;
+        if (i != null) { hot(i, true); box.querySelectorAll(`.pthumb[data-i="${i}"]`).forEach(e => e.classList.add("lit")); }
+    };
+    const off = () => { light(null); hideTip(); };
+    svgEl.addEventListener("pointermove", ev => {
+        if (ev.buttons) return off();
+        const r = svgEl.getBoundingClientRect(), px = ev.clientX - r.left, py = ev.clientY - r.top;
+        if (py < bc.t[0] - 6 || py > bc.m[1] + 6) return off();
+        const ids = py < (bc.t[1] + bc.m[0]) / 2 ? rowT : rowM;
+        const i = d3.least(ids, j => Math.abs(x(sp(j)) - px));
+        if (i == null || Math.abs(x(sp(i)) - px) > 6) return off();
+        light(i);
+        showTip(ev, frame("f", i) + `<div>Film shot ${i + 1}, ${pct(i)}% in</div>`);
+    });
+    svgEl.addEventListener("pointerleave", off);
 }
+addEventListener("keydown", ev => {
+    if (ev.key === "Escape" && comboSel) { comboSel = null; hideTip(); drawCombined(); }
+});
 
-// Horizontal bar from x0 (baseline, square) to x1 (data end, rounded 4px)
-function bar(x0, x1, y, h) {
-    const d = x1 - x0;
-    const w = Math.abs(d);
-    const r = Math.min(4, w / 2, h / 2);
-    const k = Math.sign(d) || 1;
-    if (w < 1) return `M${x0},${y}h${k}v${h}h${-k}Z`;
-    return `M${x0},${y}H${x1 - k * r}Q${x1},${y} ${x1},${y + r}V${y + h - r}Q${x1},${y + h} ${x1 - k * r},${y + h}H${x0}Z`;
-}
-
-function groupOf(n) {
-    if (n.startsWith("c_")) return "content";
-    if (n.startsWith("scale_")) return "scale";
-    if (n.startsWith("dlg_")) return "dialogue";
-    if (["story_pos", "act", "synopsis_pos"].includes(n)) return "position";
-    return "editing";
-}
-
-function drawAll() { drawMain(); drawSound(); drawOrder(); drawCompare(); render(); }
+function drawAll() { layout(); drawMain(); drawSound(); drawOrder(); drawCompare(); drawCombined(); render(); }
 
 // where this trailer sits among all 1,080: how closely it follows film order (x) and how far into the
 // film it draws from on average (y, as in the order chart above); click a dot to open that trailer
@@ -940,7 +949,7 @@ function drawCompare() {
 
     const isWide = innerWidth >= 1000;
     const w = Math.max(280, isWide ? Math.floor(host.clientWidth * 2.2 / 3.2 - 20) : host.clientWidth);
-    const H = 300;
+    const H = paneH || 300;
     const m = { l: 44, r: 12, t: 24, b: 36 };
 
     const svg = d3.select("#cmp")
@@ -1028,95 +1037,165 @@ function drawCompare() {
 }
 
 
-// ---- timeline: trailer on top (the scrubber), film below, links between ----
-// sound over the trailer's own time: music mood (where one stands out), music, loudness, and each
-// spoken line as a bar, up and blue when upbeat, down and red when negative (VADER)
+// ---- Sound & Picture: one set of lanes over the trailer's own time, top to bottom: how loud it is, when someone is
+// talking (Whisper's line timings; up when the line's words read positive, down when negative, VADER), and the mood
+// of its picture and of its music. Moods come from a video model that
+// watched the trailer (av_judge, Qwen2.5-Omni, one answer per 10 s piece).
+// Moods sit on one diverging scale by valence: grim moods in indigo, deeper the darker (sad, tense, dark), bright ones in
+// amber, deeper the bigger (romantic, happy/playful, epic), neutral and no music outlined (docs/viz_design.md).
+const MOOD_ORDER = ["dark", "tense", "sad", "neutral", "romantic", "happy", "playful", "epic", "none"];
+const MOOD_DEEP = { dark: true, tense: true };   // light words on these two in the light theme
+const SND_LANES = [["loud", "loudness"], ["talk", "dialogue sentiment"], ["pic", "picture mood"], ["mus", "music mood"]];
+
 function drawSound() {
-    const sp = D.speech || [], snd = D.sound, rms = D.curves && D.curves.rms_db;
-    d3.select("#snd-card").style("display", snd || sp.length || rms ? null : "none");
-    if (!snd && !sp.length && !rms) return;
+    const sp = D.speech || [], rms = D.curves && D.curves.rms_db && D.curves.rms_db.length ? D.curves.rms_db : null;
+    const craft = (D.judge || {}).craft;
 
-    const host = document.getElementById("snd").parentNode;
-    const rawW = host.clientWidth || document.querySelector(".card")?.clientWidth || 800;
-    const w = Math.max(280, rawW - 28);
-    const padL = 68, padR = 12;
-    const sx = d3.scaleLinear([0, D.duration], [padL, w - padR]);
-    sndTx = d3.scaleLinear([0, D.duration], [padL, w - padR]);
-
-    const Ys = { mood: 12, music: [20, 30], loud: [38, 92], line: 124, lineH: 22 }, H = Ys.line + Ys.lineH + 28;
-    const svg = d3.select("#snd").attr("width", w).attr("height", H).attr("viewBox", `0 0 ${w} ${H}`);
+    const host = document.getElementById("snd-wrap"), foot = document.getElementById("snd-foot");
+    foot.hidden = !craft;
+    const w = Math.max(280, Math.floor(host.getBoundingClientRect().width) || 800);
+    const svg = d3.select("#snd").attr("width", w);
     svg.selectAll("*").remove();
 
-    const label = (y, txt) => svg.append("text").attr("class", "lbl").attr("x", padL - 8).attr("y", y + 4).attr("text-anchor", "end").text(txt);
-    if (snd) {
-        const win = snd.music.map((m, k) => ({ t0: k * snd.win, t1: Math.min(D.duration, (k + 1) * snd.win), m, mood: snd.mood[k] }));
-        label((Ys.music[0] + Ys.music[1]) / 2, "music");
-        svg.append("g").selectAll("rect").data(win).join("rect").attr("x", w => sx(w.t0)).attr("width", w => Math.max(0, sx(w.t1) - sx(w.t0) - 1))
-            .attr("y", Ys.music[0]).attr("height", Ys.music[1] - Ys.music[0]).attr("fill", "var(--ink-2)").attr("opacity", w => 0.08 + 0.7 * w.m);
-        const runs = [];
-        win.forEach(w => { const last = runs[runs.length - 1]; if (w.mood && last && last.mood === w.mood && last.t1 === w.t0) last.t1 = w.t1; else if (w.mood) runs.push({ ...w }); });
-        svg.append("g").selectAll("text").data(runs).join("text").attr("class", "lbl-2").attr("x", r => (sx(r.t0) + sx(r.t1)) / 2).attr("y", Ys.mood)
-            .attr("text-anchor", "middle").text(r => r.mood);
-        svg.append("g").selectAll("rect").data(win).join("rect").attr("class", "hit").attr("x", w => sx(w.t0)).attr("width", w => sx(w.t1) - sx(w.t0))
-            .attr("y", 0).attr("height", Ys.music[1]).attr("fill", "transparent")
-            .on("pointermove", (ev, w) => showTip(ev, `${fmtT(w.t0)} to ${fmtT(w.t1)}: music ${Math.round(100 * w.m)}% likely` +
-                (w.mood ? `<br>An AI that recognizes sounds hears <b>${w.mood}</b> music here, more than in most trailers.` : "")))
-            .on("pointerleave", hideTip).on("click", (ev, w) => seek(w.t0 + 0.01));
-    }
-    if (rms) {
-        label((Ys.loud[0] + Ys.loud[1]) / 2, "loudness");
-        const live = rms.filter(v => v > -60), lo = d3.quantile([...live].sort(d3.ascending), 0.02) ?? -40;
-        const y = d3.scaleLinear([lo - 2, d3.max(live) ?? 0], [Ys.loud[1], Ys.loud[0]]).clamp(true), t = k => k / (rms.length - 1) * D.duration;
-        svg.append("path").attr("fill", "var(--grid)").attr("stroke", "var(--ink-2)").attr("stroke-width", 1.2)
-            .attr("d", d3.area().x((_, k) => sx(t(k))).y0(Ys.loud[1]).y1(v => y(v)).curve(d3.curveMonotoneX)(rms));
-    }
-    label(Ys.line, "lines");
-    svg.append("line").attr("class", "gridline").attr("x1", padL).attr("x2", w - padR).attr("y1", Ys.line).attr("y2", Ys.line);
-    const tone = v => v == null || Math.abs(v) < 0.05 ? "neutral" : v > 0 ? "upbeat" : "negative";
-    svg.append("g").selectAll("rect").data(sp).join("rect")
-        .attr("x", s => sx(s[0])).attr("width", s => Math.max(2, sx(s[1]) - sx(s[0]) - 1))
-        .attr("y", s => (s[6] || 0) > 0 ? Ys.line - Math.max(2, Ys.lineH * s[6]) : Ys.line)
-        .attr("height", s => Math.max(2, Ys.lineH * Math.abs(s[6] || 0)))
-        .attr("fill", s => ({ upbeat: "var(--pos)", negative: "var(--neg)", neutral: "var(--muted)" })[tone(s[6])])
-        .on("pointermove", (ev, s) => showTip(ev, `<b>${tone(s[6])}</b> ${fmtT(s[0])}<br>${String(s[4]).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]))}`))
-        .on("pointerleave", hideTip).on("click", (ev, s) => seek(s[0] + 0.01));
-    svg.append("g").attr("class", "axis").attr("transform", `translate(0,${Ys.line + Ys.lineH + 4})`)
-        .call(d3.axisBottom(sx).ticks(Math.round(w / 110)).tickFormat(fmtT).tickSizeOuter(0));
+    // lane names first: the widest one sets the left margin. On a phone they sit over their lanes instead, so the
+    // lanes get the full width
+    const stack = w < 480;
+    const names = svg.append("g");
+    names.selectAll("text").data(SND_LANES).join("text").attr("class", "lbl").attr("text-anchor", stack ? "start" : "end").text(d => d[1]);
+    const padL = stack ? 14 : Math.ceil(d3.max(names.selectAll("text").nodes(), n => n.getComputedTextLength()) || 80) + 12, padR = 12;
+    const sx = sndTx = d3.scaleLinear([0, D.duration], [padL, w - padR]);
+    const end = (t0, win) => Math.min(D.duration, t0 + win);
 
-    // Click and drag scrubbing anywhere on the Sound & Dialogue chart
-    const scrubTo = (ev) => {
+    // lane heights: the two mood lanes share one slim height, speech and loudness the rest; in the one-screen
+    // layout they grow to fill the chart box (paneH, less the key and fine print under it, and a little room for the picks nudge on
+    // the card's edge) up to a cap
+    const GAP = 10, TOP = 2, AXIS = 22, NAME = stack ? 14 : 0;
+    let bh = 24, qh = 48, th = 36;
+    if (paneH) {
+        const room = paneH - (foot.hidden ? 0 : foot.getBoundingClientRect().height + parseFloat(getComputedStyle(foot).marginTop)) - TOP - AXIS - 3 * GAP - 12;
+        bh = Math.max(18, Math.min(34, room * 0.12));
+        th = Math.max(24, Math.min(76, room * 0.25));
+        qh = Math.max(28, Math.min(130, room - 2 * bh - th - 40));
+    }
+    const L = {};
+    let y = TOP;
+    SND_LANES.forEach(([k]) => { const h = k === "loud" ? qh : k === "talk" ? th : bh; y += NAME; L[k] = [y, y + h]; y += h + GAP; });
+    const axisY = y - GAP + 4, H = axisY + AXIS;
+    svg.attr("height", H).attr("viewBox", `0 0 ${w} ${H}`);
+
+    const mid = r => (r[0] + r[1]) / 2;
+    if (stack) names.selectAll("text").attr("x", padL).attr("y", d => L[d[0]][0] - 4);
+    else names.selectAll("text").attr("x", padL - 8).attr("y", d => mid(L[d[0]])).attr("dy", "0.32em");
+    const note = (r, txt) => svg.append("text").attr("class", "lbl-2").attr("x", padL + 4).attr("y", mid(r)).attr("dy", "0.32em").text(txt);
+    // a tooltip for each piece of a lane (the chart's own click and drag seek)
+    const hits = (lane, data, r, x0, x1, html) => svg.append("g").attr("data-lane", lane).selectAll("rect").data(data).join("rect").attr("class", "hit")
+        .attr("x", d => sx(x0(d))).attr("width", d => Math.max(1, sx(x1(d)) - sx(x0(d)))).attr("y", r[0]).attr("height", r[1] - r[0])
+        .attr("fill", "transparent").on("pointermove", (ev, d) => showTip(ev, html(d))).on("pointerleave", hideTip);
+    const span = (t0, t1) => `${fmtT(t0)} to ${fmtT(t1)}`;
+
+    // adjacent pieces with the same value read as one run; each run gets one box and, when it fits, its word
+    const fits = (txt, px) => txt.length * 6.2 + 8 <= px;
+    const runs = (pieces, val, win) => {
+        const out = [];
+        pieces.forEach(p => {
+            const v = val(p), last = out[out.length - 1], t0 = p[0], t1 = end(p[0], win);
+            if (v == null) return;
+            if (last && last.v === v && Math.abs(last.t1 - t0) < 0.5) last.t1 = t1; else out.push({ v, t0, t1 });
+        });
+        return out;
+    };
+    const band = (r, data, boxCls, word, wordCls) => {
+        const g = svg.append("g");
+        g.selectAll("rect").data(data).join("rect").attr("class", boxCls)
+            .attr("x", d => sx(d.t0) + 1).attr("width", d => Math.max(1, sx(d.t1) - sx(d.t0) - 2))
+            .attr("y", r[0] + 0.5).attr("height", r[1] - r[0] - 1).attr("rx", 3);
+        g.selectAll("text").data(data.filter(d => fits(word(d), sx(d.t1) - sx(d.t0)))).join("text")
+            .attr("class", d => `snd-cell ${wordCls(d)}`).attr("x", d => (sx(d.t0) + sx(d.t1)) / 2).attr("y", mid(r)).attr("dy", "0.32em")
+            .attr("text-anchor", "middle").text(word);
+    };
+
+    if (craft) {
+        const W = craft.win, P = craft.pieces.filter(p => p.length > 1);
+        const moodWord = v => v === "none" ? "no music" : v;
+        const cls = v => `mood m-${MOOD_ORDER.includes(v) ? v : "neutral"}`;
+        band(L.pic, runs(P, p => p[3], W), d => cls(d.v), d => d.v, d => MOOD_DEEP[d.v] ? "on-deep" : "");
+        band(L.mus, runs(P, p => p[2], W), d => cls(d.v), d => moodWord(d.v), d => MOOD_DEEP[d.v] ? "on-deep" : "");
+        hits("mood", P, [L.pic[0], L.mus[1]], p => p[0], p => end(p[0], W), p => `${span(p[0], end(p[0], W))}` +
+            `<br>Picture: <b>${p[3] || "?"}</b><br>Music: <b>${p[2] ? moodWord(p[2]) : "?"}</b>`);
+    } else ["pic", "mus"].forEach(k => note(L[k], "no read for this trailer"));
+
+    if (rms) {
+        const live = rms.filter(v => v > -60), lo = d3.quantile([...live].sort(d3.ascending), 0.02) ?? -40, hi = d3.max(live) ?? 0;
+        const yv = d3.scaleLinear([lo - 2, hi], [L.loud[1], L.loud[0]]).clamp(true), t = k => k / (rms.length - 1) * D.duration;
+        svg.append("path").attr("class", "loud")
+            .attr("d", d3.area().x((_, k) => sx(t(k))).y0(L.loud[1]).y1(v => yv(v)).curve(d3.curveMonotoneX)(rms));
+        const bins = rms.map((v, k) => ({ k, v }));
+        const step = D.duration / Math.max(1, rms.length - 1);
+        hits("loud", bins, L.loud, d => Math.max(0, t(d.k) - step / 2), d => Math.min(D.duration, t(d.k) + step / 2),
+            d => `${fmtT(t(d.k))}<br>Loudness: <b>${Math.round(100 * (L.loud[1] - yv(d.v)) / (L.loud[1] - L.loud[0]))}%</b> of this trailer's range`);
+    } else note(L.loud, "no loudness data");
+
+    // speech: a bar for each spoken line over its time (Whisper's timings), up when its words read positive and
+    // down when negative (VADER compound, -1 to 1), as tall as it is strong; neutral lines a short grey bar on the
+    // midline. The line on hover, a click jumps to it
+    const tMid = mid(L.talk), tHalf = (L.talk[1] - L.talk[0]) / 2;
+    svg.append("line").attr("class", "gridline").attr("x1", padL).attr("x2", w - padR).attr("y1", tMid).attr("y2", tMid);
+    if (sp.length) {
+        const tone = v => v == null || Math.abs(v) < 0.05 ? "neutral" : v > 0 ? "positive" : "negative";
+        const bar = s => tone(s[6]) === "neutral" ? [tMid - 2, 4] : s[6] > 0 ? [tMid - Math.max(3, tHalf * s[6]), Math.max(3, tHalf * s[6])] : [tMid, Math.max(3, -tHalf * s[6])];
+        svg.append("g").attr("data-lane", "talk").selectAll("rect").data(sp).join("rect").attr("class", s => `hit talk-bar line-${tone(s[6])}`)
+            .attr("x", s => sx(s[0])).attr("width", s => Math.max(1.5, sx(s[1]) - sx(s[0]))).attr("y", s => bar(s)[0]).attr("height", s => bar(s)[1])
+            .on("pointermove", (ev, s) => showTip(ev, `${span(s[0], s[1])}, a <b>${tone(s[6])}</b> line<br>${esc(s[4])}`))
+            .on("pointerleave", hideTip).on("click", (ev, s) => { ev.stopPropagation(); seek(s[0] + 0.01); });
+    } else note(L.talk, "no speech found");
+
+
+    svg.append("g").attr("class", "axis").attr("transform", `translate(0,${axisY})`)
+        .call(d3.axisBottom(sx).ticks(Math.max(2, Math.round((w - padL) / 110))).tickFormat(fmtT).tickSizeOuter(0));
+
+    // click or drag anywhere on the chart to seek
+    const scrubTo = ev => {
         const [mx] = d3.pointer(ev, svg.node());
-        const t = Math.max(0, Math.min(D.duration, sx.invert(mx)));
         preview = null;
         locked = false;
         hideTip();
-        seek(t);
+        seek(Math.max(0, Math.min(D.duration, sx.invert(mx))));
     };
-
     svg.style("cursor", "ew-resize")
-        .on("click", (ev) => {
-            if (ev.defaultPrevented) return;
-            scrubTo(ev);
-        })
-        .call(
-            d3.drag().on("start drag", (ev) => {
-                scrubTo(ev.sourceEvent || ev);
-            })
-        );
+        .on("click", ev => { if (!ev.defaultPrevented) scrubTo(ev); })
+        .call(d3.drag().on("start drag", ev => scrubTo(ev.sourceEvent || ev)));
 
-    const curT = (ytMedia && typeof ytMedia.currentTime === "number") ? ytMedia.currentTime : 0;
-    svg.append("line").attr("id", "snd-playhead").attr("class", "playhead").attr("y1", 0).attr("y2", Ys.line + Ys.lineH)
-        .attr("x1", sx(curT)).attr("x2", sx(curT)).style("pointer-events", "none");
+    svg.append("line").attr("id", "snd-playhead").attr("class", "playhead").attr("y1", L.loud[0] - 2).attr("y2", axisY)
+        .attr("x1", sx(currentTime())).attr("x2", sx(currentTime())).style("pointer-events", "none");
 }
 
+// the model's picks for this film: its top-scored shots, as many as the trailer used (scores are out of fold)
+function modelPicks() {
+    const f = D.film, tn = f.trailerness || [];
+    const order = d3.range(f.n).filter(i => tn[i] != null).sort((a, b) => tn[b] - tn[a]);
+    return { order, k: d3.sum(f.in_trailer) };
+}
+
+// ---- Shot Alignment: trailer on top (the scrubber), film below, links between ----
 function drawMain() {
     const wrap = document.getElementById("main-wrap");
-    const w = Math.max(560, Math.floor(wrap.getBoundingClientRect().width));
+    // drawn at the card's own width (a phone gets a shorter map, not a shrunken one)
+    const w = Math.max(280, Math.floor(wrap.getBoundingClientRect().width));
     const padL = 44, padR = 14;
     const f = D.film;
-    Y = {
-        tAxis: 20, tcolor: [24, 70], tmatch: [73, 79], link: [82, 194], used: [196, 205], barcode: [207, 252]
-    };
+    // the two strips and the links fill the chart box (77 px are the axes and the thin rows); on a phone the map
+    // takes its own height
+    const wide = w >= 700;
+    let band = wide ? 56 : 40, linkH = wide ? 200 : 110;
+    if (paneH) {
+        band = Math.round(Math.max(32, Math.min(56, paneH * 0.15)));
+        linkH = Math.max(80, paneH - 77 - 2 * band);
+    }
+    Y = { tAxis: 20, tcolor: [24, 24 + band] };
+    Y.tmatch = [Y.tcolor[1] + 3, Y.tcolor[1] + 9];
+    Y.link = [Y.tmatch[1] + 3, Y.tmatch[1] + 3 + linkH];
+    Y.used = [Y.link[1] + 2, Y.link[1] + 11];
+    Y.barcode = [Y.used[1] + 2, Y.used[1] + 2 + band];
     Y.fAxis = Y.barcode[1] + 4;
     const H = Y.fAxis + 24;
 
@@ -1161,7 +1240,7 @@ function drawMain() {
             .attr("y", Y.barcode[0]).attr("height", Y.barcode[1] - Y.barcode[0]).attr("fill", i => f.color[i] || "var(--unmatched)");
     }
     svg.append("g").attr("class", "axis").attr("transform", `translate(0,${Y.fAxis})`)
-        .call(d3.axisBottom(fx).ticks(10).tickFormat(d3.format(".0%")).tickSizeOuter(0));
+        .call(d3.axisBottom(fx).ticks(wide ? 10 : 4).tickFormat(d3.format(".0%")).tickSizeOuter(0));
 
     svg.append("rect").attr("id", "trailer-hi").attr("class", "outline").attr("rx", 1)
         .attr("y", Y.tcolor[0] - 3).attr("height", Y.tmatch[1] - Y.tcolor[0] + 6).style("display", "none");
@@ -1249,7 +1328,7 @@ function axes(svg, x, y, w, H, m, xf, xl, yl) {
 
 function drawOrder() {
     const host = document.getElementById("order").parentNode;
-    const w = host.clientWidth, H = 300, m = { l: 0, r: 12, t: 24, b: 34 };   // room for the axis name under the ticks
+    const w = host.clientWidth, H = paneH || 300, m = { l: 36, r: 12, t: 24, b: 34 };   // room for the % ticks, and for the axis name under the ticks
     const svg = d3.select("#order").attr("width", w).attr("height", H).attr("viewBox", `0 0 ${w} ${H}`);
     svg.selectAll("*").remove();
     const x = d3.scaleLinear([0, D.duration], [m.l, w - m.r]), y = d3.scaleLinear([0, 1], [H - m.b, m.t]);
@@ -1270,11 +1349,12 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
         document.querySelectorAll(".tab-pane").forEach(p => p.classList.add("is-hidden"));
 
+        document.querySelectorAll(".tab-btn").forEach(b => b.setAttribute("aria-selected", b === btn));
         btn.classList.add("active");
         document.getElementById(btn.dataset.tab).classList.remove("is-hidden");
 
         // each tab shows its own legend, if it has one
-        document.querySelectorAll(".tab-legend").forEach(l => { l.style.display = l.dataset.for === btn.dataset.tab ? "flex" : "none"; });
+        document.querySelectorAll(".tab-legend").forEach(l => { l.style.display = l.dataset.for.split(" ").includes(btn.dataset.tab) ? "flex" : "none"; });
     });
 });
 

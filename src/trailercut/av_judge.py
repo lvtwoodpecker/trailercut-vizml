@@ -219,7 +219,8 @@ def parse_spoiler(text):
         m = re.search(r'"?level"?\s*[:：]\s*([0-3])', text)
         lv = int(m.group(1)) if m else None
     if not isinstance(shows, list):
-        m = re.search(r'"?shows"?\s*[:：]\s*\[([^\]]*)\]', text)
+        # the model often writes a tuple, "shows": (5, 6, 7), instead of a JSON list
+        m = re.search(r'"?shows"?\s*[:：]\s*[\[(]([^\])]*)[\])]', text)
         shows = [int(x) for x in re.findall(r"\d+", m.group(1))] if m else None
     if lv not in (0, 1, 2, 3) or shows is None:
         return None

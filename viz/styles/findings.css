@@ -1,0 +1,435 @@
+/* Findings page. The About page loads it too, for its card text and chart marks. */
+
+/* ---------- page and card text ---------- */
+header {
+    margin-bottom: 16px;
+}
+
+.sub {
+    color: var(--ink-2);
+    font-size: 0.8125rem;
+    margin: 0 0 8px;
+}
+
+/* a subtitle cleared to nothing takes no space */
+.sub:empty {
+    display: none;
+}
+
+#story-sub {
+    margin: 0;
+}
+
+.section-head {
+    display: flex;
+    flex-direction: column;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px;
+}
+
+.section-head>div {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+}
+
+/* the decades header: the TrailerScope link wraps under the title instead of over it */
+#decades-sec .section-head>div {
+    flex-wrap: wrap;
+    column-gap: 0.75rem;
+    row-gap: 0.125rem;
+}
+
+.note {
+    color: var(--muted);
+    font-size: 0.75rem;
+    margin: 0;
+}
+
+/* ---------- model card: title and text on top, the chart across the full width under them ---------- */
+.hero-card .hero-copy {
+    margin-bottom: 8px;
+}
+
+.hero-card .sub {
+    margin: 0 0 4px;
+}
+
+/* under the chart: the way to the feature appendix (every input of every model) */
+.hero-card .model-inputs {
+    margin-top: 4px;
+}
+
+.hero-card .model-inputs a {
+    color: inherit;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    text-underline-offset: 3px;
+}
+
+.hero-card .model-inputs a:hover {
+    color: var(--ink);
+    text-decoration-color: currentColor;
+}
+
+#models {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+#models .domain-y {
+    stroke: var(--axis);
+}
+
+#models .axis-title {
+    font-weight: 600;
+}
+
+#models .pub-tick {
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 3;
+    opacity: 0.55;
+}
+
+/* ---------- card grids ---------- */
+.grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.grid .card {
+    margin-bottom: 0;
+}
+
+/* cards side by side: title row and details row line up across the cards */
+.grid-2,
+.grid-3,
+.grid-4 {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    column-gap: 8px;
+}
+
+.grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.grid-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.grid-2>.card,
+.grid-3>.card,
+.grid-4>.card {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+}
+
+.grid-2>.card>.card-top,
+.grid-3>.card>.card-top,
+.grid-4>.card>.card-top {
+    grid-row: 1;
+    align-self: start;
+}
+
+.grid-2>.card>details,
+.grid-3>.card>details,
+.grid-4>.card>details {
+    grid-row: 2;
+    align-self: start;
+    padding-top: 12px;
+}
+
+/* small multiples */
+.ebm-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px 20px;
+}
+
+.ebm-grid h3 {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    margin: 4px 0 0;
+}
+
+/* decades (picture on the first row, sound on the second): a short explainer under each title, charts at the
+   bottom so a row lines up. Spoiler charts have no explainer */
+#decades {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+#decades>div,
+#spoil>div {
+    display: flex;
+    flex-direction: column;
+}
+
+/* genres: two charts side by side, their title, explainer, legend and chart rows lined up (subgrid), so the
+   genre rows of the two charts sit at the same height */
+#genres {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(4, auto);
+    column-gap: 32px;
+}
+
+#genres>div {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    min-width: 0;
+}
+
+#decades>div>svg {
+    margin-top: auto;
+}
+
+#decades .explain,
+#genres .explain {
+    margin: 2px 0 6px;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--muted);
+}
+
+/* ---------- chart marks ---------- */
+svg {
+    display: block;
+    overflow: visible;
+}
+
+.axis text {
+    font-variant-numeric: tabular-nums;
+}
+
+.gridline {
+    stroke: var(--grid);
+}
+
+.ref {
+    stroke: var(--muted);
+    stroke-dasharray: 4 4;
+}
+
+.lbl {
+    fill: var(--ink);
+    font-size: 0.75rem;
+}
+
+.ci {
+    stroke: var(--muted);
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+/* 95% interval drawn over a bar (spoilers) */
+.fci {
+    stroke: var(--ink);
+    stroke-width: 1;
+    opacity: 0.6;
+}
+
+/* genre cut rates: every trailer a faint dot, the box (middle half), median and whiskers over them */
+.pace-dot {
+    fill: var(--ink-2);
+    opacity: 0.28;
+}
+
+.pace-box {
+    fill: color-mix(in oklab, var(--pos) 22%, var(--surface));
+    stroke: var(--pos);
+    stroke-width: 1;
+}
+
+.pace-med {
+    stroke: var(--ink);
+    stroke-width: 2;
+}
+
+.pace-whisk {
+    stroke: var(--pos);
+    stroke-width: 1;
+}
+
+/* stacked bars (genre music moods, the About page's pipeline): a thin surface gap between the parts, thin so
+   small parts still show */
+.seg {
+    stroke: var(--surface);
+    stroke-width: 1;
+}
+
+/* a share written inside its mood segment; the script picks ink or surface, whichever reads on the fill */
+.mood-v {
+    font-size: 0.625rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+}
+
+.xhair {
+    stroke: var(--ink-2);
+    stroke-width: 1;
+    pointer-events: none;
+}
+
+.hit {
+    fill: transparent;
+    cursor: default;
+}
+
+.hit.has-ex {
+    cursor: pointer;
+}
+
+/* the example films under a chart */
+.ex {
+    font-size: 0.75rem;
+    color: var(--ink-2);
+    margin: 6px 0 0;
+    min-height: 1.4em;
+}
+
+.ex a,
+.tbl-wrap a {
+    color: var(--pos);
+}
+
+#tip {
+    font-variant-numeric: tabular-nums;
+}
+
+.legend {
+    gap: 2px 12px;
+    margin: 0 0 6px;
+}
+
+.legend span {
+    display: inline-block;
+}
+
+.legend i {
+    border-radius: 2px;
+    margin-right: 5px;
+    vertical-align: -1px;
+}
+
+/* ---------- data tables under the charts ---------- */
+details.tbl {
+    margin-top: 6px;
+    font-size: 0.75rem;
+}
+
+details.tbl summary {
+    cursor: pointer;
+    color: var(--ink-2);
+}
+
+details.tbl .note {
+    margin-top: 6px;
+}
+
+.tbl-wrap {
+    max-height: 240px;
+    overflow: auto;
+    margin-top: 6px;
+    border-top: 1px solid var(--grid);
+}
+
+.tbl-wrap table {
+    border-collapse: collapse;
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+}
+
+.tbl-wrap th {
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    text-align: right;
+    font-weight: 600;
+    color: var(--ink-2);
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--grid);
+}
+
+.tbl-wrap td {
+    text-align: right;
+    padding: 3px 8px;
+    border-bottom: 1px solid var(--grid);
+}
+
+.tbl-wrap th:first-child,
+.tbl-wrap td:first-child {
+    text-align: left;
+}
+
+/* ---------- screen sizes ---------- */
+/* under 1280: four cards become two by two */
+@media (max-width: 1279px) {
+    .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* tablets: two small charts a row */
+@media (max-width: 900px) {
+    .ebm-grid,
+    #decades {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* tablets and phones: side-by-side cards stack (four cards stay two by two down to phones) */
+@media (max-width: 820px) {
+    .grid-2,
+    .grid-3 {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+    }
+
+    .grid-2>.card,
+    .grid-3>.card {
+        display: block;
+        grid-row: auto;
+    }
+}
+
+/* phones: four cards stack too, and so do the two genre charts */
+@media (max-width: 640px) {
+    .grid-4 {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+    }
+
+    .grid-4>.card {
+        display: block;
+        grid-row: auto;
+    }
+
+    #genres {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* stacked, the cut-rate chart doesn't need the empty row that lines it up with the mood legend */
+    #genres .legend:empty {
+        display: none;
+    }
+}
+
+/* phones: one small chart per row, so decade labels and genre bars have room */
+@media (max-width: 520px) {
+    #decades,
+    #spoil {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
