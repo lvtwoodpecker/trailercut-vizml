@@ -394,7 +394,7 @@ from **`labels/split_img/`** (G). **`labels/split_review_<name>.json`** (Export 
 
 ## Trailer View data (`viz/data/`, G)
 
-Written by `viewer_export`, read by `viz/index.html`. Compact JSON, NaN written as `null`.
+Written by `viewer_export`, read by Trailer View (`viz/trailerView.html`) and the About page. Compact JSON, NaN written as `null`.
 
 **`index.json`**: list, one entry per trailer: `id`, `title`, `year`, `genre` (first genre), `shots`,
 `match_rate`. Also each trailer's order numbers from

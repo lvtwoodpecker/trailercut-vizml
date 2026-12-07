@@ -6,7 +6,9 @@ We match every trailer shot back to its source shot in the film (MovieNet), then
 1. **RQ1** which film shots make it into the trailer, and how deep into the story trailers reach, using readable features so the explanations mean something;
 2. **RQ2** whether trailers fall into groups by pacing, audio, story sampling and dialogue, and whether those groups are just genre/era.
 
-**Live site: https://what-makes-the-cut.pages.dev** (Trailer View; `/rq1` for all films, `/rq2/overview` for the clusters).
+**Live site: https://what-makes-the-cut.pages.dev**: the home page links About (`about.html`, how the pipeline works), Findings
+(`findings.html`, what makes the cut), TrailerScope (`trailerScope.html`, the trailer style maps) and Trailer View
+(`trailerView.html?id=...`, one trailer against its film); the feature appendix is `features.html`.
 Dataset: [lvtwoodpecker/movienet-trailer-match](https://huggingface.co/datasets/lvtwoodpecker/movienet-trailer-match).
 
 Builds on Argaw et al., *Towards Automated Movie Trailer Generation* (CVPR 2024). Proposal: [`docs/proposal_team13.pdf`](docs/proposal_team13.pdf).
