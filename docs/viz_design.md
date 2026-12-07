@@ -269,6 +269,11 @@ sideways drags select.
 
 ## Home (`viz/index.html`, `js/index.js`)
 
+**Trailer View loads last** (2026-12-06). The home page embeds all four pages; Trailer View alone is about 9 MB
+(the film thumbnail sheet and the YouTube player) and held up the others, so Findings sat empty for seconds on a
+slow connection. Its frame has no `src` until About, Findings and TrailerScope have loaded (or 10 s), or until
+someone goes to it (card, nav link, scrolling to its section). It has its own loading screen.
+
 **One wheel, touch and key controller** (2026-12-05) for the home page and the pages embedded in it. A wheel
 has no "fingers down", so a gesture is read off the events: a new one starts after 140 ms without an event,
 when the push swells again inside the last one's momentum (a second flick), or on a real change of

@@ -34,7 +34,16 @@ let railTimer = null;
 const getVisibleSections = () =>
     [...document.querySelectorAll(".snap-section")].filter(s => !s.hidden);
 
+// Trailer View is the heaviest embedded page (a film thumbnail sheet of several MB and the YouTube player), and
+// it has its own loading screen: it loads after About, Findings and TrailerScope have, or as soon as someone goes
+// to it, so it doesn't hold up the others
+const DEFAULT_TRAILER = "tt0468569";
+const loadTrailerFrame = () => {
+    if (trailerFrame && !trailerFrame.getAttribute("src")) trailerFrame.src = `trailerView.html?id=${DEFAULT_TRAILER}&embed=1`;
+};
+
 const setActiveUI = (id) => {
+    if (id === "sec-view") loadTrailerFrame();
     activeSectionId = id;
     const hash = "#" + id;
     navLinks.forEach(a => a.classList.toggle("is-active", a.getAttribute("href") === hash));
@@ -429,6 +438,15 @@ frames.forEach(f => {
     }
 });
 
+// the other pages first, then Trailer View (or after 10 s, should one of them hang)
+Promise.race([
+    Promise.all(frames.filter(f => f !== trailerFrame).map(f => new Promise(done => {
+        const ready = () => f.contentWindow && f.contentWindow.location.href !== "about:blank" && f.contentDocument?.readyState === "complete";
+        if (ready()) done(); else f.addEventListener("load", done, { once: true });
+    }))),
+    new Promise(done => setTimeout(done, 10000)),
+]).then(loadTrailerFrame);
+
 // --- Smooth Anchor Navigation ---
 document.querySelectorAll('a[href^="#"]').forEach(link => {
     link.addEventListener("click", e => {
@@ -442,7 +460,7 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
         // If navbar "Explore a trailer" (#sec-view) is clicked and iframe has no film loaded yet, load default
         if (href === "#sec-view" && trailerFrame && !trailerFrame.getAttribute("src")) {
             e.preventDefault();
-            window.openTrailerView("tt0468569");
+            window.openTrailerView(DEFAULT_TRAILER);
             return;
         }
         const target = document.querySelector(href);
