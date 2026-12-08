@@ -12,6 +12,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- light unless the visitor picked dark (the toggle saves it), set before the first paint -->
+  <script>
+    (function (d) {
+      try { d.dataset.theme = localStorage.getItem("trailer-theme") || "light"; } catch (e) { d.dataset.theme = "light"; }
+    })(document.documentElement);
+  </script>
   <link rel="stylesheet" href="styles/base.css" />
   <link rel="stylesheet" href="styles/trailer-detail.css" />
 
@@ -132,10 +138,6 @@
         </div>
       </div>
     </section>
-
-    <!-- a nudge toward the picks card under the one-screen view, on the chart card's bottom edge (laptops and up,
-         until the card is in view) -->
-    <a class="picks-nudge" href="#picks">Model picks vs the real trailer <span aria-hidden="true">↓</span></a>
 
     <!-- Trailer vs Model Picks: the trailer's shots next to the model's picks, always shown under the tabs -->
     <section class="card" id="picks" aria-labelledby="picks-title">

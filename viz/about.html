@@ -18,7 +18,7 @@
   <script>
     (function (d) {
       d.classList.add("js");
-      try { d.dataset.theme = localStorage.getItem("trailer-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch (e) { }
+      try { d.dataset.theme = localStorage.getItem("trailer-theme") || "light"; } catch (e) { }
     })(document.documentElement);
   </script>
   <link rel="stylesheet" href="styles/base.css" />
@@ -148,7 +148,6 @@
             <h3>Feature engineering: 160 features, 99 per film shot and 61 per trailer</h3>
             <p>Shot-selection Model: <b>99</b> features per film shot, to rank every shot.<br>
               TrailerScope: <b>61</b> features per trailer, to map trailer styles.</p>
-            <p></p>
           </div>
           <figure class="step-fig pipe" id="pipe">
             <div class="fig" id="fig-2"></div>
@@ -168,7 +167,6 @@
           <div class="step-text">
             <h3>Shot-selection Model</h3>
             <p>The Shot-selection Model is LightGBM, a gradient-boosted tree model: it scores every shot of a film on its 99 features by how likely it is to make the trailer.</p><p>The model then picks its top k shots, k being how many the real trailer used, and we check how many of them actually made the cut. Only <b>15%</b> are (random picks land 5.4% of the time). Doesn't look that big, but published models that get to watch the full films can only get about 18%. We get three stills per shot. We'll take it.</p><p>It's a much harder prediction task than you'd expect!</p>
-            <p></p>
           </div>
           <figure class="step-fig">
             <div class="fig" id="fig-3"></div>
@@ -178,7 +176,6 @@
             <li>
               <h4>The label</h4>
               <div class="tile-fig" id="tile-label"></div>
-              <p></p>
             </li>
             <li>
               <h4>99 inputs per shot</h4>
@@ -239,7 +236,6 @@
         <p>The matches are out as <a href="https://huggingface.co/datasets/lvtwoodpecker/movienet-trailer-match">a
             dataset on Hugging Face</a>: links and annotations only, no video.</p>
         <p>Learn more about our features here: <a href="features.html" target="_blank" rel="noopener">the feature appendix</a>.</p>
-        <p></p>
       </section>
 
       <section class="card">

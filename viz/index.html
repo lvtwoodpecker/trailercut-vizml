@@ -13,6 +13,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- set the theme before the first paint, from the same saved choice as every other page (else the OS setting) -->
+    <script>
+      (function (d) {
+        try { d.dataset.theme = localStorage.getItem("trailer-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch (e) { }
+      })(document.documentElement);
+    </script>
     <link rel="stylesheet" href="styles/base.css" />
     <link rel="stylesheet" href="styles/index.css">
     <link rel="stylesheet" href="styles/hero-fx.css">

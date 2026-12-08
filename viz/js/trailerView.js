@@ -373,27 +373,7 @@ function layout() {
     if (paneH) tabs.style.setProperty("--pane-h", `${paneH}px`);
     else tabs.style.removeProperty("--pane-h");
     fitPlayer();
-    showNudge();
 }
-
-// The nudge toward the picks card under the one screen: shown while the page fits one screen and the card is out
-// of view, bounces once the first time it shows. A click scrolls this page only (embedded, the home page stays put).
-const nudge = document.querySelector(".picks-nudge"), picksCard = document.getElementById("picks");
-let picksInView = false, nudgeBounced = false;
-function showNudge() {
-    const on = !!paneH && !picksInView;
-    nudge.classList.toggle("on", on);
-    if (on && !nudgeBounced) { nudgeBounced = true; nudge.classList.add("bounce"); }
-}
-nudge.addEventListener("animationend", () => nudge.classList.remove("bounce"));
-nudge.addEventListener("click", ev => {
-    ev.preventDefault();
-    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    scrollTo({ top: picksCard.getBoundingClientRect().top + scrollY - 12, behavior: smooth ? "smooth" : "auto" });
-});
-// "in view" once its top is a little above the screen's bottom edge (at rest it starts just under it)
-new IntersectionObserver(([e]) => { picksInView = e.isIntersecting; showNudge(); },
-    { root: document, rootMargin: "0px 0px -24px 0px" }).observe(picksCard);
 
 // The player box is the whole trailer video at its own shape, at the height layout() picked (narrower than its
 // card when the video is, centered, the card's color on its sides; never wider than the card). Bars baked into a
@@ -1067,8 +1047,8 @@ function drawSound() {
     const end = (t0, win) => Math.min(D.duration, t0 + win);
 
     // lane heights: the two mood lanes share one slim height, speech and loudness the rest; in the one-screen
-    // layout they grow to fill the chart box (paneH, less the key and fine print under it, and a little room for the picks nudge on
-    // the card's edge) up to a cap
+    // layout they grow to fill the chart box (paneH, less the key and fine print under it, and a little room at the
+    // card's bottom edge) up to a cap
     const GAP = 10, TOP = 2, AXIS = 22, NAME = stack ? 14 : 0;
     let bh = 24, qh = 48, th = 36;
     if (paneH) {

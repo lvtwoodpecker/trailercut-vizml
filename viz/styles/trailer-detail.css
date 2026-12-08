@@ -765,66 +765,6 @@ svg text,
     fill: var(--muted);
 }
 
-/* ---------- nudge toward the picks card ---------- */
-/* a pill on the chart card's bottom edge (layout() leaves the card 12 px above the screen's bottom, and the pill
-   sits across that line). Shown while the page fits one screen and the picks card is out of view; bounces once */
-.picks-nudge {
-    position: fixed;
-    left: 50%;
-    bottom: 1px;
-    translate: -50% 0;
-    z-index: 50;
-    padding: 1px 12px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--ink-2);
-    font-size: 0.75rem;
-    line-height: 1.6;
-    text-decoration: none;
-    white-space: nowrap;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
-}
-
-.picks-nudge.on {
-    opacity: 1;
-    visibility: visible;
-    transition: opacity 0.25s ease;
-}
-
-.picks-nudge:hover {
-    color: var(--ink);
-    border-color: var(--axis);
-}
-
-.picks-nudge:focus-visible {
-    outline: 2px solid var(--matched);
-    outline-offset: 2px;
-}
-
-.picks-nudge.bounce {
-    animation: nudgeBounce 0.9s ease-in-out 0.8s 2;
-}
-
-@keyframes nudgeBounce {
-
-    0%,
-    60%,
-    100% {
-        transform: translateY(0);
-    }
-
-    30% {
-        transform: translateY(-5px);
-    }
-
-    80% {
-        transform: translateY(-2px);
-    }
-}
-
 /* ---------- "Trailer vs Model Picks" card ---------- */
 /* a timeline with a row of ticks per side (drag across it to keep a stretch of the film) over three groups of
    film frames. Neutral chrome, the color is in the marks: trailer = --used, model = --c-model, in both = ink */
@@ -1265,10 +1205,6 @@ svg text,
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-    .picks-nudge.bounce {
-        animation: none;
-    }
 
     #mute .spk-w1,
     #mute .spk-w2,

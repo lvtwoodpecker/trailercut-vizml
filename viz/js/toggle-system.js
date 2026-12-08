@@ -3,7 +3,7 @@ const root = document.documentElement;
 
 function getActiveTheme() {
     if (root.dataset.theme) return root.dataset.theme;
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    return "light";   // light unless the visitor picked dark with the toggle; the OS setting isn't followed
 }
 
 function applyTheme(theme) {
