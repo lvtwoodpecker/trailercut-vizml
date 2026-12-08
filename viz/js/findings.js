@@ -5,10 +5,12 @@ const showTip = (ev, html) => {
         .style("left", Math.min(ev.clientX + 14, innerWidth - 240) + "px").style("top", (ev.clientY + 14) + "px");
 };
 const hideTip = () => tip.style("display", "none");
-const width = id => document.getElementById(id).parentNode.clientWidth - 32;
+// the width a chart can use: its container's content box (a card's padding, or none for .card-top)
+const width = id => { const p = document.getElementById(id).parentNode, cs = getComputedStyle(p); return p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); };
 // one lift scale for every dot plot, so effects compare across panels
-const LIFT = [0.5, 2];
-const TICKS = [0.5, 0.75, 1, 1.5, 2];
+// (0.6 to 1.7 holds every effect and its interval: 0.71x to 1.57x)
+const LIFT = [0.6, 1.7];
+const TICKS = [0.75, 1, 1.5];
 // grey when the interval crosses 1x: no clear difference
 const color = (l, lo = l, hi = l) => lo > 1 ? "var(--pos)" : hi < 1 ? "var(--neg)" : "var(--muted)";
 // effects read as percent vs the average shot (1.47 -> "+47%"), or in words ("47% more often")
@@ -24,6 +26,13 @@ const asOften = l => `${xm(l)} as often`;
 const xtick = t => t === 1 ? "average" : xm(t);
 const xci = r => r.lo != null ? `${xm(r.lo)} to ${xm(r.hi)}` : "";
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// axis titles, one style on every chart: the x title under the tick labels, the y title above the plot (level, so
+// it stays readable in small multiples). anchor: "start", "middle" or "end" at x
+const axisTitle = (svg, x, y, text, anchor = "middle") =>
+    svg.append("text").attr("class", "axis-title").attr("x", x).attr("y", y).attr("text-anchor", anchor).text(text);
+// a y title along the axis (rotated), centered on the plot's height
+const yAxisTitle = (svg, x, y0, y1, text) =>
+    svg.append("text").attr("class", "axis-title").attr("transform", `translate(${x},${(y0 + y1) / 2}) rotate(-90)`).attr("text-anchor", "middle").text(text);
 
 // every chart gets a table twin under it (collapsed): the same numbers without hovering. A card with two
 // tables names them ("Table: shape of a trailer"); each name replaces only its own table on a redraw.
@@ -72,12 +81,12 @@ function dotPlot(id, rows, labelW = 150, o = {}) {
     const X = rows.some(r => /%/.test(r.level)), val = o.val || (X ? xm : times), ival = X ? xci : ci;
     // components: no value column on the right and only the effect in the hover (the dot says it; extras distracted)
     const plain = id === "content";
-    const w = width(id), rh = 26, m = { t: 6, b: 26 }, H = rows.length * rh + m.t + m.b, right = plain ? 12 : 50;
+    const w = width(id), rh = 26, m = { t: 22, b: 42 }, H = rows.length * rh + m.t + m.b, right = plain ? 12 : 42;
     if (w - labelW - right < 200) labelW = Math.min(labelW, labelsW(rows.map(r => r.level)) + 14);   // narrow card: label column only as wide as its labels
     const svg = d3.select("#" + id).attr("width", w).attr("height", H);
     svg.selectAll("*").remove();
     const x = d3.scaleLog(LIFT, [labelW, w - right]).clamp(true);
-    const ticks = w - labelW - right < 90 ? [1] : w - labelW - right < 320 ? [0.5, 1, 2] : TICKS;   // narrow plot (3 across): fewer ticks so labels don't collide
+    const ticks = w - labelW - right < 90 ? [1] : TICKS;   // very narrow plot: only the average line
     ticks.forEach(t => svg.append("line").attr("class", t === 1 ? "ref" : "gridline").attr("x1", x(t)).attr("x2", x(t)).attr("y1", m.t).attr("y2", H - m.b));
     const g = svg.selectAll("g.row").data(rows).join("g").attr("transform", (_, i) => `translate(0,${m.t + i * rh + rh / 2})`);
     g.append("text").attr("class", "lbl").attr("x", labelW - 10).attr("dy", "0.32em").attr("text-anchor", "end").text(r => r.level);
@@ -88,11 +97,18 @@ function dotPlot(id, rows, labelW = 150, o = {}) {
         .classed("has-ex", r => r.ex && r.ex.length)
         .on("mousemove", (ev, r) => showTip(ev, o.tip ? o.tip(r) : `<b>${esc(r.level)}</b>: picked ${X ? asOften(r.lift) + " as" : often(r.lift) + " than"} the average shot${plain ? "" : `<br>${d3.format(",")(r.n)} shots`}`))
         .on("mouseleave", hideTip);
-    if (!o.cols) hit.on("click", (ev, r) => showEx(id, r.level, r.ex));
+    if (!o.cols || o.ex) hit.on("click", (ev, r) => showEx(id, r.level, r.ex));
     svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b + 4})`)
         .call(d3.axisBottom(x).tickValues(ticks).tickFormat(o.tick || (X ? xtick : tick)).tickSizeOuter(0));
+    if (w - labelW - right < 200) svg.select("g.axis").selectAll(".tick text").filter(t => t === 1 && !o.tick).text("avg");   // narrow: room for three labels
+    axisTitle(svg, (labelW + w - right) / 2, H - 4, o.xTitle || "vs average");
+    const yt = axisTitle(svg, labelW - 10, 12, o.yTitle || DOT_Y[id] || "", "end");
+    if (yt.node().getComputedTextLength() > labelW - 10) yt.attr("x", 0).attr("text-anchor", "start");   // wider than the label column: start at the edge
     table(id, o.cols || [["", r => r.level], ["picked vs average", r => val(r.lift)], ["95% interval", ival], ["shots", nfmt], exCol], rows);
 }
+
+// y titles of the dot plots: what the rows are
+const DOT_Y = { scale: "shot scale", length: "shot length", dialogue: "dialogue", content: "CLIP tag" };
 
 // quote only clear effects: the strongest above 1x and the strongest below
 const cap = s => s[0].toUpperCase() + s.slice(1);
@@ -111,7 +127,7 @@ function story(rows) {
     // side by side with the feature charts (two columns), the card is as tall as theirs: fill it instead of leaving a gap
     const grid = document.getElementById("story").closest(".grid-2");
     const twoCols = grid && getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length > 1;
-    const w = width("story"), H = twoCols ? 330 : 195, m = { l: 46, r: 16, t: 10, b: 38 };
+    const w = width("story"), H = twoCols ? 330 : 195, m = { l: 72, r: 16, t: 10, b: 38 };
     const svg = d3.select("#story").attr("width", w).attr("height", H);
     svg.selectAll("*").remove();
     const x = d3.scaleLinear([0, 1], [m.l, w - m.r]);
@@ -134,10 +150,10 @@ function story(rows) {
         .on("mouseleave", hideTip)
         .on("click", (ev, r) => showEx("story", `${Math.round(100 * (r.level - 0.025))} to ${Math.round(100 * (r.level + 0.025))}% into the film`, r.ex));
     svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(10).tickFormat(d3.format(".0%")).tickSizeOuter(0));
-    svg.append("text").attr("class", "lbl-2").attr("x", w - m.r).attr("y", H - 3).attr("text-anchor", "end").text("position in the film");
+    axisTitle(svg, (m.l + w - m.r) / 2, H - 3, "position in the film");
     svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues(storyTicks).tickFormat(xtick).tickSizeOuter(0));
     if (w < 560) svg.select("g.axis").selectAll(".tick").filter((_, i) => i % 2).remove();   // phone width: every other x label (0%, 20%, ...) so they don't run together
-    svg.append("text").attr("class", "lbl-2").attr("x", m.l + 6).attr("y", m.t).attr("text-anchor", "start").text("(log scale)");
+    yAxisTitle(svg, 11, m.t, H - m.b, "vs average (log scale)");
     const first = rows[0], late = rows.reduce((a, b) => b.lift < a.lift ? b : a);
     table("story", [["position in film", r => `${Math.round(100 * (r.level - 0.025))} to ${Math.round(100 * (r.level + 0.025))}%`],
     ["picked vs average", r => xm(r.lift)], ["95% interval", xci], ["shots", nfmt], exCol], rows);
@@ -176,7 +192,7 @@ function models(rows, cv, nFilms) {
     x.ticks(4).forEach(t => svg.append("line").attr("class", "gridline")
         .attr("x1", x(t)).attr("x2", x(t)).attr("y1", m.t).attr("y2", H - m.b));
     // y axis: the rows are sets of model inputs
-    svg.append("text").attr("class", "lbl-2 axis-title").attr("x", lw - 10).attr("y", m.t - 12).attr("text-anchor", "end").text("model inputs");
+    axisTitle(svg, lw - 10, m.t - 12, "model inputs", "end");
     svg.append("line").attr("class", "domain-y").attr("x1", lw).attr("x2", lw).attr("y1", m.t).attr("y2", H - m.b + 4);
     if (hasPrec) {
         const pub = svg.append("g").attr("class", "pub").on("mousemove", ev => showTip(ev, PUB_TIP)).on("mouseleave", hideTip);
@@ -205,25 +221,37 @@ function models(rows, cv, nFilms) {
         .on("mouseleave", () => { g.attr("opacity", 1); hideTip(); });
     svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b + 4})`)
         .call(d3.axisBottom(x).ticks(4).tickFormat(hasPrec ? d3.format(".0%") : d3.format("d")).tickSizeOuter(0));
-    svg.append("text").attr("class", "lbl-2").attr("x", w - rPad).attr("y", H - 2).attr("text-anchor", "end")
-        .text(hasPrec ? "share of picks that made the trailer" : "times as many hits as random picks");
+    axisTitle(svg, (lw + w - rPad) / 2, H - 2, hasPrec ? "share of picks that made the trailer" : "times as many hits as random picks");
     // table view
     table("models", [["model inputs", r => r.level], ["what it sees", r => (MODEL_ROWS[r.key] || ["", ""])[1]],
     [hasPrec ? "picks that made the trailer" : "vs random", r => fmt(r.v)]], all);
 }
+
+// x titles of the EBM panels, and what the hover adds. The CLIP tags are cosine similarity between the shot's
+// three keyframes and a text prompt (concepts.py), so their raw values mean little; the axis says less or more
+const EBM_X = {
+    "scream": ['CLIP similarity: "scream"', 'CLIP similarity to "a movie still of a person screaming in fear"'],
+    "laughing": ['CLIP similarity: "laughing"', 'CLIP similarity to "a movie still of a person laughing"'],
+    "speech pace": ["words per second", "Words of subtitle dialogue per second of shot"],
+    "crying": ['CLIP similarity: "crying"', 'CLIP similarity to "a movie still of a person crying"'],
+    "shot length (s)": ["seconds"],
+    "position in film": ["position in the film"],
+    "visual change": ["CLIP distance: early vs late frame", "1 \u2212 cosine between the stills at 25% and 75% of the shot: 0 is a still picture, 0.3 and up is the top 10% (a pan, or someone crossing the frame)"],
+};
 
 // glass-box model (EBM): odds of making the trailer as one feature changes, others held fixed
 function ebm(curves, lift) {
     const box = d3.select("#ebm").html("");
     if (!curves) { d3.select("#ebm-card").style("display", "none"); return; }
     d3.select("#ebm-sub").text("Odds of making the trailer vs the average shot. The curves come from an EBM, a glass-box twin of the model.");
-    // shot length: cut the axis at 15 s, where 95% of shots are; past it the curve rests on a sliver of very long shots
-    const CAP = { "shot length (s)": 15 };
+    // shot length: cut the axis at 15 s, where 95% of shots are; past it the curve rests on a sliver of very long shots.
+    // speech pace: cut at 10 words a second, past which it's a few short shots carrying a whole subtitle line
+    const CAP = { "shot length (s)": 15, "speech pace": 10 };
     curves = curves.map(c => {
         const cap = CAP[c.name];
         if (!cap) return c;
         const keep = c.x.map((v, i) => i).filter(i => c.x[i] <= cap);
-        return { ...c, x: [...keep.map(i => c.x[i]), cap], y: [...keep.map(i => c.y[i]), c.y[keep[keep.length - 1]]] };
+        return { ...c, x: [...keep.map(i => c.x[i]), cap], y: [...keep.map(i => c.y[i]), c.y[keep[keep.length - 1]]], n: c.n && [...keep.map(i => c.n[i]), 0] };
     });
 
     const all = curves.flatMap(c => c.y);
@@ -239,8 +267,8 @@ function ebm(curves, lift) {
         cell.append("h3").text(c.name);
 
         const w = Math.max(160, Math.floor(cell.node().getBoundingClientRect().width) || 240);
-        const H = 150;
-        const m = { l: showY ? 44 : 8, r: 8, t: 10, b: 22 };
+        const H = 172;
+        const m = { l: showY ? 44 : 8, r: 8, t: 22, b: 40 };
 
         const svg = cell.append("svg")
             .attr("viewBox", `0 0 ${w} ${H}`)
@@ -248,7 +276,9 @@ function ebm(curves, lift) {
             .style("width", "100%")
             .style("height", "auto");
 
-        const x = d3.scaleLinear(d3.extent(c.x), [m.l, w - m.r]);
+        // measured features (seconds, change) start at 0 so the axis shows its zero; the CLIP scores and position keep their range
+        const [x0, x1] = d3.extent(c.x), ZERO = { "shot length (s)": 1, "visual change": 1, "speech pace": 1 };
+        const x = d3.scaleLinear([ZERO[c.name] ? Math.min(0, x0) : x0, x1], [m.l, w - m.r]);
         const y = d3.scaleLog(Y, [H - m.b, m.t]).clamp(true);
 
         ticks.forEach(t => svg.append("line")
@@ -278,6 +308,9 @@ function ebm(curves, lift) {
             .tickFormat(showY ? tick : () => "")
             .tickSize(showY ? 4 : 0);
         svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(yAxis.tickSizeOuter(0));
+        const xt = EBM_X[c.name] || (c.concept ? [`CLIP similarity: "${c.name}"`] : [c.name]);
+        axisTitle(svg, (m.l + w - m.r) / 2, H - 4, xt[0]);
+        if (showY) axisTitle(svg, 0, 12, "odds vs average", "start");
 
         const hair = svg.append("line").attr("class", "xhair").attr("y1", m.t).attr("y2", H - m.b).style("display", "none");
         const dot = svg.append("circle").attr("r", 4).attr("fill", "var(--pos)").attr("stroke", "var(--surface)").attr("stroke-width", 2).style("display", "none");
@@ -287,7 +320,8 @@ function ebm(curves, lift) {
                 const px = d3.pointer(ev)[0], v = x.invert(px), k = Math.max(0, d3.bisectRight(c.x, v) - 1);
                 hair.style("display", null).attr("x1", px).attr("x2", px);
                 dot.style("display", null).attr("cx", px).attr("cy", y(c.y[k])).attr("fill", c.y[k] >= 1 ? "var(--pos)" : "var(--neg)");
-                showTip(ev, `<b>${times(c.y[k])}</b> odds, ${esc(c.name)}${c.concept ? "" : " " + d3.format(".3~g")(c.x[k])}`);
+                const nk = c.n && c.name !== "speech pace" && c.n[Math.min(k, c.n.length - 1)];   // speech pace: no count (distracting there)
+                showTip(ev, `<b>${times(c.y[k])}</b> odds, ${esc(c.name)}${c.concept ? "" : " " + d3.format(".3~g")(c.x[k])}${nk ? `<br>${d3.format(",")(nk)} shots` : ""}${xt[1] ? "<br>" + xt[1] : ""}`);
             })
             .on("mouseleave", () => { hideTip(); hair.style("display", "none"); dot.style("display", "none"); });
     });
@@ -295,6 +329,10 @@ function ebm(curves, lift) {
     table("ebm", [["feature", r => r.name], ["value from", r => d3.format(".3~g")(r.x)], ["odds vs average", r => times(r.y)]],
         curves.flatMap(c => c.x.map((v, i) => ({ name: c.name, x: v, y: c.y[i] }))));
 }
+
+// y titles of the decade charts: the unit of each line
+const DECADE_Y = { cuts: "cuts per minute", fast: "share of trailers", ending: "share of a trailer's shots", opening: "share of a trailer's shots",
+    music: "share of trailer time", dark: "share of trailers", boom: "share of trailers", orchestra: "share of trailers" };
 
 // what each decade chart measures, in plain words
 const DECADE_EXPLAIN = {
@@ -315,10 +353,11 @@ function decades(series) {
     // every chart on the same decades, so a series that starts later (too few trailers early on) still lines up
     const decs = [...new Set(series.flatMap(sr => sr.pts.map(p => p.dec)))].sort((a, b) => a - b);
     series.forEach(sr => {
+
         const cell = box.append("div");
         cell.append("h3").text(sr.label);
         if (DECADE_EXPLAIN[sr.key]) cell.append("p").attr("class", "explain").text(DECADE_EXPLAIN[sr.key]);
-        const w = cell.node().clientWidth || 240, H = 150, m = { l: 38, r: 10, t: 8, b: 22 };
+        const w = cell.node().clientWidth || 240, m = { l: 38, r: 10, t: 22, b: 40 }, H = 172;   // same height for all, so the plots line up across a row
         const svg = cell.append("svg").attr("width", w).attr("height", H);
         const pts = sr.pts, fmt = sr.unit === "%" ? d3.format(".0%") : d3.format(".0f");
         const x = d3.scalePoint(decs, [m.l, w - m.r]).padding(0.3);
@@ -330,6 +369,8 @@ function decades(series) {
             .attr("fill", "var(--ink-2)").attr("stroke", "var(--surface)").attr("stroke-width", 2);
         svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickFormat(d => `${String(d).slice(2)}s`).tickSizeOuter(0));
         svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(fmt).tickSizeOuter(0));
+        axisTitle(svg, (m.l + w - m.r) / 2, H - 4, "decade");
+        axisTitle(svg, 0, 12, DECADE_Y[sr.key] || sr.label, "start");
         svg.selectAll("rect.hit").data(pts).join("rect").attr("class", "hit").attr("x", p => x(p.dec) - x.step() / 2).attr("width", x.step())
             .attr("y", m.t).attr("height", H - m.t - m.b)
             .on("mousemove", (ev, p) => showTip(ev, `<b>${fmt(p.v)}</b> ${p.dec}s<br>${p.n} trailers`))
@@ -370,7 +411,7 @@ function genres(G) {
     const lg = mood.append("div").attr("class", "legend");
     moods.forEach(k => { const it = lg.append("span"); it.append("i").style("background", MOOD_FILL[k]); it.append("span").text(k); });
     // each chart sorts its own rows: fastest median cutting on top, and most angry music (the first segment) on top
-    const rh = 22, m = { t: 4, b: 24 }, H = m.t + rows.length * rh + m.b;
+    const rh = 22, m = { t: 20, b: 40 }, H = m.t + rows.length * rh + m.b;
     const lay = { all, rh, m, H, labelW: labelsW(rows.map(r => r.genre)) + 10, y: i => m.t + i * rh };
     paceBox(pace, { ...lay, rows: [...rows].sort((a, b) => b.q[2] - a.q[2]) });
     moodStack(mood, moods, { ...lay, rows: [...rows].sort((a, b) => (b.mood.angry || 0) - (a.mood.angry || 0)) });
@@ -405,6 +446,8 @@ function paceBox(cell, lay) {
         s.append("line").attr("class", "pace-med").attr("x1", x(md)).attr("x2", x(md)).attr("y1", top + b * 0.1).attr("y2", top + b * 0.9);
     });
     svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(ticks).tickFormat(cpm).tickSizeOuter(0));
+    axisTitle(svg, (labelW + w - right) / 2, H - 4, "cuts per minute");
+    axisTitle(svg, labelW - 8, 12, "genre", "end");
     g.append("rect").attr("class", "hit").attr("width", w).attr("height", rh)
         .on("mousemove", (ev, r) => {
             g.attr("opacity", z => z === r ? 1 : 0.35);
@@ -438,6 +481,8 @@ function moodStack(cell, moods, lay) {
     const narrow = w - labelW - right < 220;
     svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`)
         .call(d3.axisBottom(x).tickValues(narrow ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1]).tickFormat(pc).tickSizeOuter(0));
+    axisTitle(svg, (labelW + w - right) / 2, H - 4, "share of the genre's trailers");
+    axisTitle(svg, labelW - 8, 12, "genre", "end");
 }
 
 // how much of the story trailers give away (video model, 30 s pieces against the film's plot points); hidden until
@@ -459,7 +504,7 @@ function spoilers(S) {
     charts.forEach(([title, rows, says, unit]) => {
         const cell = box.append("div");
         cell.append("h3").text(title);
-        const labelW = Math.min(130, labelsW(rows.map(r => r.name), "lbl-2") + 10), rh = 18, m = { l: labelW, r: 34, t: 4, b: 22 };
+        const labelW = Math.min(130, labelsW(rows.map(r => r.name), "lbl-2") + 10), rh = 18, m = { l: labelW, r: 34, t: 4, b: 38 };
         const w = cell.node().clientWidth || 240, H = rows.length * rh + m.t + m.b;
         const svg = cell.append("svg").attr("width", w).attr("height", H);
         const x = d3.scaleLinear([0, max], [m.l, w - m.r]), y = d3.scaleBand(rows.map(r => r.name), [m.t, H - m.b]).padding(0.3);
@@ -472,6 +517,7 @@ function spoilers(S) {
         row.append("text").attr("class", "lbl-2").attr("x", w - 2).attr("y", r => y(r.name) + y.bandwidth() / 2).attr("dy", "0.32em").attr("text-anchor", "end").text(r => pc(r.v));
         svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`)
             .call(d3.axisBottom(x).ticks(w - m.l - m.r < 150 ? 2 : 4).tickFormat(pc).tickSizeOuter(0));
+        axisTitle(svg, (m.l + w - m.r) / 2, H - 4, /plot points/.test(says) ? "share of plot points shown" : "share of trailers");
         svg.selectAll("rect.hit").data(rows).join("rect").attr("class", "hit").attr("x", 0).attr("width", w)
             .attr("y", r => y(r.name) - y.step() * y.paddingInner() / 2).attr("height", y.step())
             .on("mousemove", (ev, r) => showTip(ev, `<b>${esc(r.name)}</b>: ${pc(r.v)} ${says}<br>95% interval ${pc(r.lo)} to ${pc(r.hi)}<br>${d3.format(",")(r.n)} ${unit}`))
@@ -483,22 +529,21 @@ function spoilers(S) {
 
 // star power (a negative result): how much more or less often shots with an actor on screen are picked than
 // shots without. Drawn like its neighbours (dotPlot, the dot at with vs without); grey when about the same.
-const STAR_LABEL = { "lead actor on screen": "lead actor", "a top-3 billed actor on screen": "top-3 billed actor", "anyone on screen": "any actor" };
-const STAR_WHO = { "lead actor": "lead actors", "top-3 billed actor": "top-3 billed actors", "any actor": "anyone on screen" };   // "Scenes with ..."
+const STAR_LABEL = { "lead actor on screen": "lead actor", "a top-3 billed actor on screen": "top-3 cast", "anyone on screen": "any actor" };
+const STAR_WHO = { "lead actor": "the lead actor", "top-3 cast": "a top-3 cast member", "any actor": "anyone" };   // "Shots with ... on screen"
 function stars(S) {
     if (!S || !S.rows || !S.rows.length) { d3.select("#stars-sec").style("display", "none"); return; }
+    // the dot is the pick rate with that person on screen over the rate without
     const rows = S.rows.map(r => ({ ...r, level: STAR_LABEL[r.level] || r.level, lift: r.ratio }));
-    const pct = d3.format(".2%"), films = `${d3.format(",")(S.films)} films with actor tags`;
-    const side = r => r.lift > 1.02 ? "var(--pos)" : r.lift < 0.98 ? "var(--neg)" : "var(--muted)";
+    const pct = d3.format(".2%");
     dotPlot("stars", rows, 150, {
-        val: xm, color: side, tick: t => t === 1 ? "same" : xm(t),
-        tip: r => `<b>${esc(r.level)}</b> on screen: picked ${pct(r.rate_with)} of the time vs ${pct(r.rate_without)} without<br>${films}`,
-        cols: [["", r => r.level], ["picked with", r => pct(r.rate_with)], ["picked without", r => pct(r.rate_without)], ["with vs without", r => xm(r.lift)]],
+        val: xm, ex: true, yTitle: "who's on screen", tick: t => t === 1 ? "avg" : xm(t),
+        tip: r => `<b>${esc(r.level)}</b>: picked ${asOften(r.lift)} as the average shot<br>${d3.format(",")(Math.round(r.share * S.shots))} shots`,
+        cols: [["", r => r.level], ["picked with", r => pct(r.rate_with)], ["picked without", r => pct(r.rate_without)], ["with vs without", r => xm(r.lift)], exCol],
     });
     d3.select("#stars-sec details.tbl").append("p").attr("class", "note").text("Telling the model who is on screen didn't improve its picks.");
-    const lead = rows[0], l = lead.lift;
-    const likely = Math.abs(l - 1) < 0.05 ? "about as likely" : l > 1 ? `${xm(l)} more likely` : `${xm(1 / l)} less likely`;
-    d3.select("#stars-sub").text(`Scenes with ${STAR_WHO[lead.level] || lead.level} are ${likely} to appear in the trailer. 0.7x for non-leads.`);
+    const [lead, , any] = rows;
+    d3.select("#stars-sub").text(`Shots with ${STAR_WHO[lead.level] || lead.level} on screen make the trailer ${asOften(lead.lift)} as other shots. Anyone on screen: ${xm(any.lift)}.`);
 }
 
 // the public site loads page data from its assets project (window.SITE.data, set by site_code); locally, data/

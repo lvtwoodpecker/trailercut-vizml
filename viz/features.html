@@ -67,6 +67,7 @@
       <li><a href="#trailer-features"><b>1</b>Trailer features (TrailerScope)</a></li>
       <li><a href="#shot-features"><b>2</b>Film shot features (the model)</a></li>
       <li><a href="#video-model"><b>3</b>Video model labels</a></li>
+      <li><a href="#star-tags"><b>4</b>Who's on screen (Star Power)</a></li>
     </ol>
 
     <!-- 1. one row per trailer: the TrailerScope maps -->
@@ -146,9 +147,23 @@
       <p class="fa-note">Model judgments, not measurements: most 10 s pieces come back "setup" with tense music.
         A spoiler run failed its checks and isn't used.</p>
     </section>
+
+    <!-- 4. how Star Power on Findings knows who is on screen: MovieNet's person boxes (star_features.py), drawn by
+         starTags.js from rq1.json's stars.sample on the film thumbnail sheet the Trailer View already uses -->
+    <section class="card fa-sec" id="star-tags" aria-labelledby="st-h">
+      <h2 id="st-h">Who's on screen (Star Power)</h2>
+      <p>Not from the script: MovieNet's person boxes on each shot's stills, named by IMDb ID when it knows who it is.
+        Lead = top&#8209;billed actor; top&#8209;3 cast = first three billed. Used for
+        <span data-fill="star-films">565</span> films (<span data-fill="star-shots">1</span> shots) that have named boxes.</p>
+      <p class="fa-note" id="star-billed"></p>
+      <div id="star-shots" class="st-grid"></div>
+      <h3>Raw MovieNet annotation</h3>
+      <pre id="star-raw" class="st-raw"></pre>
+    </section>
   </main>
 
   <script src="js/scopeFeatures.js"></script>
+  <script src="js/starTags.js"></script>
   <script src="js/toggle-system.js"></script>
 </body>
 

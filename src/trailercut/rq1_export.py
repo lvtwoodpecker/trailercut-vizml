@@ -31,8 +31,8 @@ from .model import load
 from .paths import FEATURES, LABELS, ROOT
 
 OUT = ROOT / "viz" / "data" / "rq1.json"
-EBM_LABEL = {"story_pos": "position in film", "shot_len": "shot length (s)", "visual_change": "visual change",
-             "dlg_rate": "words per second", "scale_width": "shot width", "dlg_words": "words spoken"}
+EBM_LABEL = {"c_laugh": "laughing", "story_pos": "position in film", "shot_len": "shot length (s)", "visual_change": "visual change",
+             "dlg_rate": "speech pace", "scale_width": "shot width", "dlg_words": "words spoken"}
 SCALES = {"scale_ecu": "extreme close-up", "scale_cu": "close-up", "scale_ms": "medium", "scale_fs": "full", "scale_ls": "long"}
 
 
@@ -324,9 +324,52 @@ def stars():
     rows = [dict(level=label, rate_with=u["p_trailer_on"], rate_without=u["p_trailer_off"],
                  ratio=u["p_trailer_on"] / u["p_trailer_off"], share=u["share_on"])
             for key, label in STAR_ROWS if (u := d["univariate"].get(key))]
+    # example trailer moments with that person on screen, so the table can link to the Trailer View like the others
+    from .star_features import attach
+    shots = attach(pd.read_parquet(FEATURES / "film_shots.parquet", columns=["imdb_id", "shot_idx", "in_trailer"]))
+    for r, (key, _) in zip(rows, [k for k in STAR_ROWS if k[0] in d["univariate"]]):
+        r["ex"] = examples(shots, shots[key] == 1, key=f"stars:{key}")
     dl = d["paired_delta"]["full+star vs full"]["r_prec"]
     return dict(films=d["n_films"], shots=d["n_shots"], rows=rows,
-                model=dict(delta=dl["mean"], lo=dl["ci95"][0], hi=dl["ci95"][1]))
+                model=dict(delta=dl["mean"], lo=dl["ci95"][0], hi=dl["ci95"][1]), sample=star_sample())
+
+
+# the feature appendix's "who's on screen" examples: a few shots of one film with MovieNet's person boxes on the
+# middle still (the one the site's film thumbnail sheet shows), and the flags we set from them
+STAR_SAMPLE_FILM = "tt0468569"
+STAR_SAMPLE_SHOTS = [383, 597, 859, 247, 41, 585]   # lead (2), top-3 cast but not the lead (2), a person nobody named, no box
+
+
+def star_sample(imdb_id=STAR_SAMPLE_FILM, shot_ids=STAR_SAMPLE_SHOTS):
+    from .paths import MOVIENET
+    from .star_features import film_star
+    ann = json.loads((MOVIENET / "annotation" / f"{imdb_id}.json").read_text())["cast"]
+    billed = json.loads((MOVIENET / "meta" / f"{imdb_id}.json").read_text())["cast"][:3]
+    names = {c["id"]: c["name"] for c in billed}
+    flags = film_star(imdb_id).set_index("shot_idx")
+    shots = mn.shots(imdb_id).set_index("shot_idx")
+    hit = pd.read_parquet(FEATURES / "film_shots.parquet", columns=["imdb_id", "shot_idx", "in_trailer"],
+                          filters=[("imdb_id", "==", imdb_id)]).set_index("shot_idx").in_trailer
+    out = []
+    for sh in shot_ids:
+        boxes = []
+        for d in ann:
+            if d["shot_idx"] != sh or d["img_idx"] != 1 or not d.get("body"):
+                continue
+            W, H = d["resolution"]
+            x0, y0, x1, y1 = d["body"]["bbox"]
+            pid = d.get("pid") or ""
+            boxes.append(dict(x0=round(max(0, x0) / W, 4), y0=round(max(0, y0) / H, 4), x1=round(min(W, x1) / W, 4),
+                              y1=round(min(H, y1) / H, 4), pid=pid if pid.startswith("nm") else None,
+                              name=names.get(pid) if pid.startswith("nm") else None))
+        f = flags.loc[sh] if sh in flags.index else None
+        out.append(dict(shot=sh, t=round(float(shots.loc[sh].t_start), 1), len=round(float(shots.loc[sh].shot_len), 1),
+                        in_trailer=bool(hit.get(sh, 0)), boxes=boxes,
+                        lead_on=int(f.lead_on) if f is not None else 0, top3_on=int(f.top3_on) if f is not None else 0,
+                        person_on=int(f.person_on) if f is not None else 0))
+    raw = [d for d in ann if d["shot_idx"] == shot_ids[0]][:2]   # what MovieNet's file looks like, for the first example
+    return dict(id=imdb_id, title=mn.meta(imdb_id)["title"], billed=[dict(id=c["id"], name=c["name"]) for c in billed],
+                shots=out, raw=raw)
 
 
 def trailer_sections(out):
@@ -360,12 +403,42 @@ def model_sections(out):
             out["models_cv"] = dict(folds=r["folds"], clip_pcs=r["clip_pcs"])
 
 
+# the Findings "Effect of each feature" panels, in grid order (3 a row): picked by hand for a clear story, from the
+# EBM's curves (model_ebm.json has all 35). Position in the film is left out: the chart beside it already shows it
+EBM_SHOW = ["c_scream", "shot_len", "c_laugh", "visual_change", "dlg_rate", "c_crying"]
+
+
+def ebm_section(out, df):
+    ebm = FEATURES / "model_ebm.json"
+    if ebm.exists():  # glass-box curves: odds of making the trailer as each feature changes
+        e = json.loads(ebm.read_text())
+        out["ebm"] = []
+        for name in EBM_SHOW:
+            c = e["curves"][name]
+            edges, score = np.array(c["x"], dtype=float), np.exp(c["score"])
+            lo, hi = df[name].quantile([0.01, 0.99])
+            keep = (edges[:-1] >= lo) & (edges[:-1] <= hi)
+            r4 = lambda a: [round(float(v), 4) for v in np.asarray(a)[keep]]
+            # x = bin start, x_end = bin end (capped at the 99th percentile), so the last bin draws as a
+            # step, not a spike at the edge;
+            # concept scores are raw CLIP similarities, so the page shows them as low -> high only
+            cur = dict(name=EBM_LABEL.get(name, name.removeprefix("c_").replace("_", " ")), x=r4(edges[:-1]),
+                       x_end=r4(np.minimum(edges[1:], hi)), y=r4(score), concept=name.startswith("c_"))
+            if "lo" in c:  # band (spread over the outer bags) and shots per bin (support)
+                cur.update(lo=r4(np.exp(c["lo"])), hi=r4(np.exp(c["hi"])))
+            # shots per bin, counted on the same shots as everything else on the page (support for the curve)
+            cur["n"] = [int(v) for v in np.histogram(df[name].dropna(), bins=edges)[0][keep]]
+            out["ebm"].append(cur)
+        out["ebm_lift"] = e["metrics"]["lift"]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--boot", type=int, default=300)
     ap.add_argument("--only-genres", action="store_true", help="recompute only the genre section of an existing rq1.json")
     ap.add_argument("--only-stars", action="store_true", help="refresh only the star section of an existing rq1.json (no shot table load)")
     ap.add_argument("--only-models", action="store_true", help="refresh only the model chart of an existing rq1.json")
+    ap.add_argument("--only-ebm", action="store_true", help="refresh only the EBM curves (Effect of each feature) of an existing rq1.json")
     ap.add_argument("--only-trailers", action="store_true",
                     help="recompute only the trailer-level sections (decades, genres, spoilers) of an existing rq1.json")
     a = ap.parse_args()
@@ -389,6 +462,12 @@ def main():
         out["stars"] = stars()
         if out["stars"] is None:
             out.pop("stars")
+        OUT.write_text(json.dumps(out, allow_nan=False))
+        print("->", OUT)
+        return
+    if a.only_ebm:
+        out = json.loads(OUT.read_text())
+        ebm_section(out, load(pcs=2))
         OUT.write_text(json.dumps(out, allow_nan=False))
         print("->", OUT)
         return
@@ -424,28 +503,7 @@ def main():
         out[k] = sorted(out[k], key=lambda r: order.index(r["level"]))
 
     model_sections(out)
-    ebm = FEATURES / "model_ebm.json"
-    if ebm.exists():  # glass-box curves: odds of making the trailer as each feature changes
-        e = json.loads(ebm.read_text())
-        top = sorted(e["curves"], key=lambda n: -e["curves"][n]["importance"])[:6]
-        out["ebm"] = []
-        for name in top:
-            c = e["curves"][name]
-            edges, score = np.array(c["x"], dtype=float), np.exp(c["score"])
-            lo, hi = df[name].quantile([0.01, 0.99])
-            keep = (edges[:-1] >= lo) & (edges[:-1] <= hi)
-            r4 = lambda a: [round(float(v), 4) for v in np.asarray(a)[keep]]
-            # x = bin start, x_end = bin end (capped at the 99th percentile), so the last bin draws as a
-            # step, not a spike at the edge;
-            # concept scores are raw CLIP similarities, so the page shows them as low -> high only
-            cur = dict(name=EBM_LABEL.get(name, name.removeprefix("c_").replace("_", " ")), x=r4(edges[:-1]),
-                       x_end=r4(np.minimum(edges[1:], hi)), y=r4(score), concept=name.startswith("c_"))
-            if "lo" in c:  # band (spread over the outer bags) and shots per bin (support)
-                cur.update(lo=r4(np.exp(c["lo"])), hi=r4(np.exp(c["hi"])))
-            # shots per bin, counted on the same shots as everything else on the page (support for the curve)
-            cur["n"] = [int(v) for v in np.histogram(df[name].dropna(), bins=edges)[0][keep]]
-            out["ebm"].append(cur)
-        out["ebm_lift"] = e["metrics"]["lift"]
+    ebm_section(out, df)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     ho = FEATURES / "model_heldout.json"
     if ho.exists():   # the locked test (films never trained on) and story position's paired test
