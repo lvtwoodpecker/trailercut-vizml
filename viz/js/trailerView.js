@@ -788,7 +788,7 @@ function pickGroups() {
     return { k, both, tOnly: editor.filter(i => !both.has(i)), bothL: editor.filter(i => both.has(i)), mOnly: model.filter(i => !both.has(i)), editor, model };
 }
 const pct = i => Math.round(100 * D.film.story_pos[i]);
-const shotsApart = (from, to) => { const d = to - from; return d === 0 ? "same shot" : `Per film shot (99 features)`; };
+const shotsApart = (from, to) => { const d = to - from; return d === 0 ? "same shot" : `${Math.abs(d)} shot${Math.abs(d) > 1 ? "s" : ""} ${d > 0 ? "later" : "earlier"}`; };
 const pThumb = (i, g, style = "") => `<div class="pthumb" data-i="${i}" data-g="${g}"${style ? ` style="${style}"` : ""}>${frame("f", i)}</div>`;
 // hover: bigger frame and place; a one-sided shot also outlines the nearest shot from the other side (never counted)
 function wirePicks(root, G, onHover) {
