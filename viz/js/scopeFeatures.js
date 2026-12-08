@@ -158,7 +158,7 @@
 
     // ---- the note under the legend, one plain line: the group's features by name; on All, the count per group
     //      (what the toggles do is in their "?" notes, not here) ----
-    const APPENDIX = `<a href="features.html#trailer-features" target="_blank" rel="noopener">details</a>`;
+    const APPENDIX = `Learn more about the features <a href="features.html#trailer-features" target="_blank" rel="noopener">here</a>.`;
     function renderNotes() {
         const views = FAMILIES.filter(f => f.view);
         for (const fam of views) {
