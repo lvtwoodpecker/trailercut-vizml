@@ -1,0 +1,142 @@
+---
+title: "What Makes The Cut?"
+subtitle: "Interpretable Shot Selection and Clustering of Movie Trailers"
+author: "Team 13: Cedric Lam & Estee Ng"
+institute: "DS-GA 3001 Visualization for Machine Learning, NYU Center for Data Science"
+date: "2026-12-08"
+date-format: "MMMM D, YYYY"
+format:
+  revealjs:
+    theme: [default, custom.scss]
+    slide-number: c/t
+    show-slide-number: all
+    hash-type: number
+    width: 1920
+    height: 1080
+    transition: fade
+    transition-speed: fast
+    footer: <https://what-makes-the-cut.pages.dev>
+    embed-resources: true
+---
+
+## Our Research Questions
+
+::: {.rq-big}
+**RQ1:** Which film shots make it into the trailer, and can a model predict them from features we can explain?
+
+**RQ2:** Do trailers fall into distinct styles, and do those styles follow genre and era?
+:::
+
+::: {.notes}
+Cedric. About 30 s. Then straight to the demo: the site answers both.
+:::
+
+# Demo
+
+::: {.notes}
+Switch to the browser: TrailerScope and Trailer View already open and loaded. Trailer View opens on Jurassic Park.
+:::
+
+## Who did what
+
+::: {.columns}
+::: {.column width="50%"}
+**Estee Ng**
+
+- the site's look: visual design of the home page, Trailer View and TrailerScope
+- TrailerScope: the style maps and how you explore them
+- trailer styles (RQ2): clustering and UMAP
+:::
+
+::: {.column width="50%"}
+**Cedric Lam**
+
+- the data: MovieNet films, finding and fixing trailers
+- models: shot matching and shot selection (RQ1)
+- the pipeline that feeds the site
+:::
+:::
+
+**Together:** the About and Findings pages, the write-up.
+
+
+
+**Thanks for listening! Questions?**
+
+::: {.notes}
+Both. About 40 s, each reads their own column. Then Q&A.
+:::
+
+## Appendix: the numbers {visibility="uncounted"}
+
+If the demo can't load:
+
+| | |
+|---|---|
+| model picks that made the trailer (cross-validated) | **15.0%** |
+| random picks | 5.4% |
+| locked test films | 14.5% |
+| published models (more inputs, more films) | about 18% |
+| matched shots from the film's first quarter / last quarter | 33% / 18% |
+| fastest-cut genre, median cuts per minute | Action, 45 (Family 36) |
+| trailer styles (silhouette, all 61 features) | 0.09: a continuum, not clean groups |
+
+::: {.notes}
+Only if the site or the wifi fails.
+:::
+
+## Appendix: shot-matching models {visibility="uncounted"}
+
+| matcher | best F1 (hand labels) | top-1 right (hand labels) | synthetic same shot, exact |
+|---|---|---|---|
+| **CLIP ViT-B/32** (used) | **0.89** | **0.94** | 0.73 |
+| DINOv2 ViT-L/14 | 0.69 | 0.72 | **0.78** |
+| Qwen2.5-VL 32B, "same shot?" on CLIP's top 5 | 0.68 alone; blend = CLIP alone | 0.70 | |
+| Qwen2.5-VL 7B, same | 0.64 alone; blend = CLIP alone | 0.70 | |
+| CLIP ViT-L/14 / ViT-H/14 | 0.70 / 0.67 | 0.73 / 0.70 | 0.74 / 0.76 |
+| SSCD copy-detection rerank | 0.71 | | |
+
+: Hand labels: about 600 trailer shots from 9 films, picked from B/32's top 5 (which favors B/32). Synthetic: known film shots with edits applied, no backbone involved. {.smaller}
+
+::: {.notes}
+For Q&A on "why not a bigger model". The VLM fixed about half of CLIP's misses but broke about 30% of its hits.
+:::
+
+## Appendix: feature importance {visibility="uncounted"}
+
+![](img/a-importance.png){width="80%" fig-alt="Mean SHAP on the model's 11,033 correct picks: look of the shot (CLIP) 0.57, shot length 0.35, visual change 0.19, position in the film 0.08, then speech pace, text card, interior and others under 0.04"}
+
+::: {.notes}
+For Q&A. Mean SHAP (log-odds) on the shots the model picked that really were in the trailer. The wrong picks show the same order with slightly smaller bars (look 0.49, shot length 0.32, visual change 0.16): the model finds trailer-type shots; which exact one the editor took is mostly the near-duplicate coin flip. Over every shot (mean |SHAP|): look 0.25, shot length 0.18, position 0.16, visual change 0.12.
+:::
+
+## Appendix: model comparison {visibility="uncounted"}
+
+::: {.columns}
+::: {.column width="62%"}
+| model | inputs | R-prec. | AP | vs LightGBM, R-prec. [95% CI] |
+|---|---|---|---|---|
+| random | | 5.4% | 0.046 | |
+| logistic regression | all 99 | 13.7% | 0.091 | −1.3 pts [−1.5, −1.1] |
+| EBM (glass-box) | 35 readable | 12.8% | 0.084 | |
+| **LightGBM** (used) | **all 99** | **14.9%** | **0.100** | reference |
+| LightGBM, soft labels (±2 shots) | all 99 | 14.7% | 0.098 | −0.3 [−0.5, −0.1] |
+| MLP | all 99 | 15.2% | 0.101 | +0.2 [−0.0, +0.4] |
+| 1D dilated CNN over shot order | all 99 | 15.1% | 0.100 | +0.1 [−0.1, +0.4] |
+| LambdaMART (ranking objective) | all 99 | 15.3% | 0.092 | +0.3 [+0.1, +0.6] |
+| transformer over shot order | all 99 | 15.6% | 0.105 | **+0.7 [+0.5, +1.0]** |
+| MLP | 35 readable + full 512-d CLIP | **15.7%** | 0.102 | **+0.8 [+0.6, +1.1]** |
+
+: Out-of-fold, same 5 folds grouped by film, 1,080 films, current labels (LightGBM 14.9% here vs 15.0% before Inception's trailer swap). CI: paired film bootstrap. {.smaller}
+:::
+
+::: {.column width="38%"}
+- **EBM vs LightGBM**, same readable features: 12.8% vs 13.9%. We keep the EBM for its curves (Findings) and LightGBM for the picks
+- **Drop one group** from the full model: editing −1.1 pts, CLIP −1.0, position −0.4, content −0.3; dialogue and shot scale about 0
+- **Tried, no gain** (earlier tuning, 293 films): a LambdaRank objective scored below the binary classifier (lift 3.14 vs 3.26); within-film context and relative features changed lift by under 0.1
+:::
+:::
+
+::: {.notes}
+For Q&A on model choice.
+:::
