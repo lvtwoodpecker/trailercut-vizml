@@ -132,6 +132,8 @@ header {
     display: grid;
     grid-row: span 2;
     grid-template-rows: subgrid;
+    /* one column that can't grow past the card: an open table scrolls inside instead of widening it */
+    grid-template-columns: minmax(0, 1fr);
 }
 
 .grid-2>.card>.card-top,
@@ -146,6 +148,7 @@ header {
 .grid-4>.card>details {
     grid-row: 2;
     align-self: start;
+    min-width: 0;
     padding-top: 12px;
 }
 
@@ -373,6 +376,12 @@ details.tbl .note {
     text-align: left;
 }
 
+/* the examples column (film links): wide enough to read, so a narrow card's table scrolls sideways instead */
+.tbl-wrap td:has(a) {
+    min-width: 16em;
+    text-align: left;
+}
+
 /* ---------- screen sizes ---------- */
 /* under 1280: four cards become two by two */
 @media (max-width: 1279px) {
@@ -393,7 +402,7 @@ details.tbl .note {
 @media (max-width: 820px) {
     .grid-2,
     .grid-3 {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         grid-template-rows: auto;
     }
 
@@ -407,7 +416,7 @@ details.tbl .note {
 /* phones: four cards stack too, and so do the two genre charts */
 @media (max-width: 640px) {
     .grid-4 {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         grid-template-rows: auto;
     }
 
