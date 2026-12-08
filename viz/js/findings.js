@@ -449,14 +449,14 @@ function genreRows(svg, lay) {
 function paceBox(cell, lay) {
     const { rows, all, rh, m, H, labelW } = lay, w = cell.node().clientWidth || 300, right = 8;
     const svg = cell.append("svg").attr("width", w).attr("height", H);
-    const x = d3.scaleLinear([0, d3.max(rows, r => r.cuts ? d3.max(r.cuts) : r.q[4])], [labelW, w - right]).nice();
+    const x = d3.scaleLinear([0, 80], [labelW, w - right]);
     const ticks = x.ticks(Math.max(2, Math.floor((w - labelW - right) / 50)));
     ticks.forEach(t => svg.append("line").attr("class", "gridline").attr("x1", x(t)).attr("x2", x(t)).attr("y1", m.t).attr("y2", H - m.b));
     svg.append("line").attr("class", "ref").attr("x1", x(all.q[2])).attr("x2", x(all.q[2])).attr("y1", m.t).attr("y2", H - m.b);
     const g = genreRows(svg, lay), b = rh * 0.8, top = (rh - b) / 2, jit = i => ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1;
     g.each(function (r) {
         const s = d3.select(this), [p10, q1, md, q3, p90] = r.q, cy = rh / 2;
-        if (r.cuts) s.selectAll("circle").data(r.cuts).join("circle").attr("class", "pace-dot").attr("cx", v => x(v)).attr("cy", (_, i) => top + 2 + jit(i) * (b - 4)).attr("r", 1.6);
+        if (r.cuts) s.selectAll("circle").data(r.cuts.filter(v => v <= 80)).join("circle").attr("class", "pace-dot").attr("cx", v => x(v)).attr("cy", (_, i) => top + 2 + jit(i) * (b - 4)).attr("r", 1.6);
         s.append("line").attr("class", "pace-whisk").attr("x1", x(p10)).attr("x2", x(q1)).attr("y1", cy).attr("y2", cy);
         s.append("line").attr("class", "pace-whisk").attr("x1", x(q3)).attr("x2", x(p90)).attr("y1", cy).attr("y2", cy);
         s.append("rect").attr("class", "pace-box").attr("x", x(q1)).attr("width", Math.max(1, x(q3) - x(q1))).attr("y", top + b * 0.2).attr("height", b * 0.6).attr("rx", 2);

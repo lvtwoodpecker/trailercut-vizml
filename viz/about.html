@@ -199,7 +199,7 @@
         <article class="step step-wide" id="step-4" aria-labelledby="tab-4">
           <div class="step-text">
             <h3>So, what makes the cut?</h3>
-            <p>Shots from the start of the film make the trailer <b id="learn-x">1.5 times</b> more often than average! Wide shots get picked more, close-ups less. <a href="findings.html">Explore more findings</a>.</p>
+            <p>Shots from the start of the film make the trailer <b id="learn-x">1.5 times</b> more often than average! Wide shots get picked more, close-ups less.</p>
             <p>Next, we look at all trailers through TrailerScope, a tool that maps out the nearest neighbors of each film. In terms of pacing, The Godfather Part II and Dances with Wolves are next door neighbors (both about 29 cuts a minute), but by dialogue they're far apart! The Godfather's trailer is 50% talking, Dances with Wolves' only 9%.</p><p>Fight Club and Black Swan, mapped by cuts, are neighbors too, but if you change the grouping to dialogue, Black Swan and Fight Club are basically on different continents, as it spends three times as long in near silence.</p>
           </div>
           <div class="triplet">
@@ -207,6 +207,7 @@
             <div class="fig" id="fig-4"></div>
           </div>
           <div class="more">
+            <p class="more-findings"><a href="findings.html">Explore more findings</a></p>
             <p><a href="trailerScope.html">Explore TrailerScope</a></p>
           </div>
         </article>
@@ -233,26 +234,28 @@
         <p>We only have access to three small still frames per shot, instead of the films themselves,
           presumably for copyright reasons.</p>
         <p>MovieNet's trailer links needed work, so we expanded and cleaned them up, from 293 trailer links the original dataset to 1,080 in our project. Dead links, dubs, scene clips, and uploads with burned-in subtitles were swapped for the original trailer, to the best of our abilities.</p>
-        <p>The matches are out as <a href="https://huggingface.co/datasets/lvtwoodpecker/movienet-trailer-match">a
-            dataset on Hugging Face</a>: links and annotations only, no video.</p>
+        <p>The matches are published as <a href="https://huggingface.co/datasets/lvtwoodpecker/movienet-trailer-match">a
+            dataset on Hugging Face</a>.
         <p>Learn more about our features here: <a href="features.html" target="_blank" rel="noopener">the feature appendix</a>.</p>
       </section>
 
       <section class="card">
-        <h2>Words of caution</h2>
-        <p>These visualizations are not definitive proof of anything:</p>
+        <h2>Before the credits roll...</h2>
+        <p>A word of caution: these visualizations are not definitive proof of anything!</p>
         <dl class="limits">
           <div>
-            <dt>Not Causal!</dt>
-            <dd>Explosion shots show up in trailers 53% more often than the average, but that doesn't mean if you have to put in an explosion when cutting a trailer!</dd>
+            <dt>Not Causal</dt>
+            <dd>Explosions show up in trailers 53% more often than average. Among the most common tags, the 
+              model's dream shot is a long, wide take of someone screaming, running away from a city on fire.
+              Exciting as that might sound, it doesn't mean you should always start your trailer that way!!!</dd>
           </div>
           <div>
             <dt>Matching isn't perfect.</dt>
-            <dd>Against our hand labels, 11 to 13 of every 100 matches are wrong. Most of these were because trailers use footage that aren't in the film, or custom title cards.</dd>
+            <dd>Against our hand labels, 11 to 13 of every 100 matches are wrong. Most of these were because trailers use footage that isn't in the film, or custom title cards.</dd>
           </div>
           <div>
             <dt>No movies after 2018.</dt>
-            <dd>The set skews toward relatively well-known, older films.</dd>
+            <dd>Sorry, Barbenheimer fans! No Barbie, no Oppenheimer, no Dune. The newest film here is A Quiet Place (2018), and half of them are from 2004 or earlier, so they are generally more well-known, older films.</dd>
           </div>
         </dl>
       </section>

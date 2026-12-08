@@ -57,6 +57,12 @@ function frame(kind, i) {
     return `<div class="sprite-box"><div class="sprite" style="aspect-ratio:${s.w}/${s.h};` +
         `background-image:url('${SITE.frames}${s.file}');background-size:${s.cols * 100}% ${s.rows * 100}%;background-position:${pos}"></div></div>`;
 }
+// the film still trailer shot i actually matched (of film shot j's three)
+function matchFrame(i, j) {
+    const k = D.mk && D.mk[i];
+    if (!SITE) return img(fImg(j, k ?? 1));
+    return k != null && D.sheets && D.sheets.m ? frame("m", i) : frame("f", j);
+}
 const tImg = (i, k = 1) =>
     `${API}/api/trailer-frame/${D.id}/${i}/${k}`;
 
@@ -256,11 +262,10 @@ async function load(id) {
 
         const cleanTitle = D.title.replace(/\s*\(\d{4}\)$/, "");
         const genresText = (D.genres || []).slice(0, 2).join(", ");
-        d3.select("#title").text(cleanTitle);
-        // year and genres split by a small diamond (genres themselves stay comma-separated)
+        d3.select("#title").text(D.year ? `${cleanTitle} (${D.year})` : cleanTitle);
         const sub = d3.select("#sub-title").text("");
-        [D.year, genresText].filter(Boolean).forEach((t, i) => {
-            if (i) sub.append("span").attr("class", "meta-sep").attr("aria-hidden", "true").text("◆");
+        [genresText].filter(Boolean).forEach(t => {
+            sub.append("span").attr("class", "meta-sep").attr("aria-hidden", "true").text("◆");
             sub.append("span").text(t);
         });
 
@@ -330,11 +335,11 @@ function duration() {
 }
 
 // On a laptop or bigger the top of the page fills one screen: the title, the player and the matched film shot,
-// and the chart tabs down to the screen's bottom edge (the Model Picks card is below, scrolled to). The two
+// and the chart tabs down to just above the screen's bottom edge, so the Model Picks card's top peeks in. The two
 // pictures get as tall as the screen allows (up to MEDIA_SHARE of it, and as wide as their cards) while the chart
 // box keeps at least PANE_MIN; the box gets the rest and every chart is drawn to its height (paneH). On a phone,
 // or a window too short for both, the page scrolls as usual and the charts take their own heights (paneH null).
-const PANE_MIN = 300, MEDIA_SHARE = 0.36, MEDIA_MIN = 160, PAGE_GAP = 12;
+const PANE_MIN = 300, MEDIA_SHARE = 0.345, MEDIA_MIN = 160, PAGE_GAP = 12, PEEK = 18;
 let mediaH = 170, paneH = null;
 const fits = matchMedia("(min-width: 1000px)");
 
@@ -356,7 +361,7 @@ function layout() {
         // and border, then a gap, above the screen's bottom edge)
         const tcs = getComputedStyle(tabs);
         const top0 = pane.getBoundingClientRect().top + scrollY - vid.offsetHeight;
-        const end = innerHeight - PAGE_GAP - parseFloat(tcs.paddingBottom) - parseFloat(tcs.borderBottomWidth);
+        const end = innerHeight - PAGE_GAP - PEEK - parseFloat(tcs.paddingBottom) - parseFloat(tcs.borderBottomWidth);
         // the pictures stay short (at most MEDIA_SHARE of the screen, narrower than their card if need be) so the
         // charts keep the room; they shrink further before the chart box drops under PANE_MIN
         h = Math.min(h, innerHeight * MEDIA_SHARE, end - top0 - PANE_MIN);
@@ -576,6 +581,11 @@ document.querySelectorAll(".controls button")
         b.addEventListener("mousedown", e => e.preventDefault());
     });
 
+addEventListener("blur", () => setTimeout(() => {
+    const a = document.activeElement;
+    if (a && a.tagName === "IFRAME" && a.closest("#vid")) { a.blur(); window.focus(); }
+}, 0));
+
 addEventListener("keydown", ev => {
     if (
         ev.target.tagName === "INPUT" ||
@@ -746,7 +756,7 @@ function drawNow(h) {
     if (locked) head += `<span class="tag pinned" title="Double-click a shot again or press Esc to unpin">Pinned</span>`;
 
     const frames = j !== null
-        ? `<figure>${frame("f", j)}</figure>`
+        ? `<figure>${t !== null ? matchFrame(t, j) : frame("f", j)}</figure>`
         : `<div class="trailer-only"><span>Shot not found in the film</span></div>`;
 
     box.html(`<div class="head">${head}</div>${frames}`);
@@ -1125,7 +1135,7 @@ function drawSound() {
         const bar = s => tone(s[6]) === "neutral" ? [tMid - 2, 4] : s[6] > 0 ? [tMid - Math.max(3, tHalf * s[6]), Math.max(3, tHalf * s[6])] : [tMid, Math.max(3, -tHalf * s[6])];
         svg.append("g").attr("data-lane", "talk").selectAll("rect").data(sp).join("rect").attr("class", s => `hit talk-bar line-${tone(s[6])}`)
             .attr("x", s => sx(s[0])).attr("width", s => Math.max(1.5, sx(s[1]) - sx(s[0]))).attr("y", s => bar(s)[0]).attr("height", s => bar(s)[1])
-            .on("pointermove", (ev, s) => showTip(ev, `${span(s[0], s[1])}, a <b>${tone(s[6])}</b> line<br>${esc(s[4])}`))
+            .on("pointermove", (ev, s) => showTip(ev, `${span(s[0], s[1])}, <b>${tone(s[6])}</b><br>"${esc(s[4])}"`))
             .on("pointerleave", hideTip).on("click", (ev, s) => { ev.stopPropagation(); seek(s[0] + 0.01); });
     } else note(L.talk, "no speech found");
 
@@ -1316,7 +1326,7 @@ function drawOrder() {
     svg.append("text").attr("class", "lbl-2").attr("x", w - m.r).attr("y", 10).attr("text-anchor", "end").text("in film order");
     const pts = D.shots.map((s, i) => [s, i]).filter(d => d[0][3] >= 0);
     scatter(svg, pts, "dot", ([s]) => x((s[0] + s[1]) / 2), ([s]) => y(D.film.story_pos[s[3]]), {
-        move: (ev, [s, i]) => { hover({ trailer: i, film: s[3] }); showTip(ev, `<div class="pair">${frame("t", i)}${frame("f", s[3])}</div><div>Shot ${i + 1}</div>`); },
+        move: (ev, [s, i]) => { hover({ trailer: i, film: s[3] }); showTip(ev, `<div class="pair">${frame("t", i)}${matchFrame(i, s[3])}</div><div>Shot ${i + 1}</div>`); },
         leave: unhover,
         click: (ev, [s]) => { preview = null; locked = false; hideTip(); seek(s[0] + 0.01); },
     });
