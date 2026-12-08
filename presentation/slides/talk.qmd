@@ -2,7 +2,7 @@
 title: "What Makes The Cut?"
 subtitle: "Interpretable Shot Selection and Clustering of Movie Trailers"
 author: "Team 13: Cedric Lam & Estee Ng"
-institute: "DS-GA 3001 Visualization for Machine Learning, NYU Center for Data Science"
+institute: "DS-GA 3001 Visualization for Machine Learning"
 date: "2026-12-08"
 date-format: "MMMM D, YYYY"
 format:
@@ -21,17 +21,29 @@ format:
 
 ## Our Research Questions
 
-::: {.rq-big}
-**RQ1:** Which film shots make it into the trailer, and can a model predict them from features we can explain?
-
-**RQ2:** Do trailers fall into distinct styles, and do those styles follow genre and era?
+::: {.rq-intro}
+Ever wondered how a two hour film becomes a two minute trailer? We're curious too!
+Our research questions:
 :::
+
+::: {.rq-list}
+- **RQ1: What makes the cut?** Which film shots make it into the trailer, and can a model predict them from features we can explain?
+- **RQ2: Do trailers fall into distinct styles? ** Do those styles follow genre and era?
+:::
+
+![](img/rq-strip.png){.rq-strip width="100%" fig-alt="Jurassic Park as a strip of its 1,328 shots in film order, each in its own color, with the 85 shots its trailer used ticked in orange above"}
 
 ::: {.notes}
-Cedric. About 30 s. Then straight to the demo: the site answers both.
+Cedric. About 30 s. Point at the orange ticks: those are the 85 shots Jurassic Park's trailer took. Then straight to the demo: the site answers both.
 :::
 
-# Demo
+# Our app
+
+[what-makes-the-cut.pages.dev](https://what-makes-the-cut.pages.dev){.app-link}
+
+::: footer
+&nbsp;
+:::
 
 ::: {.notes}
 Switch to the browser: TrailerScope and Trailer View already open and loaded. Trailer View opens on Jurassic Park.
@@ -59,9 +71,9 @@ Switch to the browser: TrailerScope and Trailer View already open and loaded. Tr
 
 **Together:** the About and Findings pages, the write-up.
 
-
-
-**Thanks for listening! Questions?**
+::: {.end-strip}
+Thanks for listening! Questions?
+:::
 
 ::: {.notes}
 Both. About 40 s, each reads their own column. Then Q&A.
