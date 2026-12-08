@@ -15,8 +15,9 @@
     --axis: #b8b0a8;
     --border: rgba(36, 31, 41, 0.14);
     --matched: #2a7fa8;
-    --used: #d98326;
+    --used: #e38f23;
     --on-fill: #fff;   /* text on a solid colored label (e.g. a box tag over a still), same in both themes */
+    --on-used: var(--ink);   /* text on an orange fill (--used, --mood-happy): dark in both themes, for contrast */
     /* its own orange: not the "less often" red */
     --unmatched: #E4DFDA;
     --pos: #2a7fa8;
@@ -62,7 +63,8 @@
     --axis: #383835;
     --border: rgba(255, 255, 255, 0.10);
     --matched: #3987e5;
-    --used: #d95926;
+    --used: #d38318;
+    --on-used: var(--page);
     --unmatched: #4a4a46;
     --pos: #3987e5;
     --neg: #e66767;
