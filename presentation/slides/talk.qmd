@@ -15,7 +15,7 @@ format:
     height: 1080
     transition: fade
     transition-speed: fast
-    footer: <https://what-makes-the-cut.pages.dev>
+    footer: '[https://what-makes-the-cut.pages.dev](https://what-makes-the-cut.pages.dev){target="_blank"}'
     embed-resources: true
 ---
 
@@ -28,7 +28,7 @@ Our research questions:
 
 ::: {.rq-list}
 - **RQ1: What makes the cut?** Which film shots make it into the trailer, and can a model predict them from features we can explain?
-- **RQ2: Do trailers fall into distinct styles? ** Do those styles follow genre and era?
+- **RQ2: Do trailers fall into distinct styles? ** How do the styles differ?
 :::
 
 ![](img/rq-strip.png){.rq-strip width="100%" fig-alt="Jurassic Park as a strip of its 1,328 shots in film order, each in its own color, with the 85 shots its trailer used ticked in orange above"}
@@ -37,9 +37,9 @@ Our research questions:
 Cedric. About 30 s. Point at the orange ticks: those are the 85 shots Jurassic Park's trailer took. Then straight to the demo: the site answers both.
 :::
 
-# Our app
+# Our App
 
-[what-makes-the-cut.pages.dev](https://what-makes-the-cut.pages.dev){.app-link}
+[what-makes-the-cut.pages.dev](https://what-makes-the-cut.pages.dev){.app-link target="_blank"}
 
 ::: footer
 &nbsp;
@@ -77,6 +77,14 @@ Thanks for listening! Questions?
 
 ::: {.notes}
 Both. About 40 s, each reads their own column. Then Q&A.
+:::
+
+## Appendix: our films vs all films of the time {visibility="uncounted"}
+
+![](img/a-genres.png){width="78%" fig-align="center" fig-alt="Share of films tagged with each genre, our 1,080 MovieNet films vs 36,637 IMDb feature films from 1939 to 2018 with 1,000+ votes. Ours over-represent thriller (34% vs 14%), action (29% vs 18%), adventure (23% vs 11%) and sci-fi (17% vs 5%), and under-represent comedy (27% vs 35%), horror (10% vs 13%) and documentaries (1% vs 5%)."}
+
+::: {.notes}
+For "is your dataset representative?". MovieNet leans to popular genre films: thriller, action, adventure, sci-fi up; comedy, horror, documentaries down. But RQ1 compares each film's shots with the same film's other shots, and the main effects hold in every genre (start of film 1.2x to 1.7x, long shots 1.4x to 1.8x, close-ups 0.82x to 0.96x). The style map (RQ2) depends more on what's in the set.
 :::
 
 ## Appendix: the numbers {visibility="uncounted"}
