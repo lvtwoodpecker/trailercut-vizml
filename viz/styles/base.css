@@ -16,6 +16,7 @@
     --border: rgba(36, 31, 41, 0.14);
     --matched: #2a7fa8;
     --used: #d98326;
+    --on-fill: #fff;   /* text on a solid colored label (e.g. a box tag over a still), same in both themes */
     /* its own orange: not the "less often" red */
     --unmatched: #E4DFDA;
     --pos: #2a7fa8;
@@ -273,6 +274,13 @@ select {
 .lbl-2 {
     fill: var(--muted);
     font-size: 0.6875rem;
+}
+
+/* what an axis measures: x under the tick labels, y above the plot */
+.axis-title {
+    fill: var(--muted);
+    font-size: 0.6875rem;
+    font-weight: 600;
 }
 
 .legend {

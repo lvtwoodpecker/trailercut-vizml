@@ -348,10 +348,11 @@ const attachSnapController = (win, doc = win.document, isIframe = false, nativeT
 attachSnapController(window, document, false);
 
 // --- Load Film & Scroll to Trailer View ---
-window.openTrailerView = (imdbId) => {
+window.openTrailerView = (imdbId, t = 0) => {
     if (!imdbId || !trailerSection || !trailerFrame) return;
 
-    const nextSrc = `trailerView.html?id=${encodeURIComponent(imdbId)}&embed=1`;
+    // t (seconds): start the trailer at that moment, e.g. a shot linked from a Findings table
+    const nextSrc = `trailerView.html?id=${encodeURIComponent(imdbId)}${t > 0 ? `&t=${t}` : ""}&embed=1`;
     if (trailerFrame.getAttribute("src") !== nextSrc) {
         trailerFrame.src = nextSrc;
     }
@@ -425,7 +426,7 @@ const setupIframe = (f) => {
             const id = url.searchParams.get("id");
             if (id) {
                 e.preventDefault();
-                window.openTrailerView(id);
+                window.openTrailerView(id, +url.searchParams.get("t") || 0);
             }
         });
     } catch (_) { }

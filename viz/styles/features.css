@@ -105,9 +105,78 @@
     max-width: 48rem;
 }
 
+/* ---------- who's on screen: stills with MovieNet's person boxes (starTags.js) ---------- */
+.fa .st-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin: 10px 0;
+}
+
+.fa .st-grid figure {
+    margin: 0;
+}
+
+.fa .st-pic {
+    position: relative;
+    width: 100%;
+    background-color: var(--grid);
+    background-repeat: no-repeat;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.fa .st-box {
+    position: absolute;
+    box-sizing: border-box;
+    border: 2px solid var(--used);
+}
+
+.fa .st-box.named {
+    border-color: var(--matched);
+}
+
+.fa .st-box span {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 0 4px;
+    font-size: 0.6875rem;
+    white-space: nowrap;
+    color: var(--on-fill);
+    background: var(--used);
+}
+
+.fa .st-box.named span {
+    background: var(--matched);
+}
+
+.fa .st-grid figcaption {
+    margin-top: 4px;
+    font-size: 0.75rem;
+    color: var(--ink-2);
+}
+
+.fa .st-raw {
+    max-height: 22em;
+    overflow: auto;
+    margin: 6px 0 0;
+    padding: 10px 12px;
+    font-size: 0.6875rem;
+    line-height: 1.45;
+    color: var(--ink-2);
+    background: var(--page);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+
 /* ---------- screen sizes ---------- */
 /* phones: tighter cards */
 @media (max-width: 560px) {
+    .fa .st-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
     .fa .fa-sec {
         padding: 14px 14px;
     }
