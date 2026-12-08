@@ -163,7 +163,7 @@ async function init() {
     input.addEventListener("input", () => renderDropdown(input.value));
     input.addEventListener("blur", () => dropdown.classList.remove("open"));
 
-    load(new URLSearchParams(location.search).get("id") || index[0].id);
+    load(new URLSearchParams(location.search).get("id") || (index.find(d => d.id === "tt0107290") || index[0]).id);
 }
 
 let clusters = [];

@@ -249,9 +249,9 @@
         io.observe(flow.querySelector(".flow-row") || flow);   // the stages, not the card: an open step can make the card taller than the screen
     }
 
-    /* ---------- The Dark Knight: the intro strip, and real frames for step 2 ---------- */
+    /* ---------- Jurassic Park: the intro strip, and real frames for step 2 ---------- */
 
-    const FILM_ID = "tt0468569";
+    const FILM_ID = "tt0107290";
     const dkData = quiet(getJson(`${DATA}${FILM_ID}.json`));   // small; the intro needs it first
 
     // intro: every shot of the film as a thin bar in its own color, placed by time; ticks above mark the
@@ -271,7 +271,7 @@
         const a = i => timed ? f.start[i] : i / n, b = i => timed ? f.end[i] : (i + 1) / n;
         const hex = c => /^#[0-9a-f]{3,8}$/i.test(c) ? c : "#777";
         const nUsed = used.reduce((s, v) => s + (v ? 1 : 0), 0);
-        const name = String(D.title || "The Dark Knight").replace(/\s*\(\d{4}\)\s*$/, "").replace(/[&<>"]/g, "");
+        const name = String(D.title || "Jurassic Park").replace(/\s*\(\d{4}\)\s*$/, "").replace(/[&<>"]/g, "");
         const label = `${name}: ${n.toLocaleString("en-US")} shots, the trailer used ${nUsed}`;
         $("strip-label").textContent = label;
         fig.classList.add("is-drawn");
@@ -300,7 +300,7 @@
         }
     }
     introStrip();
-    const WANT = [17, 43, 69];   // trailer shots picked by eye: bright, clearly the same shot
+    const WANT = [30, 35, 59];   // trailer shots picked by eye: bright, clearly the same shot
     const clock = s => {
         s = Math.round(s);
         const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = String(s % 60).padStart(2, "0");
@@ -361,7 +361,7 @@
         if (!starts || starts[j] == null) return "";
         return clock(starts[starts.length - 1] <= 1 && run ? starts[j] * run : starts[j]);
     };
-    const title = D => String(D.title || "The Dark Knight").replace(/[&<>"]/g, "");
+    const title = D => String(D.title || "Jurassic Park").replace(/[&<>"]/g, "");
 
     // step 2: three matched pairs. The layout is drawn as soon as the film's data is in, with waiting boxes; the
     // frames fade into them. Where there are no frames, or they fail, the drawn version stands in.
@@ -847,7 +847,7 @@
         window.scrollBy({ top: dy, behavior: reduced.matches ? "auto" : "smooth" });
     }
 
-    // how: "click", "key" (focus moves with the open stage), or none
+    // how: "tab" (a stage card: the page stays put), "click" (Next or Back), "key" (focus moves with the open stage), or none
     function go(i, how) {
         i = Math.max(0, Math.min(n - 1, i));
         if (i !== cur) {
@@ -871,7 +871,7 @@
             if (i === 4) loadStyles();
             if (!first) {
                 const to = easeHeight(from);
-                if (how) reveal(to, how === "key");
+                if (how && how !== "tab") reveal(to, how === "key");
                 // the address follows the open step (not inside the home page, whose address it isn't)
                 if (how && window.top === window) try { history.replaceState(null, "", `#${steps[i].id}`); } catch (e) { }
             }
@@ -880,7 +880,7 @@
         if (how === "key") tabs[i].focus({ preventScroll: true });
     }
 
-    tabs.forEach((t, k) => t.addEventListener("click", ev => { ev.preventDefault(); go(k, "click"); }));
+    tabs.forEach((t, k) => t.addEventListener("click", ev => { ev.preventDefault(); go(k, "tab"); }));
     // arrow keys, Home and End only while focus is on a stage (the tabs): inside a step they belong to what
     // is focused there (a link, the page's own scrolling)
     flow.addEventListener("keydown", ev => {
@@ -889,7 +889,7 @@
         else if (ev.key === "ArrowLeft") go(cur - 1, "key");
         else if (ev.key === "Home") go(0, "key");
         else if (ev.key === "End") go(n - 1, "key");
-        else if (ev.key === " ") go(tabs.indexOf(ev.target), "click");
+        else if (ev.key === " ") go(tabs.indexOf(ev.target), "tab");
         else return;
         ev.preventDefault();
     });

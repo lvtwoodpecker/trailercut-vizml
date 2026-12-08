@@ -510,19 +510,19 @@ svg text,
 /* trailer-to-film links in the alignment map */
 .link {
     stroke: var(--matched);
-    stroke-opacity: 0.5;
-    stroke-width: 1.2;
+    stroke-opacity: 0.3;
+    stroke-width: 1;
     fill: none;
 }
 
 /* fainter on a dark page (the system setting, when no theme was picked, is under screen sizes) */
 :root[data-theme="dark"] .link:not(.hi) {
-    stroke-opacity: 0.35;
+    stroke-opacity: 0.16;
 }
 
 .link.hi {
     stroke-opacity: 1;
-    stroke-width: 3;
+    stroke-width: 2.5;
 }
 
 .scrub {
@@ -1203,7 +1203,7 @@ svg text,
 /* dark system setting, no theme picked yet */
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) .link:not(.hi) {
-        stroke-opacity: 0.35;
+        stroke-opacity: 0.16;
     }
 
     :root:not([data-theme="light"]) .snd-cell.on-deep {

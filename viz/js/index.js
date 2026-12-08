@@ -37,7 +37,7 @@ const getVisibleSections = () =>
 // Trailer View is the heaviest embedded page (a film thumbnail sheet of several MB and the YouTube player), and
 // it has its own loading screen: it loads after About, Findings and TrailerScope have, or as soon as someone goes
 // to it, so it doesn't hold up the others
-const DEFAULT_TRAILER = "tt0468569";
+const DEFAULT_TRAILER = "tt0107290";
 const loadTrailerFrame = () => {
     if (trailerFrame && !trailerFrame.getAttribute("src")) trailerFrame.src = `trailerView.html?id=${DEFAULT_TRAILER}&embed=1`;
 };
