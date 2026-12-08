@@ -167,7 +167,7 @@
         <article class="step step-model" id="step-3" aria-labelledby="tab-3">
           <div class="step-text">
             <h3>Shot-selection Model</h3>
-            <p>The Shot-selection Model is LightGBM, a gradient-boosted tree model that scores every shot of a film based on its 99 features, predicting the likelihood of it appearing in the trailer.</p><p>The model then picks its top k shots, k being how many the real trailer used, and we check how many of them actually made the cut. Only <b>15%</b> are (random picks land 5.4% of the time). Doesn't look that big, but published models that get to watch the full films can only get about 18%. We get three stills per shot. We'll take it.</p><p>It's a much harder prediction task than you'd expect!</p>
+            <p>The Shot-selection Model is LightGBM, a gradient-boosted tree model: it scores every shot of a film on its 99 features by how likely it is to make the trailer.</p><p>The model then picks its top k shots, k being how many the real trailer used, and we check how many of them actually made the cut. Only <b>15%</b> are (random picks land 5.4% of the time). Doesn't look that big, but published models that get to watch the full films can only get about 18%. We get three stills per shot. We'll take it.</p><p>It's a much harder prediction task than you'd expect!</p>
             <p></p>
           </div>
           <figure class="step-fig">
