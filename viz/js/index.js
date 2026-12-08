@@ -197,8 +197,8 @@ const KEY_DIR = { PageDown: 1, ArrowDown: 1, " ": 1, End: 1, PageUp: -1, ArrowUp
 // --- Wheel gestures ---
 const GESTURE_GAP = 140;   // ms without an event
 const STEP_PUSH = 40;      // px of push at a page's edge (or on the home screen) that moves one section
-const EDGE_STOP = 0.2;     // a gesture that scrolled more than this share of a page stops at its edge
-const newGesture = (t, dir, abs) => ({ t, dir, peak: abs, low: abs, back: 0, backN: 0, push: 0, inner: 0, done: false });
+const EDGE_STOP = 0.2;     // share of the screen: a paging key this close to a page's edge counts as at it, and a swipe that scrolled more than this stops at the edge
+const newGesture = (t, dir, abs) => ({ t, dir, peak: abs, low: abs, back: 0, backN: 0, push: 0, done: false });
 let G = newGesture(-1e9, 0, 0);
 
 const readGesture = (e, win) => {
@@ -223,11 +223,9 @@ const readGesture = (e, win) => {
     return { dir, abs };
 };
 
-// The one wheel rule for the home page and the pages in it. A page scrolls as usual. At its edge a gesture moves
-// one section, and the rest of that gesture (its momentum) is swallowed so it can't scroll on or skip a section.
-// A gesture that scrolled a good stretch of the page stops at the edge instead, so a flick through a page doesn't
-// fly on into the next; the next gesture moves on, with no pause needed. One that started at the edge, or only had
-// a few px left to go (a page barely taller than the screen), moves on at once.
+// The one wheel rule for the home page and the pages in it. A page scrolls as usual. At its edge, the first gesture
+// only shows the edge pill (the way to the next section) and stops; a gesture with that pill shown and armed in its
+// direction moves one section, and the rest of that gesture (its momentum) is swallowed so it can't skip a section.
 const onWheel = (e, win, doc, isIframe) => {
     if (e.ctrlKey) return; // pinch zoom
     const cancel = () => { if (e.cancelable) e.preventDefault(); };
@@ -247,7 +245,6 @@ const onWheel = (e, win, doc, isIframe) => {
         const se = doc.scrollingElement || doc.documentElement;
         const pageCan = g.dir > 0 ? se.scrollTop + se.clientHeight < se.scrollHeight - 1 : se.scrollTop > 1;
         if (pageCan || (t && innerScroller(t, doc, g.dir))) {
-            G.inner += g.abs;
             disarmEdge();
             return;
         }
@@ -383,7 +380,7 @@ syncLabel();
 btn?.addEventListener("click", () => {
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
-    localStorage.setItem("theme", next);
+    try { localStorage.setItem("trailer-theme", next); } catch (e) { }   // same key as the other pages, so a page opened in a new tab matches
     syncLabel();
 });
 

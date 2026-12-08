@@ -502,9 +502,9 @@ const axesGroup = plotArea.insert("g", ":first-child").attr("class", "umap-axes"
 const xAxisG = axesGroup.append("g").attr("transform", `translate(0,${height})`);
 const yAxisG = axesGroup.append("g");
 axesGroup.append("text").attr("class", "umap-label").attr("x", width).attr("y", height + 20)
-    .attr("text-anchor", "end").text("UMAP 1");
-axesGroup.append("text").attr("class", "umap-label").attr("transform", "translate(-12,0) rotate(-90)")
     .attr("text-anchor", "end").text("UMAP 2");
+axesGroup.append("text").attr("class", "umap-label").attr("transform", "translate(-12,0) rotate(-90)")
+    .attr("text-anchor", "end").text("UMAP 1");
 
 // dots and trails stay inside the axes when zoomed in
 svg.append("defs").append("clipPath").attr("id", "plot-clip")

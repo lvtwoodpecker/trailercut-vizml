@@ -31,7 +31,7 @@ from .model import load
 from .paths import FEATURES, LABELS, ROOT
 
 OUT = ROOT / "viz" / "data" / "rq1.json"
-EBM_LABEL = {"c_laugh": "laughing", "story_pos": "position in film", "shot_len": "shot length (s)", "visual_change": "visual change",
+EBM_LABEL = {"dlg_sentiment": "dialogue tone", "c_laugh": "laughing", "c_scream": "screaming", "story_pos": "position in film", "shot_len": "shot length", "visual_change": "visual change",
              "dlg_rate": "speech pace", "scale_width": "shot width", "dlg_words": "words spoken"}
 SCALES = {"scale_ecu": "extreme close-up", "scale_cu": "close-up", "scale_ms": "medium", "scale_fs": "full", "scale_ls": "long"}
 
@@ -405,7 +405,8 @@ def model_sections(out):
 
 # the Findings "Effect of each feature" panels, in grid order (3 a row): picked by hand for a clear story, from the
 # EBM's curves (model_ebm.json has all 35). Position in the film is left out: the chart beside it already shows it
-EBM_SHOW = ["c_scream", "shot_len", "c_laugh", "visual_change", "dlg_rate", "c_crying"]
+FULL_RANGE = {"dlg_sentiment"}
+EBM_SHOW = ["shot_len", "c_laugh", "c_scream", "visual_change", "c_crying", "dlg_sentiment"]
 
 
 def ebm_section(out, df):
@@ -416,7 +417,8 @@ def ebm_section(out, df):
         for name in EBM_SHOW:
             c = e["curves"][name]
             edges, score = np.array(c["x"], dtype=float), np.exp(c["score"])
-            lo, hi = df[name].quantile([0.01, 0.99])
+            # trimmed to the middle 98% of shots, except a score with fixed ends (VADER's -1 to 1), whose ends are the point
+            lo, hi = (-1.0, 1.0) if name in FULL_RANGE else df[name].quantile([0.01, 0.99])
             keep = (edges[:-1] >= lo) & (edges[:-1] <= hi)
             r4 = lambda a: [round(float(v), 4) for v in np.asarray(a)[keep]]
             # x = bin start, x_end = bin end (capped at the 99th percentile), so the last bin draws as a

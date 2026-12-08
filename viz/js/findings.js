@@ -74,8 +74,8 @@ function bar(x0, x1, y, h) {
     return `M${x0},${y}H${x1 - sr}Q${x1},${y} ${x1},${y + r}V${y + h - r}Q${x1},${y + h} ${x1 - sr},${y + h}H${x0}Z`;
 }
 
-// o (optional) is for a chart that isn't "vs the average shot" (star power): its own value format, tick
-// labels, dot color, hover and table columns, and no examples on click
+// o (optional) is for a chart with its own number (star power: with vs without): its own value format, tick
+// labels, axis titles, dot color, hover and table columns; examples on click only with o.ex
 function dotPlot(id, rows, labelW = 150, o = {}) {
     // one meaning for % per chart: if the labels already use % ("longest 20%"), effects read as 1.3x
     const X = rows.some(r => /%/.test(r.level)), val = o.val || (X ? xm : times), ival = X ? xci : ci;
@@ -230,11 +230,12 @@ function models(rows, cv, nFilms) {
 // x titles of the EBM panels, and what the hover adds. The CLIP tags are cosine similarity between the shot's
 // three keyframes and a text prompt (concepts.py), so their raw values mean little; the axis says less or more
 const EBM_X = {
-    "scream": ['CLIP similarity: "scream"', 'CLIP similarity to "a movie still of a person screaming in fear"'],
+    "screaming": ['CLIP similarity: "screaming"', 'CLIP similarity to "a movie still of a person screaming in fear"'],
     "laughing": ['CLIP similarity: "laughing"', 'CLIP similarity to "a movie still of a person laughing"'],
-    "speech pace": ["words per second", "Words of subtitle dialogue per second of shot"],
+    "city": ['CLIP similarity: "city skyline"', 'CLIP similarity to "a movie still of a city skyline"'],
     "crying": ['CLIP similarity: "crying"', 'CLIP similarity to "a movie still of a person crying"'],
-    "shot length (s)": ["seconds"],
+    "shot length": ["seconds"],
+    "dialogue tone": ["VADER dialogue sentiment (\u22121: negative, 1: positive)", "VADER measures the sentiment of dialogue during the shot"],
     "position in film": ["position in the film"],
     "visual change": ["CLIP distance: early vs late frame", "1 \u2212 cosine between the stills at 25% and 75% of the shot: 0 is a still picture, 0.3 and up is the top 10% (a pan, or someone crossing the frame)"],
 };
@@ -243,20 +244,24 @@ const EBM_X = {
 function ebm(curves, lift) {
     const box = d3.select("#ebm").html("");
     if (!curves) { d3.select("#ebm-card").style("display", "none"); return; }
-    d3.select("#ebm-sub").text("Odds of making the trailer vs the average shot. The curves come from an EBM, a glass-box twin of the model.");
-    // shot length: cut the axis at 15 s, where 95% of shots are; past it the curve rests on a sliver of very long shots.
-    // speech pace: cut at 10 words a second, past which it's a few short shots carrying a whole subtitle line
-    const CAP = { "shot length (s)": 15, "speech pace": 10 };
+    d3.select("#ebm-sub").text("Odds of making the trailer vs the average shot, holding the other features fixed. The curves come from an EBM, a glass-box twin of the model.");
+    // one y range for every panel, -25% to +75%; past it a curve stops at the edge and a label there gives its extreme
+    const Y = [0.75, 1.75];
+    const ticks = [0.75, 1, 1.25, 1.5, 1.75];
+    // x cut-offs: shot length at 15 s (95% of shots; past it the curve rests on a sliver of very long shots), visual
+    // change at 0.5, and screaming to its stretch from -25% to +60% (below)
+    const CAP = { "shot length": 15, "visual change": 0.5 };
     curves = curves.map(c => {
-        const cap = CAP[c.name];
-        if (!cap) return c;
-        const keep = c.x.map((v, i) => i).filter(i => c.x[i] <= cap);
+        let cap = CAP[c.name];
+        if (c.name === "screaming") {   // only the stretch from -25% to +60%: drop the least scream-like shots below the floor and the top past +60%
+            const i0 = Math.max(0, c.y.findIndex(v => v >= Y[0])), i1 = c.y.findIndex((v, i) => i > i0 && v > 1.6);
+            if (i1 > 0) cap = c.x[i1];
+            if (i0 > 0) c = { ...c, x: c.x.slice(i0), y: c.y.slice(i0), n: c.n && c.n.slice(i0) };
+        }
+        if (cap == null) return c;
+        const keep = c.x.map((v, i) => i).filter(i => c.x[i] < cap || (c.x[i] <= cap && CAP[c.name]));
         return { ...c, x: [...keep.map(i => c.x[i]), cap], y: [...keep.map(i => c.y[i]), c.y[keep[keep.length - 1]]], n: c.n && [...keep.map(i => c.n[i]), 0] };
     });
-
-    const all = curves.flatMap(c => c.y);
-    const Y = [Math.min(0.8, d3.min(all) / 1.12), Math.max(1.25, d3.max(all) * 1.12)];
-    const ticks = [0.5, 0.75, 1, 1.5, 2, 3].filter(t => t >= Y[0] && t <= Y[1]);
 
     // detect actual column count of #ebm (3 on desktop, 2/1 on smaller screens)
     const cols = getComputedStyle(box.node()).gridTemplateColumns.split(" ").filter(Boolean).length || 3;
@@ -267,8 +272,8 @@ function ebm(curves, lift) {
         cell.append("h3").text(c.name);
 
         const w = Math.max(160, Math.floor(cell.node().getBoundingClientRect().width) || 240);
-        const H = 172;
-        const m = { l: showY ? 44 : 8, r: 8, t: 22, b: 40 };
+        const H = 184;
+        const m = { l: showY ? 44 : 8, r: 8, t: 22, b: 52 };   // room for a two-line x title
 
         const svg = cell.append("svg")
             .attr("viewBox", `0 0 ${w} ${H}`)
@@ -277,9 +282,10 @@ function ebm(curves, lift) {
             .style("height", "auto");
 
         // measured features (seconds, change) start at 0 so the axis shows its zero; the CLIP scores and position keep their range
-        const [x0, x1] = d3.extent(c.x), ZERO = { "shot length (s)": 1, "visual change": 1, "speech pace": 1 };
-        const x = d3.scaleLinear([ZERO[c.name] ? Math.min(0, x0) : x0, x1], [m.l, w - m.r]);
-        const y = d3.scaleLog(Y, [H - m.b, m.t]).clamp(true);
+        const [x0, x1] = d3.extent(c.x), ZERO = { "shot length": 1, "visual change": 1 };
+        const tone = c.name === "dialogue tone";   // VADER runs -1 to 1: show the whole scale
+        const x = d3.scaleLinear(tone ? [-1, 1] : [ZERO[c.name] ? Math.min(0, x0) : x0, x1], [m.l, w - m.r]);
+        const y = d3.scaleLinear(Y, [H - m.b, m.t]).clamp(true);   // linear: the axis reads in %, so -60% and +60% sit equally far from average
 
         ticks.forEach(t => svg.append("line")
             .attr("class", t === 1 ? "ref" : "gridline")
@@ -287,6 +293,7 @@ function ebm(curves, lift) {
             .attr("y1", y(t)).attr("y2", y(t)));
 
         const pts = c.x.map((v, i) => [v, c.y[i]]);
+        if (tone && c.x[c.x.length - 1] < 1) pts.push([1, c.y[c.y.length - 1]]);   // the last step runs to +1
 
         const line = d3.line().x(d => x(d[0])).y(d => y(d[1])).curve(d3.curveStepAfter)(pts);
         const cid = "clip-" + c.name.replace(/\W/g, "");
@@ -296,10 +303,17 @@ function ebm(curves, lift) {
         for (const [side, col] of [["up", "var(--pos)"], ["dn", "var(--neg)"]]) {
             svg.append("path").attr("fill", "none").attr("stroke", col).attr("stroke-width", 2).attr("clip-path", `url(#${cid}-${side})`).attr("d", line);
         }
+        // off the scale: the extreme, written at the edge where the curve leaves (the hover still reads the true value)
+        const hiI = d3.maxIndex(c.y), loI = d3.minIndex(c.y);
+        if (c.y[hiI] > Y[1]) svg.append("text").attr("class", "lbl-2 off-scale").attr("x", Math.min(x(c.x[hiI]), w - m.r)).attr("y", m.t - 3)
+            .attr("text-anchor", x(c.x[hiI]) > (m.l + w - m.r) / 2 ? "end" : "start").text(`\u2191 ${times(c.y[hiI])}`);
+        if (c.y[loI] < Y[0]) svg.append("text").attr("class", "lbl-2 off-scale").attr("x", Math.max(x(c.x[loI]), m.l + 2)).attr("y", H - m.b - 4)
+            .attr("text-anchor", x(c.x[loI]) > (m.l + w - m.r) / 2 ? "end" : "start").text(`\u2193 ${times(c.y[loI])}`);
 
         const xAxis = c.concept
             ? d3.axisBottom(x).tickValues(x.domain()).tickFormat((_, i) => i ? "more" : "less")
             : c.name === "position in film" ? (w < 220 ? d3.axisBottom(x).tickValues([0.25, 0.5, 0.75]) : d3.axisBottom(x).ticks(4)).tickFormat(d3.format(".0%"))   // as % like the chart beside it
+            : tone ? d3.axisBottom(x).tickValues([-1, -0.5, 0, 0.5, 1]).tickFormat(d3.format("~g"))
             : d3.axisBottom(x).ticks(4);
         svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`).call(xAxis.tickSizeOuter(0));
 
@@ -309,7 +323,10 @@ function ebm(curves, lift) {
             .tickSize(showY ? 4 : 0);
         svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(yAxis.tickSizeOuter(0));
         const xt = EBM_X[c.name] || (c.concept ? [`CLIP similarity: "${c.name}"`] : [c.name]);
-        axisTitle(svg, (m.l + w - m.r) / 2, H - 4, xt[0]);
+        // an x title with a "(...)" key goes on two lines (the key under it), so it fits a narrow panel
+        const cut = xt[0].indexOf(" (");
+        if (cut > 0) { axisTitle(svg, (m.l + w - m.r) / 2, H - 16, xt[0].slice(0, cut)); axisTitle(svg, (m.l + w - m.r) / 2, H - 3, xt[0].slice(cut + 1)); }
+        else axisTitle(svg, (m.l + w - m.r) / 2, H - 10, xt[0]);
         if (showY) axisTitle(svg, 0, 12, "odds vs average", "start");
 
         const hair = svg.append("line").attr("class", "xhair").attr("y1", m.t).attr("y2", H - m.b).style("display", "none");
@@ -320,7 +337,7 @@ function ebm(curves, lift) {
                 const px = d3.pointer(ev)[0], v = x.invert(px), k = Math.max(0, d3.bisectRight(c.x, v) - 1);
                 hair.style("display", null).attr("x1", px).attr("x2", px);
                 dot.style("display", null).attr("cx", px).attr("cy", y(c.y[k])).attr("fill", c.y[k] >= 1 ? "var(--pos)" : "var(--neg)");
-                const nk = c.n && c.name !== "speech pace" && c.n[Math.min(k, c.n.length - 1)];   // speech pace: no count (distracting there)
+                const nk = c.n && c.n[Math.min(k, c.n.length - 1)];
                 showTip(ev, `<b>${times(c.y[k])}</b> odds, ${esc(c.name)}${c.concept ? "" : " " + d3.format(".3~g")(c.x[k])}${nk ? `<br>${d3.format(",")(nk)} shots` : ""}${xt[1] ? "<br>" + xt[1] : ""}`);
             })
             .on("mouseleave", () => { hideTip(); hair.style("display", "none"); dot.style("display", "none"); });
@@ -451,8 +468,7 @@ function paceBox(cell, lay) {
     g.append("rect").attr("class", "hit").attr("width", w).attr("height", rh)
         .on("mousemove", (ev, r) => {
             g.attr("opacity", z => z === r ? 1 : 0.35);
-            showTip(ev, `<b>${esc(r.genre)}</b>: median ${cpm(r.q[2])} cuts a minute<br>middle half ${cpm(r.q[1])} to ${cpm(r.q[3])}`
-                + `<br>10th to 90th percentile ${cpm(r.q[0])} to ${cpm(r.q[4])}<br>${d3.format(",")(r.n)} trailers`);
+            showTip(ev, `<b>${esc(r.genre)}</b>: median ${cpm(r.q[2])} cuts a minute<br>${d3.format(",")(r.n)} trailers`);
         })
         .on("mouseleave", () => { g.attr("opacity", 1); hideTip(); });
 }
@@ -565,7 +581,7 @@ d3.json(`${(window.SITE && window.SITE.data) || "data/"}rq1.json`).then(D => {
         for (const k of ["scale", "length", "dialogue"]) dotPlot(k, D[k]);
         cardSubs(D);
         dotPlot("content", D.content, 120);
-        d3.select("#content-sub").text("");
+        d3.select("#content-sub").text("In each film, we rank the shots by CLIP similarity to each tag, take the top 10%, and check how often those are featured in the trailer compared to the average shot.");
         stars(D.stars);
         decades(D.decades);
         genres(D.genres);
