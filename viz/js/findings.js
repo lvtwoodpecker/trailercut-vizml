@@ -127,7 +127,12 @@ function story(rows) {
     // side by side with the feature charts (two columns), the card is as tall as theirs: fill it instead of leaving a gap
     const grid = document.getElementById("story").closest(".grid-2");
     const twoCols = grid && getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length > 1;
-    const w = width("story"), H = twoCols ? 330 : 195, m = { l: 72, r: 16, t: 10, b: 38 };
+    const first = rows[0];
+    d3.select("#story-sub").html(`Shots from the start of the film make the trailer ${asOften(first.lift)} as average! A lot of trailers use the final shot, but generally later shots are not used as often.`);
+    // side by side with the feature curves: as tall as that card's top half, so neither card has a gap under its chart
+    const ebmTop = document.querySelector("#ebm-card > .card-top"), head = document.getElementById("story").previousElementSibling;
+    const fill = twoCols && ebmTop && head ? Math.floor(ebmTop.getBoundingClientRect().height - head.getBoundingClientRect().height + 8) : 0;
+    const w = width("story"), H = twoCols ? Math.max(330, fill) : 195, m = { l: 72, r: 16, t: 10, b: 38 };
     const svg = d3.select("#story").attr("width", w).attr("height", H);
     svg.selectAll("*").remove();
     const x = d3.scaleLinear([0, 1], [m.l, w - m.r]);
@@ -154,10 +159,9 @@ function story(rows) {
     svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues(storyTicks).tickFormat(xtick).tickSizeOuter(0));
     if (w < 560) svg.select("g.axis").selectAll(".tick").filter((_, i) => i % 2).remove();   // phone width: every other x label (0%, 20%, ...) so they don't run together
     yAxisTitle(svg, 11, m.t, H - m.b, "vs average (log scale)");
-    const first = rows[0], late = rows.reduce((a, b) => b.lift < a.lift ? b : a);
+    const late = rows.reduce((a, b) => b.lift < a.lift ? b : a);
     table("story", [["position in film", r => `${Math.round(100 * (r.level - 0.025))} to ${Math.round(100 * (r.level + 0.025))}%`],
     ["picked vs average", r => xm(r.lift)], ["95% interval", xci], ["shots", nfmt], exCol], rows);
-    d3.select("#story-sub").html(`Shots from the start of the film make the trailer ${asOften(first.lift)} as average! A lot of trailers use the final shot, but generally later shots are not used as often.`);
 }
 
 // share of the model's picks that really made the trailer (it picks as many shots as the trailer used), one row
