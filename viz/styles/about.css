@@ -738,8 +738,10 @@ html:not(.js) .step-nav {
     visibility: hidden;
 }
 
-.step-next {
-    --stub: var(--ink);
+.step-next,
+#step-back {
+    --stub: color-mix(in srgb, var(--ink) 12%, var(--surface));
+    --stub-ink: var(--ink);
     position: relative;
     padding: 9px 44px 9px 18px;
     border: 0;
@@ -747,41 +749,75 @@ html:not(.js) .step-nav {
     background:
         radial-gradient(circle at 0 50%, transparent 5px, var(--stub) 5.5px) 0 0 / 51% 100% no-repeat,
         radial-gradient(circle at 100% 50%, transparent 5px, var(--stub) 5.5px) 100% 0 / 51% 100% no-repeat;
-    color: var(--surface);
+    color: var(--stub-ink);
     text-align: left;
 }
 
-.step-next:hover {
-    --stub: var(--ink-2);
+.step-next {
+    --stub: var(--mood-happy);
+    --stub-ink: var(--on-used);
+}
+
+#step-back {
+    padding: 9px 18px 9px 44px;
+}
+
+.step-next:hover,
+#step-back:hover {
     background-color: transparent;
 }
 
-/* the tear line, and the arrow on the stub */
-.step-next::before {
+.step-next:hover {
+    --stub: color-mix(in srgb, var(--mood-happy) 85%, var(--on-used));
+}
+
+#step-back:hover {
+    --stub: color-mix(in srgb, var(--ink) 20%, var(--surface));
+}
+
+/* the tear line, and the arrow on the stub (Next: on the right, pointing on; Back: on the left, pointing back) */
+.step-next::before,
+#step-back::before {
     content: "";
     position: absolute;
     top: 5px;
     bottom: 5px;
     right: 34px;
-    border-left: 1px dashed var(--surface);
-    opacity: 0.6;
+    border-left: 1px dashed var(--stub-ink);
+    opacity: 0.45;
 }
 
-.step-next::after {
+.step-next::after,
+#step-back::after {
     content: "";
     position: absolute;
     top: 50%;
     right: 17px;
     width: 7px;
     height: 7px;
-    border: solid var(--surface);
+    border: solid var(--stub-ink);
     border-width: 2px 2px 0 0;
     transform: translateY(-50%) rotate(45deg);
     transition: transform 0.15s ease;
 }
 
+#step-back::before {
+    right: auto;
+    left: 34px;
+}
+
+#step-back::after {
+    right: auto;
+    left: 17px;
+    transform: translateY(-50%) rotate(-135deg);
+}
+
 .step-next:hover::after {
     transform: translate(3px, -50%) rotate(45deg);
+}
+
+#step-back:hover::after {
+    transform: translate(-3px, -50%) rotate(-135deg);
 }
 
 /* ---------- figure marks (colors from the site tokens, so the theme switch needs no redraw) ---------- */
