@@ -15,7 +15,7 @@ trailer (every trailer shot) and per film (every film shot), about 2,200 files i
   site/data/index.json, rq1.json       as in viz/data/
   site/data/features/clusters.csv      RQ2's table
   site/_redirects                      the old page names (rq1.html, rq2/overview.html) to the new ones
-  site/thumbs/{id}_t.webp, {id}_f.webp thumbnail sheets
+  site/thumbs/{id}_t.webp, {id}_f.webp thumbnail sheets; {id}_m.webp, per trailer shot the film still it matched
   site/video/
 
 The public site serves this in two halves: the code (site_code.py, deployed by GitHub on every push) and the
@@ -42,7 +42,9 @@ from tqdm import tqdm
 
 from . import movienet_io as mn
 from . import site_code
-from .paths import CACHE, FEATURES, IDS_DIR, ROOT, TRAILERS
+import numpy as np
+
+from .paths import CACHE, CLIP, FEATURES, IDS_DIR, ROOT, TRAILERS
 
 VIZ = ROOT / "viz"
 # YouTube embedding is turned off for these trailers' videos, so the site plays our copy instead
@@ -58,6 +60,8 @@ def sheet(paths, out, w):
     rows = math.ceil(len(paths) / cols)
     im = Image.new("RGB", (cols * w, rows * H), (225, 224, 217))
     for k, p in enumerate(paths):
+        if p is None:
+            continue
         try:
             im.paste(mn.open_image(p).convert("RGB").resize((w, H), Image.LANCZOS), ((k % cols) * w, (k // cols) * H))
         except (FileNotFoundError, KeyError, OSError):
@@ -86,21 +90,40 @@ def local_video(imdb_id, out):
     return f"video/{imdb_id}.mp4"
 
 
+def match_stills(imdb_id, shots):
+    """For each trailer shot, which of its matched film shot's 3 stills looks most like it (CLIP), or None."""
+    try:
+        f, t = np.load(CLIP / "film" / f"{imdb_id}.npy"), np.load(CLIP / "trailer" / f"{imdb_id}.npy")
+    except FileNotFoundError:
+        return [1 if s[2] else None for s in shots]
+    ks = []
+    for i, s in enumerate(shots):
+        if not s[2] or i >= len(t) or s[3] >= len(f):
+            ks.append(None)
+            continue
+        sim = f[s[3]].astype(np.float32) @ t[i].astype(np.float32).T
+        ks.append(int(sim.max(1).argmax()))
+    return ks
+
+
 def build_one(job):
-    imdb_id, n_t, n_f, thumbs = job
+    imdb_id, n_t, n_f, shots, thumbs = job
     out = {}
+    mk = match_stills(imdb_id, shots)
     t_file, f_file = thumbs / f"{imdb_id}_t.webp", thumbs / f"{imdb_id}_f.webp"
     tw, fw = round(H * 16 / 9), film_width(imdb_id)
     t_paths = [CACHE / "trailer_frames" / imdb_id / f"shot_{i:04d}_img_1.jpg" for i in range(n_t)]
     f_paths = [mn.keyframe_paths(imdb_id, i)[1] for i in range(n_f)]
-    for key, file, paths, w in [("t", t_file, t_paths, tw), ("f", f_file, f_paths, fw)]:
+    m_file = thumbs / f"{imdb_id}_m.webp"
+    m_paths = [mn.keyframe_paths(imdb_id, s[3])[k] if k is not None else None for s, k in zip(shots, mk)]
+    for key, file, paths, w in [("t", t_file, t_paths, tw), ("f", f_file, f_paths, fw), ("m", m_file, m_paths, fw)]:
         if file.exists():
             with Image.open(file) as im:
                 cols, rows = im.size[0] // w, im.size[1] // H
         else:
             cols, rows = sheet(paths, file, w)
         out[key] = dict(file=file.name, cols=cols, rows=rows, w=w, h=H)
-    return imdb_id, out
+    return imdb_id, out, mk
 
 
 def main():
@@ -130,10 +153,11 @@ def main():
     ids = [d["id"] for d in json.loads((VIZ / "data" / "index.json").read_text())]
     ids = ids[: a.limit] if a.limit else ids
     docs = {i: json.loads((VIZ / "data" / f"{i}.json").read_text()) for i in ids}
-    jobs = [(i, len(docs[i]["shots"]), docs[i]["film"]["n"], thumbs) for i in ids]
+    jobs = [(i, len(docs[i]["shots"]), docs[i]["film"]["n"], docs[i]["shots"], thumbs) for i in ids]
     with Pool(a.workers) as pool:
-        for imdb_id, sheets in tqdm(pool.imap_unordered(build_one, jobs), total=len(jobs), desc="sheets"):
+        for imdb_id, sheets, mk in tqdm(pool.imap_unordered(build_one, jobs), total=len(jobs), desc="sheets"):
             d = docs[imdb_id]
+            d["mk"] = mk
             d["yt"] = yt.get(imdb_id)
             d["sheets"] = sheets
             if imdb_id in players:

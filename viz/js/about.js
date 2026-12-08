@@ -316,7 +316,7 @@
     // the frame fades in when the sheet has loaded
     const sprite = (sheet, i, kind) =>
         `<div class="box is-waiting" data-sheet="${kind}" data-i="${i}" style="aspect-ratio:${sheet.w}/${sheet.h}"></div>`;
-    // the two thumbnail sheets ("t" trailer, "f" film), each loaded once and only when frames are wanted:
+    // the thumbnail sheets ("t" trailer, "m" the film still each trailer shot matched), each loaded once and only when frames are wanted:
     // the film's sheet is big, so it waits until the stages are on screen or the step that shows frames is opened
     let wantFrames;
     const framesWanted = new Promise(ok => { wantFrames = ok; });
@@ -372,10 +372,10 @@
         let D;
         try { D = await dkData; } catch (e) { return drawn(); }
         const S = D && D.sheets;
-        if (!S || !S.t || !S.f || !Array.isArray(D.shots) || !D.film) return drawn();
+        if (!S || !S.t || !S.m || !Array.isArray(D.shots) || !D.film) return drawn();
         const ok = i => {
             const s = D.shots[i];
-            return s && s[2] === 1 && s[3] >= 0 && i < S.t.cols * S.t.rows && s[3] < S.f.cols * S.f.rows;
+            return s && s[2] === 1 && s[3] >= 0 && i < S.t.cols * S.t.rows && i < S.m.cols * S.m.rows;
         };
         const picks = WANT.filter(ok);   // if the data changed under these, the drawn version stays
         if (!picks.length) return drawn();
@@ -385,12 +385,12 @@
             // the link points from the trailer shot to its film shot and carries the match's cosine similarity
             html += `<div class="shot">${sprite(S.t, i, "t")}<span class="t">${clock(s[0])}</span></div>` +
                 `<div class="wire" aria-hidden="true">${Number.isFinite(s[4]) ? `<span>${s[4].toFixed(2)}</span>` : ""}</div>` +
-                `<div class="shot">${sprite(S.f, s[3], "f")}<span class="t">${filmAt(D, s[3])}</span></div>`;
+                `<div class="shot">${sprite(S.m, i, "m")}<span class="t">${filmAt(D, s[3])}</span></div>`;
         }
         put("fig-1", `<div class="pairs is-waiting" role="img" aria-label="Three trailer shots, each next to the film shot it was matched to">${html}</div>`);
         put("cap-1", `${title(D)}. <a href="trailerView.html?id=${FILM_ID}">See other shots from the trailer.</a>`);
         const el = $("fig-1").firstElementChild;
-        Promise.all([develop(el, "t"), develop(el, "f")]).then(() => el.classList.remove("is-waiting"), drawn);
+        Promise.all([develop(el, "t"), develop(el, "m")]).then(() => el.classList.remove("is-waiting"), drawn);
     }
 
     /* ---------- drawn figures ---------- */
