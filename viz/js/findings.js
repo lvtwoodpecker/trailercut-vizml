@@ -128,7 +128,7 @@ function story(rows) {
     const grid = document.getElementById("story").closest(".grid-2");
     const twoCols = grid && getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length > 1;
     const first = rows[0];
-    d3.select("#story-sub").html(`Shots from the start of the film make the trailer ${asOften(first.lift)} as average! A lot of trailers use the final shot, but generally later shots are not used as often.`);
+    d3.select("#story-sub").html(`Shots from the start of the film make the trailer ${asOften(first.lift)} as average. Later shots are used less and less; the jump at the very end is mostly end credits.`);
     // side by side with the feature curves: as tall as that card's top half, so neither card has a gap under its chart
     const ebmTop = document.querySelector("#ebm-card > .card-top"), head = document.getElementById("story").previousElementSibling;
     const fill = twoCols && ebmTop && head ? Math.floor(ebmTop.getBoundingClientRect().height - head.getBoundingClientRect().height + 8) : 0;
