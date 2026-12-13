@@ -28,7 +28,7 @@ Our research questions:
 
 ::: {.rq-list}
 - **RQ1: What makes the cut?** Which film shots make it into the trailer, and can a model predict them from features we can explain?
-- **RQ2: Do trailers fall into distinct styles? ** How do the styles differ?
+- **RQ2: Do trailers fall into distinct styles? ** What shared characteristics do they have?
 :::
 
 ![](img/rq-strip.png){.rq-strip width="100%" fig-alt="Jurassic Park as a strip of its 1,328 shots in film order, each in its own color, with the 85 shots its trailer used ticked in orange above"}
@@ -49,7 +49,7 @@ Cedric. About 30 s. Point at the orange ticks: those are the 85 shots Jurassic P
 Switch to the browser: TrailerScope and Trailer View already open and loaded. Trailer View opens on Jurassic Park.
 :::
 
-## Who did what
+## Contributions
 
 ::: {.columns}
 ::: {.column width="50%"}
