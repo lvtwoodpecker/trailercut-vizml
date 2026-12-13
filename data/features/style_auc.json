@@ -1,0 +1,96 @@
+{
+ "n_trailers": 1080,
+ "n_genres": 15,
+ "maps": {
+  "all": {
+   "majority": 0.562,
+   "genre tags": {
+    "auc": 0.748,
+    "acc": 0.697
+   },
+   "decade": {
+    "auc": 0.544,
+    "acc": 0.569
+   },
+   "both": {
+    "auc": 0.756,
+    "acc": 0.717
+   }
+  },
+  "pacing": {
+   "majority": 0.576,
+   "genre tags": {
+    "auc": 0.65,
+    "acc": 0.612
+   },
+   "decade": {
+    "auc": 0.743,
+    "acc": 0.737
+   },
+   "both": {
+    "auc": 0.783,
+    "acc": 0.74
+   }
+  },
+  "audio": {
+   "majority": 0.597,
+   "genre tags": {
+    "auc": 0.525,
+    "acc": 0.591
+   },
+   "decade": {
+    "auc": 0.549,
+    "acc": 0.597
+   },
+   "both": {
+    "auc": 0.553,
+    "acc": 0.581
+   }
+  },
+  "story": {
+   "majority": 0.51,
+   "genre tags": {
+    "auc": 0.625,
+    "acc": 0.586
+   },
+   "decade": {
+    "auc": 0.589,
+    "acc": 0.563
+   },
+   "both": {
+    "auc": 0.66,
+    "acc": 0.611
+   }
+  },
+  "visual": {
+   "majority": 0.567,
+   "genre tags": {
+    "auc": 0.712,
+    "acc": 0.674
+   },
+   "decade": {
+    "auc": 0.546,
+    "acc": 0.562
+   },
+   "both": {
+    "auc": 0.723,
+    "acc": 0.681
+   }
+  },
+  "talk": {
+   "majority": 0.609,
+   "genre tags": {
+    "auc": 0.697,
+    "acc": 0.669
+   },
+   "decade": {
+    "auc": 0.528,
+    "acc": 0.608
+   },
+   "both": {
+    "auc": 0.698,
+    "acc": 0.672
+   }
+  }
+ }
+}

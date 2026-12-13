@@ -157,6 +157,16 @@ second pass with CLIP on every frame (`curate.sh split-propose`, `split-review`,
 `split-apply --max-sim S`): it only proposes cuts until a sample has been checked by eye on
 `labels/split_review.html` (keys `y` real cut, `x` same shot, `u` unsure).
 
+## Paper figures
+
+The paper lives in its own Overleaf project, not in this repo. These scripts rebuild its charts and tables from the repo's data (run `trailercut.site_build` first, since the charts read `site/data/rq1.json`):
+
+```bash
+.venv/bin/python -m trailercut.paper_figs                 # charts as vector PDFs in paper/figs/: Findings, SHAP, matching, genres vs IMDb, RQ2 maps
+.venv/bin/python -m trailercut.style_auc                  # genre and decade vs trailer style, the AUC table -> data/features/style_auc.json
+.venv/bin/python -m trailercut.end_spike_check analyze    # the end-credits check from the hand labels -> data/features/end_spike_check.json
+```
+
 ## Hand-labeling alignments
 
 ```bash
