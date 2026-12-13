@@ -157,6 +157,19 @@ second pass with CLIP on every frame (`curate.sh split-propose`, `split-review`,
 `split-apply --max-sim S`): it only proposes cuts until a sample has been checked by eye on
 `labels/split_review.html` (keys `y` real cut, `x` same shot, `u` unsure).
 
+## Paper figures
+
+The paper lives in its own Overleaf project, not in this repo. These scripts write its figures to `paper/figs/` (created if missing):
+
+```bash
+.venv/bin/python -m trailercut.paper_figs                 # charts as vector PDFs: Findings, SHAP, matching, genres vs IMDb, RQ2 maps
+.venv/bin/python -m trailercut.paper_teaser               # Figure 1: Jurassic Park trailer and film frames (needs the trailer video and MovieNet frames)
+.venv/bin/python -m trailercut.style_auc                  # genre and decade vs trailer style, the AUC table -> data/features/style_auc.json
+.venv/bin/python -m trailercut.end_spike_check analyze    # the end-credits check from the hand labels -> data/features/end_spike_check.json
+.venv/bin/python -m trailercut.paper_annot                # lettered callouts on site screenshots
+```
+`paper_annot` reads page screenshots of the live site saved in `paper/figs/` (`tv-*.png`, `ts-*.png`, taken with Playwright); its docstring lists which pages and settings.
+
 ## Hand-labeling alignments
 
 ```bash
