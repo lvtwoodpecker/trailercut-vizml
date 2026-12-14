@@ -172,8 +172,8 @@ const MODEL_ROWS = {
     position_only: ["where in the film", "Only where the shot sits in the film: its position (0 to 100%), its act, and where it lines up with the plot synopsis."],
     length_only: ["shot length", "Only how long the shot lasts, in seconds."],
     clip_only: ["look of the shot", "Only what the shot looks like: a CLIP image embedding (ViT-B/32) of its three keyframes, cut to 64 PCA components. No hand-made features."],
-    readable: ["tagged features", "Features a person can read: where in the film, shot length, how much the picture changes, shot size (close-up to wide), what's on screen (CLIP zero-shot tags like gun, kiss, night), and dialogue (words, pace, tone)."],
-    full: ["everything", "Tagged features plus the look of the shot."],
+    readable: ["readable features", "Features a person can read: where in the film, shot length, how much the picture changes, shot size (close-up to wide), what's on screen (CLIP zero-shot tags like gun, kiss, night), and dialogue (words, pace, tone)."],
+    full: ["everything", "Readable features plus the look of the shot."],
 };
 // published exact-match results (full video, other films, mostly CMTD): TGT reimplemented by SSMP 11.5 and 16.0,
 // by MMSC 7.9 and 7.1 (length capped); MMSC 13.9 and 19.9; SSMP 16.2 and 23.7; BEAT 19.3 and 23.3.
@@ -248,7 +248,7 @@ const EBM_X = {
 function ebm(curves, lift) {
     const box = d3.select("#ebm").html("");
     if (!curves) { d3.select("#ebm-card").style("display", "none"); return; }
-    d3.select("#ebm-sub").text("Odds of making the trailer vs the average shot, holding the other features fixed. The curves come from an EBM, a glass-box twin of the model.");
+    d3.select("#ebm-sub").text("Odds of making the trailer vs the average shot, holding the other features fixed. The curves come from an EBM, a glass-box model on the readable features.");
     // one y range for every panel, -25% to +75%; past it a curve stops at the edge and a label there gives its extreme
     const Y = [0.75, 1.75];
     const ticks = [0.75, 1, 1.25, 1.5, 1.75];
@@ -585,7 +585,7 @@ d3.json(`${(window.SITE && window.SITE.data) || "data/"}rq1.json`).then(D => {
         for (const k of ["scale", "length", "dialogue"]) dotPlot(k, D[k]);
         cardSubs(D);
         dotPlot("content", D.content, 120);
-        d3.select("#content-sub").text("In each film, we rank the shots by CLIP similarity to each tag, take the top 10%, and check how often those are featured in the trailer compared to the average shot.");
+        d3.select("#content-sub").text("In each film, we rank the shots by CLIP similarity to each tag, take the top 10%, and check how often those are featured in the trailer compared to the average shot. Text card and logo run high partly because trailer title cards match the film's own titles and credits.");
         stars(D.stars);
         decades(D.decades);
         genres(D.genres);
