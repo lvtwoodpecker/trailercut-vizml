@@ -132,7 +132,7 @@
             `Shots from the start of the film are picked ${xm(rows[0].lift)} as often as average; later shots less often`));
         const first = rows[0];
         if ($("fnum-4")) $("fnum-4").textContent = xm(first.lift);
-        if ($("learn-x")) $("learn-x").textContent = `${first.lift.toFixed(1)} times`;   // "1.5 times more often"
+        if ($("learn-x")) $("learn-x").textContent = `${first.lift.toFixed(1)} times`;   // "1.5 times as often"
         figLearned(D, rows, lo, hi);
         // what the bars' names mean, as notes for the site's tooltip, added from outside (figLearned is Estee's)
         const NAMES = {
@@ -595,7 +595,7 @@
         put("tile-label", svg(300, 60, c, "500 film shots, 23 of them in the trailer: 4.6%") +
             key([["k-u", "in the trailer: 23 of 500, 4.6%"]]));
 
-        // 99 inputs: 35 tagged (position 3, dialogue 4, shot size 6, content 20, editing 2) and 64 from CLIP
+        // 99 inputs: 35 readable (position 3, dialogue 4, shot size 6, content 20, editing 2) and 64 from CLIP
         const groups = SHOT_GROUPS.map((n, i) => [n, i < 5 ? "a" : "b"]), g = 3;
         const u = (300 - g * (groups.length - 1)) / 99;
         let x = 0, b = "";
@@ -603,8 +603,8 @@
             b += `<rect class="in-${cls}" x="${x.toFixed(1)}" y="0" width="${(n * u).toFixed(1)}" height="26" rx="2"/>`;
             x += n * u + g;
         }
-        put("tile-inputs", svg(300, 26, b, "99 inputs per shot: 35 tagged features and 64 CLIP components") +
-            key([["k-a", "35 tagged"], ["k-b", "64 CLIP (PCA)"]]));
+        put("tile-inputs", svg(300, 26, b, "99 inputs per shot: 35 readable features and 64 CLIP components") +
+            key([["k-a", "35 readable"], ["k-b", "64 CLIP (PCA)"]]));
 
         // 5 folds over 10 films of different sizes; in each fold two films are scored, the rest trained on
         const sizes = [9, 14, 7, 11, 16, 8, 12, 10, 6, 13], tot = sizes.reduce((s, v) => s + v, 0);
